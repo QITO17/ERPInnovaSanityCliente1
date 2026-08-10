@@ -1,0 +1,46 @@
+.form{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:18px;
+
+    margin-top:15px;
+
+}
+
+mat-form-field{
+
+    width:100%;
+
+}
+
+mat-dialog-content{
+
+    min-width:500px;
+
+    padding-top:10px;
+
+}
+
+mat-dialog-title{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    color:#C53633;
+
+    font-weight:700;
+
+}
+
+mat-dialog-actions{
+
+    padding:20px 24px;
+
+} 
+

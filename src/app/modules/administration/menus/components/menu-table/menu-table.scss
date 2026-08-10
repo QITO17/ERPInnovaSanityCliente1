@@ -1,0 +1,73 @@
+.table-container {
+
+    background: white;
+
+    border-radius: 14px;
+
+    padding: 20px;
+
+}
+
+mat-form-field {
+
+    width: 100%;
+
+    margin-bottom: 18px;
+
+}
+
+table {
+
+    width: 100%;
+
+}
+
+.mat-mdc-header-cell {
+
+    font-weight: 600;
+
+}
+
+.mat-mdc-cell,
+
+.mat-mdc-header-cell {
+
+    padding: 14px;
+
+}
+
+.mat-column-icono {
+
+    width: 70px;
+
+    text-align: center;
+
+}
+
+.mat-column-orden {
+
+    width: 90px;
+
+    text-align: center;
+
+}
+
+.mat-column-acciones {
+
+    width: 120px;
+
+    text-align: center;
+
+}
+
+.mat-column-icono mat-icon {
+
+    color: #C53633;
+
+}
+
+button+button {
+
+    margin-left: 6px;
+
+}

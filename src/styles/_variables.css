@@ -1,0 +1,52 @@
+:root {
+
+  /* ===============================
+     COLORES CORPORATIVOS
+  =============================== */
+
+  --color-primary: #C53633;
+  --color-primary-hover: #A92B29;
+
+  --color-secondary: #FCEF51;
+  --color-secondary-hover: #F8E92F;
+
+  --color-white: #FFFFFF;
+
+  --color-background: #F7F8FA;
+
+  --color-border: #E5E7EB;
+
+  --color-text: #202124;
+
+  --color-text-light: #6B7280;
+
+  --color-error: #C53633;
+
+  /* ===============================
+      BORDES
+  =============================== */
+
+  --radius-sm:8px;
+
+  --radius-md:12px;
+
+  --radius-lg:18px;
+
+  --radius-xl:24px;
+
+  /* ===============================
+      SOMBRAS
+  =============================== */
+
+  --shadow-sm:0 4px 10px rgba(0,0,0,.05);
+
+  --shadow-md:0 10px 25px rgba(0,0,0,.08);
+
+  --shadow-lg:0 20px 45px rgba(0,0,0,.12);
+
+  /* ===============================
+      TRANSICIONES
+  =============================== */
+
+  --transition:.25s ease;
+}

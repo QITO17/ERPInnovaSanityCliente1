@@ -1,0 +1,36 @@
+table {
+  width: 100%;
+}
+
+.mat-mdc-form-field {
+  font-size: 14px;
+  width: 100%;
+}
+
+td, th {
+  width: 25%;
+}
+
+button[mat-flat-button] {
+    min-width: 180px;
+}
+
+button[mat-stroked-button] {
+    min-width: 120px;
+}
+
+/* Fondo blanco para todas las filas */
+.mat-mdc-row {
+  background-color: #fff !important;
+}
+
+/* Encabezado blanco */
+.mat-mdc-header-row {
+  background-color: #fff !important;
+}
+
+/* También las celdas */
+.mat-mdc-cell,
+.mat-mdc-header-cell {
+  background-color: #fff !important;
+}

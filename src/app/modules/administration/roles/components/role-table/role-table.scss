@@ -1,0 +1,57 @@
+.search{
+
+    width:350px;
+
+    margin-bottom:20px;
+
+}
+
+.table-container{
+
+    overflow:auto;
+
+    border-radius:15px;
+
+}
+
+table{
+
+    width:100%;
+
+}
+
+th{
+
+    background:#fafafa;
+
+    font-weight:700;
+
+}
+
+td{
+
+    vertical-align:middle;
+
+}
+
+.active{
+
+    background:#dff4dd !important;
+
+    color:#2e7d32 !important;
+
+}
+
+.inactive{
+
+    background:#ffdede !important;
+
+    color:#d32f2f !important;
+
+}
+
+button{
+
+    margin-right:5px;
+
+}

@@ -1,0 +1,113 @@
+<header class="header">
+
+    <div class="top-bar">
+
+        <div class="brand">
+
+            <img [src]="logo" alt="Logo">
+
+            <div>
+
+                <h2>
+
+                    Productos de Pollo El Príncipe
+
+                </h2>
+
+                <small>
+
+                    Sistema Integral Empresarial
+
+                </small>
+
+            </div>
+
+        </div>
+
+        <div class="right">
+
+        
+
+            <div class="right">
+
+                <div class="search">
+
+                    <input type="text" placeholder="Buscar módulo...">
+
+                </div>
+
+                <button class="icon-button">
+                    🔔
+                </button>
+
+                <button class="icon-button">
+                    ⚙
+                </button>
+
+                <div class="user">
+
+                    <div class="avatar">
+                    </div>
+
+                    <div>
+                        <strong>
+                            {{ user()?.usuario?.nombre }}
+                        </strong>
+                    </div>
+
+                </div>
+
+                <button type="button" class="logout-button" (click)="logout()">
+
+                    <span class="logout-icon">↪</span>
+
+                    <span>Cerrar sesión</span>
+
+                </button>
+
+            </div>
+        </div>
+
+    </div>
+
+    <nav class="menu">
+
+        <a routerLink="/home" routerLinkActive="active">
+
+            Inicio
+
+        </a>
+
+        <a routerLink="/administracion" routerLinkActive="active">
+
+            Administración
+
+        </a>
+
+        <a>
+
+            Recepción
+
+        </a>
+
+        <a>
+
+            Inventario
+
+        </a>
+
+        <a>
+
+            Producción
+
+        </a>
+
+        <a>
+
+            Reportes
+
+        </a>
+
+    </nav>
+
+</header>

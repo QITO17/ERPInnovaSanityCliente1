@@ -1,0 +1,104 @@
+.dashboard-container{
+
+    min-height:100vh;
+    background:#f4f6f9;
+    padding:50px;
+
+}
+
+.header{
+
+    text-align:center;
+    margin-bottom:50px;
+
+}
+
+.header h1{
+
+    font-size:38px;
+    color:#C53633;
+    margin-bottom:10px;
+
+}
+
+.header p{
+
+    color:#666;
+    font-size:18px;
+
+}
+
+.modules-grid{
+
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:30px;
+
+}
+
+.module-card{
+
+    background:#fff;
+    border-radius:20px;
+    padding:30px;
+    text-align:center;
+    cursor:pointer;
+    transition:.3s;
+    box-shadow:0 12px 30px rgba(0,0,0,.08);
+
+}
+
+.module-card:hover{
+
+    transform:translateY(-8px);
+    box-shadow:0 20px 40px rgba(0,0,0,.15);
+
+}
+
+.icon{
+
+    width:80px;
+    height:80px;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    margin:auto;
+    margin-bottom:25px;
+    font-size:38px;
+    color:white;
+
+}
+
+.module-card h2{
+
+    margin:0;
+    color:#222;
+
+}
+
+.module-card p{
+
+    color:#666;
+    margin:15px 0 25px;
+
+}
+
+.module-card button{
+
+    border:none;
+    background:#C53633;
+    color:white;
+    padding:12px 24px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:600;
+    transition:.3s;
+
+}
+
+.module-card button:hover{
+
+    background:#a42b28;
+
+}

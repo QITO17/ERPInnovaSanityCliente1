@@ -1,0 +1,52 @@
+<app-header></app-header>
+
+<div class="roles-page">
+
+    <section class="page-header">
+
+        <div>
+
+            <h1>
+
+                Administración de Roles
+
+            </h1>
+
+            <p>
+
+                Gestión de roles y permisos del sistema.
+
+            </p>
+
+        </div>
+
+        <button
+            mat-flat-button
+            color="primary"
+            (click)="createRole()">
+
+            <mat-icon>
+
+                add
+
+            </mat-icon>
+
+            Nuevo Rol
+
+        </button>
+
+    </section>
+
+    <section class="content-card">
+
+        <app-role-table
+            [roles]="roles()"
+            (edit)="editRole($event)"
+            (delete)="deleteRole($event)">
+        </app-role-table>
+
+    </section>
+
+</div>
+
+<app-footer></app-footer>

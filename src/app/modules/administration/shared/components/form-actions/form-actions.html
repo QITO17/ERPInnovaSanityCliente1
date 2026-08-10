@@ -1,0 +1,29 @@
+<div class="actions">
+
+    <button
+        mat-stroked-button
+        (click)="cancel.emit()">
+
+        {{ cancelText }}
+
+    </button>
+
+    <button
+        mat-flat-button
+        color="primary"
+        [disabled]="loading"
+        (click)="save.emit()">
+
+        @if(loading){
+
+            Guardando...
+
+        }@else{
+
+            {{ saveText }}
+
+        }
+
+    </button>
+
+</div>

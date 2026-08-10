@@ -1,0 +1,47 @@
+<div class="toolbar">
+
+    <div class="search-box">
+
+        <mat-icon>search</mat-icon>
+
+        <input
+            [(ngModel)]="value"
+            (input)="search.emit(value)"
+            [placeholder]="placeholder">
+
+    </div>
+
+    <div class="actions">
+
+        @if(showRefresh){
+
+            <button
+                mat-stroked-button
+                (click)="refresh.emit()">
+
+                <mat-icon>refresh</mat-icon>
+
+                Actualizar
+
+            </button>
+
+        }
+
+        @if(showCreate){
+
+            <button
+                mat-flat-button
+                color="primary"
+                (click)="create.emit()">
+
+                <mat-icon>add</mat-icon>
+
+                {{ buttonLabel }}
+
+            </button>
+
+        }
+
+    </div>
+
+</div>

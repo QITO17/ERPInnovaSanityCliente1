@@ -1,0 +1,55 @@
+<app-header></app-header>
+
+<div class="users-page bg-white border">
+
+    <section class="header">
+
+        <div>
+
+            <h1>
+
+                Administración de Usuarios
+
+            </h1>
+
+            <p>
+
+                Gestión de usuarios del sistema.
+
+            </p>
+
+        </div>
+
+    </section>
+
+    <div class=" bg-white p-4 border-radius-lg">
+        <div class="toolbar">
+
+            <button class="border color-white p-2 rounded mb-2 " mat-flat-button color="primary"
+                (click)="createUser()">
+
+                <mat-icon>person_add</mat-icon>
+
+                Nuevo Usuario
+
+            </button>
+
+        </div>
+
+        <app-user-table [users]="users()" (edit)="editUser($event)" (delete)="deleteUser($event)">
+        </app-user-table>
+    </div>
+    <!-- <app-user-filters>
+
+    </app-user-filters> -->
+
+    <!-- <app-user-form
+        (saved)="onUserSaved()">
+
+    </app-user-form> -->
+
+
+
+</div>
+
+<app-footer></app-footer>

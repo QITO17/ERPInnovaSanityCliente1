@@ -1,0 +1,146 @@
+<div class="login-container">
+
+    <!-- Panel Izquierdo -->
+    <div class="brand-panel">
+
+        <div class="brand-content">
+
+            <img
+                [src]="logoUrl"
+                alt="Productos de Pollo El Príncipe">
+
+            <h1>Bienvenido</h1>
+
+            <p>
+                Sistema de Gestión<br>
+                Productos de Pollo El Príncipe
+            </p>
+
+            <span>
+                Calidad, tradición y confianza.
+            </span>
+
+        </div>
+
+    </div>
+
+    <!-- Panel Derecho -->
+    <div class="login-panel">
+
+        <div class="login-card">
+
+            <h2>Iniciar Sesión</h2>
+
+            <p class="subtitle">
+                Ingresa tus credenciales para continuar
+            </p>
+
+            <form
+                [formGroup]="form"
+                (ngSubmit)="login()">
+
+                <!-- Usuario -->
+
+                <div class="field">
+
+                    <label>Usuario</label>
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        formControlName="correo"
+                        placeholder="Ingrese su usuario">
+
+                    @if(correo.invalid && correo.touched){
+
+                        <small class="error">
+
+                            @if(correo.errors?.['required']){
+
+                                El usuario es obligatorio
+
+                            }
+
+                            @if(correo.errors?.['minlength']){
+
+                                Debe contener mínimo 3 caracteres
+
+                            }
+
+                        </small>
+
+                    }
+
+                </div>
+
+                <!-- Contraseña -->
+
+                <div class="field">
+
+                    <label>Contraseña</label>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            [type]="hidePassword() ? 'password':'text'"
+                            class="form-control"
+                            formControlName="password"
+                            placeholder="Ingrese su contraseña">
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            (click)="togglePassword()">
+
+                            {{hidePassword() ? '👁' : '🙈'}}
+
+                        </button>
+
+                    </div>
+
+                    @if(password.invalid && password.touched){
+
+                        <small class="error">
+
+                            @if(password.errors?.['required']){
+
+                                La contraseña es obligatoria
+
+                            }
+
+                            @if(password.errors?.['minlength']){
+
+                                Debe contener mínimo 6 caracteres
+
+                            }
+
+                        </small>
+
+                    }
+
+                </div>
+
+                <button
+                    class="btn-login"
+                   
+                   >
+
+                    @if(loading()){
+
+                        Ingresando...
+
+                    }@else{
+
+                        Iniciar Sesión
+
+                    }
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

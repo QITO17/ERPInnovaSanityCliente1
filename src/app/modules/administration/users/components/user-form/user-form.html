@@ -1,0 +1,265 @@
+<mat-card class="user-card">
+
+    <mat-card-header>
+
+        <div class="header">
+
+            <div>
+
+                <mat-card-title>
+
+                    Nuevo Usuario
+
+                </mat-card-title>
+
+                <mat-card-subtitle>
+
+                    Complete la información para crear un nuevo usuario.
+
+                </mat-card-subtitle>
+
+            </div>
+
+            <div class="avatar">
+
+                <mat-icon>
+
+                    person_add
+
+                </mat-icon>
+
+            </div>
+
+        </div>
+
+    </mat-card-header>
+
+    <mat-divider></mat-divider>
+
+    <mat-card-content>
+
+        <form
+            class="user-form"
+            [formGroup]="form"
+            (ngSubmit)="submit()">
+
+            <div class="grid">
+
+                <!-- Nombre -->
+
+                <mat-form-field appearance="outline">
+
+                    <mat-label>Nombre completo</mat-label>
+
+                    <input
+                        matInput
+                        formControlName="nombre"
+                        placeholder="Ingrese el nombre">
+
+                    <mat-icon matPrefix>
+
+                        person
+
+                    </mat-icon>
+
+                    @if(form.controls.nombre.invalid && form.controls.nombre.touched){
+
+                        <mat-error>
+
+                            El nombre es obligatorio.
+
+                        </mat-error>
+
+                    }
+
+                </mat-form-field>
+
+                <!-- Correo -->
+
+                <mat-form-field appearance="outline">
+
+                    <mat-label>Correo electrónico</mat-label>
+
+                    <input
+                        matInput
+                        type="email"
+                        formControlName="correo"
+                        placeholder="correo@empresa.com">
+
+                    <mat-icon matPrefix>
+
+                        mail
+
+                    </mat-icon>
+
+                    @if(form.controls.correo.invalid && form.controls.correo.touched){
+
+                        <mat-error>
+
+                            Debe ingresar un correo válido.
+
+                        </mat-error>
+
+                    }
+
+                </mat-form-field>
+
+                <!-- Contraseña -->
+
+                <mat-form-field appearance="outline">
+
+                    <mat-label>Contraseña</mat-label>
+
+                    <input
+                        matInput
+                        [type]="hidePassword() ? 'password' : 'text'"
+                        formControlName="password">
+
+                    <mat-icon matPrefix>
+
+                        lock
+
+                    </mat-icon>
+
+                    <button
+                        mat-icon-button
+                        matSuffix
+                        type="button"
+                        (click)="hidePassword.set(!hidePassword())">
+
+                        <mat-icon>
+
+                            {{ hidePassword() ? 'visibility' : 'visibility_off' }}
+
+                        </mat-icon>
+
+                    </button>
+
+                    @if(form.controls.password.invalid && form.controls.password.touched){
+
+                        <mat-error>
+
+                            La contraseña debe tener mínimo 6 caracteres.
+
+                        </mat-error>
+
+                    }
+
+                </mat-form-field>
+
+                <!-- Rol -->
+
+                <mat-form-field appearance="outline">
+
+                    <mat-label>Rol</mat-label>
+
+                    <mat-select formControlName="rolId">
+
+                        @for(role of roles(); track role.id){
+
+                            <mat-option [value]="role.id">
+
+                                {{ role.nombre }}
+
+                            </mat-option>
+
+                        }
+
+                    </mat-select>
+
+                    <mat-icon matPrefix>
+
+                        badge
+
+                    </mat-icon>
+
+                    @if(form.controls.rolId.invalid && form.controls.rolId.touched){
+
+                        <mat-error>
+
+                            Debe seleccionar un rol.
+
+                        </mat-error>
+
+                    }
+
+                </mat-form-field>
+
+                <!-- Estado -->
+
+                <div class="status-card">
+
+                    <div>
+
+                        <strong>Estado del usuario</strong>
+
+                        <p>
+
+                            El usuario podrá acceder al sistema si está activo.
+
+                        </p>
+
+                    </div>
+
+                    <mat-slide-toggle
+                        color="primary"
+                        formControlName="estado">
+
+                        {{ form.controls.estado.value ? 'Activo' : 'Inactivo' }}
+
+                    </mat-slide-toggle>
+
+                </div>
+
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <div class="actions">
+
+                <button
+                    mat-stroked-button
+                    type="button"
+                    (click)="cancel()">
+
+                    <mat-icon>
+
+                        close
+
+                    </mat-icon>
+
+                    Cancelar
+
+                </button>
+
+                <button
+                    mat-flat-button
+                    color="primary"
+                    type="submit"
+                    [disabled]="form.invalid || loading()">
+
+                    @if(loading()){
+
+                        <mat-spinner diameter="20"></mat-spinner>
+
+                    }@else{
+
+                        <mat-icon>
+
+                            person_add
+
+                        </mat-icon>
+
+                    }
+
+                    Crear Usuario
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </mat-card-content>
+
+</mat-card>

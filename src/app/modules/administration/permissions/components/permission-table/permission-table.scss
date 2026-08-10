@@ -1,0 +1,75 @@
+.table-container {
+
+    background: white;
+
+    border-radius: 16px;
+
+    padding: 24px;
+
+    box-shadow: 0 10px 30px rgba(0,0,0,.08);
+
+}
+
+mat-form-field{
+
+    width:100%;
+
+    margin-bottom:20px;
+
+}
+
+table{
+
+    width:100%;
+
+}
+
+th{
+
+    font-weight:700;
+
+    color:#C53633;
+
+    font-size:15px;
+
+}
+
+td{
+
+    font-size:14px;
+
+}
+
+.module{
+
+    background:#FCEF51;
+
+    color:#444;
+
+    padding:5px 14px;
+
+    border-radius:30px;
+
+    font-weight:600;
+
+}
+
+button{
+
+    margin-right:8px;
+
+}
+
+.mat-mdc-row:hover{
+
+    background:#fafafa;
+
+    transition:.25s;
+
+}
+
+.mat-mdc-paginator{
+
+    margin-top:15px;
+
+}

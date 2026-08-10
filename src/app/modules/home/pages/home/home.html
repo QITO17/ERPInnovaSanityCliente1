@@ -1,0 +1,69 @@
+
+<div class="home-page">
+
+    <!-- NAVBAR -->
+
+    <app-header></app-header>
+
+    <!-- CONTENIDO -->
+
+    <div class="home-container">
+
+        <div class="welcome-card">
+
+            <img
+                [src]="logo"
+                alt="Logo">
+
+            <h1>
+
+                ¡Bienvenido!
+
+            </h1>
+
+            <p>
+
+                Selecciona el módulo al que deseas ingresar.
+
+            </p>
+
+        </div>
+
+        <div class="modules-grid">
+
+            @for(module of modules;track module.title){
+
+            <div
+                class="module-card"
+                (click)="open(module)">
+
+                <div
+                    class="icon"
+                    [style.background]="module.color">
+
+                    {{module.icon}}
+
+                </div>
+
+                <h2>
+
+                    {{module.title}}
+
+                </h2>
+
+                <span>
+
+                    {{module.description}}
+
+                </span>
+
+            </div>
+
+            }
+
+        </div>
+
+    </div>
+
+    <app-footer></app-footer>
+</div>
