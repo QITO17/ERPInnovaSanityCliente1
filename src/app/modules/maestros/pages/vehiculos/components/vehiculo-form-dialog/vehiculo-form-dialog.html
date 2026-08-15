@@ -1,0 +1,171 @@
+<div class="dialog-header">
+
+    <div class="title-icon">
+        <mat-icon>local_shipping</mat-icon>
+    </div>
+
+    <div class="title-content">
+
+        <h2>
+            {{ editando
+            ? 'Editar vehículo'
+            : 'Nuevo vehículo'
+            }}
+        </h2>
+
+        <p>
+            {{ editando
+            ? 'Actualiza la información del vehículo.'
+            : 'Registra un nuevo vehículo.'
+            }}
+        </p>
+
+    </div>
+
+</div>
+
+<form [formGroup]="form" (ngSubmit)="guardar()" class="form">
+
+    <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Código</mat-label>
+        <input matInput formControlName="codigo">
+        <mat-icon matPrefix>qr_code</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Placa</mat-label>
+        <input matInput formControlName="placa">
+        <mat-icon matPrefix>pin</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Tipo de vehículo</mat-label>
+        <input matInput formControlName="tipoVehiculo">
+        <mat-icon matPrefix>local_shipping</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Marca</mat-label>
+        <input matInput formControlName="marca">
+        <mat-icon matPrefix>directions_car</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Modelo</mat-label>
+        <input matInput formControlName="modelo">
+        <mat-icon matPrefix>badge</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Capacidad (Kg)</mat-label>
+        <input matInput type="number" formControlName="capacidadKg">
+
+        <mat-icon matPrefix>scale</mat-icon>
+    </mat-form-field>
+
+    <!-- PROVEEDOR -->
+
+    <mat-form-field appearance="outline" class="full-width">
+
+        <mat-label>Proveedor</mat-label>
+
+        <mat-select formControlName="proveedorId">
+
+            @for (proveedor of proveedores(); track proveedor.id) {
+
+            <mat-option [value]="proveedor.id">
+
+                {{ proveedor.razonSocial }}
+
+            </mat-option>
+
+            }
+
+        </mat-select>
+
+        <mat-icon matPrefix>
+            business
+        </mat-icon>
+
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+
+        <mat-label>Descripción</mat-label>
+
+        <textarea matInput rows="3" formControlName="descripcion">
+        </textarea>
+
+        <mat-icon matPrefix>description</mat-icon>
+
+    </mat-form-field>
+
+    <div class="estado-container">
+
+        <div class="estado-info">
+
+            <mat-icon>toggle_on</mat-icon>
+
+            <div>
+
+                <strong>Estado</strong>
+
+                <span>
+                    Define si el vehículo estará disponible.
+                </span>
+
+            </div>
+
+        </div>
+
+        <label class="switch">
+
+            <input type="checkbox" formControlName="estado">
+
+            <span class="slider"></span>
+
+        </label>
+
+    </div>
+
+    <div class="info-box">
+
+        <mat-icon>info</mat-icon>
+
+        <span>
+            Los campos Código, Placa, Tipo de vehículo y Proveedor son obligatorios.
+        </span>
+
+    </div>
+
+    <div class="actions">
+
+        <button mat-stroked-button type="button" (click)="cancelar()" [disabled]="loading">
+
+            <mat-icon>close</mat-icon>
+
+            Cancelar
+
+        </button>
+
+        <button mat-flat-button color="primary" type="submit" [disabled]="loading">
+
+            @if (loading) {
+
+            <mat-spinner diameter="20"></mat-spinner>
+
+            } @else {
+
+            <mat-icon>
+                {{ editando ? 'save' : 'add' }}
+            </mat-icon>
+
+            }
+
+            {{ editando ? 'Actualizar' : 'Guardar' }}
+
+        </button>
+
+    </div>
+
+</form>

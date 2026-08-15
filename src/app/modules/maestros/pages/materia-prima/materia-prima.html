@@ -1,0 +1,81 @@
+<app-header></app-header>
+
+
+<main class="page-container">
+
+    <section class="page-header">
+
+        <div class="title-container">
+
+            <div class="title-icon">
+
+                <mat-icon>
+                    inventory
+                </mat-icon>
+
+            </div>
+
+            <div>
+
+                <h1>
+                    Materias primas
+
+                </h1>
+
+                <p>
+                    Administración de las Materias primas del sistema.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section class="content-card">
+
+        <div class="toolbar">
+
+            <div>
+
+                <h2>
+                    Materias primas
+                </h2>
+
+                <span>
+                    Gestiona las materias primas disponibles.
+                </span>
+
+            </div>
+
+
+            <button
+                mat-flat-button
+                color="primary"
+                type="button"
+                (click)="createMateriaPrima()">
+
+                <mat-icon>
+                    add
+                </mat-icon>
+
+                Nueva Materia Prima
+
+            </button>
+
+        </div>
+
+
+        <app-materia-prima-table
+            [materiasPrimas]="materiasPrimas()"
+            (edit)="editMateriaPrima($event)"
+            (delete)="deleteMateriaPrima($event)">
+        </app-materia-prima-table>
+
+    </section>
+
+</main>
+
+
+<app-footer></app-footer>

@@ -118,12 +118,12 @@ export const modulesCards: ModuleCard[] = [
       color: '#FF9800',
       route: '/administracion/permisos'
     },
-    // {
-    //   title: 'Menús',
-    //   description: 'Configurar menús',
-    //   icon: '📋',
-    //   color: '#9C27B0',
-    //   route: '/administracion/menus'
-    // },
+    {
+      title: 'Maestros',
+      description: 'Configurar maestros',
+      icon: '🔧',
+      color: '#b02737',
+      route: '/maestros'
+    },
     
   ];

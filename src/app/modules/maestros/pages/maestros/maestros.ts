@@ -1,0 +1,32 @@
+import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+
+import { AppHeader } from '../../../../layouts/components/app-header/app-header';
+import { AppFooter } from '../../../../layouts/components/app-footer/app-footer';
+
+@Component({
+  selector: 'app-maestros',
+  standalone: true,
+  imports: [
+    MatIconModule,
+    MatButtonModule,
+    AppHeader,
+    AppFooter
+  ],
+  templateUrl: './maestros.html',
+  styleUrl: './maestros.scss' 
+})
+export class Maestros {
+
+  constructor(
+    private readonly router: Router
+  ) {}
+
+  goTo(route: string): void {
+    console.log('voy a ', route)
+    this.router.navigate([route]);
+  }
+
+}

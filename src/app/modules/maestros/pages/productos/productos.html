@@ -1,0 +1,84 @@
+<app-header></app-header>
+
+
+<main class="productos-page">
+
+    <section class="page-header">
+
+        <div class="title-container">
+
+            <div class="title-icon">
+
+                <mat-icon>
+                    inventory
+                </mat-icon>
+
+            </div>
+
+            <div>
+
+                <h1>
+                    Productos
+                </h1>
+
+                <p>
+                    Administración de los productos del sistema.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section class="content-card">
+
+        <div class="toolbar">
+
+            <div>
+
+                <h2>
+                    Productos
+                </h2>
+
+                <span>
+                    Consulta y administra los productos registrados.
+                </span>
+
+            </div>
+
+
+            <button
+                mat-flat-button
+                color="primary"
+                type="button"
+                (click)="nuevoProducto()">
+
+                <mat-icon>
+                    add
+                </mat-icon>
+
+                Nuevo producto
+
+            </button>
+
+        </div>
+
+
+        <app-producto-table
+
+            [productos]="productos()"
+
+            (edit)="editarProducto($event)"
+
+            (delete)="eliminarProducto($event)">
+
+        </app-producto-table>
+
+    </section>
+
+</main>
+
+
+<app-footer></app-footer>

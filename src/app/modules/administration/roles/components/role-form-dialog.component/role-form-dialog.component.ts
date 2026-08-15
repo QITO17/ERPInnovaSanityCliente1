@@ -248,6 +248,7 @@ export class RoleFormDialogComponent {
 
     this.rolesService.update(this.role.id!, body).subscribe({
       next: (response) => {
+        this.dialogRef.close(response.data);
         Swal.fire({
           icon: 'success',
           title: 'Rol actualizado',

@@ -1,0 +1,349 @@
+<div class="dialog-header">
+
+    <div class="title-icon">
+
+        <mat-icon>
+            inventory_2
+        </mat-icon>
+
+    </div>
+
+    <div class="title-content">
+
+        <h2>
+
+            {{ editando
+                ? 'Editar materia prima'
+                : 'Nueva materia prima'
+            }}
+
+        </h2>
+
+        <p>
+
+            {{ editando
+                ? 'Actualiza la información de la materia prima.'
+                : 'Registra una nueva materia prima.'
+            }}
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<form
+    [formGroup]="form"
+    (ngSubmit)="guardar()"
+    class="form">
+
+
+    <!-- CODIGO -->
+
+    <mat-form-field
+        appearance="outline"
+        class="full-width">
+
+        <mat-label>
+            Código
+        </mat-label>
+
+        <input
+            matInput
+            type="text"
+            formControlName="codigo"
+            placeholder="Ej. MP-001"
+            autocomplete="off">
+            
+
+        <mat-icon matPrefix>
+            qr_code
+        </mat-icon>
+
+        @if (
+            form.controls.codigo.invalid &&
+            form.controls.codigo.touched
+        ) {
+
+            <mat-error>
+
+                @if (
+                    form.controls.codigo.errors?.['required']
+                ) {
+
+                    El código es obligatorio.
+
+                }
+
+                @if (
+                    form.controls.codigo.errors?.['minlength']
+                ) {
+
+                    El código debe tener mínimo 2 caracteres.
+
+                }
+
+                @if (
+                    form.controls.codigo.errors?.['maxlength']
+                ) {
+
+                    El código no puede superar los 50 caracteres.
+
+                }
+
+            </mat-error>
+
+        }
+
+    </mat-form-field>
+
+
+    <!-- NOMBRE -->
+
+    <mat-form-field
+        appearance="outline"
+        class="full-width">
+
+        <mat-label>
+            Nombre
+        </mat-label>
+
+        <input
+            matInput
+            type="text"
+            formControlName="nombre"
+            placeholder="Ej. Pechuga de pollo"
+            autocomplete="off">
+
+        <mat-icon matPrefix>
+            inventory_2
+        </mat-icon>
+
+        @if (
+            form.controls.nombre.invalid &&
+            form.controls.nombre.touched
+        ) {
+
+            <mat-error>
+
+                @if (
+                    form.controls.nombre.errors?.['required']
+                ) {
+
+                    El nombre es obligatorio.
+
+                }
+
+                @if (
+                    form.controls.nombre.errors?.['minlength']
+                ) {
+
+                    El nombre debe tener mínimo 2 caracteres.
+
+                }
+
+                @if (
+                    form.controls.nombre.errors?.['maxlength']
+                ) {
+
+                    El nombre no puede superar los 150 caracteres.
+
+                }
+
+            </mat-error>
+
+        }
+
+    </mat-form-field>
+
+
+    <!-- DESCRIPCION -->
+
+    <mat-form-field
+        appearance="outline"
+        class="full-width">
+
+        <mat-label>
+            Descripción
+        </mat-label>
+
+        <textarea
+            matInput
+            formControlName="descripcion"
+            placeholder="Describe la materia prima..."
+            rows="3">
+        </textarea>
+
+        <mat-icon matPrefix>
+            description
+        </mat-icon>
+
+        @if (
+            form.controls.descripcion.errors?.['maxlength'] &&
+            form.controls.descripcion.touched
+        ) {
+
+            <mat-error>
+
+                La descripción no puede superar los
+                500 caracteres.
+
+            </mat-error>
+
+        }
+
+    </mat-form-field>
+
+
+    <!-- UNIDAD DE MEDIDA -->
+
+    <mat-form-field
+        appearance="outline"
+        class="full-width">
+
+        <mat-label>
+            Unidad de medida
+        </mat-label>
+
+        <input
+            matInput
+            type="text"
+            formControlName="unidadMedida"
+            placeholder="Ej. Kg, unidad, litro..."
+            autocomplete="off">
+
+        <mat-icon matPrefix>
+            scale
+        </mat-icon>
+
+        @if (
+            form.controls.unidadMedida.errors?.['maxlength'] &&
+            form.controls.unidadMedida.touched
+        ) {
+
+            <mat-error>
+
+                La unidad de medida no puede superar
+                los 30 caracteres.
+
+            </mat-error>
+
+        }
+
+    </mat-form-field>
+
+
+    <!-- ESTADO -->
+
+    <div class="estado-container">
+
+        <div class="estado-info">
+
+            <mat-icon>
+
+                toggle_on
+
+            </mat-icon>
+
+            <div>
+
+                <strong>
+                    Estado
+                </strong>
+
+                <span>
+
+                    Define si la materia prima está disponible
+                    para utilizarse en el sistema.
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <label class="switch">
+
+            <input
+                type="checkbox"
+                formControlName="estado">
+
+            <span class="slider"></span>
+
+        </label>
+
+    </div>
+
+
+    <!-- INFORMACION -->
+
+    <div class="info-box">
+
+        <mat-icon>
+            info
+        </mat-icon>
+
+        <span>
+
+            Los campos código y nombre son obligatorios.
+
+        </span>
+
+    </div>
+
+
+    <!-- ACCIONES -->
+
+    <div class="actions">
+
+        <button
+            mat-stroked-button
+            type="button"
+            [disabled]="loading"
+            (click)="cancelar()">
+
+            <mat-icon>
+                close
+            </mat-icon>
+
+            Cancelar
+
+        </button>
+
+
+        <button
+            mat-flat-button
+            color="primary"
+            type="submit"
+            [disabled]="loading">
+
+            @if (loading) {
+
+                <mat-spinner
+                    diameter="20">
+                </mat-spinner>
+
+            } @else {
+
+                <mat-icon>
+
+                    {{ editando
+                        ? 'save'
+                        : 'add'
+                    }}
+
+                </mat-icon>
+
+            }
+
+            {{ editando
+                ? 'Actualizar'
+                : 'Guardar'
+            }}
+
+        </button>
+
+    </div>
+
+</form>
