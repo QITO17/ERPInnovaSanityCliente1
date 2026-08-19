@@ -1,0 +1,204 @@
+:host{
+
+    --primary:#C53633;
+    --secondary:#FCEF51;
+
+    --background:#f7f7f7;
+
+    --border:#e5e5e5;
+
+    --text:#222;
+    --muted:#777;
+
+    display:block;
+
+}
+
+.lugar-area-page{
+
+    min-height:calc(100vh - 140px);
+
+    padding:30px 40px;
+
+    background:var(--background);
+
+}
+
+.page-header{
+
+    margin-bottom:25px;
+
+}
+
+.title-container{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:16px;
+
+}
+
+.title-icon{
+
+    width:58px;
+
+    height:58px;
+
+    border-radius:16px;
+
+    background:var(--primary);
+
+    color:#fff;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    box-shadow:0 8px 20px rgba(197,54,51,.20);
+
+}
+
+.title-icon mat-icon{
+
+    width:30px;
+
+    height:30px;
+
+    font-size:30px;
+
+}
+
+.page-header h1{
+
+    margin:0;
+
+    font-size:30px;
+
+    font-weight:700;
+
+    color:var(--text);
+
+}
+
+.page-header p{
+
+    margin:6px 0 0;
+
+    color:var(--muted);
+
+    font-size:15px;
+
+}
+
+.content-card{
+
+    background:#fff;
+
+    border:1px solid var(--border);
+
+    border-radius:18px;
+
+    overflow:hidden;
+
+    box-shadow:0 8px 25px rgba(0,0,0,.06);
+
+}
+
+.toolbar{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    gap:20px;
+
+    padding:22px 25px;
+
+    border-bottom:1px solid var(--border);
+
+}
+
+.toolbar h2{
+
+    margin:0;
+
+    font-size:21px;
+
+    font-weight:700;
+
+    color:var(--text);
+
+}
+
+.toolbar span{
+
+    display:block;
+
+    margin-top:5px;
+
+    color:var(--muted);
+
+    font-size:14px;
+
+}
+
+.toolbar button{
+
+    height:46px;
+
+    padding:0 22px;
+
+    border-radius:10px;
+
+    font-weight:600;
+
+}
+
+.toolbar button mat-icon{
+
+    margin-right:6px;
+
+}
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+@media(max-width:768px){
+
+    .lugar-area-page{
+
+        padding:20px 15px;
+
+    }
+
+    .toolbar{
+
+        flex-direction:column;
+
+        align-items:stretch;
+
+    }
+
+    .toolbar button{
+
+        width:100%;
+
+    }
+
+    .page-header h1{
+
+        font-size:25px;
+
+    }
+
+}

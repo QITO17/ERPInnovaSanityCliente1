@@ -1,28 +1,21 @@
 import { Routes } from '@angular/router';
-
 import { AuthGuard } from '../core/guards/auth.guard';
-
 import { AuthLayoutComponent } from '../core/layouts/auth-layout.component';
 import { MainLayoutComponent } from '../core/layouts/main-layout.component';
-
 import { LoginComponent } from './modules/auth/pages/login/login.component';
 import { HomeComponent } from './modules/home/pages/home/home';
-
-import { Dashboard as AdminDashboardComponent }
-  from './modules/administration/dashboard/dashboard';
-
-import { Menus }
-  from './modules/administration/menus/menus';
-
-import { Permissions }
-  from './modules/administration/permissions/permissions';
-
-import { Roles }
-  from './modules/administration/roles/roles';
-
-import { Users }
-  from './modules/administration/users/users';
-
+import { Dashboard as AdminDashboardComponent }  from './modules/administration/dashboard/dashboard';
+import { Menus }  from './modules/administration/menus/menus';
+import { Permissions }  from './modules/administration/permissions/permissions';
+import { Roles }  from './modules/administration/roles/roles';
+import { Users }  from './modules/administration/users/users';
+import { Maestros } from './modules/maestros/pages/maestros/maestros';
+import { MateriaPrima } from './modules/maestros/pages/materia-prima/materia-prima';
+import { Proveedores } from './modules/maestros/pages/proveedores/proveedores';
+import { Productos } from './modules/maestros/pages/productos/productos';
+import { LugarAreaComponent }  from './modules/maestros/pages/lugar-area/lugar-area';
+import { VehiculosComponent }  from './modules/maestros/pages/vehiculos/vehiculos';
+import { Recepciones } from './modules/recepcion/pages/recepciones/recepciones';
 
 export const routes: Routes = [
 
@@ -132,9 +125,51 @@ export const routes: Routes = [
           {
             path: 'menus',
             component: Menus
-          }
+          },
+
 
         ]
+      },
+
+      {
+        path: 'maestros',
+        children: [
+
+          {
+            path: '',
+            component: Maestros
+          },
+
+          {
+            path: 'materia-prima',
+            component: MateriaPrima
+          },
+
+          {
+            path: 'proveedores',
+            component: Proveedores
+          },
+
+          {
+            path: 'productos',
+            component: Productos
+          },
+          {
+            path: 'lugar-area',
+            component: LugarAreaComponent
+          },
+
+          {
+            path: 'vehiculos',
+            component: VehiculosComponent
+          },
+
+        ]
+      },
+
+      {
+        path: 'recepcion',
+        component: Recepciones
       }
 
     ]

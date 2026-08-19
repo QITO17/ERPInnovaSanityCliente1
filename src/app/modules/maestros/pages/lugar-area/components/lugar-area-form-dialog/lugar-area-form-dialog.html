@@ -1,0 +1,222 @@
+<div class="dialog-header">
+
+    <div class="title-icon">
+
+        <mat-icon>
+
+            location_on
+
+        </mat-icon>
+
+    </div>
+
+    <div class="title-content">
+
+        <h2>
+
+            {{ editando
+                ? 'Editar lugar / área'
+                : 'Nuevo lugar / área'
+            }}
+
+        </h2>
+
+        <p>
+
+            {{
+                editando
+                    ? 'Actualiza la información del lugar.'
+                    : 'Registra un nuevo lugar.'
+            }}
+
+        </p>
+
+    </div>
+
+</div>
+
+<form
+    [formGroup]="form"
+    (ngSubmit)="guardar()"
+    class="form">
+
+    <!-- CODIGO -->
+
+    <mat-form-field
+        appearance="outline"
+        class="full-width">
+
+        <mat-label>
+
+            Código
+
+        </mat-label>
+
+        <input
+            matInput
+            formControlName="codigo"
+            placeholder="Ej. LA-001">
+
+        <mat-icon matPrefix>
+
+            qr_code
+
+        </mat-icon>
+
+    </mat-form-field>
+
+    <!-- NOMBRE -->
+
+    <mat-form-field
+        appearance="outline"
+        class="full-width">
+
+        <mat-label>
+
+            Nombre
+
+        </mat-label>
+
+        <input
+            matInput
+            formControlName="nombre"
+            placeholder="Ej. Bodega principal">
+
+        <mat-icon matPrefix>
+
+            location_on
+
+        </mat-icon>
+
+    </mat-form-field>
+
+    <!-- DESCRIPCIÓN -->
+
+    <mat-form-field
+        appearance="outline"
+        class="full-width">
+
+        <mat-label>
+
+            Descripción
+
+        </mat-label>
+
+        <textarea
+            matInput
+            rows="3"
+            formControlName="descripcion">
+
+        </textarea>
+
+        <mat-icon matPrefix>
+
+            description
+
+        </mat-icon>
+
+    </mat-form-field>
+
+    <!-- ESTADO -->
+
+    <div class="estado-container">
+
+        <div class="estado-info">
+
+            <mat-icon>
+
+                toggle_on
+
+            </mat-icon>
+
+            <div>
+
+                <strong>
+
+                    Estado
+
+                </strong>
+
+                <span>
+
+                    Define si el lugar estará disponible.
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <label class="switch">
+
+            <input
+                type="checkbox"
+                formControlName="estado">
+
+            <span class="slider"></span>
+
+        </label>
+
+    </div>
+
+    <div class="info-box">
+
+        <mat-icon>
+
+            info
+
+        </mat-icon>
+
+        <span>
+
+            Los campos código y nombre son obligatorios.
+
+        </span>
+
+    </div>
+
+    <div class="actions">
+
+        <button
+            mat-stroked-button
+            type="button"
+            (click)="cancelar()"
+            [disabled]="loading">
+
+            <mat-icon>
+
+                close
+
+            </mat-icon>
+
+            Cancelar
+
+        </button>
+
+        <button
+            mat-flat-button
+            color="primary"
+            type="submit"
+            [disabled]="loading">
+
+            @if (loading) {
+
+                <mat-spinner diameter="20"></mat-spinner>
+
+            } @else {
+
+                <mat-icon>
+
+                    {{ editando ? 'save' : 'add' }}
+
+                </mat-icon>
+
+            }
+
+            {{ editando ? 'Actualizar' : 'Guardar' }}
+
+        </button>
+
+    </div>
+
+</form>

@@ -68,7 +68,9 @@ export class PermissionFormDialogComponent {
 
     'Recepción',
 
-    'Reportes'
+    'Reportes',
+
+    'Maestros'
 
   ];
 

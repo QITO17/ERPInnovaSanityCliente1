@@ -1,0 +1,277 @@
+import {
+  Component,
+  OnInit,
+  inject,
+  signal
+} from '@angular/core';
+
+import {
+  MatDialog
+} from '@angular/material/dialog';
+
+import {
+  MatSnackBar
+} from '@angular/material/snack-bar';
+
+import {
+  MatButtonModule
+} from '@angular/material/button';
+
+import {
+  MatIconModule
+} from '@angular/material/icon';
+
+import Swal from 'sweetalert2';
+
+import {
+  ProductosService
+} from './services/productos';
+
+import {
+  Producto
+} from './models/producto.model';
+
+import {
+  ProductoTableComponent
+} from './components/producto-table/producto-table';
+
+import {
+  ProductoFormDialogComponent
+} from './components/producto-form-dialog/producto-form-dialog';
+
+import {
+  AppHeader
+} from '../../../../layouts/components/app-header/app-header';
+
+import {
+  AppFooter
+} from '../../../../layouts/components/app-footer/app-footer';
+import { Router } from '@angular/router';
+
+@Component({
+  selector: 'app-productos',
+
+  standalone: true,
+
+  imports: [
+    ProductoTableComponent,
+    AppHeader,
+    AppFooter,
+    MatIconModule,
+    MatButtonModule
+  ],
+
+  templateUrl: './productos.html',
+
+  styleUrl: './productos.scss'
+})
+export class Productos implements OnInit {
+
+  private readonly productosService =
+    inject(ProductosService);
+
+  private readonly dialog =
+    inject(MatDialog);
+
+  private readonly snackBar =
+    inject(MatSnackBar);
+
+
+  readonly productos =
+    signal<Producto[]>([]);
+
+    
+  loading = false;
+
+  private readonly router = inject(Router);
+
+  volverAdministracion(): void {
+    this.router.navigate(['/maestros']);
+  }
+
+  ngOnInit(): void {
+
+    this.obtenerProductos();
+
+  }
+
+
+  obtenerProductos(): void {
+
+    this.loading = true;
+
+    this.productosService
+      .getAll()
+      .subscribe({
+
+        next: response => {
+
+          this.productos.set(
+            response.data
+          );
+
+          this.loading = false;
+
+        },
+
+        error: error => {
+
+          console.error(
+            'Error cargando productos:',
+            error
+          );
+
+          this.loading = false;
+
+          this.snackBar.open(
+            'Error cargando productos',
+            'Cerrar',
+            {
+              duration: 3000
+            }
+          );
+
+        }
+
+      });
+
+  }
+
+
+  nuevoProducto(): void {
+
+    const dialogRef =
+      this.dialog.open(
+        ProductoFormDialogComponent,
+        {
+          width: '850px',
+          maxWidth: '95vw',
+          disableClose: true
+        }
+      );
+
+    dialogRef
+      .afterClosed()
+      .subscribe(result => {
+
+        if (result) {
+
+          this.obtenerProductos();
+
+        }
+
+      });
+
+  }
+
+
+  editarProducto(
+    producto: Producto
+  ): void {
+
+    const dialogRef =
+      this.dialog.open(
+        ProductoFormDialogComponent,
+        {
+          width: '850px',
+          maxWidth: '95vw',
+          disableClose: true,
+          data: producto
+        }
+      );
+
+    dialogRef
+      .afterClosed()
+      .subscribe(result => {
+
+        if (result) {
+
+          this.obtenerProductos();
+
+        }
+
+      });
+
+  }
+
+
+  eliminarProducto(
+    producto: Producto
+  ): void {
+
+    Swal.fire({
+
+      title: '¿Eliminar producto?',
+
+      text:
+        `Se eliminará "${producto.nombre}".`,
+
+      icon: 'warning',
+
+      showCancelButton: true,
+
+      confirmButtonText: 'Sí, eliminar',
+
+      cancelButtonText: 'Cancelar',
+
+      confirmButtonColor: '#C53633',
+
+      cancelButtonColor: '#6c757d',
+
+      reverseButtons: true
+
+    }).then(result => {
+
+      if (!result.isConfirmed) {
+
+        return;
+
+      }
+
+      this.productosService
+        .delete(producto.id)
+        .subscribe({
+
+          next: response => {
+
+            Swal.fire({
+
+              title: 'Eliminado',
+
+              text: response.message,
+
+              icon: 'success',
+
+              timer: 1800,
+
+              showConfirmButton: false
+
+            });
+
+            this.obtenerProductos();
+
+          },
+
+          error: error => {
+
+            Swal.fire({
+
+              title: 'Error',
+
+              text:
+                error?.error?.message ??
+                'No fue posible eliminar el producto.',
+
+              icon: 'error'
+
+            });
+
+          }
+
+        });
+
+    });
+
+  }
+
+}

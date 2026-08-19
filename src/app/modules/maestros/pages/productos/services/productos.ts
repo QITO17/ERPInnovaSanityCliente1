@@ -1,0 +1,68 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+import { ApiResponse } from '../../../../../core/interfaces/api-response.interface';
+import {
+  Producto,
+  CreateProducto,
+  UpdateProducto
+} from '../models/producto.model';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ProductosService {
+
+  private readonly http = inject(HttpClient);
+
+  private readonly url = 'http://localhost:3000/api/productos';
+
+  getAll(): Observable<ApiResponse<Producto[]>> {
+
+    return this.http.get<ApiResponse<Producto[]>>(
+      this.url
+    );
+
+  }
+
+  getById(id: string): Observable<ApiResponse<Producto>> {
+
+    return this.http.get<ApiResponse<Producto>>(
+      `${this.url}/${id}`
+    );
+
+  }
+
+  create(
+    body: CreateProducto
+  ): Observable<ApiResponse<Producto>> {
+
+    return this.http.post<ApiResponse<Producto>>(
+      this.url,
+      body
+    );
+
+  }
+
+  update(
+    id: string,
+    body: UpdateProducto
+  ): Observable<ApiResponse<Producto>> {
+
+    return this.http.put<ApiResponse<Producto>>(
+      `${this.url}/${id}`,
+      body
+    );
+
+  }
+
+  delete(id: string): Observable<ApiResponse<void>> {
+
+    return this.http.delete<ApiResponse<void>>(
+      `${this.url}/${id}`
+    );
+
+  }
+
+}

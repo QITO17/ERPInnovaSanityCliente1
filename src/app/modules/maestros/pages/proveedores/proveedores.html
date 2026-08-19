@@ -1,0 +1,93 @@
+<app-header></app-header>
+
+<main class="proveedores-page">
+
+    <section class="page-header">
+
+        <div class="title-container">
+
+            <div class="title-icon">
+
+                <mat-icon>
+                    business
+                </mat-icon>
+
+            </div>
+
+            <div>
+
+                <h1>
+                    Proveedores
+                </h1>
+
+                <p>
+                    Administración de los proveedores del sistema.
+                </p>
+
+            </div>
+
+        </div>
+
+         <button
+            mat-stroked-button
+            type="button"
+            (click)="volverAdministracion()">
+
+            <mat-icon>
+                arrow_back
+            </mat-icon>
+
+            Volver a los Maestros
+
+        </button>
+
+    </section>
+
+
+    <section class="content-card">
+
+        <div class="toolbar">
+
+            <div>
+
+                <h2>
+                    Proveedores
+                </h2>
+
+                <span>
+                    Consulta y administra los proveedores registrados.
+                </span>
+
+            </div>
+
+            <button
+                mat-flat-button
+                color="primary"
+                (click)="nuevoProveedor()">
+
+                <mat-icon>
+                    add
+                </mat-icon>
+
+                Nuevo proveedor
+
+            </button>
+
+        </div>
+
+
+        <app-proveedor-table
+
+            [proveedores]="proveedores()"
+
+            (edit)="editarProveedor($event)"
+
+            (delete)="eliminarProveedor($event)">
+
+        </app-proveedor-table>
+
+    </section>
+
+</main>
+
+<app-footer></app-footer>

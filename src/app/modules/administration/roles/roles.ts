@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, signal } from '@angular/core';
 
 import { MatDialog } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
@@ -14,6 +14,7 @@ import { RoleFormDialogComponent } from '../roles/components/role-form-dialog.co
 
 import { AppHeader } from '../../../layouts/components/app-header/app-header';
 import { AppFooter } from '../../../layouts/components/app-footer/app-footer';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-roles',
@@ -33,13 +34,19 @@ export class Roles {
   private readonly rolesService = inject(RolesService);
 
   private readonly dialog = inject(MatDialog);
-
+  private readonly cdr = inject(ChangeDetectorRef);
   roles = signal<Role[]>([]);
 
   ngOnInit(): void {
 
     this.loadRoles();
 
+  }
+
+  private readonly router = inject(Router);
+
+  volverAdministracion(): void {
+    this.router.navigate(['/maestros']);
   }
 
   loadRoles(): void {
@@ -49,7 +56,7 @@ export class Roles {
       next: response => {
 
         this.roles.set(response.data);
-
+        this.cdr.detectChanges();
       }
 
     });
@@ -57,39 +64,39 @@ export class Roles {
   }
 
   createRole(): void {
-  const dialogRef = this.dialog.open(RoleFormDialogComponent, {
-    width: '1100px',
-    maxWidth: '95vw',
-    height: '90vh',
-    maxHeight: '95vh',
-    disableClose: true,
-    panelClass: 'role-dialog'
-  });
+    const dialogRef = this.dialog.open(RoleFormDialogComponent, {
+      width: '1100px',
+      maxWidth: '95vw',
+      height: '90vh',
+      maxHeight: '95vh',
+      disableClose: true,
+      panelClass: 'role-dialog'
+    });
 
-  dialogRef.afterClosed().subscribe(saved => {
-    if (saved) {
-      this.loadRoles();
-    }
-  });
-}
+    dialogRef.afterClosed().subscribe(saved => {
+      if (saved) {
+        this.loadRoles();
+      }
+    });
+  }
 
-editRole(role: Role): void {
-  const dialogRef = this.dialog.open(RoleFormDialogComponent, {
-    width: '1100px',
-    maxWidth: '95vw',
-    height: '90vh',
-    maxHeight: '95vh',
-    disableClose: true,
-    panelClass: 'role-dialog',
-    data: { role }
-  });
+  editRole(role: Role): void {
+    const dialogRef = this.dialog.open(RoleFormDialogComponent, {
+      width: '1100px',
+      maxWidth: '95vw',
+      height: '90vh',
+      maxHeight: '95vh',
+      disableClose: true,
+      panelClass: 'role-dialog',
+      data: { role }
+    });
 
-  dialogRef.afterClosed().subscribe(saved => {
-    if (saved) {
-      this.loadRoles();
-    }
-  });
-}
+    dialogRef.afterClosed().subscribe(saved => {
+      if (saved) {
+        this.loadRoles();
+      }
+    });
+  }
 
   deleteRole(role: Role): void {
 

@@ -10,11 +10,12 @@ import { MatIcon } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { AppHeader } from '../../../layouts/components/app-header/app-header';
 import { AppFooter } from '../../../layouts/components/app-footer/app-footer';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-users',
   standalone: true,
-  imports: [UserTableComponent, MatIcon, MatButtonModule, AppHeader, AppFooter ],
+  imports: [UserTableComponent, MatIcon, MatButtonModule, AppHeader, AppFooter],
   templateUrl: './users.html',
   styleUrl: './users.css'
 })
@@ -26,7 +27,11 @@ export class Users {
   users = signal<User[]>([]);
   selectedUser = signal<User | null>(null);
 
-  
+  private readonly router = inject(Router);
+
+  volverAdministracion(): void {
+    this.router.navigate(['/maestros']);
+  }
   onUserSaved() {
     this.reload.update(v => v + 1);
   }

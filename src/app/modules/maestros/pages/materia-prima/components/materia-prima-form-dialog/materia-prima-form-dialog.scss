@@ -1,0 +1,66 @@
+:host {
+    display: block;
+}
+
+.dialog-title {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 0;
+    padding: 24px 24px 10px;
+}
+
+.title-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: #fcef51;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.title-icon mat-icon {
+    color: #c53633;
+}
+
+.dialog-title h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.dialog-title p {
+    margin: 4px 0 0;
+    color: #777;
+    font-size: 14px;
+}
+
+mat-dialog-content {
+    padding: 20px 24px;
+}
+
+.form {
+    min-width: 500px;
+}
+
+mat-form-field {
+    width: 100%;
+}
+
+mat-dialog-actions {
+    padding: 15px 24px 24px;
+    gap: 10px;
+}
+
+mat-spinner {
+    margin-right: 8px;
+}
+
+@media (max-width: 600px) {
+
+    .form {
+        min-width: auto;
+    }
+
+}

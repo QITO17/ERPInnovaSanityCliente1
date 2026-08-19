@@ -1,0 +1,354 @@
+<div class="dialog-header">
+
+    <div class="title-icon">
+
+        <mat-icon>
+            business
+        </mat-icon>
+
+    </div>
+
+    <div class="title-content">
+
+        <h2>
+
+            {{ proveedor ? 'Editar proveedor' : 'Nuevo proveedor' }}
+
+        </h2>
+
+        <p>
+
+            {{
+                proveedor
+                    ? 'Actualiza la información del proveedor.'
+                    : 'Registra un nuevo proveedor.'
+            }}
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<mat-dialog-content>
+
+    <form
+        [formGroup]="form"
+        class="form">
+
+
+        <!-- TIPO DOCUMENTO -->
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>
+                Tipo de documento
+            </mat-label>
+
+            <mat-select formControlName="tipoDocumento">
+
+                <mat-option value="NIT">
+
+                    NIT
+
+                </mat-option>
+
+                <mat-option value="CC">
+
+                    Cédula
+
+                </mat-option>
+
+                <mat-option value="CE">
+
+                    Cédula de extranjería
+
+                </mat-option>
+
+            </mat-select>
+
+            <mat-icon matPrefix>
+                badge
+            </mat-icon>
+
+            @if (
+                form.controls.tipoDocumento.invalid &&
+                form.controls.tipoDocumento.touched
+            ) {
+
+                <mat-error>
+
+                    El tipo de documento es obligatorio.
+
+                </mat-error>
+
+            }
+
+        </mat-form-field>
+
+
+        <!-- NUMERO DOCUMENTO -->
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>
+                Número de documento
+            </mat-label>
+
+            <input
+                matInput
+                formControlName="numeroDocumento"
+                placeholder="Ej. 900123456-1">
+
+            <mat-icon matPrefix>
+                numbers
+            </mat-icon>
+
+            @if (
+                form.controls.numeroDocumento.invalid &&
+                form.controls.numeroDocumento.touched
+            ) {
+
+                <mat-error>
+
+                    El número de documento es obligatorio.
+
+                </mat-error>
+
+            }
+
+        </mat-form-field>
+
+
+        <!-- RAZON SOCIAL -->
+
+        <mat-form-field
+            appearance="outline"
+            class="full">
+
+            <mat-label>
+                Razón social
+            </mat-label>
+
+            <input
+                matInput
+                formControlName="razonSocial"
+                placeholder="Ej. Productos del Norte S.A.S.">
+
+            <mat-icon matPrefix>
+                business
+            </mat-icon>
+
+            @if (
+                form.controls.razonSocial.invalid &&
+                form.controls.razonSocial.touched
+            ) {
+
+                <mat-error>
+
+                    La razón social es obligatoria.
+
+                </mat-error>
+
+            }
+
+        </mat-form-field>
+
+
+        <!-- NOMBRE COMERCIAL -->
+
+        <mat-form-field
+            appearance="outline"
+            class="full">
+
+            <mat-label>
+                Nombre comercial
+            </mat-label>
+
+            <input
+                matInput
+                formControlName="nombreComercial"
+                placeholder="Ej. El Príncipe">
+
+            <mat-icon matPrefix>
+                store
+            </mat-icon>
+
+        </mat-form-field>
+
+
+        <!-- TELEFONO -->
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>
+                Teléfono
+            </mat-label>
+
+            <input
+                matInput
+                formControlName="telefono"
+                placeholder="Ej. 3001234567">
+
+            <mat-icon matPrefix>
+                phone
+            </mat-icon>
+
+        </mat-form-field>
+
+
+        <!-- EMAIL -->
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>
+                Correo electrónico
+            </mat-label>
+
+            <input
+                matInput
+                type="email"
+                formControlName="email"
+                placeholder="correo@empresa.com">
+
+            <mat-icon matPrefix>
+                mail
+            </mat-icon>
+
+            @if (
+                form.controls.email.invalid &&
+                form.controls.email.touched
+            ) {
+
+                <mat-error>
+
+                    Ingresa un correo válido.
+
+                </mat-error>
+
+            }
+
+        </mat-form-field>
+
+
+        <!-- DIRECCION -->
+
+        <mat-form-field
+            appearance="outline"
+            class="full">
+
+            <mat-label>
+                Dirección
+            </mat-label>
+
+            <input
+                matInput
+                formControlName="direccion"
+                placeholder="Dirección del proveedor">
+
+            <mat-icon matPrefix>
+                location_on
+            </mat-icon>
+
+        </mat-form-field>
+
+
+        <!-- CIUDAD -->
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>
+                Ciudad
+            </mat-label>
+
+            <input
+                matInput
+                formControlName="ciudad"
+                placeholder="Ej. Medellín">
+
+            <mat-icon matPrefix>
+                location_city
+            </mat-icon>
+
+        </mat-form-field>
+
+
+        <!-- ESTADO -->
+
+        <div class="estado-container">
+
+            <div class="estado-info">
+
+                <mat-icon>
+                    toggle_on
+                </mat-icon>
+
+                <div>
+
+                    <strong>
+                        Estado del proveedor
+                    </strong>
+
+                    <span>
+                        Define si el proveedor está disponible.
+                    </span>
+
+                </div>
+
+            </div>
+
+            <mat-slide-toggle formControlName="estado">
+
+                {{ form.controls.estado.value ? 'Activo' : 'Inactivo' }}
+
+            </mat-slide-toggle>
+
+        </div>
+
+    </form>
+
+</mat-dialog-content>
+
+
+<mat-dialog-actions align="end">
+
+    <button
+        mat-stroked-button
+        type="button"
+        [disabled]="loading"
+        (click)="cancelar()">
+
+        <mat-icon>
+            close
+        </mat-icon>
+
+        Cancelar
+
+    </button>
+
+
+    <button
+        mat-flat-button
+        color="primary"
+        type="button"
+        [disabled]="loading"
+        (click)="guardar()">
+
+        @if (loading) {
+
+            <mat-spinner diameter="20"></mat-spinner>
+
+        } @else {
+
+            <mat-icon>
+                save
+            </mat-icon>
+
+        }
+
+        {{ proveedor ? 'Actualizar' : 'Guardar' }}
+
+    </button>
+
+</mat-dialog-actions>

@@ -1,0 +1,92 @@
+<app-header></app-header>
+
+<main class="lugar-area-page">
+
+    <section class="page-header">
+
+        <div class="title-container">
+
+            <div class="title-icon">
+
+                <mat-icon>
+                    location_on
+                </mat-icon>
+
+            </div>
+
+            <div>
+
+                <h1>
+                    Lugares / Áreas
+                </h1>
+
+                <p>
+                    Administración de los lugares y áreas del sistema.
+                </p>
+
+            </div>
+
+        </div>
+
+         <button
+            mat-stroked-button
+            type="button"
+            (click)="volverAdministracion()">
+
+            <mat-icon>
+                arrow_back
+            </mat-icon>
+
+            Volver a los Maestros
+
+        </button>
+
+    </section>
+
+    <section class="content-card">
+
+        <div class="toolbar">
+
+            <div>
+
+                <h2>
+                    Lugares / Áreas
+                </h2>
+
+                <span>
+                    Consulta y administra los lugares registrados.
+                </span>
+
+            </div>
+
+            <button
+                mat-flat-button
+                color="primary"
+                type="button"
+                (click)="nuevoLugar()">
+
+                <mat-icon>
+                    add
+                </mat-icon>
+
+                Nuevo lugar
+
+            </button>
+
+        </div>
+
+        <app-lugar-area-table
+
+            [lugares]="lugares()"
+
+            (edit)="editarLugar($event)"
+
+            (delete)="eliminarLugar($event)">
+
+        </app-lugar-area-table>
+
+    </section>
+
+</main>
+
+<app-footer></app-footer>

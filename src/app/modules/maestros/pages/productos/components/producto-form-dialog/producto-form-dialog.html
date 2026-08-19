@@ -1,0 +1,397 @@
+<div class="dialog-header">
+
+    <div class="title-icon">
+
+        <mat-icon>
+            inventory
+        </mat-icon>
+
+    </div>
+
+    <div class="title-content">
+
+        <h2>
+
+            {{ editando
+                ? 'Editar producto'
+                : 'Nuevo producto'
+            }}
+
+        </h2>
+
+        <p>
+
+            {{
+                editando
+                    ? 'Actualiza la información del producto.'
+                    : 'Registra un nuevo producto.'
+            }}
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<mat-dialog-content>
+
+    <form
+        [formGroup]="form"
+        class="form">
+
+
+        <!-- CÓDIGO -->
+
+        <mat-form-field
+            appearance="outline"
+            class="full">
+
+            <mat-label>
+                Código
+            </mat-label>
+
+            <input
+                matInput
+                formControlName="codigo"
+                placeholder="Ej. PRD-001"
+                autocomplete="off">
+
+            <mat-icon matPrefix>
+                qr_code
+            </mat-icon>
+
+            @if (
+                form.controls.codigo.invalid &&
+                form.controls.codigo.touched
+            ) {
+
+                <mat-error>
+
+                    @if (
+                        form.controls.codigo.errors?.['required']
+                    ) {
+
+                        El código es obligatorio.
+
+                    }
+
+                    @if (
+                        form.controls.codigo.errors?.['minlength']
+                    ) {
+
+                        El código debe tener mínimo 2 caracteres.
+
+                    }
+
+                    @if (
+                        form.controls.codigo.errors?.['maxlength']
+                    ) {
+
+                        El código no puede superar los 50 caracteres.
+
+                    }
+
+                </mat-error>
+
+            }
+
+        </mat-form-field>
+
+
+        <!-- NOMBRE -->
+
+        <mat-form-field
+            appearance="outline"
+            class="full">
+
+            <mat-label>
+                Nombre del producto
+            </mat-label>
+
+            <input
+                matInput
+                formControlName="nombre"
+                placeholder="Ej. Pollo entero">
+
+            <mat-icon matPrefix>
+                inventory
+            </mat-icon>
+
+            @if (
+                form.controls.nombre.invalid &&
+                form.controls.nombre.touched
+            ) {
+
+                <mat-error>
+
+                    @if (
+                        form.controls.nombre.errors?.['required']
+                    ) {
+
+                        El nombre es obligatorio.
+
+                    }
+
+                    @if (
+                        form.controls.nombre.errors?.['minlength']
+                    ) {
+
+                        El nombre debe tener mínimo 2 caracteres.
+
+                    }
+
+                    @if (
+                        form.controls.nombre.errors?.['maxlength']
+                    ) {
+
+                        El nombre no puede superar los 150 caracteres.
+
+                    }
+
+                </mat-error>
+
+            }
+
+        </mat-form-field>
+
+
+        <!-- CATEGORÍA -->
+
+        <mat-form-field
+            appearance="outline"
+            class="full">
+
+            <mat-label>
+                Categoría del producto
+            </mat-label>
+
+            <mat-select
+                formControlName="categoriaProductoId">
+
+                @if (loadingCategorias()) {
+
+                    <mat-option disabled>
+
+                        Cargando categorías...
+
+                    </mat-option>
+
+                } @else {
+
+                    @for (
+                        categoria of categorias();
+                        track categoria.id
+                    ) {
+
+                        <mat-option
+                            [value]="categoria.id">
+
+                            {{ categoria.codigo }}
+                            -
+                            {{ categoria.nombre }}
+
+                        </mat-option>
+
+                    }
+
+                }
+
+            </mat-select>
+
+            <mat-icon matPrefix>
+                category
+            </mat-icon>
+
+            @if (
+                form.controls.categoriaProductoId.invalid &&
+                form.controls.categoriaProductoId.touched
+            ) {
+
+                <mat-error>
+
+                    Debe seleccionar una categoría.
+
+                </mat-error>
+
+            }
+
+        </mat-form-field>
+
+
+        <!-- UNIDAD DE MEDIDA -->
+
+        <mat-form-field
+            appearance="outline"
+            class="full">
+
+            <mat-label>
+                Unidad de medida
+            </mat-label>
+
+            <mat-select
+                formControlName="unidadMedida">
+
+                @for (
+                    unidad of unidadesMedida;
+                    track unidad
+                ) {
+
+                    <mat-option
+                        [value]="unidad">
+
+                        {{ unidad }}
+
+                    </mat-option>
+
+                }
+
+            </mat-select>
+
+            <mat-icon matPrefix>
+                straighten
+            </mat-icon>
+
+            @if (
+                form.controls.unidadMedida.invalid &&
+                form.controls.unidadMedida.touched
+            ) {
+
+                <mat-error>
+
+                    Debe seleccionar una unidad de medida.
+
+                </mat-error>
+
+            }
+
+        </mat-form-field>
+
+
+        <!-- DESCRIPCIÓN -->
+
+        <mat-form-field
+            appearance="outline"
+            class="full">
+
+            <mat-label>
+                Descripción
+            </mat-label>
+
+            <textarea
+                matInput
+                rows="4"
+                formControlName="descripcion"
+                placeholder="Describe el producto...">
+            </textarea>
+
+            <mat-icon matPrefix>
+                description
+            </mat-icon>
+
+            @if (
+                form.controls.descripcion.invalid &&
+                form.controls.descripcion.touched
+            ) {
+
+                <mat-error>
+
+                    La descripción no puede superar
+                    los 500 caracteres.
+
+                </mat-error>
+
+            }
+
+        </mat-form-field>
+
+
+        <!-- ESTADO -->
+
+        <div class="estado-container">
+
+            <div class="estado-info">
+
+                <mat-icon>
+                    toggle_on
+                </mat-icon>
+
+                <div>
+
+                    <strong>
+                        Estado del producto
+                    </strong>
+
+                    <span>
+                        Define si el producto está disponible.
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <mat-slide-toggle
+                formControlName="estado">
+
+                {{
+                    form.controls.estado.value
+                        ? 'Activo'
+                        : 'Inactivo'
+                }}
+
+            </mat-slide-toggle>
+
+        </div>
+
+    </form>
+
+</mat-dialog-content>
+
+
+<mat-dialog-actions align="end">
+
+    <button
+        mat-stroked-button
+        type="button"
+        [disabled]="loading()"
+        (click)="cancelar()">
+
+        <mat-icon>
+            close
+        </mat-icon>
+
+        Cancelar
+
+    </button>
+
+
+    <button
+        mat-flat-button
+        color="primary"
+        type="button"
+        [disabled]="loading()"
+        (click)="guardar()">
+
+        @if (loading()) {
+
+            <mat-spinner
+                diameter="20">
+            </mat-spinner>
+
+        } @else {
+
+            <mat-icon>
+                save
+            </mat-icon>
+
+        }
+
+        {{ editando
+            ? 'Actualizar'
+            : 'Guardar'
+        }}
+
+    </button>
+
+</mat-dialog-actions>
