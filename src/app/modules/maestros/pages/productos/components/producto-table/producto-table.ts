@@ -82,17 +82,21 @@ export class ProductoTableComponent
 
   displayedColumns: string[] = [
 
-    'codigo',
+  'codigo',
 
-    'nombre',
+  'nombre',
 
-    'descripcion',
+  'categoria',
 
-    'estado',
+  'unidadMedida',
 
-    'acciones'
+  'descripcion',
 
-  ];
+  'estado',
+
+  'acciones'
+
+];
 
   dataSource =
     new MatTableDataSource<Producto>([]);

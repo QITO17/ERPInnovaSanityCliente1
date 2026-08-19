@@ -40,6 +40,10 @@ import {
   MatSlideToggleModule
 } from '@angular/material/slide-toggle';
 
+import {
+  MatSelectModule
+} from '@angular/material/select';
+
 import Swal from 'sweetalert2';
 
 import {
@@ -47,9 +51,14 @@ import {
 } from '../../services/productos';
 
 import {
+  CategoriasProductosService
+} from '../../services/categorias-productos';
+
+import {
   Producto,
   CreateProducto,
-  UpdateProducto
+  UpdateProducto,
+  CategoriaProducto
 } from '../../models/producto.model';
 
 @Component({
@@ -68,7 +77,8 @@ import {
     MatButtonModule,
     MatIconModule,
     MatProgressSpinnerModule,
-    MatSlideToggleModule
+    MatSlideToggleModule,
+    MatSelectModule
   ]
 })
 export class ProductoFormDialogComponent {
@@ -84,6 +94,9 @@ export class ProductoFormDialogComponent {
   private readonly service =
     inject(ProductosService);
 
+  private readonly categoriasService =
+    inject(CategoriasProductosService);
+
   readonly producto =
     inject<Producto | null>(
       MAT_DIALOG_DATA
@@ -92,6 +105,24 @@ export class ProductoFormDialogComponent {
   readonly loading =
     signal(false);
 
+  readonly loadingCategorias =
+    signal(false);
+
+  readonly categorias =
+    signal<CategoriaProducto[]>([]);
+
+  readonly unidadesMedida: string[] = [
+    'kg',
+    'g',
+    'mg',
+    'L',
+    'mL',
+    'unidad',
+    'caja',
+    'bulto',
+    'saco',
+    'paquete'
+  ];
 
   readonly form =
     this.fb.nonNullable.group({
@@ -111,6 +142,20 @@ export class ProductoFormDialogComponent {
           Validators.required,
           Validators.minLength(2),
           Validators.maxLength(150)
+        ]
+      ],
+
+      categoriaProductoId: [
+        '',
+        [
+          Validators.required
+        ]
+      ],
+
+      unidadMedida: [
+        '',
+        [
+          Validators.required
         ]
       ],
 
@@ -137,6 +182,8 @@ export class ProductoFormDialogComponent {
 
   ngOnInit(): void {
 
+    this.obtenerCategorias();
+
     if (!this.producto) {
 
       return;
@@ -151,6 +198,12 @@ export class ProductoFormDialogComponent {
       nombre:
         this.producto.nombre,
 
+      categoriaProductoId:
+        this.producto.categoriaProductoId,
+
+      unidadMedida:
+        this.producto.unidadMedida,
+
       descripcion:
         this.producto.descripcion ?? '',
 
@@ -158,6 +211,58 @@ export class ProductoFormDialogComponent {
         this.producto.estado
 
     });
+
+  }
+
+
+  obtenerCategorias(): void {
+
+    this.loadingCategorias.set(true);
+
+    this.categoriasService
+      .getAll()
+      .subscribe({
+
+        next: response => {
+
+          const categoriasActivas =
+            response.data.filter(
+              categoria =>
+                categoria.estado
+            );
+
+          this.categorias.set(
+            categoriasActivas
+          );
+
+          this.loadingCategorias.set(false);
+
+        },
+
+        error: error => {
+
+          console.error(
+            'Error cargando categorías de productos:',
+            error
+          );
+
+          this.loadingCategorias.set(false);
+
+          Swal.fire({
+
+            title: 'Error',
+
+            text:
+              error?.error?.message ??
+              'No fue posible cargar las categorías de productos.',
+
+            icon: 'error'
+
+          });
+
+        }
+
+      });
 
   }
 
@@ -195,6 +300,12 @@ export class ProductoFormDialogComponent {
       descripcion:
         value.descripcion.trim(),
 
+      categoriaProductoId:
+        value.categoriaProductoId,
+
+      unidadMedida:
+        value.unidadMedida,
+
       estado:
         value.estado
 
@@ -205,7 +316,6 @@ export class ProductoFormDialogComponent {
 
       ? this.service.update(
           this.producto!.id,
-
           body as UpdateProducto
         )
 

@@ -156,6 +156,118 @@
         </mat-form-field>
 
 
+        <!-- CATEGORÍA -->
+
+        <mat-form-field
+            appearance="outline"
+            class="full">
+
+            <mat-label>
+                Categoría del producto
+            </mat-label>
+
+            <mat-select
+                formControlName="categoriaProductoId">
+
+                @if (loadingCategorias()) {
+
+                    <mat-option disabled>
+
+                        Cargando categorías...
+
+                    </mat-option>
+
+                } @else {
+
+                    @for (
+                        categoria of categorias();
+                        track categoria.id
+                    ) {
+
+                        <mat-option
+                            [value]="categoria.id">
+
+                            {{ categoria.codigo }}
+                            -
+                            {{ categoria.nombre }}
+
+                        </mat-option>
+
+                    }
+
+                }
+
+            </mat-select>
+
+            <mat-icon matPrefix>
+                category
+            </mat-icon>
+
+            @if (
+                form.controls.categoriaProductoId.invalid &&
+                form.controls.categoriaProductoId.touched
+            ) {
+
+                <mat-error>
+
+                    Debe seleccionar una categoría.
+
+                </mat-error>
+
+            }
+
+        </mat-form-field>
+
+
+        <!-- UNIDAD DE MEDIDA -->
+
+        <mat-form-field
+            appearance="outline"
+            class="full">
+
+            <mat-label>
+                Unidad de medida
+            </mat-label>
+
+            <mat-select
+                formControlName="unidadMedida">
+
+                @for (
+                    unidad of unidadesMedida;
+                    track unidad
+                ) {
+
+                    <mat-option
+                        [value]="unidad">
+
+                        {{ unidad }}
+
+                    </mat-option>
+
+                }
+
+            </mat-select>
+
+            <mat-icon matPrefix>
+                straighten
+            </mat-icon>
+
+            @if (
+                form.controls.unidadMedida.invalid &&
+                form.controls.unidadMedida.touched
+            ) {
+
+                <mat-error>
+
+                    Debe seleccionar una unidad de medida.
+
+                </mat-error>
+
+            }
+
+        </mat-form-field>
+
+
         <!-- DESCRIPCIÓN -->
 
         <mat-form-field

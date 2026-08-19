@@ -15,6 +15,7 @@ import { Proveedores } from './modules/maestros/pages/proveedores/proveedores';
 import { Productos } from './modules/maestros/pages/productos/productos';
 import { LugarAreaComponent }  from './modules/maestros/pages/lugar-area/lugar-area';
 import { VehiculosComponent }  from './modules/maestros/pages/vehiculos/vehiculos';
+import { Recepciones } from './modules/recepcion/pages/recepciones/recepciones';
 
 export const routes: Routes = [
 
@@ -164,6 +165,11 @@ export const routes: Routes = [
           },
 
         ]
+      },
+
+      {
+        path: 'recepcion',
+        component: Recepciones
       }
 
     ]

@@ -1,14 +1,15 @@
-import {  Component,  OnInit,  inject,  signal} from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { ProveedoresService } from './services/proveedores';
 import { Proveedor } from './models/proveedor.model';
-import {  ProveedorTableComponent} from './components/proveedor-table/proveedor-table';
-import {  ProveedorFormDialogComponent } from './components/proveedor-form-dialog/proveedor-form-dialog';
+import { ProveedorTableComponent } from './components/proveedor-table/proveedor-table';
+import { ProveedorFormDialogComponent } from './components/proveedor-form-dialog/proveedor-form-dialog';
 import { AppHeader } from '../../../../layouts/components/app-header/app-header';
 import { AppFooter } from '../../../../layouts/components/app-footer/app-footer';
+import { Router } from '@angular/router';
 
 
 @Component({
@@ -90,6 +91,11 @@ export class Proveedores implements OnInit {
 
   }
 
+  private readonly router = inject(Router);
+
+  volverAdministracion(): void {
+    this.router.navigate(['/maestros']);
+  }
 
   nuevoProveedor(): void {
 
@@ -136,7 +142,7 @@ export class Proveedores implements OnInit {
         this.obtenerProveedores();
 
       }
- 
+
     });
 
   }

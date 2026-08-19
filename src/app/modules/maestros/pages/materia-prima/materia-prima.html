@@ -28,8 +28,18 @@
 
             </div>
 
-        </div>
+             
 
+        </div>
+        <button mat-stroked-button type="button" (click)="volverAdministracion()">
+
+            <mat-icon>
+                arrow_back
+            </mat-icon>
+
+            Volver a los Maestros
+
+        </button>
     </section>
 
 
@@ -50,11 +60,7 @@
             </div>
 
 
-            <button
-                mat-flat-button
-                color="primary"
-                type="button"
-                (click)="createMateriaPrima()">
+            <button mat-flat-button color="primary" type="button" (click)="createMateriaPrima()">
 
                 <mat-icon>
                     add
@@ -67,9 +73,7 @@
         </div>
 
 
-        <app-materia-prima-table
-            [materiasPrimas]="materiasPrimas()"
-            (edit)="editMateriaPrima($event)"
+        <app-materia-prima-table [materiasPrimas]="materiasPrimas()" (edit)="editMateriaPrima($event)"
             (delete)="deleteMateriaPrima($event)">
         </app-materia-prima-table>
 

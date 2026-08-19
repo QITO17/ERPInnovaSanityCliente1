@@ -16,13 +16,18 @@ import { AppFooter } from '../../../../layouts/components/app-footer/app-footer'
     AppFooter
   ],
   templateUrl: './maestros.html',
-  styleUrl: './maestros.scss' 
+  styleUrl: './maestros.scss'
 })
 export class Maestros {
 
   constructor(
     private readonly router: Router
-  ) {}
+  ) { }
+
+
+  volverAdministracion(): void {
+    this.router.navigate(['/administracion']);
+  }
 
   goTo(route: string): void {
     console.log('voy a ', route)

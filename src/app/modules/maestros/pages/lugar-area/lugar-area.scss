@@ -166,6 +166,13 @@
 
 }
 
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
 @media(max-width:768px){
 
     .lugar-area-page{

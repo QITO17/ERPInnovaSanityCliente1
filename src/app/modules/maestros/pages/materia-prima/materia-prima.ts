@@ -26,6 +26,7 @@ import {
 import {
   MateriaPrima as MateriaPrimaModelo
 } from './models/materia-prima.model';
+import { Router } from '@angular/router';
 
 
 @Component({
@@ -57,14 +58,16 @@ export class MateriaPrima {
   readonly materiasPrimas =
     signal<MateriaPrimaModelo[]>([]);
 
-
   ngOnInit(): void {
 
     this.loadMateriasPrimas();
 
   }
+  private readonly router = inject(Router);
 
-
+  volverAdministracion(): void {
+    this.router.navigate(['/maestros']);
+  }
   /**
    * Cargar materias primas
    */

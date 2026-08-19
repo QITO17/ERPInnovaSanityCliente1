@@ -46,6 +46,7 @@ import {
 import {
   AppFooter
 } from '../../../../layouts/components/app-footer/app-footer';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-productos',
@@ -79,8 +80,14 @@ export class Productos implements OnInit {
   readonly productos =
     signal<Producto[]>([]);
 
+    
   loading = false;
 
+  private readonly router = inject(Router);
+
+  volverAdministracion(): void {
+    this.router.navigate(['/maestros']);
+  }
 
   ngOnInit(): void {
 

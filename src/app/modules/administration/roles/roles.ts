@@ -14,6 +14,7 @@ import { RoleFormDialogComponent } from '../roles/components/role-form-dialog.co
 
 import { AppHeader } from '../../../layouts/components/app-header/app-header';
 import { AppFooter } from '../../../layouts/components/app-footer/app-footer';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-roles',
@@ -40,6 +41,12 @@ export class Roles {
 
     this.loadRoles();
 
+  }
+
+  private readonly router = inject(Router);
+
+  volverAdministracion(): void {
+    this.router.navigate(['/maestros']);
   }
 
   loadRoles(): void {

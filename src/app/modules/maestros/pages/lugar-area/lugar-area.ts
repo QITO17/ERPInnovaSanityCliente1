@@ -10,7 +10,7 @@ import {
 } from '@angular/material/dialog';
 
 import {
-  MatSnackBar 
+  MatSnackBar
 } from '@angular/material/snack-bar';
 
 import {
@@ -34,6 +34,7 @@ import { LugarAreaFormDialog as LugarAreaFormDialogComponent } from './component
 import { AppHeader } from '../../../../layouts/components/app-header/app-header';
 
 import { AppFooter } from '../../../../layouts/components/app-footer/app-footer';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-lugar-area',
@@ -72,6 +73,12 @@ export class LugarAreaComponent implements OnInit {
 
     this.obtenerLugarArea();
 
+  }
+
+  private readonly router = inject(Router);
+
+  volverAdministracion(): void {
+    this.router.navigate(['/maestros']);
   }
 
   obtenerLugarArea(): void {

@@ -34,6 +34,7 @@ import { VehiculoFormDialog as VehiculoFormDialogComponent } from './components/
 import { AppHeader } from '../../../../layouts/components/app-header/app-header';
 
 import { AppFooter } from '../../../../layouts/components/app-footer/app-footer';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-vehiculos',
@@ -46,7 +47,7 @@ import { AppFooter } from '../../../../layouts/components/app-footer/app-footer'
     AppFooter,
     MatButtonModule,
     MatIconModule
-  ], 
+  ],
 
   templateUrl: './vehiculos.html',
 
@@ -67,6 +68,13 @@ export class VehiculosComponent implements OnInit {
     signal<Vehiculo[]>([]);
 
   loading = false;
+
+  private readonly router = inject(Router);
+
+  volverAdministracion(): void {
+    this.router.navigate(['/maestros']);
+  }
+
 
   ngOnInit(): void {
 

@@ -112,6 +112,11 @@ mat-paginator {
         justify-content: stretch;
     }
 
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
     .search {
         width: 100%;
     }
