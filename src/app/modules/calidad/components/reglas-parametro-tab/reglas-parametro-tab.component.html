@@ -1,0 +1,42 @@
+<section class="rules-page">
+  <div class="toolbar"><div><h2>Reglas por parámetro</h2><p>Define una vez cómo se interpreta cada medición y reutilízala en todos los formatos.</p></div>
+    @if (puedeEditar()) { <button mat-flat-button color="primary" (click)="nueva()"><mat-icon>add</mat-icon>Nuevo escenario</button> }
+  </div>
+  <mat-form-field appearance="outline" class="parameter-select"><mat-label>Parámetro</mat-label>
+    <mat-select [value]="parametroId()" (selectionChange)="seleccionarParametro($event.value)">
+      @for (p of parametros(); track p.id) { <mat-option [value]="p.id">{{p.nombre}} · {{p.tipoCampo?.nombre}}</mat-option> }
+    </mat-select>
+  </mat-form-field>
+  @if (parametro(); as p) {
+    <div class="summary"><span><b>Unidad</b>{{p.unidadMedida?.simbolo || 'Sin unidad'}}</span><span><b>Rango de referencia</b>{{p.valorMinimo ?? '—'}} a {{p.valorMaximo ?? '—'}}</span><span><b>Escenarios</b>{{reglas().length}}</span></div>
+    <div class="layout"><aside>
+      @for (r of reglas(); track r.id) { <button class="scenario" [class.active]="reglaActual()?.id===r.id" (click)="editar(r)">
+        <span class="result" [class.ok]="r.resultado==='CUMPLE'">{{r.resultado==='CUMPLE'?'Cumple':'No cumple'}}</span>
+        <b>{{r.nombre}}</b><small>{{r.condiciones?.[0]?.operador}} {{r.condiciones?.[0]?.valor1}} {{r.condiciones?.[0]?.valor2 || ''}}</small>
+        <app-calidad-estado-chip [valor]="r.estado" />
+      </button> } @empty { <div class="empty">Este parámetro aún no tiene escenarios.</div> }
+    </aside>
+    <form [formGroup]="form" class="editor">
+      <div class="editor-title"><div><span>{{reglaActual()?'EDITAR ESCENARIO':'NUEVO ESCENARIO'}}</span><h3>{{p.nombre}}</h3></div>
+        <mat-icon matTooltip="La condición indica cuándo se activa este resultado.">help_outline</mat-icon></div>
+      <mat-form-field appearance="outline"><mat-label>Código</mat-label><input matInput formControlName="codigo" placeholder="PH_BAJO"></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Nombre visible</mat-label><input matInput formControlName="nombre" placeholder="Valor por debajo del rango"></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Resultado</mat-label><mat-select formControlName="resultado"><mat-option value="CUMPLE">Cumple</mat-option><mat-option value="NO_CUMPLE">No cumple</mat-option></mat-select></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Condición</mat-label><mat-select formControlName="operador">
+        @if (esSiNo()) { <mat-option value="IGUAL">Es igual a</mat-option><mat-option value="DIFERENTE">Es diferente de</mat-option> }
+        @else { @for (o of operadoresNumericos; track o.value) { <mat-option [value]="o.value">{{o.label}}</mat-option> } }
+      </mat-select></mat-form-field>
+      @if (esSiNo()) { <mat-form-field appearance="outline"><mat-label>Respuesta</mat-label><mat-select formControlName="valor1"><mat-option value="true">Sí</mat-option><mat-option value="false">No</mat-option></mat-select></mat-form-field> }
+      @else { <mat-form-field appearance="outline"><mat-label>{{usaDosValores()?'Desde':'Valor'}}</mat-label><input matInput type="number" formControlName="valor1"></mat-form-field> }
+      @if (usaDosValores()) { <mat-form-field appearance="outline"><mat-label>Hasta</mat-label><input matInput type="number" formControlName="valor2"></mat-form-field> }
+      @if (form.controls.resultado.value === 'NO_CUMPLE') {
+        <mat-form-field appearance="outline"><mat-label>Severidad</mat-label><mat-select formControlName="nivelSeveridadId"><mat-option [value]="null">Sin severidad</mat-option>@for(s of severidades();track s.id){<mat-option [value]="s.id">{{s.nombre}}</mat-option>}</mat-select></mat-form-field>
+        <mat-form-field appearance="outline" class="full"><mat-label>Mensaje para el inspector</mat-label><textarea matInput formControlName="mensajeIncumplimiento"></textarea></mat-form-field>
+        <mat-form-field appearance="outline" class="full"><mat-label>Acciones automáticas</mat-label><mat-select formControlName="acciones" multiple>@for(a of tiposAccion();track a.id){<mat-option [value]="a.id">{{a.nombre}}</mat-option>}</mat-select></mat-form-field>
+      }
+      <mat-checkbox formControlName="estado">Escenario activo</mat-checkbox>
+      <div class="buttons full">@if (reglaActual(); as r) { <button type="button" mat-button (click)="cambiarEstado(r)">{{r.estado?'Desactivar':'Activar'}}</button> }
+        <button type="button" mat-flat-button color="primary" [disabled]="guardando()||!puedeEditar()" (click)="guardar()">{{guardando()?'Guardando...':'Guardar escenario'}}</button></div>
+    </form></div>
+  }
+</section>

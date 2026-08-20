@@ -84,6 +84,18 @@
 
         </a>
 
+        @if (puedeCalidad()) {
+            <div class="menu-group" (mouseenter)="calidadAbierto = true" (mouseleave)="calidadAbierto = false">
+                <button type="button" class="menu-trigger" (click)="calidadAbierto = true">Calidad <span>⌄</span></button>
+                @if (calidadAbierto) {
+                    <div class="submenu">
+                        <a routerLink="/calidad/configuracion" routerLinkActive="active" (click)="calidadAbierto = false">Configuración</a>
+                        <a routerLink="/calidad/formatos" routerLinkActive="active" (click)="calidadAbierto = false">Formatos</a>
+                    </div>
+                }
+            </div>
+        }
+
         <a>
 
             Recepción

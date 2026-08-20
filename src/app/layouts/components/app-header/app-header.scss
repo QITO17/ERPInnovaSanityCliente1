@@ -329,3 +329,11 @@
     font-size: 18px;
     line-height: 1;
 }
+
+.menu-group { position: relative; height: 100%; display: flex; align-items: center; }
+.menu-trigger { border: 0; background: transparent; color: white; font: inherit; font-weight: 600; cursor: pointer; padding: 18px 0; }
+.menu-trigger:hover { color: var(--secondary); }
+.submenu { position: absolute; top: 50px; left: -16px; min-width: 190px; padding: 8px; border-radius: 10px; background: white; box-shadow: 0 14px 34px rgba(0,0,0,.18); z-index: 20; }
+.submenu a { display: block; color: #333; padding: 10px 12px; border-radius: 7px; }
+.submenu a::after { display: none; }
+.submenu a:hover, .submenu a.active { color: var(--primary); background: #fff3e0; }

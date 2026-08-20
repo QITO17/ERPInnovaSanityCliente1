@@ -1,0 +1,10 @@
+<app-header />
+<main class="page"><div class="heading"><span class="eyebrow">CALIDAD</span><h1>Configuración de Calidad</h1><p>Catálogos que alimentan los formatos y el motor de reglas.</p></div>
+  <mat-tab-group dynamicHeight="false" [preserveContent]="true" animationDuration="180ms">
+    @for(tab of tabsIniciales;track tab.key){<mat-tab [label]="tab.titulo"><app-maestro-tab [config]="tab" [unidades]="unidades()" [tiposCampo]="tiposCampo()" [categorias]="categorias()" /></mat-tab>}
+    <mat-tab label="Criterios"><app-criterios-tab /></mat-tab>
+    @for(tab of tabsChecklists;track tab.key){<mat-tab [label]="tab.titulo"><app-maestro-tab [config]="tab" [unidades]="unidades()" [tiposCampo]="tiposCampo()" [categorias]="categorias()" /></mat-tab>}
+    <mat-tab label="Reglas"><app-reglas-parametro-tab /></mat-tab>
+    @for(tab of tabsFinales;track tab.key){<mat-tab [label]="tab.titulo"><app-maestro-tab [config]="tab" [unidades]="unidades()" [tiposCampo]="tiposCampo()" [categorias]="categorias()" /></mat-tab>}
+  </mat-tab-group>
+</main><app-footer />
