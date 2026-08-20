@@ -4,18 +4,19 @@ import { AuthLayoutComponent } from '../core/layouts/auth-layout.component';
 import { MainLayoutComponent } from '../core/layouts/main-layout.component';
 import { LoginComponent } from './modules/auth/pages/login/login.component';
 import { HomeComponent } from './modules/home/pages/home/home';
-import { Dashboard as AdminDashboardComponent }  from './modules/administration/dashboard/dashboard';
-import { Menus }  from './modules/administration/menus/menus';
-import { Permissions }  from './modules/administration/permissions/permissions';
-import { Roles }  from './modules/administration/roles/roles';
-import { Users }  from './modules/administration/users/users';
+import { Dashboard as AdminDashboardComponent } from './modules/administration/dashboard/dashboard';
+import { Menus } from './modules/administration/menus/menus';
+import { Permissions } from './modules/administration/permissions/permissions';
+import { Roles } from './modules/administration/roles/roles';
+import { Users } from './modules/administration/users/users';
 import { Maestros } from './modules/maestros/pages/maestros/maestros';
 import { MateriaPrima } from './modules/maestros/pages/materia-prima/materia-prima';
 import { Proveedores } from './modules/maestros/pages/proveedores/proveedores';
 import { Productos } from './modules/maestros/pages/productos/productos';
-import { LugarAreaComponent }  from './modules/maestros/pages/lugar-area/lugar-area';
-import { VehiculosComponent }  from './modules/maestros/pages/vehiculos/vehiculos';
+import { LugarAreaComponent } from './modules/maestros/pages/lugar-area/lugar-area';
+import { VehiculosComponent } from './modules/maestros/pages/vehiculos/vehiculos';
 import { Recepciones } from './modules/recepcion/pages/recepciones/recepciones';
+import { PermissionGuard } from './core/guards/permission.guard';
 
 export const routes: Routes = [
 
@@ -170,6 +171,36 @@ export const routes: Routes = [
       {
         path: 'recepcion',
         component: Recepciones
+      },
+
+      {
+        path: 'calidad',
+        canActivate: [PermissionGuard],
+        data: { permission: 'calidad.ver' },
+        children: [
+          { path: '', redirectTo: 'configuracion', pathMatch: 'full' },
+          {
+            path: 'configuracion',
+            loadComponent: () => import('./modules/calidad/pages/configuracion-calidad/configuracion-calidad.component')
+              .then(m => m.ConfiguracionCalidadComponent)
+          },
+          { path: 'maestros', redirectTo: 'configuracion', pathMatch: 'full' },
+          {
+            path: 'formatos',
+            loadComponent: () => import('./modules/calidad/pages/formatos-calidad/formatos-calidad.component')
+              .then(m => m.FormatosCalidadComponent)
+          },
+          {
+            path: 'formatos/:id',
+            loadComponent: () => import('./modules/calidad/pages/formato-detalle/formato-detalle.component')
+              .then(m => m.FormatoDetalleComponent)
+          },
+          {
+            path: 'formatos/:formatoId/versiones/:versionId',
+            loadComponent: () => import('./modules/calidad/pages/version-editor/version-editor.component')
+              .then(m => m.VersionEditorComponent)
+          }
+        ]
       }
 
     ]

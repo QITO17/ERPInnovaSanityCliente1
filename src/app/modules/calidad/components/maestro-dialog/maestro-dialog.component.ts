@@ -1,0 +1,83 @@
+import { Component, inject } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { CategoriaElemento, MaestroCalidad, MaestroConfig, TipoCampo, UnidadMedida } from '../../models/calidad.models';
+
+export interface MaestroDialogData {
+  config: MaestroConfig;
+  registro?: MaestroCalidad;
+  unidades: UnidadMedida[];
+  tiposCampo: TipoCampo[];
+  categorias: CategoriaElemento[];
+}
+
+@Component({
+  selector: 'app-maestro-dialog',
+  standalone: true,
+  imports: [ReactiveFormsModule, MatDialogModule, MatButtonModule, MatCheckboxModule,
+    MatFormFieldModule, MatInputModule, MatSelectModule],
+  templateUrl: './maestro-dialog.component.html',
+  styleUrl: './maestro-dialog.component.scss'
+})
+export class MaestroDialogComponent {
+  readonly data = inject<MaestroDialogData>(MAT_DIALOG_DATA);
+  private readonly dialogRef = inject(MatDialogRef<MaestroDialogComponent>);
+  private readonly fb = inject(FormBuilder);
+  readonly form = this.fb.group({
+    codigo: [this.data.registro?.codigo ?? '', [Validators.required, Validators.minLength(2), Validators.pattern(/^[A-Z0-9_-]+$/)]],
+    nombre: [this.data.registro?.nombre ?? '', [Validators.required, Validators.minLength(2)]],
+    descripcion: [this.data.registro?.descripcion ?? ''],
+    simbolo: [this.data.registro?.simbolo ?? ''],
+    unidadMedidaId: [this.data.registro?.unidadMedidaId ?? null as string | null],
+    tipoCampoId: [this.data.registro?.tipoCampoId ?? null as string | null],
+    valorMinimo: [this.data.registro?.valorMinimo ?? null as number|string|null],
+    valorMaximo: [this.data.registro?.valorMaximo ?? null as number|string|null],
+    precisionDecimal: [this.data.registro?.precisionDecimal ?? null as number|null, [Validators.min(0), Validators.max(10)]],
+    esObligatorioDefault: [this.data.registro?.esObligatorioDefault ?? false],
+    permiteObservacionDefault: [this.data.registro?.permiteObservacionDefault ?? true],
+    requiereEvidenciaDefault: [this.data.registro?.requiereEvidenciaDefault ?? false],
+    bloquearAlGuardarDefault: [this.data.registro?.bloquearAlGuardarDefault ?? false],
+    permiteOpciones: [this.data.registro?.permiteOpciones ?? false],
+    permiteUnidad: [this.data.registro?.permiteUnidad ?? false],
+    orden: [this.data.registro?.orden ?? 0, [Validators.min(0)]],
+    categoriaElementoId: [(this.data.registro as MaestroCalidad & {categoriaElementoId?: string})?.categoriaElementoId ?? null as string | null],
+    estado: [this.data.registro?.estado ?? true]
+  });
+
+  constructor() {
+    if (this.data.config.camposExtra.includes('simbolo')) this.form.controls.simbolo.addValidators(Validators.required);
+    if (this.esParametro) this.form.controls.tipoCampoId.addValidators(Validators.required);
+    if (this.data.config.camposExtra.includes('categoriaElementoId')) this.form.controls.categoriaElementoId.addValidators(Validators.required);
+  }
+
+  get esParametro(): boolean { return this.data.config.camposExtra.includes('configuracionParametro'); }
+  get tipoSeleccionado(): TipoCampo | undefined {
+    return this.data.tiposCampo.find(tipo => tipo.id === this.form.controls.tipoCampoId.value);
+  }
+
+  guardar(): void {
+    this.form.markAllAsTouched();
+    if (this.form.invalid) return;
+    const raw = this.form.getRawValue();
+    const extrasParametro = this.esParametro ? ['tipoCampoId','unidadMedidaId','valorMinimo','valorMaximo',
+      'precisionDecimal','esObligatorioDefault','permiteObservacionDefault','requiereEvidenciaDefault',
+      'bloquearAlGuardarDefault'] : [];
+    const permitido = new Set(['codigo', 'nombre', 'descripcion', 'estado', ...this.data.config.camposExtra,
+      ...extrasParametro]);
+    const body = Object.fromEntries(Object.entries(raw).filter(([key]) => permitido.has(key))) as Partial<MaestroCalidad>;
+    body.codigo = body.codigo?.trim().toUpperCase();
+    body.nombre = body.nombre?.trim();
+    body.descripcion = body.descripcion?.trim() || null;
+    if (this.esParametro && body.valorMinimo != null && body.valorMaximo != null &&
+      Number(body.valorMinimo) > Number(body.valorMaximo)) {
+      this.form.controls.valorMaximo.setErrors({ rango: true });
+      return;
+    }
+    this.dialogRef.close(body);
+  }
+}

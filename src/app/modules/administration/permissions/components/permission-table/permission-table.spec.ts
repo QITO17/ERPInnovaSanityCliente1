@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { PermissionTable } from './permission-table';
+import { PermissionTableComponent } from './permission-table';
 
 describe('PermissionTable', () => {
-  let component: PermissionTable;
-  let fixture: ComponentFixture<PermissionTable>;
+  let component: PermissionTableComponent;
+  let fixture: ComponentFixture<PermissionTableComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PermissionTable]
+      imports: [PermissionTableComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(PermissionTable);
+    fixture = TestBed.createComponent(PermissionTableComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

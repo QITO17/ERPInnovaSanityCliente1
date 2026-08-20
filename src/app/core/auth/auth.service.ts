@@ -74,6 +74,13 @@ export class AuthService {
 
     return this.http.get<ApiResponse<LoginResponse>>(
       `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.PROFILE}`
+    ).pipe(
+      tap(response => this.session.setSession({
+        usuario: response.data.usuario,
+        rol: response.data.rol,
+        permisos: response.data.permisos,
+        menus: response.data.menus
+      }))
     );
   }
 
@@ -81,6 +88,6 @@ export class AuthService {
     this.tokenStorage.clear();
     this.session.clear();
 
-    this.router.navigate(['/login']);
+    this.router.navigate(['/auth/login']);
   }
 }

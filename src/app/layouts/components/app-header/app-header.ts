@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { AuthService } from '../../../core/auth/auth.service';
 import { LoginResponse } from '../../../core/interfaces/login-response.interface';
 import { signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { SessionService } from '../../../core/auth/session.service';
 
 @Component({
   selector: 'app-header',
@@ -16,11 +16,13 @@ import { Router } from '@angular/router';
 export class AppHeader {
 
   private readonly authService = inject(AuthService);
-  private readonly router = inject(Router);
+  readonly session = inject(SessionService);
 
   logo = 'assets/logos/logo_1.png';
 
   readonly user = signal<LoginResponse | null>(null);
+
+  calidadAbierto = false;
 
   ngOnInit(): void {
     this.authService.getProfile().subscribe({
@@ -36,5 +38,9 @@ export class AppHeader {
         this.authService.logout();
 
     }
+
+  puedeCalidad(): boolean {
+    return this.session.hasPermission('calidad.ver');
+  }
 
 }

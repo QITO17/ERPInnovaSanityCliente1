@@ -1,0 +1,126 @@
+<app-header />
+<main class="page">
+  @if (loading()) {
+    <div class="loading"><mat-spinner /></div>
+  } @else if (version(); as v) {
+    <div class="top">
+      <button mat-button (click)="volver()"><mat-icon>arrow_back</mat-icon>Versiones</button>
+      @if (!readonly() && puede('calidad', 'editar')) {
+        <button mat-flat-button color="primary" [disabled]="publishing()" (click)="publicar()">
+          <mat-icon>publish</mat-icon>{{ publishing() ? 'Publicando...' : 'Publicar versión' }}
+        </button>
+      }
+    </div>
+    <section class="hero">
+      <div><span>{{ v.formato?.codigo }}</span><h1>{{ v.formato?.nombre }}</h1><p>Versión {{ v.numeroVersion }} · Vigente desde {{ v.fechaVigenciaDesde }}</p></div>
+      <app-calidad-estado-chip [valor]="v.estadoVersion" />
+      @if (readonly()) { <div class="readonly"><mat-icon>lock</mat-icon>Esta versión está publicada y se muestra en modo solo lectura.</div> }
+    </section>
+    <mat-tab-group [preserveContent]="true">
+      <mat-tab label="Secciones">
+        <div class="builder">
+          <div class="builder-title"><div><h2>Estructura del formato</h2><p>Combina parámetros medibles y checklists reutilizables.</p></div>
+            @if (!readonly() && puede('calidad', 'crear')) { <button mat-stroked-button color="primary" (click)="abrirSeccion()"><mat-icon>add</mat-icon>Nueva sección</button> }
+          </div>
+          <mat-accordion multi>
+            @for (s of secciones(); track s.id; let si = $index) {
+              <mat-expansion-panel [expanded]="true">
+                <mat-expansion-panel-header><mat-panel-title><b>{{ s.orden }}. {{ s.nombre }}</b></mat-panel-title><mat-panel-description>{{ (s.campos || []).length + (s.checklists || []).length }} contenidos</mat-panel-description></mat-expansion-panel-header>
+                <div class="section-actions">
+                  @if (!readonly() && puede('calidad', 'editar')) {
+                    <button mat-button (click)="abrirSeccion(s)"><mat-icon>edit</mat-icon>Editar</button>
+                    <button mat-button [disabled]="si === 0" (click)="moverSeccion(s, -1)"><mat-icon>arrow_upward</mat-icon>Subir</button>
+                    <button mat-button [disabled]="si === secciones().length - 1" (click)="moverSeccion(s, 1)"><mat-icon>arrow_downward</mat-icon>Bajar</button>
+                    <button mat-button (click)="desactivarSeccion(s)"><mat-icon>toggle_off</mat-icon>Desactivar</button>
+                  }
+                  @if (!readonly() && puede('calidad', 'crear')) {
+                    <button mat-flat-button [matMenuTriggerFor]="contenidoMenu"><mat-icon>add</mat-icon>Agregar contenido</button>
+                    <mat-menu #contenidoMenu="matMenu">
+                      <button mat-menu-item (click)="abrirCampo(s)"><mat-icon>speed</mat-icon><span>Parámetro</span></button>
+                      <button mat-menu-item (click)="abrirChecklist(s)"><mat-icon>checklist</mat-icon><span>Checklist</span></button>
+                      <button mat-menu-item disabled><mat-icon>edit_note</mat-icon><span>Campo manual (próximamente)</span></button>
+                    </mat-menu>
+                  }
+                </div>
+                <div class="field-table"><table><thead><tr><th>Campo</th><th>Tipo</th><th>Parámetro / Unidad</th><th>Obligatorio</th><th>Bloqueo</th><th>Orden</th><th>Reglas</th><th>Acciones</th></tr></thead><tbody>
+                  @for (c of (s.campos || []); track c.id; let ci = $index) { @if (c.estado) {
+                    <tr><td><strong>{{ c.etiqueta }}</strong><small>{{ c.codigo }}</small></td><td>{{ c.tipoCampo?.nombre }}</td><td>{{ c.parametro?.nombre || '—' }}<small>{{ c.unidadMedida?.simbolo || '' }}</small></td><td>{{ c.esObligatorio ? 'Sí' : 'No' }}</td><td>{{ c.bloquearAlGuardar ? 'Sí' : 'No' }}</td><td>{{ c.orden }}</td><td>{{ c.parametro?.reglas?.length || 0 }}</td>
+                      <td class="actions">
+                        @if (!readonly() && puede('calidad', 'editar')) { <button mat-icon-button matTooltip="Editar" (click)="abrirCampo(s, c)"><mat-icon>edit</mat-icon></button> }
+                        @if (permiteOpciones(c)) { <button mat-icon-button matTooltip="Opciones" (click)="opciones(c)"><mat-icon>list</mat-icon></button> }
+                        <button mat-icon-button matTooltip="Reglas" (click)="reglas(c)"><mat-icon>rule</mat-icon></button>
+                        @if (!readonly() && puede('calidad', 'editar')) {
+                          <button mat-icon-button matTooltip="Subir" [disabled]="ci === 0" (click)="moverCampo(s, c, -1)"><mat-icon>arrow_upward</mat-icon></button>
+                          <button mat-icon-button matTooltip="Bajar" (click)="moverCampo(s, c, 1)"><mat-icon>arrow_downward</mat-icon></button>
+                          <button mat-icon-button matTooltip="Desactivar" (click)="desactivarCampo(c)"><mat-icon>toggle_off</mat-icon></button>
+                        }
+                      </td></tr>
+                  } }
+                </tbody></table></div>
+                @if ((s.checklists || []).length) {
+                  <div class="checklist-builder"><h4>Checklists de la sección</h4>
+                    @for (checklist of (s.checklists || []); track checklist.id) { @if(checklist.estado) {
+                      <article><div class="checklist-icon"><mat-icon>checklist</mat-icon></div><div><strong>{{ checklist.nombre }}</strong><p>{{ checklist.criterio?.pregunta }}</p><span>{{ (checklist.elementos || []).length }} elementos · {{ checklist.criterio?.nivelSeveridad?.nombre || 'Sin severidad' }}</span></div>
+                        @if (!readonly() && puede('calidad','editar')) { <div class="actions"><button mat-icon-button matTooltip="Editar selección" (click)="abrirChecklist(s,checklist)"><mat-icon>edit</mat-icon></button><button mat-icon-button matTooltip="Desactivar" (click)="desactivarChecklist(checklist)"><mat-icon>toggle_off</mat-icon></button></div> }
+                      </article>
+                    } }
+                  </div>
+                }
+              </mat-expansion-panel>
+            } @empty { <div class="empty">Agrega la primera sección para comenzar a construir el formato.</div> }
+          </mat-accordion>
+        </div>
+      </mat-tab>
+      <mat-tab label="Vista completa">
+        <div class="preview">
+          <header><div><span>VISTA EFECTIVA DEL INSPECTOR</span><h2>{{ v.formato?.nombre }}</h2><p>{{ v.formato?.codigo }} · Versión {{ v.numeroVersion }}</p></div><mat-icon>visibility</mat-icon></header>
+          <section class="preview-guide">
+            <div><h3>Cómo leer esta vista</h3><p>Solo aparece la configuración activa que recibirá el inspector.</p></div>
+            <div class="legend"><span><i class="dot field"></i>Campo visible</span><span><i class="dot ok"></i>Resultado que cumple</span><span><i class="dot fail"></i>Resultado que genera incumplimiento</span></div>
+            @if (elementosOcultos().total) {
+              <div class="hidden-summary"><mat-icon>visibility_off</mat-icon><div><b>{{ elementosOcultos().total }} elementos no se muestran</b><span>Están inactivos en la configuración: {{ elementosOcultos().secciones }} secciones, {{ elementosOcultos().campos }} campos o parámetros, {{ elementosOcultos().checklists }} checklists, {{ elementosOcultos().reglas }} reglas y {{ elementosOcultos().detalles }} condiciones o acciones.</span></div></div>
+            } @else { <div class="all-visible"><mat-icon>check_circle</mat-icon>Todo lo configurado está activo y visible.</div> }
+          </section>
+          @for (s of secciones(); track s.id) {
+            @if (camposVisibles(s).length || checklistsVisibles(s).length) {
+              <section class="preview-section"><header><div><span>SECCIÓN {{ s.orden }}</span><h3>{{ s.nombre }}</h3></div><small>{{ camposVisibles(s).length + checklistsVisibles(s).length }} contenidos visibles</small></header>
+                <div class="preview-fields">
+                  @for (c of camposVisibles(s); track c.id) {
+                    <article class="field-card">
+                      <header><div><span class="field-order">{{ s.orden }}.{{ c.orden }}</span><div><h4>{{ c.etiqueta }}</h4><p>{{ c.textoAyuda || c.descripcion || 'Sin texto de ayuda' }}</p></div></div><span class="visible-badge"><mat-icon>visibility</mat-icon>Visible</span></header>
+                      <div class="field-purpose"><mat-icon>edit_note</mat-icon><div><b>Respuesta esperada</b><span>{{ tipoRespuesta(c) }}</span></div></div>
+                      @if (permiteOpciones(c) && (c.opciones || []).length) { <div class="option-list"><b>Opciones disponibles</b>@for (o of (c.opciones || []); track o.id) {@if(o.estado){<span>{{ o.etiqueta }}</span>}}</div> }
+                      <div class="field-flags">@if (c.esObligatorio) { <span class="flag required"><mat-icon>priority_high</mat-icon>Obligatorio</span> }@if (c.bloquearAlGuardar) { <span class="flag"><mat-icon>lock</mat-icon>Se bloquea al guardar</span> }@if (c.requiereEvidencia) { <span class="flag"><mat-icon>attach_file</mat-icon>Requiere evidencia</span> }@if (c.permiteObservacion) { <span class="flag"><mat-icon>comment</mat-icon>Permite observación</span> }</div>
+                      @if (reglasVisibles(c).length) {
+                        <div class="rule-explanation"><h5>¿Cómo se interpreta la respuesta?</h5><p>El color indica el resultado que producirá cada escenario.</p></div>
+                        <div class="rule-grid">@for (r of reglasVisibles(c); track r.id) {
+                          <div class="rule-card" [class.complies]="r.resultado === 'CUMPLE'" [class.fails]="r.resultado === 'NO_CUMPLE'">
+                            <header><span>{{ r.resultado === 'CUMPLE' ? 'Cumple' : 'No cumple' }}</span>@if(r.nivelSeveridad?.nombre){<small>{{ r.nivelSeveridad?.nombre }}</small>}</header><b>{{ r.nombre }}</b>
+                            @for (cond of condicionesVisibles(r); track cond.id) { <p><mat-icon>rule</mat-icon>Cuando {{ describirCondicion(cond) }}</p> }
+                            @if (r.mensajeIncumplimiento && r.resultado === 'NO_CUMPLE') { <p><mat-icon>info</mat-icon>{{ r.mensajeIncumplimiento }}</p> }
+                            @if (accionesVisibles(r).length) { <div class="rule-actions"><b>Entonces:</b>@for (a of accionesVisibles(r); track a.id){<span>{{ a.tipoAccion?.nombre }}</span>}</div> }
+                          </div>
+                        }</div>
+                      } @else { <div class="no-rules"><mat-icon>info</mat-icon><span><b>Sin reglas activas.</b> La respuesta se registra como información y no genera una evaluación automática.</span></div> }
+                    </article>
+                  }
+                  @for (checklist of checklistsVisibles(s); track checklist.id) {
+                    <article class="checklist-card">
+                      <header><div><span class="checklist-order"><mat-icon>checklist</mat-icon></span><div><h4>{{ checklist.nombre }}</h4><p>{{ checklist.descripcion || 'Lista reutilizable de verificación' }}</p></div></div><span class="visible-badge"><mat-icon>visibility</mat-icon>Visible</span></header>
+                      <div class="criterion-box"><span>CRITERIO PARA TODOS LOS ELEMENTOS</span><h5>{{ checklist.criterio?.pregunta }}</h5><p>Respuesta que cumple: <b>{{ checklist.criterio?.resultadoEsperado === 'CUMPLE' ? 'Sí / Cumple' : 'No / No cumple' }}</b></p></div>
+                      <div class="checklist-summary"><span><mat-icon>fact_check</mat-icon><b>{{ (checklist.elementos || []).length }}</b> elementos seleccionados</span>@if(checklist.criterio?.nivelSeveridad?.nombre){<span><mat-icon>warning</mat-icon>Severidad {{ checklist.criterio?.nivelSeveridad?.nombre }}</span>}@if(checklist.criterio?.permiteObservacion){<span><mat-icon>comment</mat-icon>Permite observación</span>}@if(checklist.criterio?.requiereEvidencia){<span><mat-icon>attach_file</mat-icon>Solicita evidencia</span>}</div>
+                      @if (accionesCriterioVisibles(checklist).length) { <div class="checklist-actions"><b>Si un elemento no cumple:</b>@for(accion of accionesCriterioVisibles(checklist);track accion.id){<span>{{ accion.tipoAccion?.nombre }}</span>}</div> }
+                      <details><summary>Ver los {{ (checklist.elementos || []).length }} elementos</summary><div class="checklist-elements">@for(item of checklist.elementos || [];track item.id){@if(item.estado){<span>{{ item.nombreSnapshot }}</span>}}</div></details>
+                    </article>
+                  }
+                </div>
+              </section>
+            }
+          } @empty { <div class="empty">La versión no tiene secciones activas configuradas.</div> }
+          @if (secciones().length && !hayContenidoVisible()) { <div class="empty">No hay parámetros ni checklists activos para mostrar.</div> }
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  }
+</main>
+<app-footer />
