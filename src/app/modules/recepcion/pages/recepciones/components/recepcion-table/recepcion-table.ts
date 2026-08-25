@@ -9,9 +9,7 @@ import {
   ViewChild
 } from '@angular/core';
 
-import {
-  CommonModule
-} from '@angular/common';
+import { CommonModule } from '@angular/common';
 
 import {
   MatTableDataSource,
@@ -52,16 +50,11 @@ import {
   Recepcion
 } from '../../../../models/recepcion.model';
 
-
 @Component({
   selector: 'app-recepcion-table',
-
   standalone: true,
-
   templateUrl: './recepcion-table.html',
-
   styleUrl: './recepcion-table.scss',
-
   imports: [
     CommonModule,
     MatTableModule,
@@ -77,227 +70,185 @@ import {
 export class RecepcionTable
   implements AfterViewInit, OnChanges {
 
-
   @Input()
   recepciones: Recepcion[] = [];
 
+  @Output()
+  edit = new EventEmitter<Recepcion>();
 
   @Output()
-  edit =
-    new EventEmitter<Recepcion>();
-
-
-  @Output()
-  delete =
-    new EventEmitter<Recepcion>();
-
+  delete = new EventEmitter<Recepcion>();
 
   displayedColumns: string[] = [
-
-    'numeroRecepcion',
-
-    'fecha',
-
+    'numero',
+    'fechaRecepcion',
     'proveedor',
-
-    'vehiculo',
-
+    'bodega',
     'lugarArea',
-
-    'lote',
-
+    'vehiculo',
+    'lotes',
     'estado',
-
     'acciones'
-
   ];
 
-
-  dataSource =
-    new MatTableDataSource<Recepcion>([]);
-
+  dataSource = new MatTableDataSource<Recepcion>([]);
 
   @ViewChild(MatPaginator)
   paginator!: MatPaginator;
 
-
   @ViewChild(MatSort)
   sort!: MatSort;
 
-
-  ngOnChanges(
-    changes: SimpleChanges
-  ): void {
-
-    if (
-      changes['recepciones']
-    ) {
-
-      this.dataSource.data =
-        this.recepciones;
-
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['recepciones']) {
+      this.dataSource.data = this.recepciones;
     }
-
   }
-
 
   ngAfterViewInit(): void {
+    this.dataSource.paginator = this.paginator;
+    this.dataSource.sort = this.sort;
 
-    this.dataSource.paginator =
-      this.paginator;
+    this.dataSource.filterPredicate = (
+      recepcion: Recepcion,
+      filter: string
+    ): boolean => {
 
-    this.dataSource.sort =
-      this.sort;
+      const texto = [
+        recepcion.numero,
+        recepcion.estado,
+        recepcion.proveedor?.razonSocial,
+        recepcion.proveedor?.numeroDocumento,
+        recepcion.bodega?.codigo,
+        recepcion.bodega?.nombre,
+        recepcion.lugarArea?.codigo,
+        recepcion.lugarArea?.nombre,
+        recepcion.vehiculos
+          ?.map(v => v.vehiculo?.placa)
+          .join(' '),
+        recepcion.detalles
+          ?.map(d => d.lote)
+          .join(' ')
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
 
+      return texto.includes(filter);
+    };
   }
 
-
-  applyFilter(
-    event: Event
-  ): void {
-
-    const value = (event.target as HTMLInputElement)
+  applyFilter(event: Event): void {
+    const value = (
+      event.target as HTMLInputElement
+    )
       .value
       .trim()
       .toLowerCase();
 
+    this.dataSource.filter = value;
 
-    this.dataSource.filter =
-      value;
-
-
-    if (
-      this.dataSource.paginator
-    ) {
-
-      this.dataSource
-        .paginator
-        .firstPage();
-
+    if (this.dataSource.paginator) {
+      this.dataSource.paginator.firstPage();
     }
-
   }
 
-
-  onEdit(
-    recepcion: Recepcion
-  ): void {
-
-    this.edit.emit(
-      recepcion
-    );
-
+  onEdit(recepcion: Recepcion): void {
+    this.edit.emit(recepcion);
   }
 
-
-  onDelete(
-    recepcion: Recepcion
-  ): void {
-
-    this.delete.emit(
-      recepcion
-    );
-
+  onDelete(recepcion: Recepcion): void {
+    this.delete.emit(recepcion);
   }
 
-
-  obtenerProveedor(
-    recepcion: Recepcion
-  ): string {
-
+  obtenerProveedor(recepcion: Recepcion): string {
     return (
-      recepcion.proveedor
-        ?.razonSocial
-      ??
-      recepcion.proveedorId
-      ??
+      recepcion.proveedor?.razonSocial ??
+      recepcion.proveedor?.numeroDocumento ??
+      recepcion.proveedorId ??
       '-'
     );
-
   }
 
+  obtenerBodega(recepcion: Recepcion): string {
+    return (
+      recepcion.bodega?.nombre ??
+      recepcion.bodega?.codigo ??
+      recepcion.bodegaId ??
+      '-'
+    );
+  }
 
-  obtenerVehiculo(
-    recepcion: Recepcion
-  ): string {
-
+  obtenerVehiculos(recepcion: Recepcion): string {
     if (
-      recepcion.vehiculo
+      !recepcion.vehiculos ||
+      recepcion.vehiculos.length === 0
     ) {
+      return '-';
+    }
 
-      const placa =
-        recepcion.vehiculo.placa;
+    return recepcion.vehiculos
+      .map(relacion => {
+        const vehiculo = relacion.vehiculo;
 
-      const codigo =
-        recepcion.vehiculo.codigo;
+        if (!vehiculo) {
+          return relacion.vehiculoId;
+        }
 
-      if (
-        placa &&
-        codigo
-      ) {
+        if (vehiculo.placa && vehiculo.codigo) {
+          return `${vehiculo.placa} - ${vehiculo.codigo}`;
+        }
 
-        return `${placa} - ${codigo}`;
+        return (
+          vehiculo.placa ??
+          vehiculo.codigo ??
+          relacion.vehiculoId
+        );
+      })
+      .join(', ');
+  }
 
-      }
+  obtenerLugarArea(recepcion: Recepcion): string {
+    return (
+      recepcion.lugarArea?.nombre ??
+      recepcion.lugarArea?.codigo ??
+      recepcion.lugarAreaId ??
+      '-'
+    );
+  }
 
-      return (
-        placa ||
-        codigo ||
-        '-'
+  obtenerLotes(recepcion: Recepcion): string {
+    if (
+      !recepcion.detalles ||
+      recepcion.detalles.length === 0
+    ) {
+      return '-';
+    }
+
+    const lotes = recepcion.detalles
+      .map(detalle => detalle.lote)
+      .filter(
+        (lote): lote is string =>
+          !!lote
       );
 
-    }
-
-
-    return (
-      recepcion.vehiculoId ||
-      '-'
-    );
-
-  }
-
-
-  obtenerLugarArea(
-    recepcion: Recepcion
-  ): string {
-
-    return (
-      recepcion.lugarArea
-        ?.nombre
-      ??
-      recepcion.lugarAreaId
-      ??
-      '-'
-    );
-
-  }
-
-
-  formatearFecha(
-    fecha?: string
-  ): string {
-
-    if (!fecha) {
-
+    if (lotes.length === 0) {
       return '-';
-
     }
 
+    return [...new Set(lotes)].join(', ');
+  }
 
-    const date =
-      new Date(fecha);
+  formatearFecha(fecha?: string): string {
+    if (!fecha) {
+      return '-';
+    }
 
+    const date = new Date(fecha);
 
-    if (
-      Number.isNaN(
-        date.getTime()
-      )
-    ) {
-
+    if (Number.isNaN(date.getTime())) {
       return fecha;
-
     }
-
 
     return new Intl.DateTimeFormat(
       'es-CO',
@@ -307,7 +258,52 @@ export class RecepcionTable
         year: 'numeric'
       }
     ).format(date);
-
   }
 
+  obtenerEstadoTexto(
+    estado?: string
+  ): string {
+
+    if (!estado) {
+      return '-';
+    }
+
+    switch (estado.toUpperCase()) {
+      case 'PENDIENTE':
+        return 'Pendiente';
+
+      case 'RECIBIDA':
+        return 'Recibida';
+
+      case 'RECHAZADA':
+        return 'Rechazada';
+
+      case 'ANULADA':
+        return 'Anulada';
+
+      default:
+        return estado;
+    }
+  }
+
+  obtenerEstadoClase(
+    estado?: string
+  ): string {
+
+    switch (estado?.toUpperCase()) {
+
+      case 'RECIBIDA':
+        return 'recibida';
+
+      case 'RECHAZADA':
+        return 'rechazada';
+
+      case 'ANULADA':
+        return 'anulada';
+
+      case 'PENDIENTE':
+      default:
+        return 'pendiente';
+    }
+  }
 }

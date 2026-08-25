@@ -1,6 +1,5 @@
 <div class="table-container">
 
-
     <div class="table-toolbar">
 
         <mat-form-field
@@ -33,10 +32,9 @@
             matSort>
 
 
-            <!-- NÚMERO DE RECEPCIÓN -->
+            <!-- NÚMERO -->
 
-            <ng-container
-                matColumnDef="numeroRecepcion">
+            <ng-container matColumnDef="numero">
 
                 <th
                     mat-header-cell
@@ -64,15 +62,15 @@
                         <div>
 
                             <span class="numero">
-
-                                {{ recepcion.numeroRecepcion }}
-
+                                {{ recepcion.numero }}
                             </span>
 
                             <span class="fecha">
-
-                                {{ formatearFecha(recepcion.fecha) }}
-
+                                {{
+                                    formatearFecha(
+                                        recepcion.fechaRecepcion
+                                    )
+                                }}
                             </span>
 
                         </div>
@@ -86,8 +84,7 @@
 
             <!-- FECHA -->
 
-            <ng-container
-                matColumnDef="fecha">
+            <ng-container matColumnDef="fechaRecepcion">
 
                 <th
                     mat-header-cell
@@ -104,7 +101,11 @@
 
                     <span class="fecha-principal">
 
-                        {{ formatearFecha(recepcion.fecha) }}
+                        {{
+                            formatearFecha(
+                                recepcion.fechaRecepcion
+                            )
+                        }}
 
                     </span>
 
@@ -115,8 +116,7 @@
 
             <!-- PROVEEDOR -->
 
-            <ng-container
-                matColumnDef="proveedor">
+            <ng-container matColumnDef="proveedor">
 
                 <th
                     mat-header-cell
@@ -138,9 +138,7 @@
                         </mat-icon>
 
                         <span>
-
                             {{ obtenerProveedor(recepcion) }}
-
                         </span>
 
                     </div>
@@ -150,17 +148,16 @@
             </ng-container>
 
 
-            <!-- VEHÍCULO -->
+            <!-- BODEGA -->
 
-            <ng-container
-                matColumnDef="vehiculo">
+            <ng-container matColumnDef="bodega">
 
                 <th
                     mat-header-cell
                     *matHeaderCellDef
                     mat-sort-header>
 
-                    Vehículo
+                    Bodega
 
                 </th>
 
@@ -171,13 +168,11 @@
                     <div class="relation-cell">
 
                         <mat-icon>
-                            local_shipping
+                            warehouse
                         </mat-icon>
 
                         <span>
-
-                            {{ obtenerVehiculo(recepcion) }}
-
+                            {{ obtenerBodega(recepcion) }}
                         </span>
 
                     </div>
@@ -189,8 +184,7 @@
 
             <!-- LUGAR / ÁREA -->
 
-            <ng-container
-                matColumnDef="lugarArea">
+            <ng-container matColumnDef="lugarArea">
 
                 <th
                     mat-header-cell
@@ -212,9 +206,7 @@
                         </mat-icon>
 
                         <span>
-
                             {{ obtenerLugarArea(recepcion) }}
-
                         </span>
 
                     </div>
@@ -224,15 +216,46 @@
             </ng-container>
 
 
-            <!-- LOTE -->
+            <!-- VEHÍCULOS -->
 
-            <ng-container
-                matColumnDef="lote">
+            <ng-container matColumnDef="vehiculo">
 
                 <th
                     mat-header-cell
-                    *matHeaderCellDef
-                    mat-sort-header>
+                    *matHeaderCellDef>
+
+                    Vehículo
+
+                </th>
+
+                <td
+                    mat-cell
+                    *matCellDef="let recepcion">
+
+                    <div class="relation-cell">
+
+                        <mat-icon>
+                            local_shipping
+                        </mat-icon>
+
+                        <span>
+                            {{ obtenerVehiculos(recepcion) }}
+                        </span>
+
+                    </div>
+
+                </td>
+
+            </ng-container>
+
+
+            <!-- LOTES -->
+
+            <ng-container matColumnDef="lotes">
+
+                <th
+                    mat-header-cell
+                    *matHeaderCellDef>
 
                     Lote
 
@@ -243,9 +266,7 @@
                     *matCellDef="let recepcion">
 
                     <span class="lote">
-
-                        {{ recepcion.lote || '-' }}
-
+                        {{ obtenerLotes(recepcion) }}
                     </span>
 
                 </td>
@@ -255,8 +276,7 @@
 
             <!-- ESTADO -->
 
-            <ng-container
-                matColumnDef="estado">
+            <ng-container matColumnDef="estado">
 
                 <th
                     mat-header-cell
@@ -272,15 +292,18 @@
 
                     <span
                         class="estado"
-                        [class.activo]="recepcion.estado"
-                        [class.inactivo]="!recepcion.estado">
+                        [ngClass]="
+                            obtenerEstadoClase(
+                                recepcion.estado
+                            )
+                        ">
 
                         <span class="estado-dot"></span>
 
                         {{
-                            recepcion.estado
-                                ? 'Activa'
-                                : 'Inactiva'
+                            obtenerEstadoTexto(
+                                recepcion.estado
+                            )
                         }}
 
                     </span>
@@ -292,8 +315,7 @@
 
             <!-- ACCIONES -->
 
-            <ng-container
-                matColumnDef="acciones">
+            <ng-container matColumnDef="acciones">
 
                 <th
                     mat-header-cell
@@ -309,11 +331,11 @@
 
                     <div class="actions">
 
-
                         <button
                             mat-icon-button
                             class="edit-button"
                             matTooltip="Editar"
+                            type="button"
                             (click)="onEdit(recepcion)">
 
                             <mat-icon>
@@ -327,6 +349,7 @@
                             mat-icon-button
                             class="delete-button"
                             matTooltip="Eliminar"
+                            type="button"
                             (click)="onDelete(recepcion)">
 
                             <mat-icon>
@@ -345,7 +368,6 @@
             <tr
                 mat-header-row
                 *matHeaderRowDef="displayedColumns">
-
             </tr>
 
 
@@ -355,7 +377,6 @@
                     let row;
                     columns: displayedColumns;
                 ">
-
             </tr>
 
 
@@ -385,6 +406,5 @@
         aria-label="Paginación de recepciones">
 
     </mat-paginator>
-
 
 </div>

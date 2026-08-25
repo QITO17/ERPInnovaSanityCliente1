@@ -1,70 +1,29 @@
-import {
-  Component,
-  inject,
-  signal
-} from '@angular/core';
-
-import {
-  MAT_DIALOG_DATA,
-  MatDialogModule,
-  MatDialogRef
-} from '@angular/material/dialog';
-
-import {
-  FormArray,
-  FormBuilder,
-  ReactiveFormsModule,
-  Validators
-} from '@angular/forms';
-
-import {
-  MatFormFieldModule
-} from '@angular/material/form-field';
-
-import {
-  MatInputModule
-} from '@angular/material/input';
-
-import {
-  MatButtonModule
-} from '@angular/material/button';
-
-import {
-  MatIconModule
-} from '@angular/material/icon';
-
-import {
-  MatProgressSpinnerModule
-} from '@angular/material/progress-spinner';
-
-import {
-  MatSlideToggleModule
-} from '@angular/material/slide-toggle';
-
-import {
-  MatSelectModule
-} from '@angular/material/select';
-
-import {
-  MatCheckboxModule
-} from '@angular/material/checkbox';
-
-import {
-  MatDividerModule
-} from '@angular/material/divider';
-
+import { Component, OnInit, afterNextRender, inject, signal } from '@angular/core';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatDividerModule } from '@angular/material/divider';
 import Swal from 'sweetalert2';
-
-import {
-  RecepcionService as RecepcionesService
-} from '../../../../services/recepcion';
+import { RecepcionService } from '../../../../services/recepcion';
 
 import {
   Recepcion,
   CreateRecepcion,
   UpdateRecepcion,
-  CreateDetalleRecepcion,
-  CreateTemperaturaRecepcion
+  EstadoRecepcion,
+  DetalleRecepcion,
+  TemperaturaRecepcion,
+  Proveedor,
+  Bodega,
+  LugarArea,
+  UnidadMedida,
+  Producto,
 } from '../../../../models/recepcion.model';
 
 @Component({
@@ -77,967 +36,743 @@ import {
 
   imports: [
     ReactiveFormsModule,
-
     MatDialogModule,
-
     MatFormFieldModule,
-
     MatInputModule,
-
     MatButtonModule,
-
     MatIconModule,
-
     MatProgressSpinnerModule,
-
-    MatSlideToggleModule,
-
     MatSelectModule,
-
     MatCheckboxModule,
-
-    MatDividerModule
-  ]
+    MatDividerModule,
+  ],
 })
-export class RecepcionFormDialog {
-
-  private readonly fb =
-    inject(FormBuilder);
-
-  private readonly dialogRef =
-    inject(
-      MatDialogRef<RecepcionFormDialog>
-    );
-
-  private readonly service =
-    inject(RecepcionesService);
-
-  readonly recepcion =
-    inject<Recepcion | null>(
-      MAT_DIALOG_DATA
-    );
-
-  readonly loading =
-    signal(false);
-
-
-  /*
-  |--------------------------------------------------------------------------
-  | CATÁLOGOS
-  |--------------------------------------------------------------------------
-  |
-  | Estos valores posteriormente los cargaremos desde los servicios
-  | correspondientes:
-  |
-  | - Proveedores
-  | - Vehículos
-  | - Lugares / Áreas
-  | - Productos
-  | - Materias primas
-  |
-  | Por ahora dejamos las propiedades preparadas para conectarlas.
-  |
-  */
-
-  proveedores: any[] = [];
-
-  vehiculos: any[] = [];
-
-  lugaresAreas: any[] = [];
-
-  productos: any[] = [];
-
-  materiasPrimas: any[] = [];
-
-
-  /*
-  |--------------------------------------------------------------------------
-  | FORMULARIO PRINCIPAL
-  |--------------------------------------------------------------------------
-  */
-
-  readonly form =
-    this.fb.nonNullable.group({
-
-      /*
-      |--------------------------------------------------------------------------
-      | INFORMACIÓN GENERAL
-      |--------------------------------------------------------------------------
-      */
-
-      numeroRecepcion: [
-        '',
-        [
-          Validators.required,
-          Validators.minLength(2),
-          Validators.maxLength(50)
-        ]
-      ],
-
-      fecha: [
-        '',
-        Validators.required
-      ],
-
-      horaRecepcion: [
-        '',
-        Validators.required
-      ],
-
-      lote: [
-        '',
-        [
-          Validators.required,
-          Validators.maxLength(100)
-        ]
-      ],
-
-      proveedorId: [
-        '',
-        Validators.required
-      ],
-
-      vehiculoId: [
-        '',
-        Validators.required
-      ],
+export class RecepcionFormDialog implements OnInit {
+  // ============================================================
+  // DEPENDENCIAS
+  // ============================================================
 
-      lugarAreaId: [
-        '',
-        Validators.required
-      ],
+  private readonly fb = inject(FormBuilder);
 
+  private readonly dialogRef = inject(MatDialogRef<RecepcionFormDialog>);
 
-      /*
-      |--------------------------------------------------------------------------
-      | VERIFICACIÓN DE RECEPCIÓN
-      |--------------------------------------------------------------------------
-      */
+  private readonly service = inject(RecepcionService);
 
-      verificacionRecepcion: this.fb.nonNullable.group({
+  readonly recepcion = inject<Recepcion | null>(MAT_DIALOG_DATA);
 
-        documentosCorrectos: [
-          false
-        ],
+  readonly loading = signal(false);
 
-        empaqueIntegro: [
-          false
-        ],
+  proveedores: Proveedor[] = [];
+  bodegas: Bodega[] = [];
+  lugaresAreas: LugarArea[] = [];
+  productos: Producto[] = [];
+  unidadesMedida: UnidadMedida[] = [];
+  // ============================================================
+  // ESTADOS DE RECEPCIÓN
+  // ============================================================
 
-        rotuladoCorrecto: [
-          false
-        ],
+  readonly estados: EstadoRecepcion[] = ['PENDIENTE', 'RECIBIDA', 'RECHAZADA', 'ANULADA'];
 
-        fechaVencimientoVerificada: [
-          false
-        ],
+  // ============================================================
+  // FORMULARIO
+  // ============================================================
 
-        loteVerificado: [
-          false
-        ],
+  readonly form = this.fb.nonNullable.group({
+    // ==========================================================
+    // INFORMACIÓN GENERAL
+    // ==========================================================
 
-        cantidadVerificada: [
-          false
-        ],
+    numero: this.fb.nonNullable.control('', [
+      Validators.required,
+      Validators.minLength(2),
+      Validators.maxLength(50),
+    ]),
 
-        condicionesTransporteAdecuadas: [
-          false
-        ],
+    fechaRecepcion: this.fb.nonNullable.control('', [Validators.required]),
 
-        observaciones: [
-          '',
-          Validators.maxLength(1000)
-        ]
+    proveedorId: this.fb.nonNullable.control('', [Validators.required]),
 
-      }),
+    bodegaId: this.fb.nonNullable.control(''),
 
+    lugarAreaId: this.fb.nonNullable.control(''),
 
-      /*
-      |--------------------------------------------------------------------------
-      | CONTROL DE CALIDAD
-      |--------------------------------------------------------------------------
-      */
+    estado: this.fb.nonNullable.control<EstadoRecepcion>('PENDIENTE', [Validators.required]),
 
-      controlCalidad: this.fb.nonNullable.group({
+    observaciones: this.fb.nonNullable.control('', [Validators.maxLength(2000)]),
 
-        cumpleEspecificaciones: [
-          false
-        ],
+    usuarioRecepcionId: this.fb.nonNullable.control(''),
 
-        aparienciaAceptable: [
-          false
-        ],
+    // ==========================================================
+    // PRODUCTOS / DETALLES
+    // ==========================================================
 
-        olorAceptable: [
-          false
-        ],
+    detalles: this.fb.array([]),
 
-        colorAceptable: [
-          false
-        ],
+    // ==========================================================
+    // VERIFICACIÓN
+    // ==========================================================
 
-        texturaAceptable: [
-          false
-        ],
+    verificacion: this.fb.nonNullable.group({
+      certificadoCalidad: this.fb.nonNullable.control(false),
 
-        observaciones: [
-          '',
-          Validators.maxLength(1000)
-        ]
+      plagas: this.fb.nonNullable.control(false),
 
-      }),
+      rotuladoCorrecto: this.fb.nonNullable.control(false),
 
+      condicionesEmbalaje: this.fb.nonNullable.control(false),
 
-      /*
-      |--------------------------------------------------------------------------
-      | TEMPERATURAS
-      |--------------------------------------------------------------------------
-      */
+      aparienciaColorTextura: this.fb.nonNullable.control(false),
 
-      temperaturaRecepcion: [
-        null as number | null
-      ],
+      empaqueEmbalaje: this.fb.nonNullable.control(false),
 
-      temperaturaVehiculo: [
-        null as number | null
-      ],
+      olor: this.fb.nonNullable.control(false),
+    }),
 
-      temperaturaProducto: [
-        null as number | null
-      ],
+    // ==========================================================
+    // TEMPERATURAS
+    // ==========================================================
 
-      unidadTemperatura: [
-        '°C',
-        Validators.required
-      ],
+    temperaturas: this.fb.array([]),
 
+    // ==========================================================
+    // CONDICIÓN AMBIENTAL
+    // ==========================================================
 
-      /*
-      |--------------------------------------------------------------------------
-      | DESINFECCIÓN
-      |--------------------------------------------------------------------------
-      */
+    condicionAmbiental: this.fb.nonNullable.group({
+      temperatura: this.fb.control<number | null>(null),
 
-      desinfeccion: this.fb.nonNullable.group({
+      desinfeccionRealizada: this.fb.nonNullable.control(false),
 
-        realizada: [
-          false
-        ],
+      productoDesinfeccion: this.fb.nonNullable.control('', [Validators.maxLength(150)]),
 
-        productoUtilizado: [
-          '',
-          Validators.maxLength(150)
-        ],
+      concentracionDesinfeccion: this.fb.nonNullable.control('', [Validators.maxLength(100)]),
 
-        concentracion: [
-          '',
-          Validators.maxLength(100)
-        ],
+      observaciones: this.fb.nonNullable.control('', [Validators.maxLength(1000)]),
+    }),
 
-        tiempoContacto: [
-          '',
-          Validators.maxLength(50)
-        ],
+    // ==========================================================
+    // RESULTADO
+    // ==========================================================
 
-        observaciones: [
-          '',
-          Validators.maxLength(1000)
-        ]
+    resultado: this.fb.nonNullable.group({
+      resultado: this.fb.nonNullable.control('ACEPTADO', [Validators.required]),
 
-      }),
+      observaciones: this.fb.nonNullable.control('', [Validators.maxLength(1000)]),
 
+      fechaDecision: this.fb.nonNullable.control(''),
+    }),
+  });
 
-      /*
-      |--------------------------------------------------------------------------
-      | OBSERVACIONES GENERALES
-      |--------------------------------------------------------------------------
-      */
-
-      observaciones: [
-        '',
-        Validators.maxLength(2000)
-      ],
-
-
-      /*
-      |--------------------------------------------------------------------------
-      | ESTADO
-      |--------------------------------------------------------------------------
-      */
-
-      estado: [
-        true
-      ],
-
-
-      /*
-      |--------------------------------------------------------------------------
-      | DETALLE
-      |--------------------------------------------------------------------------
-      |
-      | Una recepción puede contener múltiples productos y/o materias
-      | primas.
-      |
-      */
-
-      detalles: this.fb.array([])
-
-    });
-
-
-  /*
-  |--------------------------------------------------------------------------
-  | GETTERS
-  |--------------------------------------------------------------------------
-  */
+  // ============================================================
+  // GETTERS
+  // ============================================================
 
   get editando(): boolean {
-
     return !!this.recepcion;
-
   }
 
+  get titulo(): string {
+    return this.editando ? 'Editar recepción' : 'Nueva recepción';
+  }
+
+  get subtitulo(): string {
+    return this.editando
+      ? 'Actualiza la información de la recepción.'
+      : 'Registra una nueva recepción.';
+  }
+
+  // ============================================================
+  // FORM ARRAY DE DETALLES
+  // ============================================================
 
   get detalles(): FormArray {
-
-    return this.form.get(
-      'detalles'
-    ) as FormArray;
-
+    return this.form.controls.detalles;
   }
 
+  // ============================================================
+  // FORM ARRAY DE TEMPERATURAS
+  // ============================================================
 
-  /*
-  |--------------------------------------------------------------------------
-  | INICIALIZACIÓN
-  |--------------------------------------------------------------------------
-  */
+  get temperaturas(): FormArray {
+    return this.form.controls.temperaturas;
+  }
+
+  // ============================================================
+  // INICIALIZACIÓN
+  // ============================================================
 
   ngOnInit(): void {
-
+    
     this.cargarCatalogos();
-
-    if (!this.recepcion) {
-
+    
+    if (this.recepcion) {
+      this.cargarRecepcion();
+    } else {
       this.agregarDetalle();
-
-      return;
-
     }
-
-    this.cargarRecepcion();
-
   }
 
+  buscarProveedores(search: string): void {
+    console.log('Me ejecure');
+    this.service.getProveedores(search).subscribe({
+      next: (response) => {
+        console.log('XD 3', response);
 
-  /*
-  |--------------------------------------------------------------------------
-  | CARGAR CATÁLOGOS
-  |--------------------------------------------------------------------------
-  |
-  | Aquí posteriormente conectaremos:
-  |
-  | ProveedorService
-  | VehiculosService
-  | LugarAreaService
-  | ProductosService
-  | MateriasPrimasService
-  |
-  */
+        this.proveedores = response.data ?? [];
+      },
+      error: (error) => {
+        console.error('Error buscando proveedores:', error);
+        this.proveedores = [];
+      },
+    });
+  }
+
+  buscarBodegas(search: string): void {
+    this.service.getBodegas(search).subscribe({
+      next: (response) => {
+        console.log('XD 3', response);
+
+        this.bodegas = response.data ?? [];
+      },
+      error: (error) => {
+        console.error('Error buscando bodegas:', error);
+        this.bodegas = [];
+      },
+    });
+  }
+
+  buscarLugaresAreas(search: string): void {
+    this.service.getLugaresAreas(search).subscribe({
+      next: (response) => {
+        console.log('XD 3', response);
+
+        this.lugaresAreas = response.data ?? [];
+      },
+      error: (error) => {
+        console.error('Error buscando lugares/áreas:', error);
+        this.lugaresAreas = [];
+      },
+    });
+  }
+
+  buscarProductos(search: string): void {
+    this.service.getProductos(search).subscribe({
+      next: (response) => {
+        console.log('XD 3', response);
+
+        this.productos = response.data ?? [];
+      },
+      error: (error) => {
+        console.error('Error buscando productos:', error);
+        this.productos = [];
+      },
+    });
+  }
+
+  buscarUnidadesMedida(search: string): void {
+    this.service.getUnidadesMedida(search).subscribe({
+      next: (response) => {
+        console.log('XD 3', response);
+        this.unidadesMedida = response.data ?? [];
+      },
+      error: (error) => {
+        console.error('Error buscando unidadesMedida:', error);
+        this.unidadesMedida = [];
+      },
+    });
+  }
 
   cargarCatalogos(): void {
-
-    /*
-     * Pendiente conectar servicios.
-     *
-     * No colocamos datos quemados porque estos valores
-     * provienen de maestros.
-     */
-
+    this.buscarProveedores('');
+    this.buscarBodegas('');
+    this.buscarLugaresAreas('');
+    this.buscarProductos('');
+    this.buscarUnidadesMedida('');
   }
 
+  onBuscarProveedor(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.buscarProveedores(input.value);
+  }
+  onBuscarBodega(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.buscarBodegas(input.value);
+  }
+  onBuscarLugarArea(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.buscarLugaresAreas(input.value);
+  }
+  onBuscarProducto(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.buscarProductos(input.value);
+  }
+  onBuscarUnidadMedida(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.buscarUnidadesMedida(input.value);
+  }
+  // ============================================================
+  // CARGAR RECEPCIÓN PARA EDICIÓN
+  // ============================================================
 
-  /*
-  |--------------------------------------------------------------------------
-  | CARGAR RECEPCIÓN PARA EDICIÓN
-  |--------------------------------------------------------------------------
-  */
+  private cargarRecepcion(): void {
+    const recepcion = this.recepcion;
 
-  cargarRecepcion(): void {
-
-    if (!this.recepcion) {
-
+    if (!recepcion) {
       return;
-
     }
 
-
+    // ==========================================================
+    // INFORMACIÓN GENERAL
+    // ==========================================================
 
     this.form.patchValue({
+      numero: recepcion.numero,
 
-      numeroRecepcion:
-        this.recepcion.numeroRecepcion,
+      fechaRecepcion: this.formatearFechaParaInput(recepcion.fechaRecepcion),
 
-      fecha:
-        this.recepcion.fecha,
+      proveedorId: recepcion.proveedorId,
 
-      horaRecepcion:
-        this.recepcion.horaRecepcion,
+      bodegaId: recepcion.bodegaId ?? '',
 
-      lote:
-        this.recepcion.lote,
+      lugarAreaId: recepcion.lugarAreaId ?? '',
 
-      proveedorId:
-        this.recepcion.proveedorId,
+      estado: this.normalizarEstado(recepcion.estado),
 
-      vehiculoId:
-        this.recepcion.vehiculoId,
+      observaciones: recepcion.observaciones ?? '',
 
-      lugarAreaId:
-        this.recepcion.lugarAreaId,
-
-      temperaturaRecepcion:
-        this.recepcion.temperaturaRecepcion,
-
-      temperaturaVehiculo:
-        this.recepcion.temperaturaVehiculo,
-
-      temperaturaProducto:
-        this.recepcion.temperaturaProducto,
-
-      unidadTemperatura:
-        this.recepcion.unidadTemperatura,
-
-      observaciones:
-        this.recepcion.observaciones,
-
-      estado:
-        this.recepcion.estado
-
+      usuarioRecepcionId: recepcion.usuarioRecepcionId ?? '',
     });
 
+    // ==========================================================
+    // VERIFICACIÓN
+    // ==========================================================
 
-    /*
-     * VERIFICACIÓN
-     */
+    if (recepcion.verificacion) {
+      this.form.controls.verificacion.patchValue({
+        certificadoCalidad: recepcion.verificacion.certificadoCalidad ?? false,
 
-    if (this.recepcion.verificacionRecepcion) {
+        plagas: recepcion.verificacion.plagas ?? false,
 
-      this.form.controls
-        .verificacionRecepcion
-        .patchValue(
-          this.recepcion.verificacionRecepcion
-        );
+        rotuladoCorrecto: recepcion.verificacion.rotuladoCorrecto ?? false,
 
+        condicionesEmbalaje: recepcion.verificacion.condicionesEmbalaje ?? false,
+
+        aparienciaColorTextura: recepcion.verificacion.aparienciaColorTextura ?? false,
+
+        empaqueEmbalaje: recepcion.verificacion.empaqueEmbalaje ?? false,
+
+        olor: recepcion.verificacion.olor ?? false,
+      });
     }
 
+    // ==========================================================
+    // CONDICIÓN AMBIENTAL
+    // ==========================================================
 
-    /*
-     * CONTROL DE CALIDAD
-     */
+    if (recepcion.condicionAmbiental) {
+      this.form.controls.condicionAmbiental.patchValue({
+        temperatura: recepcion.condicionAmbiental.temperatura ?? null,
 
-    if (this.recepcion.controlCalidad) {
+        desinfeccionRealizada: recepcion.condicionAmbiental.desinfeccionRealizada ?? false,
 
-      this.form.controls
-        .controlCalidad
-        .patchValue(
-          this.recepcion.controlCalidad
-        );
+        productoDesinfeccion: recepcion.condicionAmbiental.productoDesinfeccion ?? '',
 
+        concentracionDesinfeccion: recepcion.condicionAmbiental.concentracionDesinfeccion ?? '',
+
+        observaciones: recepcion.condicionAmbiental.observaciones ?? '',
+      });
     }
 
+    // ==========================================================
+    // RESULTADO
+    // ==========================================================
 
-    /*
-     * DESINFECCIÓN
-     */
+    if (recepcion.resultado) {
+      this.form.controls.resultado.patchValue({
+        resultado: recepcion.resultado.resultado,
 
-    if (this.recepcion.desinfeccion) {
+        observaciones: recepcion.resultado.observaciones ?? '',
 
-      this.form.controls
-        .desinfeccion
-        .patchValue(
-          this.recepcion.desinfeccion
-        );
-
+        fechaDecision: recepcion.resultado.fechaDecision
+          ? this.formatearFechaParaInput(recepcion.resultado.fechaDecision)
+          : '',
+      });
     }
 
-
-    /*
-     * DETALLES
-     */
+    // ==========================================================
+    // DETALLES / PRODUCTOS
+    // ==========================================================
 
     this.detalles.clear();
 
-    if (
-      this.recepcion.detalles &&
-      this.recepcion.detalles.length > 0
-    ) {
-
-      this.recepcion.detalles.forEach(detalle => {
-
+    if (recepcion.detalles && recepcion.detalles.length > 0) {
+      recepcion.detalles.forEach((detalle) => {
         this.agregarDetalle(detalle);
-
-      }
-      );
-
+      });
     } else {
-
       this.agregarDetalle();
-
     }
 
+    // ==========================================================
+    // TEMPERATURAS
+    // ==========================================================
+
+    this.temperaturas.clear();
+
+    if (recepcion.temperaturas && recepcion.temperaturas.length > 0) {
+      recepcion.temperaturas.forEach((temperatura) => {
+        this.agregarTemperatura(temperatura);
+      });
+    }
   }
 
+  // ============================================================
+  // NORMALIZAR ESTADO
+  // ============================================================
 
-  /*
-  |--------------------------------------------------------------------------
-  | CREAR DETALLE
-  |--------------------------------------------------------------------------
-  */
+  private normalizarEstado(estado?: string): EstadoRecepcion {
+    switch (estado?.toUpperCase()) {
+      case 'RECIBIDA':
+        return 'RECIBIDA';
 
-  agregarDetalle(
-    detalle?: any
-  ): void {
+      case 'RECHAZADA':
+        return 'RECHAZADA';
 
-    const grupo =
-      this.fb.nonNullable.group({
+      case 'ANULADA':
+        return 'ANULADA';
 
-        tipo: [
-          detalle?.tipo ?? 'PRODUCTO',
-          Validators.required
-        ],
+      case 'PENDIENTE':
+      default:
+        return 'PENDIENTE';
+    }
+  }
 
-        productoId: [
-          detalle?.productoId ?? ''
-        ],
+  // ============================================================
+  // FORMATEAR FECHA
+  // ============================================================
 
-        materiaPrimaId: [
-          detalle?.materiaPrimaId ?? ''
-        ],
+  private formatearFechaParaInput(fecha?: string | null): string {
+    if (!fecha) {
+      return '';
+    }
 
-        cantidad: [
-          detalle?.cantidad ?? null,
-          [
-            Validators.required,
-            Validators.min(0.01)
-          ]
-        ],
+    // Si ya viene como YYYY-MM-DD
+    if (/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+      return fecha;
+    }
 
-        unidadMedida: [
-          detalle?.unidadMedida ?? '',
-          Validators.required
-        ],
+    const date = new Date(fecha);
 
-        lote: [
-          detalle?.lote ?? '',
-          Validators.maxLength(100)
-        ],
+    if (Number.isNaN(date.getTime())) {
+      return fecha.substring(0, 10);
+    }
 
-        fechaVencimiento: [
-          detalle?.fechaVencimiento ?? ''
-        ],
+    return date.toISOString().substring(0, 10);
+  }
 
-        temperatura: [
-          detalle?.temperatura ?? null
-        ],
+  // ============================================================
+  // AGREGAR PRODUCTO
+  // ============================================================
 
-        observaciones: [
-          detalle?.observaciones ?? '',
-          Validators.maxLength(500)
-        ]
+  agregarDetalle(detalle?: DetalleRecepcion): void {
+    const grupo = this.fb.nonNullable.group({
+      // ------------------------------------------------------
+      // PRODUCTO
+      // ------------------------------------------------------
 
-      });
+      productoId: this.fb.nonNullable.control(detalle?.productoId ?? '', [Validators.required]),
+
+      // ------------------------------------------------------
+      // UNIDAD DE MEDIDA
+      // ------------------------------------------------------
+
+      unidadMedidaId: this.fb.nonNullable.control(detalle?.unidadMedidaId ?? '', [
+        Validators.required,
+      ]),
+
+      // ------------------------------------------------------
+      // CANTIDAD
+      // ------------------------------------------------------
+
+      cantidad: this.fb.control<number | null>(detalle?.cantidad ?? null, [
+        Validators.required,
+        Validators.min(0.01),
+      ]),
+
+      // ------------------------------------------------------
+      // LOTE
+      // ------------------------------------------------------
+
+      lote: this.fb.nonNullable.control(detalle?.lote ?? '', [Validators.maxLength(100)]),
+
+      // ------------------------------------------------------
+      // FECHA VENCIMIENTO
+      // ------------------------------------------------------
+
+      fechaVencimiento: this.fb.nonNullable.control(
+        detalle?.fechaVencimiento ? this.formatearFechaParaInput(detalle.fechaVencimiento) : '',
+      ),
+
+      // ------------------------------------------------------
+      // OBSERVACIONES
+      // ------------------------------------------------------
+
+      observaciones: this.fb.nonNullable.control(detalle?.observaciones ?? '', [
+        Validators.maxLength(500),
+      ]),
+    });
+
+    // ==========================================================
+    // AQUÍ SE AGREGA EL PRODUCTO AL FORM ARRAY
+    // ==========================================================
 
     this.detalles.push(grupo);
-
   }
 
+  // ============================================================
+  // ELIMINAR PRODUCTO
+  // ============================================================
 
-  /*
-  |--------------------------------------------------------------------------
-  | ELIMINAR DETALLE
-  |--------------------------------------------------------------------------
-  */
+  eliminarDetalle(index: number): void {
+    if (index < 0 || index >= this.detalles.length) {
+      return;
+    }
 
-  eliminarDetalle(
-    index: number
-  ): void {
+    // Siempre debe quedar mínimo
+    // un producto.
 
-    if (
-      this.detalles.length === 1
-    ) {
-
+    if (this.detalles.length === 1) {
       Swal.fire({
+        title: 'Producto requerido',
 
-        title: 'Detalle requerido',
+        text: 'La recepción debe tener al menos un producto.',
 
-        text:
-          'La recepción debe tener al menos un producto o materia prima.',
-
-        icon: 'warning'
-
+        icon: 'warning',
       });
 
       return;
-
     }
 
     this.detalles.removeAt(index);
-
   }
 
+  // ============================================================
+  // AGREGAR TEMPERATURA
+  // ============================================================
 
-  /*
-  |--------------------------------------------------------------------------
-  | CAMBIO DE TIPO DE DETALLE
-  |--------------------------------------------------------------------------
-  */
+  agregarTemperatura(temperatura?: TemperaturaRecepcion): void {
+    const grupo = this.fb.nonNullable.group({
+      // ------------------------------------------------------
+      // PRODUCTO
+      // ------------------------------------------------------
 
-  cambiarTipoDetalle(
-    index: number
-  ): void {
+      productoId: this.fb.nonNullable.control(temperatura?.productoId ?? '', [Validators.required]),
 
-    const detalle =
-      this.detalles.at(index);
+      // ------------------------------------------------------
+      // TEMPERATURA
+      // ------------------------------------------------------
 
-    const tipo =
-      detalle.get('tipo')?.value;
+      temperatura: this.fb.control<number | null>(temperatura?.temperatura ?? null, [
+        Validators.required,
+      ]),
 
+      // ------------------------------------------------------
+      // HORA
+      // ------------------------------------------------------
 
-    if (tipo === 'PRODUCTO') {
+      hora: this.fb.nonNullable.control(temperatura?.hora ?? ''),
 
-      detalle.patchValue({
+      // ------------------------------------------------------
+      // OBSERVACIONES
+      // ------------------------------------------------------
 
-        materiaPrimaId: ''
+      observaciones: this.fb.nonNullable.control(temperatura?.observaciones ?? '', [
+        Validators.maxLength(500),
+      ]),
+    });
 
-      });
-
-    }
-
-
-    if (tipo === 'MATERIA_PRIMA') {
-
-      detalle.patchValue({
-
-        productoId: ''
-
-      });
-
-    }
-
+    this.temperaturas.push(grupo);
   }
 
+  // ============================================================
+  // ELIMINAR TEMPERATURA
+  // ============================================================
 
-  /*
-  |--------------------------------------------------------------------------
-  | GUARDAR
-  |--------------------------------------------------------------------------
-  */
+  eliminarTemperatura(index: number): void {
+    if (index < 0 || index >= this.temperaturas.length) {
+      return;
+    }
 
-  // guardar(): void {
+    this.temperaturas.removeAt(index);
+  }
 
-  //   this.form.markAllAsTouched();
+  // ============================================================
+  // GUARDAR
+  // ============================================================
 
-
-  //   if (this.form.invalid) {
-
-  //     Swal.fire({
-
-  //       title: 'Formulario incompleto',
-
-  //       text:
-  //         'Verifica los campos obligatorios antes de continuar.',
-
-  //       icon: 'warning'
-
-  //     });
-
-  //     return;
-
-  //   }
-
-
-  //   if (this.loading()) {
-
-  //     return;
-
-  //   }
-
-
-  //   if (this.detalles.length === 0) {
-
-  //     Swal.fire({
-
-  //       title: 'Detalle requerido',
-
-  //       text:
-  //         'Debes agregar al menos un producto o materia prima.',
-
-  //       icon: 'warning'
-
-  //     });
-
-  //     return;
-
-  //   }
-
-
-  //   this.loading.set(true);
-
-
-  //   const value =
-  //     this.form.getRawValue();
-
-
-  //   const body: CreateRecepcion = {
-
-  //     numeroRecepcion:
-  //       value.numeroRecepcion.trim(),
-
-  //     fecha:
-  //       value.fecha,
-
-  //     horaRecepcion:
-  //       value.horaRecepcion,
-
-  //     lote:
-  //       value.lote.trim(),
-
-  //     proveedorId:
-  //       value.proveedorId,
-
-  //     vehiculoId:
-  //       value.vehiculoId,
-
-  //     lugarAreaId:
-  //       value.lugarAreaId,
-
-  //     verificacionRecepcion:
-  //       value.verificacionRecepcion,
-
-  //     controlCalidad:
-  //       value.controlCalidad,
-
-  //     temperaturaRecepcion:
-  //       value.temperaturaRecepcion,
-
-  //     temperaturaVehiculo:
-  //       value.temperaturaVehiculo,
-
-  //     temperaturaProducto:
-  //       value.temperaturaProducto,
-
-  //     unidadTemperatura:
-  //       value.unidadTemperatura,
-
-  //     desinfeccion:
-  //       value.desinfeccion,
-
-  //     observaciones:
-  //       value.observaciones.trim(),
-
-  //     estado:
-  //       value.estado,
-
-  //     detalles:
-  //       value.detalles
-
-  //   };
-
-
-  //   const request = this.editando
-
-  //     ? this.service.update(
-  //       this.recepcion!.id,
-  //       body as UpdateRecepcion
-  //     )
-
-  //     : this.service.create(
-  //       body
-  //     );
-
-
-  //   request.subscribe({
-
-  //     next: response => {
-
-  //       this.loading.set(false);
-
-
-  //       Swal.fire({
-
-  //         title: this.editando
-  //           ? 'Recepción actualizada'
-  //           : 'Recepción creada',
-
-  //         text:
-  //           response.message,
-
-  //         icon: 'success',
-
-  //         timer: 1800,
-
-  //         showConfirmButton: false
-
-  //       });
-
-
-  //       this.dialogRef.close(true);
-
-  //     },
-
-
-  //     error: error => {
-
-  //       this.loading.set(false);
-
-
-  //       Swal.fire({
-
-  //         title: 'Error',
-
-  //         text:
-  //           error?.error?.message ??
-  //           'No fue posible guardar la recepción.',
-
-  //         icon: 'error'
-
-  //       });
-
-  //     }
-
-  //   });
-
-  // }
   guardar(): void {
+    console.log('HOLA')
+    if (this.loading()) {
+      return;
+    }
     this.form.markAllAsTouched();
 
     if (this.form.invalid) {
       Swal.fire({
         title: 'Formulario incompleto',
+
         text: 'Verifica los campos obligatorios antes de continuar.',
-        icon: 'warning'
+
+        icon: 'warning',
       });
+
       return;
     }
 
-    if (this.loading()) return;
-
     if (this.detalles.length === 0) {
       Swal.fire({
-        title: 'Detalle requerido',
-        text: 'Debes agregar al menos un producto o materia prima.',
-        icon: 'warning'
+        title: 'Productos requeridos',
+
+        text: 'Debes agregar al menos un producto a la recepción.',
+
+        icon: 'warning',
       });
+
       return;
+    }
+
+    for (let i = 0; i < this.detalles.length; i++) {
+      const detalle = this.detalles.at(i);
+
+      if (detalle.invalid) {
+        Swal.fire({
+          title: 'Producto incompleto',
+
+          text: `Verifica la información del producto #${i + 1}.`,
+
+          icon: 'warning',
+        });
+
+        return;
+      }
     }
 
     this.loading.set(true);
 
     const value = this.form.getRawValue();
 
-    // 1. Mapeo estructurado para resolver el tipo 'unknown[]' y la clave 'tipoItem'
-    const detallesMapeados: CreateDetalleRecepcion[] = value.detalles.map((d: any) => ({
-      tipoItem: d.tipo as 'PRODUCTO' | 'MATERIA_PRIMA',
-      productoId: d.productoId || undefined,
-      materiaPrimaId: d.materiaPrimaId || undefined,
-      cantidad: Number(d.cantidad) || 0,
-      unidadMedida: d.unidadMedida,
-      lote: d.lote ? d.lote.trim() : undefined,
-      observaciones: d.observaciones ? d.observaciones.trim() : undefined
-    }));
-
-    // 2. Construcción del arreglo de temperaturas filtrando o con fallback numérico (evita 'null')
-    const temperaturasMapeadas: CreateTemperaturaRecepcion[] = [];
-
-    if (value.temperaturaRecepcion !== null && value.temperaturaRecepcion !== undefined) {
-      temperaturasMapeadas.push({
-        tipoProducto: 'Recepcion',
-        temperatura: Number(value.temperaturaRecepcion),
-        unidadTemperatura: value.unidadTemperatura
-      });
-    }
-
-    if (value.temperaturaVehiculo !== null && value.temperaturaVehiculo !== undefined) {
-      temperaturasMapeadas.push({
-        tipoProducto: 'Vehiculo',
-        temperatura: Number(value.temperaturaVehiculo),
-        unidadTemperatura: value.unidadTemperatura
-      });
-    }
-
-    if (value.temperaturaProducto !== null && value.temperaturaProducto !== undefined) {
-      temperaturasMapeadas.push({
-        tipoProducto: 'Producto',
-        temperatura: Number(value.temperaturaProducto),
-        unidadTemperatura: value.unidadTemperatura
-      });
-    }
-
-    // 3. Objeto CreateRecepcion totalmente alineado con los tipos
     const body: CreateRecepcion = {
-      numeroRecepcion: value.numeroRecepcion.trim(),
-      fecha: value.fecha,
-      horaRecepcion: value.horaRecepcion,
-      lote: value.lote.trim(),
-      proveedorId: value.proveedorId,
-      vehiculoId: value.vehiculoId,
-      lugarAreaId: value.lugarAreaId,
+      numero: value.numero.trim(),
 
-      verificacion: value.verificacionRecepcion,
-      controlCalidad: value.controlCalidad,
-      desinfeccion: value.desinfeccion,
-      observaciones: value.observaciones.trim(),
+      fechaRecepcion: value.fechaRecepcion,
+
+      proveedorId: value.proveedorId,
+
+      bodegaId: value.bodegaId.trim() || null,
+
+      lugarAreaId: value.lugarAreaId.trim() || null,
+
       estado: value.estado,
 
-      detalles: detallesMapeados,
-      temperaturas: temperaturasMapeadas
+      observaciones: value.observaciones.trim() || null,
+
+      usuarioRecepcionId: value.usuarioRecepcionId.trim() || null,
     };
+
+    // ==========================================================
+    // CREAR / ACTUALIZAR
+    // ==========================================================
 
     const request = this.editando
       ? this.service.update(this.recepcion!.id, body as UpdateRecepcion)
       : this.service.create(body);
 
+    // ==========================================================
+    // RESPUESTA
+    // ==========================================================
+
     request.subscribe({
-      next: response => {
+      next: (response) => {
         this.loading.set(false);
+
         Swal.fire({
           title: this.editando ? 'Recepción actualizada' : 'Recepción creada',
-          text: response.message,
+
+          text:
+            response.message ??
+            (this.editando
+              ? 'La recepción fue actualizada correctamente.'
+              : 'La recepción fue creada correctamente.'),
+
           icon: 'success',
+
           timer: 1800,
-          showConfirmButton: false
+
+          showConfirmButton: false,
         });
+
         this.dialogRef.close(true);
       },
-      error: error => {
+
+      error: (error) => {
         this.loading.set(false);
+
+        console.error('Error guardando recepción:', error);
+
         Swal.fire({
           title: 'Error',
+
           text: error?.error?.message ?? 'No fue posible guardar la recepción.',
-          icon: 'error'
+
+          icon: 'error',
         });
-      }
+      },
     });
   }
 
-
-  /*
-  |--------------------------------------------------------------------------
-  | CANCELAR
-  |--------------------------------------------------------------------------
-  */
-
   cancelar(): void {
-
     if (this.loading()) {
-
       return;
-
     }
 
     this.dialogRef.close(false);
-
   }
 
+  campoInvalido(campo: keyof typeof this.form.controls): boolean {
+    const control = this.form.controls[campo];
+
+    return control.invalid && (control.touched || control.dirty);
+  }
+
+  // ============================================================
+  // VALIDACIÓN DE DETALLE
+  // ============================================================
+
+  detalleInvalido(index: number, campo: string): boolean {
+    const detalle = this.detalles.at(index);
+
+    const control = detalle.get(campo);
+
+    if (!control) {
+      return false;
+    }
+
+    return control.invalid && (control.touched || control.dirty);
+  }
+
+  // ============================================================
+  // VALIDACIÓN DE TEMPERATURA
+  // ============================================================
+
+  temperaturaInvalida(index: number, campo: string): boolean {
+    const temperatura = this.temperaturas.at(index);
+
+    const control = temperatura.get(campo);
+
+    if (!control) {
+      return false;
+    }
+
+    return control.invalid && (control.touched || control.dirty);
+  }
 }

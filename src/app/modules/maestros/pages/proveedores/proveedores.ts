@@ -19,7 +19,7 @@ import { Router } from '@angular/router';
 
   imports: [
     ProveedorTableComponent,
-    ProveedorFormDialogComponent,
+    
     AppFooter,
     AppHeader,
     MatIconModule,

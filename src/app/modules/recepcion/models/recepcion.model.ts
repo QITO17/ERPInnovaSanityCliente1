@@ -1,82 +1,43 @@
-
 // ============================================================
 // RECEPCIÓN
 // ============================================================
-// temperaturaRecepcion
-// temperaturaVehiculo
-// temperaturaProducto
-// unidadTemperatura
 
-// export interface Recepcion {
-//   id: string;
-//   numeroRecepcion: string;
-//   fecha: string;
+export type EstadoRecepcion =
+  | 'PENDIENTE'
+  | 'RECIBIDA'
+  | 'RECHAZADA'
+  | 'ANULADA';
 
-//   proveedorId: string;
-//   vehiculoId: string;
-//   lugarAreaId: string;
-
-//   lote: string;
-
-//   horaRecepcion?: string;
-//   observaciones?: string;
-
-//   estado: boolean;
-
-//   // Relaciones
-//   proveedor?: RecepcionProveedor;
-//   vehiculo?: RecepcionVehiculo;
-//   lugarArea?: RecepcionLugarArea;
-
-//   detalles?: DetalleRecepcion[];
-
-//   verificacion?: VerificacionRecepcion;
-//   controlCalidad?: ControlCalidadRecepcion;
-//   temperaturas?: TemperaturaRecepcion[];
-//   desinfeccion?: DesinfeccionRecepcion;
-
-//   createdAt?: string;
-//   updatedAt?: string;
-// }
 export interface Recepcion {
   id: string;
-  numeroRecepcion: string;
-  fecha: string;
+
+  numero: string;
+  fechaRecepcion: string;
 
   proveedorId: string;
-  vehiculoId: string;
-  lugarAreaId: string;
+  bodegaId?: string | null;
+  lugarAreaId?: string | null;
 
-  lote: string;
+  estado: string;
+  observaciones?: string | null;
 
-  horaRecepcion?: string;
-  observaciones?: string;
-
-  estado: boolean;
-
-  // Propiedades de Temperatura directas
-  temperaturaRecepcion?: number;
-  temperaturaVehiculo?: number;
-  temperaturaProducto?: number;
-  unidadTemperatura?: string;
-
-  // Relaciones
-  proveedor?: RecepcionProveedor;
-  vehiculo?: RecepcionVehiculo;
-  lugarArea?: RecepcionLugarArea;
-
-  detalles?: DetalleRecepcion[];
-
-  // Cambiado/Añadido para resolver 'verificacionRecepcion'
-  verificacionRecepcion?: VerificacionRecepcion; 
-  verificacion?: VerificacionRecepcion; // Conserva ambas si las usas de forma indistinta
-  
-  controlCalidad?: ControlCalidadRecepcion;
-  temperaturas?: TemperaturaRecepcion[];
-  desinfeccion?: DesinfeccionRecepcion;
+  usuarioRecepcionId?: string | null;
 
   createdAt?: string;
   updatedAt?: string;
+
+  // Relaciones GET /:id
+  proveedor?: RecepcionProveedor;
+  bodega?: RecepcionBodega;
+  lugarArea?: RecepcionLugarArea;
+
+  detalles?: DetalleRecepcion[];
+  vehiculos?: RecepcionVehiculoRelacion[];
+
+  verificacion?: VerificacionRecepcion;
+  temperaturas?: TemperaturaRecepcion[];
+  condicionAmbiental?: CondicionAmbientalRecepcion;
+  resultado?: ResultadoRecepcion;
 }
 
 
@@ -86,20 +47,19 @@ export interface Recepcion {
 
 export interface RecepcionProveedor {
   id: string;
-  razonSocial: string;
-  numeroDocumento: string;
+  razonSocial?: string;
+  numeroDocumento?: string;
 }
 
 
 // ============================================================
-// VEHÍCULO
+// BODEGA
 // ============================================================
 
-export interface RecepcionVehiculo {
+export interface RecepcionBodega {
   id: string;
-  codigo: string;
-  placa: string;
-  tipoVehiculo?: string;
+  codigo?: string;
+  nombre?: string;
 }
 
 
@@ -109,33 +69,29 @@ export interface RecepcionVehiculo {
 
 export interface RecepcionLugarArea {
   id: string;
-  codigo: string;
-  nombre: string;
-  tipo: string;
+  codigo?: string;
+  nombre?: string;
+  tipo?: string;
 }
 
 
 // ============================================================
-// DETALLE DE RECEPCIÓN
+// VEHÍCULO
 // ============================================================
 
-export interface DetalleRecepcion {
-  id?: string;
-  recepcionId?: string;
+export interface RecepcionVehiculoRelacion {
+  id: string;
+  recepcionId: string;
+  vehiculoId: string;
 
-  tipoItem: 'PRODUCTO' | 'MATERIA_PRIMA';
+  vehiculo?: RecepcionVehiculo;
+}
 
-  productoId?: string;
-  materiaPrimaId?: string;
-
-  cantidad: number;
-  unidadMedida: string;
-
-  lote?: string;
-  observaciones?: string;
-
-  producto?: RecepcionProducto;
-  materiaPrima?: RecepcionMateriaPrima;
+export interface RecepcionVehiculo {
+  id: string;
+  codigo?: string;
+  placa?: string;
+  tipoVehiculo?: string;
 }
 
 
@@ -145,66 +101,75 @@ export interface DetalleRecepcion {
 
 export interface RecepcionProducto {
   id: string;
-  codigo: string;
-  nombre: string;
-  unidadMedida?: string;
+  codigo?: string;
+  nombre?: string;
 }
 
 
 // ============================================================
-// MATERIA PRIMA
+// UNIDAD DE MEDIDA
 // ============================================================
 
-export interface RecepcionMateriaPrima {
+export interface RecepcionUnidadMedida {
   id: string;
-  codigo: string;
-  nombre: string;
-  unidadMedida?: string;
+  codigo?: string;
+  nombre?: string;
 }
 
 
 // ============================================================
-// VERIFICACIÓN DE RECEPCIÓN
+// DETALLE DE RECEPCIÓN
+// ============================================================
+
+export interface DetalleRecepcion {
+  id?: string;
+
+  recepcionId?: string;
+
+  productoId: string;
+
+  unidadMedidaId: string;
+
+  cantidad: number;
+
+  lote?: string | null;
+
+  fechaVencimiento?: string | null;
+
+  observaciones?: string | null;
+
+  // Relaciones
+  producto?: RecepcionProducto;
+
+  unidadMedida?: RecepcionUnidadMedida;
+}
+
+
+// ============================================================
+// VERIFICACIÓN
 // ============================================================
 
 export interface VerificacionRecepcion {
   id?: string;
+
   recepcionId?: string;
 
-  empaqueIntegro?: boolean;
-  productoIdentificado?: boolean;
-  loteVerificado?: boolean;
-  fechaVencimientoVerificada?: boolean;
-  cantidadVerificada?: boolean;
+  certificadoCalidad?: boolean | null;
 
-  condicionesTransporteAdecuadas?: boolean;
-  condicionesHigienicasAdecuadas?: boolean;
+  plagas?: boolean | null;
 
-  documentacionConforme?: boolean;
+  rotuladoCorrecto?: boolean | null;
 
-  observaciones?: string;
-}
+  condicionesEmbalaje?: boolean | null;
 
+  aparienciaColorTextura?: boolean | null;
 
-// ============================================================
-// CONTROL DE CALIDAD
-// ============================================================
+  empaqueEmbalaje?: boolean | null;
 
-export interface ControlCalidadRecepcion {
-  id?: string;
-  recepcionId?: string;
+  olor?: boolean | null;
 
-  cumpleCondicionesCalidad?: boolean;
-
-  aparienciaConforme?: boolean;
-  olorConforme?: boolean;
-  colorConforme?: boolean;
-  texturaConforme?: boolean;
-
-  contaminacionVisible?: boolean;
-  plagas?: boolean;
-
-  observaciones?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 
@@ -214,34 +179,62 @@ export interface ControlCalidadRecepcion {
 
 export interface TemperaturaRecepcion {
   id?: string;
+
   recepcionId?: string;
 
-  tipoProducto?: string;
+  productoId: string;
 
   temperatura: number;
-  unidadTemperatura: string;
 
-  fechaHora?: string;
-  observaciones?: string;
+  hora?: string | null;
+
+  observaciones?: string | null;
+
+  producto?: RecepcionProducto;
 }
 
 
 // ============================================================
-// DESINFECCIÓN
+// CONDICIÓN AMBIENTAL
 // ============================================================
 
-export interface DesinfeccionRecepcion {
+export interface CondicionAmbientalRecepcion {
   id?: string;
+
   recepcionId?: string;
 
-  realizada?: boolean;
+  temperatura?: number | null;
 
-  metodo?: string;
-  productoUtilizado?: string;
-  concentracion?: string;
-  tiempoContacto?: string;
+  desinfeccionRealizada?: boolean | null;
 
-  observaciones?: string;
+  productoDesinfeccion?: string | null;
+
+  concentracionDesinfeccion?: string | null;
+
+  observaciones?: string | null;
+}
+
+
+// ============================================================
+// RESULTADO
+// ============================================================
+
+export type ResultadoRecepcionEstado =
+  | 'ACEPTADO'
+  | 'RECHAZADO'
+  | 'ACEPTADO_CON_OBSERVACIONES'
+  | string;
+
+export interface ResultadoRecepcion {
+  id?: string;
+
+  recepcionId?: string;
+
+  resultado: ResultadoRecepcionEstado;
+
+  observaciones?: string | null;
+
+  fechaDecision?: string | null;
 }
 
 
@@ -250,117 +243,20 @@ export interface DesinfeccionRecepcion {
 // ============================================================
 
 export interface CreateRecepcion {
-  numeroRecepcion: string;
-  fecha: string;
-
+  numero: string;
+  fechaRecepcion: string;
   proveedorId: string;
-  vehiculoId: string;
-  lugarAreaId: string;
+  bodegaId?: string | null;
+  lugarAreaId?: string | null;
+  estado?: EstadoRecepcion;
+  observaciones?: string | null;
+  usuarioRecepcionId?: string | null;
 
-  lote: string;
-
-  horaRecepcion?: string;
-  observaciones?: string;
-
-  estado: boolean;
-
-  detalles: CreateDetalleRecepcion[];
-
+  detalles?: CreateDetalleRecepcion[];
   verificacion?: CreateVerificacionRecepcion;
-
-  controlCalidad?: CreateControlCalidadRecepcion;
-
   temperaturas?: CreateTemperaturaRecepcion[];
-
-  desinfeccion?: CreateDesinfeccionRecepcion;
-}
-
-
-// ============================================================
-// CREAR DETALLE
-// ============================================================
-
-export interface CreateDetalleRecepcion {
-  tipoItem: 'PRODUCTO' | 'MATERIA_PRIMA';
-
-  productoId?: string;
-  materiaPrimaId?: string;
-
-  cantidad: number;
-  unidadMedida: string;
-
-  lote?: string;
-  observaciones?: string;
-}
-
-
-// ============================================================
-// CREAR VERIFICACIÓN
-// ============================================================
-
-export interface CreateVerificacionRecepcion {
-  empaqueIntegro?: boolean;
-  productoIdentificado?: boolean;
-  loteVerificado?: boolean;
-  fechaVencimientoVerificada?: boolean;
-  cantidadVerificada?: boolean;
-
-  condicionesTransporteAdecuadas?: boolean;
-  condicionesHigienicasAdecuadas?: boolean;
-
-  documentacionConforme?: boolean;
-
-  observaciones?: string;
-}
-
-
-// ============================================================
-// CREAR CONTROL DE CALIDAD
-// ============================================================
-
-export interface CreateControlCalidadRecepcion {
-  cumpleCondicionesCalidad?: boolean;
-
-  aparienciaConforme?: boolean;
-  olorConforme?: boolean;
-  colorConforme?: boolean;
-  texturaConforme?: boolean;
-
-  contaminacionVisible?: boolean;
-  plagas?: boolean;
-
-  observaciones?: string;
-}
-
-
-// ============================================================
-// CREAR TEMPERATURA
-// ============================================================
-
-export interface CreateTemperaturaRecepcion {
-  tipoProducto?: string;
-
-  temperatura: number;
-  unidadTemperatura: string;
-
-  fechaHora?: string;
-  observaciones?: string;
-}
-
-
-// ============================================================
-// CREAR DESINFECCIÓN
-// ============================================================
-
-export interface CreateDesinfeccionRecepcion {
-  realizada?: boolean;
-
-  metodo?: string;
-  productoUtilizado?: string;
-  concentracion?: string;
-  tiempoContacto?: string;
-
-  observaciones?: string;
+  condicionAmbiental?: CreateCondicionAmbientalRecepcion;
+  resultado?: CreateResultadoRecepcion;
 }
 
 
@@ -369,28 +265,175 @@ export interface CreateDesinfeccionRecepcion {
 // ============================================================
 
 export interface UpdateRecepcion {
-  numeroRecepcion?: string;
-  fecha?: string;
-
+  numero?: string;
+  fechaRecepcion?: string;
   proveedorId?: string;
-  vehiculoId?: string;
-  lugarAreaId?: string;
-
-  lote?: string;
-
-  horaRecepcion?: string;
-  observaciones?: string;
-
-  estado?: boolean;
+  bodegaId?: string | null;
+  lugarAreaId?: string | null;
+  estado?: EstadoRecepcion;
+  observaciones?: string | null;
+  usuarioRecepcionId?: string | null;
 
   detalles?: CreateDetalleRecepcion[];
-
   verificacion?: CreateVerificacionRecepcion;
-
-  controlCalidad?: CreateControlCalidadRecepcion;
-
   temperaturas?: CreateTemperaturaRecepcion[];
-
-  desinfeccion?: CreateDesinfeccionRecepcion;
+  condicionAmbiental?: CreateCondicionAmbientalRecepcion;
+  resultado?: CreateResultadoRecepcion;
 }
 
+
+// ============================================================
+// CREAR DETALLE
+// ============================================================
+
+export interface CreateDetalleRecepcion {
+  recepcionId?: string;
+
+  productoId: string;
+
+  unidadMedidaId: string;
+
+  cantidad: number;
+
+  lote?: string | null;
+
+  fechaVencimiento?: string | null;
+
+  observaciones?: string | null;
+}
+
+
+// ============================================================
+// VERIFICACIÓN
+// ============================================================
+
+export interface CreateVerificacionRecepcion {
+  recepcionId?: string;
+
+  certificadoCalidad?: boolean | null;
+
+  plagas?: boolean | null;
+
+  rotuladoCorrecto?: boolean | null;
+
+  condicionesEmbalaje?: boolean | null;
+
+  aparienciaColorTextura?: boolean | null;
+
+  empaqueEmbalaje?: boolean | null;
+
+  olor?: boolean | null;
+}
+
+
+// ============================================================
+// TEMPERATURA
+// ============================================================
+
+export interface CreateTemperaturaRecepcion {
+  recepcionId?: string;
+
+  productoId: string;
+
+  temperatura: number;
+
+  hora?: string | null;
+
+  observaciones?: string | null;
+}
+
+
+// ============================================================
+// CONDICIÓN AMBIENTAL
+// ============================================================
+
+export interface CreateCondicionAmbientalRecepcion {
+  recepcionId?: string;
+
+  temperatura?: number | null;
+
+  desinfeccionRealizada?: boolean | null;
+
+  productoDesinfeccion?: string | null;
+
+  concentracionDesinfeccion?: string | null;
+
+  observaciones?: string | null;
+}
+
+
+// ============================================================
+// RESULTADO
+// ============================================================
+
+export interface CreateResultadoRecepcion {
+  recepcionId?: string;
+
+  resultado: string;
+
+  observaciones?: string | null;
+
+  fechaDecision?: string | null;
+}
+
+export interface Proveedor {
+  id: string;
+  tipoDocumento: string;
+  numeroDocumento: string;
+  razonSocial: string;
+  nombreComercial?: string;
+  telefono?: string;
+  email?: string;
+  direccion?: string;
+  ciudad?: string;
+  estado: boolean;
+}
+
+export interface Bodega {
+  id: string;
+  codigo: string;
+  nombre: string;
+  tipo: string;
+  descripcion?: string;
+  direccion?: string;
+  estado: boolean;
+}
+
+export interface LugarArea {
+  id: string;
+  codigo: string;
+  nombre: string;
+  tipo: string;
+  descripcion?: string;
+  estado: boolean;
+}
+
+export interface CategoriaProducto {
+  id: string;
+  codigo: string;
+  nombre: string;
+  descripcion?: string;
+  estado: boolean;
+}
+
+export interface UnidadMedida {
+  id: string;
+  codigo: string;
+  nombre: string;
+  abreviatura: string;
+  descripcion?: string;
+  estado: boolean;
+}
+
+export interface Producto {
+  id: string;
+  codigo: string;
+  nombre: string;
+  descripcion?: string;
+  categoriaProductoId: string;
+  unidadMedidaId: string;
+  estado: boolean;
+
+  categoriaProducto?: CategoriaProducto;
+  unidadMedida?: UnidadMedida;
+}

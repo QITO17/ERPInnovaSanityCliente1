@@ -18,7 +18,8 @@ export interface Producto {
 
   categoriaProducto?: CategoriaProducto;
 
-  unidadMedida: string;
+  unidadMedida?: string;
+  unidadMedidaId: string;
 
   estado: boolean;
 
@@ -33,10 +34,19 @@ export interface CreateProducto {
 
   categoriaProductoId: string;
 
-  unidadMedida: string;
-
+  unidadMedidaId: string;
+  unidadMedida?: UnidadMedida;
   estado: boolean;
 }
+
+export interface UnidadMedida {
+  id: string;
+  codigo: string;
+  nombre: string;
+  abreviatura?: string;
+  estado: boolean;
+}
+
 
 export interface UpdateProducto {
   codigo?: string;
@@ -44,6 +54,7 @@ export interface UpdateProducto {
   descripcion?: string;
 
   categoriaProductoId?: string;
+  unidadMedidaId?: string;
 
   unidadMedida?: string;
 

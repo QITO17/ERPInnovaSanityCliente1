@@ -17,6 +17,7 @@ import { LugarAreaComponent } from './modules/maestros/pages/lugar-area/lugar-ar
 import { VehiculosComponent } from './modules/maestros/pages/vehiculos/vehiculos';
 import { Recepciones } from './modules/recepcion/pages/recepciones/recepciones';
 import { PermissionGuard } from './core/guards/permission.guard';
+import { Bodega } from './modules/maestros/pages/bodegas/bodegas';
 
 export const routes: Routes = [
 
@@ -163,6 +164,11 @@ export const routes: Routes = [
           {
             path: 'vehiculos',
             component: VehiculosComponent
+          },
+
+          {
+            path: 'bodegas',
+            component: Bodega
           },
 
         ]

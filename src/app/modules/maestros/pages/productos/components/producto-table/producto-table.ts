@@ -6,45 +6,26 @@ import {
   OnChanges,
   Output,
   SimpleChanges,
-  ViewChild
+  ViewChild,
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
 
-import {
-  MatTableDataSource,
-  MatTableModule
-} from '@angular/material/table';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 
-import {
-  MatPaginator,
-  MatPaginatorModule
-} from '@angular/material/paginator';
+import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 
-import {
-  MatSort,
-  MatSortModule
-} from '@angular/material/sort';
+import { MatSort, MatSortModule } from '@angular/material/sort';
 
-import {
-  MatFormFieldModule
-} from '@angular/material/form-field';
+import { MatFormFieldModule } from '@angular/material/form-field';
 
-import {
-  MatInputModule
-} from '@angular/material/input';
+import { MatInputModule } from '@angular/material/input';
 
-import {
-  MatIconModule
-} from '@angular/material/icon';
+import { MatIconModule } from '@angular/material/icon';
 
-import {
-  MatButtonModule
-} from '@angular/material/button';
+import { MatButtonModule } from '@angular/material/button';
 
-import {
-  MatTooltipModule
-} from '@angular/material/tooltip';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { Producto } from '../../models/producto.model';
 
@@ -65,12 +46,10 @@ import { Producto } from '../../models/producto.model';
     MatInputModule,
     MatIconModule,
     MatButtonModule,
-    MatTooltipModule
-  ]
+    MatTooltipModule,
+  ],
 })
-export class ProductoTableComponent
-  implements AfterViewInit, OnChanges {
-
+export class ProductoTableComponent implements AfterViewInit, OnChanges {
   @Input()
   productos: Producto[] = [];
 
@@ -81,25 +60,16 @@ export class ProductoTableComponent
   delete = new EventEmitter<Producto>();
 
   displayedColumns: string[] = [
+    'codigo',
+    'nombre',
+    'categoria',
+    'unidadMedida',
+    'descripcion',
+    'estado',
+    'acciones',
+  ];
 
-  'codigo',
-
-  'nombre',
-
-  'categoria',
-
-  'unidadMedida',
-
-  'descripcion',
-
-  'estado',
-
-  'acciones'
-
-];
-
-  dataSource =
-    new MatTableDataSource<Producto>([]);
+  dataSource = new MatTableDataSource<Producto>([]);
 
   @ViewChild(MatPaginator)
   paginator!: MatPaginator;
@@ -108,55 +78,32 @@ export class ProductoTableComponent
   sort!: MatSort;
 
   ngOnChanges(changes: SimpleChanges): void {
-
     if (changes['productos']) {
-
-      this.dataSource.data =
-        this.productos;
-
+      this.dataSource.data = this.productos;
     }
-
   }
 
   ngAfterViewInit(): void {
+    this.dataSource.paginator = this.paginator;
 
-    this.dataSource.paginator =
-      this.paginator;
-
-    this.dataSource.sort =
-      this.sort;
-
+    this.dataSource.sort = this.sort;
   }
 
   applyFilter(event: Event): void {
+    const value = (event.target as HTMLInputElement).value.trim().toLowerCase();
 
-    const value =
-      (event.target as HTMLInputElement)
-        .value
-        .trim()
-        .toLowerCase();
-
-    this.dataSource.filter =
-      value;
+    this.dataSource.filter = value;
 
     if (this.dataSource.paginator) {
-
       this.dataSource.paginator.firstPage();
-
     }
-
   }
 
   onEdit(producto: Producto): void {
-
     this.edit.emit(producto);
-
   }
 
   onDelete(producto: Producto): void {
-
     this.delete.emit(producto);
-
   }
-
 }

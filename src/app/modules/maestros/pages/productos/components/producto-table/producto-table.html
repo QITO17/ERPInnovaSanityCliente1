@@ -1,245 +1,346 @@
 <div class="table-container">
 
-    <div class="table-toolbar">
+  <!-- ===================================================== -->
+  <!-- BUSCADOR -->
+  <!-- ===================================================== -->
 
-        <mat-form-field appearance="outline" class="search">
+  <mat-form-field
+    appearance="outline"
+    class="search-field"
+  >
 
-            <mat-label>
-                Buscar producto
-            </mat-label>
+    <mat-label>
+      Buscar productos
+    </mat-label>
 
-            <input matInput (keyup)="applyFilter($event)" placeholder="Código, nombre...">
+    <input
+      matInput
+      placeholder="Código, nombre, categoría..."
+      (keyup)="applyFilter($event)"
+    />
 
-            <mat-icon matPrefix>
-                search
+    <mat-icon matPrefix>
+      search
+    </mat-icon>
+
+  </mat-form-field>
+
+
+  <!-- ===================================================== -->
+  <!-- TABLA -->
+  <!-- ===================================================== -->
+
+  <div class="table-wrapper">
+
+    <table
+      mat-table
+      [dataSource]="dataSource"
+      matSort
+      class="producto-table"
+    >
+
+      <!-- ================================================= -->
+      <!-- CÓDIGO -->
+      <!-- ================================================= -->
+
+      <ng-container matColumnDef="codigo">
+
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+          mat-sort-header
+        >
+          Código
+        </th>
+
+        <td
+          mat-cell
+          *matCellDef="let producto"
+        >
+          {{ producto.codigo }}
+        </td>
+
+      </ng-container>
+
+
+      <!-- ================================================= -->
+      <!-- NOMBRE -->
+      <!-- ================================================= -->
+
+      <ng-container matColumnDef="nombre">
+
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+          mat-sort-header
+        >
+          Nombre
+        </th>
+
+        <td
+          mat-cell
+          *matCellDef="let producto"
+        >
+          {{ producto.nombre }}
+        </td>
+
+      </ng-container>
+
+
+      <!-- ================================================= -->
+      <!-- CATEGORÍA -->
+      <!-- ================================================= -->
+
+      <ng-container matColumnDef="categoria">
+
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+        >
+          Categoría
+        </th>
+
+        <td
+          mat-cell
+          *matCellDef="let producto"
+        >
+
+          @if (producto.categoria) {
+
+            {{ producto.categoria.codigo }}
+            -
+            {{ producto.categoria.nombre }}
+
+          } @else {
+
+            <span>
+              Sin categoría
+            </span>
+
+          }
+
+        </td>
+
+      </ng-container>
+
+
+      <!-- ================================================= -->
+      <!-- UNIDAD DE MEDIDA -->
+      <!-- ================================================= -->
+
+      <!-- IMPORTANTE:
+           El nombre es unidadMedida,
+           NO unidadMedidaId.
+      -->
+
+      <ng-container matColumnDef="unidadMedida">
+
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+        >
+          Unidad de medida
+        </th>
+
+        <td
+          mat-cell
+          *matCellDef="let producto"
+        >
+
+          @if (producto.unidadMedida) {
+
+            {{ producto.unidadMedida.codigo }}
+            -
+            {{ producto.unidadMedida.nombre }}
+
+          } @else {
+
+            <span>
+              Sin unidad
+            </span>
+
+          }
+
+        </td>
+
+      </ng-container>
+
+
+      <!-- ================================================= -->
+      <!-- DESCRIPCIÓN -->
+      <!-- ================================================= -->
+
+      <ng-container matColumnDef="descripcion">
+
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+        >
+          Descripción
+        </th>
+
+        <td
+          mat-cell
+          *matCellDef="let producto"
+        >
+
+          {{ producto.descripcion || 'Sin descripción' }}
+
+        </td>
+
+      </ng-container>
+
+
+      <!-- ================================================= -->
+      <!-- ESTADO -->
+      <!-- ================================================= -->
+
+      <ng-container matColumnDef="estado">
+
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+        >
+          Estado
+        </th>
+
+        <td
+          mat-cell
+          *matCellDef="let producto"
+        >
+
+          @if (producto.estado) {
+
+            <span class="estado activo">
+              Activo
+            </span>
+
+          } @else {
+
+            <span class="estado inactivo">
+              Inactivo
+            </span>
+
+          }
+
+        </td>
+
+      </ng-container>
+
+
+      <!-- ================================================= -->
+      <!-- ACCIONES -->
+      <!-- ================================================= -->
+
+      <ng-container matColumnDef="acciones">
+
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+        >
+          Acciones
+        </th>
+
+        <td
+          mat-cell
+          *matCellDef="let producto"
+        >
+
+          <button
+            mat-icon-button
+            matTooltip="Editar producto"
+            type="button"
+            (click)="onEdit(producto)"
+          >
+
+            <mat-icon>
+              edit
             </mat-icon>
 
-        </mat-form-field>
+          </button>
 
-    </div>
 
+          <button
+            mat-icon-button
+            matTooltip="Eliminar producto"
+            type="button"
+            (click)="onDelete(producto)"
+          >
 
-    <div class="table-wrapper">
+            <mat-icon>
+              delete
+            </mat-icon>
 
-        <table mat-table [dataSource]="dataSource" matSort>
+          </button>
 
+        </td>
 
-            <!-- CÓDIGO -->
+      </ng-container>
 
-            <ng-container matColumnDef="codigo">
 
-                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+      <!-- ================================================= -->
+      <!-- HEADER -->
+      <!-- ================================================= -->
 
-                    Código
+      <tr
+        mat-header-row
+        *matHeaderRowDef="displayedColumns"
+      ></tr>
 
-                </th>
 
-                <td mat-cell *matCellDef="let producto">
+      <!-- ================================================= -->
+      <!-- FILAS -->
+      <!-- ================================================= -->
 
-                    <span class="codigo">
-                        {{ producto.codigo }}
-                    </span>
+      <tr
+        mat-row
+        *matRowDef="
+          let row;
+          columns: displayedColumns
+        "
+      ></tr>
 
-                </td>
 
-            </ng-container>
+      <!-- ================================================= -->
+      <!-- SIN DATOS -->
+      <!-- ================================================= -->
 
+      <tr
+        class="mat-row"
+        *matNoDataRow
+      >
 
-            <!-- NOMBRE -->
+        <td
+          class="mat-cell no-data"
+          [attr.colspan]="displayedColumns.length"
+        >
 
-            <ng-container matColumnDef="nombre">
+          <mat-icon>
+            inventory_2
+          </mat-icon>
 
-                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          <span>
+            No se encontraron productos.
+          </span>
 
-                    Producto
+        </td>
 
-                </th>
+      </tr>
 
-                <td mat-cell *matCellDef="let producto">
+    </table>
 
-                    <div class="name-cell">
+  </div>
 
-                        <div class="icon">
 
-                            <mat-icon>
-                                inventory
-                            </mat-icon>
+  <!-- ===================================================== -->
+  <!-- PAGINADOR -->
+  <!-- ===================================================== -->
 
-                        </div>
-
-                        <span>
-                            {{ producto.nombre }}
-                        </span>
-
-                    </div>
-
-                </td>
-
-            </ng-container>
-
-
-            <!-- CATEGORÍA -->
-
-            <ng-container matColumnDef="categoria">
-
-                <th mat-header-cell *matHeaderCellDef mat-sort-header>
-
-                    Categoría
-
-                </th>
-
-                <td mat-cell *matCellDef="let producto">
-
-                    <span class="categoria">
-
-                        {{ producto.categoriaProducto?.nombre || '-' }}
-
-                    </span>
-
-                </td>
-
-            </ng-container>
-            
-            <!-- UNIDAD DE MEDIDA -->
-
-            <ng-container matColumnDef="unidadMedida">
-
-                <th mat-header-cell *matHeaderCellDef mat-sort-header>
-
-                    Unidad
-
-                </th>
-
-                <td mat-cell *matCellDef="let producto">
-
-                    <span class="unidad-medida">
-
-                        {{ producto.unidadMedida || '-' }}
-
-                    </span>
-
-                </td>
-
-            </ng-container>
-            <!-- DESCRIPCIÓN -->
-
-            <ng-container matColumnDef="descripcion">
-
-                <th mat-header-cell *matHeaderCellDef mat-sort-header>
-
-                    Descripción
-
-                </th>
-
-                <td mat-cell *matCellDef="let producto">
-
-                    <span class="descripcion">
-
-                        {{ producto.descripcion || '-' }}
-
-                    </span>
-
-                </td>
-
-            </ng-container>
-
-
-            <!-- ESTADO -->
-
-            <ng-container matColumnDef="estado">
-
-                <th mat-header-cell *matHeaderCellDef>
-
-                    Estado
-
-                </th>
-
-                <td mat-cell *matCellDef="let producto">
-
-                    <span class="estado" [class.activo]="producto.estado" [class.inactivo]="!producto.estado">
-
-                        <span class="estado-dot"></span>
-
-                        {{ producto.estado
-                        ? 'Activo'
-                        : 'Inactivo'
-                        }}
-
-                    </span>
-
-                </td>
-
-            </ng-container>
-
-
-            <!-- ACCIONES -->
-
-            <ng-container matColumnDef="acciones">
-
-                <th mat-header-cell *matHeaderCellDef>
-
-                    Acciones
-
-                </th>
-
-                <td mat-cell *matCellDef="let producto">
-
-                    <div class="actions">
-
-                        <button mat-icon-button class="edit-button" matTooltip="Editar" (click)="onEdit(producto)">
-
-                            <mat-icon>
-                                edit
-                            </mat-icon>
-
-                        </button>
-
-
-                        <button mat-icon-button class="delete-button" matTooltip="Eliminar"
-                            (click)="onDelete(producto)">
-
-                            <mat-icon>
-                                delete
-                            </mat-icon>
-
-                        </button>
-
-                    </div>
-
-                </td>
-
-            </ng-container>
-
-
-            <tr mat-header-row *matHeaderRowDef="displayedColumns">
-            </tr>
-
-
-            <tr mat-row *matRowDef="
-                    let row;
-                    columns: displayedColumns;
-                ">
-            </tr>
-
-
-            <tr class="mat-row" *matNoDataRow>
-
-                <td class="no-data" [attr.colspan]="displayedColumns.length">
-
-                    No se encontraron productos.
-
-                </td>
-
-            </tr>
-
-        </table>
-
-    </div>
-
-
-    <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25]" showFirstLastButtons
-        aria-label="Paginación de productos">
-
-    </mat-paginator>
+  <mat-paginator
+    [pageSize]="10"
+    [pageSizeOptions]="[5, 10, 25, 50]"
+    showFirstLastButtons
+  >
+  </mat-paginator>
 
 </div>

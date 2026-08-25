@@ -2,6 +2,7 @@ export interface LugarArea {
   id: string;
   codigo: string;
   nombre: string;
+  tipo: string;
   descripcion?: string;
   estado: boolean;
   createdAt?: string;
@@ -11,9 +12,15 @@ export interface LugarArea {
 export interface CreateLugarArea {
   codigo: string;
   nombre: string;
+  tipo: string;
   descripcion?: string;
   estado?: boolean;
 }
 
-export interface UpdateLugarArea
-  extends Partial<CreateLugarArea> {}
+export interface UpdateLugarArea {
+  codigo?: string;
+  nombre?: string;
+  tipo?: string;
+  descripcion?: string;
+  estado?: boolean;
+}

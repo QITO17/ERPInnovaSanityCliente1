@@ -1,222 +1,337 @@
 <div class="dialog-header">
 
-    <div class="title-icon">
+  <div class="title-icon">
 
-        <mat-icon>
+    <mat-icon>
+      location_on
+    </mat-icon>
 
-            location_on
+  </div>
 
-        </mat-icon>
+  <div class="title-content">
 
-    </div>
+    <h2>
+      {{
+        editando
+          ? 'Editar lugar / área'
+          : 'Nuevo lugar / área'
+      }}
+    </h2>
 
-    <div class="title-content">
+    <p>
+      {{
+        editando
+          ? 'Actualiza la información del lugar.'
+          : 'Registra un nuevo lugar.'
+      }}
+    </p>
 
-        <h2>
-
-            {{ editando
-                ? 'Editar lugar / área'
-                : 'Nuevo lugar / área'
-            }}
-
-        </h2>
-
-        <p>
-
-            {{
-                editando
-                    ? 'Actualiza la información del lugar.'
-                    : 'Registra un nuevo lugar.'
-            }}
-
-        </p>
-
-    </div>
+  </div>
 
 </div>
 
+
 <form
-    [formGroup]="form"
-    (ngSubmit)="guardar()"
-    class="form">
+  [formGroup]="form"
+  (ngSubmit)="guardar()"
+  class="form">
 
-    <!-- CODIGO -->
 
-    <mat-form-field
-        appearance="outline"
-        class="full-width">
+  <!-- ========================= -->
+  <!-- CÓDIGO -->
+  <!-- ========================= -->
 
-        <mat-label>
+  <mat-form-field
+    appearance="outline"
+    class="full-width">
 
-            Código
+    <mat-label>
+      Código
+    </mat-label>
 
-        </mat-label>
+    <input
+      matInput
+      formControlName="codigo"
+      placeholder="Ej. LA-001">
 
-        <input
-            matInput
-            formControlName="codigo"
-            placeholder="Ej. LA-001">
+    <mat-icon matPrefix>
+      qr_code
+    </mat-icon>
 
-        <mat-icon matPrefix>
+    @if (
+      form.get('codigo')?.hasError('required') &&
+      form.get('codigo')?.touched
+    ) {
 
-            qr_code
+      <mat-error>
+        El código es obligatorio.
+      </mat-error>
 
-        </mat-icon>
+    }
 
-    </mat-form-field>
+    @if (
+      form.get('codigo')?.hasError('minlength') &&
+      form.get('codigo')?.touched
+    ) {
 
-    <!-- NOMBRE -->
+      <mat-error>
+        El código debe tener al menos 2 caracteres.
+      </mat-error>
 
-    <mat-form-field
-        appearance="outline"
-        class="full-width">
+    }
 
-        <mat-label>
+    @if (
+      form.get('codigo')?.hasError('maxlength') &&
+      form.get('codigo')?.touched
+    ) {
 
-            Nombre
+      <mat-error>
+        El código no puede superar los 50 caracteres.
+      </mat-error>
 
-        </mat-label>
+    }
 
-        <input
-            matInput
-            formControlName="nombre"
-            placeholder="Ej. Bodega principal">
+  </mat-form-field>
 
-        <mat-icon matPrefix>
 
-            location_on
+  <!-- ========================= -->
+  <!-- NOMBRE -->
+  <!-- ========================= -->
 
-        </mat-icon>
+  <mat-form-field
+    appearance="outline"
+    class="full-width">
 
-    </mat-form-field>
+    <mat-label>
+      Nombre
+    </mat-label>
 
-    <!-- DESCRIPCIÓN -->
+    <input
+      matInput
+      formControlName="nombre"
+      placeholder="Ej. Bodega principal">
 
-    <mat-form-field
-        appearance="outline"
-        class="full-width">
+    <mat-icon matPrefix>
+      location_on
+    </mat-icon>
 
-        <mat-label>
+    @if (
+      form.get('nombre')?.hasError('required') &&
+      form.get('nombre')?.touched
+    ) {
 
-            Descripción
+      <mat-error>
+        El nombre es obligatorio.
+      </mat-error>
 
-        </mat-label>
+    }
 
-        <textarea
-            matInput
-            rows="3"
-            formControlName="descripcion">
+    @if (
+      form.get('nombre')?.hasError('minlength') &&
+      form.get('nombre')?.touched
+    ) {
 
-        </textarea>
+      <mat-error>
+        El nombre debe tener al menos 2 caracteres.
+      </mat-error>
 
-        <mat-icon matPrefix>
+    }
 
-            description
+    @if (
+      form.get('nombre')?.hasError('maxlength') &&
+      form.get('nombre')?.touched
+    ) {
 
-        </mat-icon>
+      <mat-error>
+        El nombre no puede superar los 150 caracteres.
+      </mat-error>
 
-    </mat-form-field>
+    }
 
-    <!-- ESTADO -->
+  </mat-form-field>
 
-    <div class="estado-container">
 
-        <div class="estado-info">
+  <!-- ========================= -->
+  <!-- TIPO -->
+  <!-- ========================= -->
 
-            <mat-icon>
+  <mat-form-field
+    appearance="outline"
+    class="full-width">
 
-                toggle_on
+    <mat-label>
+      Tipo
+    </mat-label>
 
-            </mat-icon>
+    <mat-select formControlName="tipo">
 
-            <div>
+      <mat-option value="LUGAR">
+        Lugar
+      </mat-option>
 
-                <strong>
+      <mat-option value="AREA">
+        Área
+      </mat-option>
 
-                    Estado
+    </mat-select>
 
-                </strong>
+    <mat-icon matPrefix>
+      category
+    </mat-icon>
 
-                <span>
+    @if (
+      form.get('tipo')?.hasError('required') &&
+      form.get('tipo')?.touched
+    ) {
 
-                    Define si el lugar estará disponible.
+      <mat-error>
+        El tipo es obligatorio.
+      </mat-error>
 
-                </span>
+    }
 
-            </div>
+  </mat-form-field>
 
-        </div>
 
-        <label class="switch">
+  <!-- ========================= -->
+  <!-- DESCRIPCIÓN -->
+  <!-- ========================= -->
 
-            <input
-                type="checkbox"
-                formControlName="estado">
+  <mat-form-field
+    appearance="outline"
+    class="full-width">
 
-            <span class="slider"></span>
+    <mat-label>
+      Descripción
+    </mat-label>
 
-        </label>
+    <textarea
+      matInput
+      rows="3"
+      formControlName="descripcion"
+      placeholder="Describe brevemente el lugar o área...">
+    </textarea>
 
-    </div>
+    <mat-icon matPrefix>
+      description
+    </mat-icon>
 
-    <div class="info-box">
+    @if (
+      form.get('descripcion')?.hasError('maxlength') &&
+      form.get('descripcion')?.touched
+    ) {
 
-        <mat-icon>
+      <mat-error>
+        La descripción no puede superar los 500 caracteres.
+      </mat-error>
 
-            info
+    }
 
-        </mat-icon>
+  </mat-form-field>
+
+
+  <!-- ========================= -->
+  <!-- ESTADO -->
+  <!-- ========================= -->
+
+  <div class="estado-container">
+
+    <div class="estado-info">
+
+      <mat-icon>
+        toggle_on
+      </mat-icon>
+
+      <div>
+
+        <strong>
+          Estado
+        </strong>
 
         <span>
-
-            Los campos código y nombre son obligatorios.
-
+          Define si el lugar estará disponible.
         </span>
 
-    </div>
-
-    <div class="actions">
-
-        <button
-            mat-stroked-button
-            type="button"
-            (click)="cancelar()"
-            [disabled]="loading">
-
-            <mat-icon>
-
-                close
-
-            </mat-icon>
-
-            Cancelar
-
-        </button>
-
-        <button
-            mat-flat-button
-            color="primary"
-            type="submit"
-            [disabled]="loading">
-
-            @if (loading) {
-
-                <mat-spinner diameter="20"></mat-spinner>
-
-            } @else {
-
-                <mat-icon>
-
-                    {{ editando ? 'save' : 'add' }}
-
-                </mat-icon>
-
-            }
-
-            {{ editando ? 'Actualizar' : 'Guardar' }}
-
-        </button>
+      </div>
 
     </div>
+
+
+    <label class="switch">
+
+      <input
+        type="checkbox"
+        formControlName="estado">
+
+      <span class="slider"></span>
+
+    </label>
+
+  </div>
+
+
+  <!-- ========================= -->
+  <!-- INFORMACIÓN -->
+  <!-- ========================= -->
+
+  <div class="info-box">
+
+    <mat-icon>
+      info
+    </mat-icon>
+
+    <span>
+      Los campos código, nombre y tipo son obligatorios.
+    </span>
+
+  </div>
+
+
+  <!-- ========================= -->
+  <!-- BOTONES -->
+  <!-- ========================= -->
+
+  <div class="actions">
+
+    <button
+      mat-stroked-button
+      type="button"
+      (click)="cancelar()"
+      [disabled]="loading">
+
+      <mat-icon>
+        close
+      </mat-icon>
+
+      Cancelar
+
+    </button>
+
+
+    <button
+      mat-flat-button
+      color="primary"
+      type="submit"
+      [disabled]="loading">
+
+      @if (loading) {
+
+        <mat-spinner
+          diameter="20">
+        </mat-spinner>
+
+      } @else {
+
+        <mat-icon>
+          {{ editando ? 'save' : 'add' }}
+        </mat-icon>
+
+      }
+
+      {{ editando ? 'Actualizar' : 'Guardar' }}
+
+    </button>
+
+  </div>
 
 </form>
