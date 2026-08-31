@@ -16,22 +16,22 @@
 
     <mat-form-field appearance="outline">
       <mat-label>Etiqueta personalizada (opcional)</mat-label>
-      <input matInput formControlName="etiqueta">
+      <input matInput formControlName="etiqueta" />
     </mat-form-field>
 
     <mat-form-field appearance="outline">
       <mat-label>Orden</mat-label>
-      <input matInput type="number" formControlName="orden">
+      <input matInput type="number" formControlName="orden" />
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="full">
       <mat-label>Descripción</mat-label>
-      <input matInput formControlName="descripcion">
+      <input matInput formControlName="descripcion" />
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="full">
       <mat-label>Texto de ayuda para el inspector</mat-label>
-      <input matInput formControlName="textoAyuda">
+      <input matInput formControlName="textoAyuda" />
     </mat-form-field>
 
     @if (parametro; as parametro) {
@@ -44,7 +44,11 @@
           {{ parametro.esObligatorioDefault ? 'Respuesta obligatoria' : 'Respuesta opcional' }}
         </span>
         <span>
-          {{ parametro.bloquearAlGuardarDefault ? 'Se bloquea al guardar' : 'Permite correcciones durante el día' }}
+          {{
+            parametro.bloquearAlGuardarDefault
+              ? 'Se bloquea al guardar'
+              : 'Permite correcciones durante el día'
+          }}
         </span>
         <span>Escenarios activos: {{ reglasHeredadas.length }}</span>
       </div>

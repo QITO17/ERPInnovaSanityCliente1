@@ -6,7 +6,12 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { CriterioInspeccion, NivelSeveridad, TipoAccion, TipoCampo } from '../../models/calidad.models';
+import {
+  CriterioInspeccion,
+  NivelSeveridad,
+  TipoAccion,
+  TipoCampo,
+} from '../../models/calidad.models';
 
 export interface CriterioDialogData {
   criterio?: CriterioInspeccion;
@@ -32,14 +37,14 @@ export interface CriterioDialogData {
 
     <mat-dialog-content>
       <p class="intro">
-        Define una pregunta reutilizable. Sus acciones serán la única fuente para decidir
-        si se exige observación, evidencia o una acción correctiva.
+        Define una pregunta reutilizable. Sus acciones serán la única fuente para decidir si se
+        exige observación, evidencia o una acción correctiva.
       </p>
 
       <form [formGroup]="form" class="grid">
         <mat-form-field appearance="outline" class="full">
           <mat-label>Nombre del criterio</mat-label>
-          <input matInput formControlName="nombre">
+          <input matInput formControlName="nombre" />
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full">
@@ -99,34 +104,36 @@ export interface CriterioDialogData {
       <button mat-flat-button color="primary" (click)="guardar()">Guardar criterio</button>
     </mat-dialog-actions>
   `,
-  styles: [`
-    .intro {
-      margin-top: 0;
-      color: #666;
-    }
+  styles: [
+    `
+      .intro {
+        margin-top: 0;
+        color: #666;
+      }
 
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px 14px;
-      min-width: min(720px, 80vw);
-    }
-
-    .full {
-      grid-column: 1 / -1;
-    }
-
-    @media (max-width: 650px) {
       .grid {
-        grid-template-columns: 1fr;
-        min-width: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px 14px;
+        min-width: min(720px, 80vw);
       }
 
       .full {
-        grid-column: 1;
+        grid-column: 1 / -1;
       }
-    }
-  `],
+
+      @media (max-width: 650px) {
+        .grid {
+          grid-template-columns: 1fr;
+          min-width: 0;
+        }
+
+        .full {
+          grid-column: 1;
+        }
+      }
+    `,
+  ],
 })
 export class CriterioDialogComponent {
   readonly data = inject<CriterioDialogData>(MAT_DIALOG_DATA);
@@ -139,7 +146,9 @@ export class CriterioDialogComponent {
     resultadoEsperado: [this.data.criterio?.resultadoEsperado ?? 'CUMPLE', Validators.required],
     nivelSeveridadId: [this.data.criterio?.nivelSeveridadId ?? '', Validators.required],
     mensajeIncumplimiento: [this.data.criterio?.mensajeIncumplimiento ?? ''],
-    tipoAccionIds: [(this.data.criterio?.acciones ?? []).filter(a => a.estado).map(a => a.tipoAccionId)],
+    tipoAccionIds: [
+      (this.data.criterio?.acciones ?? []).filter((a) => a.estado).map((a) => a.tipoAccionId),
+    ],
     estado: [this.data.criterio?.estado ?? true],
   });
 
@@ -158,7 +167,14 @@ export class CriterioDialogComponent {
   }
 
   private codigoDesde(nombre: string): string {
-    return nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase()
-      .replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 80) || 'CRITERIO';
+    return (
+      nombre
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toUpperCase()
+        .replace(/[^A-Z0-9]+/g, '_')
+        .replace(/^_|_$/g, '')
+        .slice(0, 80) || 'CRITERIO'
+    );
   }
 }

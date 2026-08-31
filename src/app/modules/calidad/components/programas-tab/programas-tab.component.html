@@ -1,23 +1,106 @@
 <section class="programs">
-    <div class="toolbar">
-      <div>
-        <h2>Maestro de Programas</h2>
-        <p>
-          Administra los programas y su documento PDF de referencia.
-        </p>
-      </div>
-  
-      @if (puede('crear')) {
-        <button
-          mat-flat-button
-          color="primary"
-          (click)="abrir()">
-          <mat-icon>add</mat-icon>
-          Nuevo programa
-        </button>
-      }
+  <div class="toolbar">
+    <div>
+      <h2>Maestro de Programas</h2>
+      <p>Administra los programas y su documento PDF de referencia.</p>
     </div>
-  </section>
-<aside><mat-icon>info</mat-icon>Al inactivar un programa se conserva en los formatos históricos, pero deja de estar disponible para nuevas asignaciones.</aside>
-<div class="search"><mat-icon>search</mat-icon><input #q [value]="filtro()" (input)="buscar(q.value)" placeholder="Buscar por nombre o descripción..."></div>
-@if(cargando()){<div class="loading"><mat-spinner diameter="40"/></div>}@else{<div class="table"><table><thead><tr><th>Nombre</th><th>Descripción</th><th>Documento</th><th>Creación</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>@for(programa of visibles();track programa.id){<tr><td><b>{{programa.nombre}}</b></td><td>{{programa.descripcion||'—'}}</td><td>@if(programa.archivoPdf){<button mat-button (click)="verPdf(programa)"><mat-icon>picture_as_pdf</mat-icon>Ver PDF</button>}@else{<span>Sin PDF</span>}</td><td>{{programa.created_at | date:'shortDate'}}</td><td><app-calidad-estado-chip [valor]="programa.estado"/></td><td class="actions">@if(puede('editar')){<button mat-icon-button matTooltip="Editar o reemplazar PDF" (click)="abrir(programa)"><mat-icon>edit</mat-icon></button>}@if(puede('eliminar')){<button mat-icon-button [matTooltip]="programa.estado?'Inactivar':'Activar'" (click)="cambiarEstado(programa)"><mat-icon>{{programa.estado?'toggle_off':'toggle_on'}}</mat-icon></button>}</td></tr>}@empty{<tr><td colspan="6" class="empty">No hay programas registrados.</td></tr>}</tbody></table></div><mat-paginator [length]="filtrados().length" [pageIndex]="pagina()" [pageSize]="tamano()" [pageSizeOptions]="[5,10,25]" (page)="paginar($event)"/>}</section>
+
+    @if (puede('crear')) {
+      <button mat-flat-button color="primary" (click)="abrir()">
+        <mat-icon>add</mat-icon>
+        Nuevo programa
+      </button>
+    }
+  </div>
+
+  <aside>
+    <mat-icon>info</mat-icon>
+    Al inactivar un programa se conserva en los formatos históricos, pero deja de estar disponible
+    para nuevas asignaciones.
+  </aside>
+
+  <div class="search">
+    <mat-icon>search</mat-icon>
+    <input
+      #q
+      [value]="filtro()"
+      (input)="buscar(q.value)"
+      placeholder="Buscar por nombre o descripción..."
+    />
+  </div>
+
+  @if (cargando()) {
+    <div class="loading">
+      <mat-spinner diameter="40" />
+    </div>
+  } @else {
+    <div class="table">
+      <table>
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Documento</th>
+            <th>Creación</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (programa of visibles(); track programa.id) {
+            <tr>
+              <td>
+                <b>{{ programa.nombre }}</b>
+              </td>
+              <td>{{ programa.descripcion || '—' }}</td>
+              <td>
+                @if (programa.archivoPdf) {
+                  <button mat-button (click)="verPdf(programa)">
+                    <mat-icon>picture_as_pdf</mat-icon>
+                    Ver PDF
+                  </button>
+                } @else {
+                  <span>Sin PDF</span>
+                }
+              </td>
+              <td>{{ programa.created_at | date: 'shortDate' }}</td>
+              <td><app-calidad-estado-chip [valor]="programa.estado" /></td>
+              <td class="actions">
+                @if (puede('editar')) {
+                  <button
+                    mat-icon-button
+                    matTooltip="Editar o reemplazar PDF"
+                    (click)="abrir(programa)"
+                  >
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                }
+                @if (puede('eliminar')) {
+                  <button
+                    mat-icon-button
+                    [matTooltip]="programa.estado ? 'Inactivar' : 'Activar'"
+                    (click)="cambiarEstado(programa)"
+                  >
+                    <mat-icon>{{ programa.estado ? 'toggle_off' : 'toggle_on' }}</mat-icon>
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="empty">No hay programas registrados.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <mat-paginator
+      [length]="filtrados().length"
+      [pageIndex]="pagina()"
+      [pageSize]="tamano()"
+      [pageSizeOptions]="[5, 10, 25]"
+      (page)="paginar($event)"
+    />
+  }
+</section>

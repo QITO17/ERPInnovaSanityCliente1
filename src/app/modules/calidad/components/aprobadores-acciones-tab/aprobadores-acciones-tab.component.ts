@@ -24,15 +24,19 @@ export class AprobadoresAccionesTabComponent implements OnInit {
   busqueda = '';
   usuarioSeleccionadoId = '';
 
-  ngOnInit(): void { this.cargar(); }
+  ngOnInit(): void {
+    this.cargar();
+  }
 
   usuariosFiltrados(): UsuarioResumen[] {
     const termino = this.busqueda.trim().toLowerCase();
     if (!termino) return this.usuarios();
-    return this.usuarios().filter(usuario =>
-      usuario.nombre.toLowerCase().includes(termino) ||
-      usuario.correo.toLowerCase().includes(termino) ||
-      usuario.rol?.nombre.toLowerCase().includes(termino));
+    return this.usuarios().filter(
+      (usuario) =>
+        usuario.nombre.toLowerCase().includes(termino) ||
+        usuario.correo.toLowerCase().includes(termino) ||
+        usuario.rol?.nombre.toLowerCase().includes(termino),
+    );
   }
 
   cargar(): void {
@@ -40,19 +44,22 @@ export class AprobadoresAccionesTabComponent implements OnInit {
     forkJoin({
       aprobadores: this.api.listarAprobadoresAcciones(),
       usuarios: this.api.usuariosDisponiblesAprobacion(),
-    }).pipe(finalize(() => this.cargando.set(false))).subscribe({
-      next: respuesta => {
-        this.aprobadores.set(respuesta.aprobadores.data);
-        this.usuarios.set(respuesta.usuarios.data);
-        this.usuarioSeleccionadoId = '';
-      },
-      error: (e: { error?: { message?: string } }) => void Swal.fire({
-        title: 'No se pudo cargar la configuración',
-        text: e.error?.message ?? 'Inténtalo nuevamente.',
-        icon: 'error',
-        confirmButtonText: 'Aceptar',
-      }),
-    });
+    })
+      .pipe(finalize(() => this.cargando.set(false)))
+      .subscribe({
+        next: (respuesta) => {
+          this.aprobadores.set(respuesta.aprobadores.data);
+          this.usuarios.set(respuesta.usuarios.data);
+          this.usuarioSeleccionadoId = '';
+        },
+        error: (e: { error?: { message?: string } }) =>
+          void Swal.fire({
+            title: 'No se pudo cargar la configuración',
+            text: e.error?.message ?? 'Inténtalo nuevamente.',
+            icon: 'error',
+            confirmButtonText: 'Aceptar',
+          }),
+      });
   }
 
   agregar(): void {
@@ -66,7 +73,8 @@ export class AprobadoresAccionesTabComponent implements OnInit {
       return;
     }
     this.guardando.set(true);
-    this.api.agregarAprobadorAcciones(this.usuarioSeleccionadoId)
+    this.api
+      .agregarAprobadorAcciones(this.usuarioSeleccionadoId)
       .pipe(finalize(() => this.guardando.set(false)))
       .subscribe({
         next: () => {
@@ -78,12 +86,13 @@ export class AprobadoresAccionesTabComponent implements OnInit {
           });
           this.cargar();
         },
-        error: (e: { error?: { message?: string } }) => void Swal.fire({
-          title: 'No se pudo agregar',
-          text: e.error?.message ?? 'Inténtalo nuevamente.',
-          icon: 'error',
-          confirmButtonText: 'Aceptar',
-        }),
+        error: (e: { error?: { message?: string } }) =>
+          void Swal.fire({
+            title: 'No se pudo agregar',
+            text: e.error?.message ?? 'Inténtalo nuevamente.',
+            icon: 'error',
+            confirmButtonText: 'Aceptar',
+          }),
       });
   }
 
@@ -95,19 +104,24 @@ export class AprobadoresAccionesTabComponent implements OnInit {
       showCancelButton: true,
       confirmButtonText: 'Sí, retirar',
       cancelButtonText: 'Cancelar',
-    }).then(resultado => {
+    }).then((resultado) => {
       if (!resultado.isConfirmed) return;
       this.api.retirarAprobadorAcciones(aprobador.id).subscribe({
         next: () => {
-          void Swal.fire({ title: 'Autorización retirada', icon: 'success', confirmButtonText: 'Aceptar' });
+          void Swal.fire({
+            title: 'Autorización retirada',
+            icon: 'success',
+            confirmButtonText: 'Aceptar',
+          });
           this.cargar();
         },
-        error: (e: { error?: { message?: string } }) => void Swal.fire({
-          title: 'No se pudo retirar',
-          text: e.error?.message ?? 'Inténtalo nuevamente.',
-          icon: 'error',
-          confirmButtonText: 'Aceptar',
-        }),
+        error: (e: { error?: { message?: string } }) =>
+          void Swal.fire({
+            title: 'No se pudo retirar',
+            text: e.error?.message ?? 'Inténtalo nuevamente.',
+            icon: 'error',
+            confirmButtonText: 'Aceptar',
+          }),
       });
     });
   }

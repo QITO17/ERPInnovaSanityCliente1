@@ -1,4 +1,6 @@
-<h2 mat-dialog-title>Reglas heredadas de {{ data.campo.parametro?.nombre || data.campo.etiqueta }}</h2>
+<h2 mat-dialog-title>
+  Reglas heredadas de {{ data.campo.parametro?.nombre || data.campo.etiqueta }}
+</h2>
 <mat-dialog-content>
   <p class="inherited-intro">
     Estas reglas se aplican automáticamente al campo. Se administran desde
@@ -19,20 +21,28 @@
               <span class="severity">Severidad: {{ r.nivelSeveridad?.nombre }}</span>
             }
           </header>
-          @for (c of (r.condiciones || []); track c.id) {
+          @for (c of r.condiciones || []; track c.id) {
             @if (c.estado) {
-              <div class="rule-line"><mat-icon>rule</mat-icon><span><b>Cuando:</b> {{ describirCondicion(c) }}</span></div>
+              <div class="rule-line">
+                <mat-icon>rule</mat-icon><span><b>Cuando:</b> {{ describirCondicion(c) }}</span>
+              </div>
             }
           }
           @if (r.mensajeIncumplimiento) {
-            <div class="rule-line"><mat-icon>info</mat-icon><span><b>Mensaje:</b> {{ r.mensajeIncumplimiento }}</span></div>
+            <div class="rule-line">
+              <mat-icon>info</mat-icon><span><b>Mensaje:</b> {{ r.mensajeIncumplimiento }}</span>
+            </div>
           }
           @if (accionesActivas(r).length) {
-            <div class="rule-line actions-summary"><mat-icon>bolt</mat-icon><span><b>Acciones:</b>
-              @for (a of accionesActivas(r); track a.id; let last = $last) {
-                {{ a.tipoAccion?.nombre }}{{ last ? '' : ' · ' }}
-              }
-            </span></div>
+            <div class="rule-line actions-summary">
+              <mat-icon>bolt</mat-icon
+              ><span
+                ><b>Acciones:</b>
+                @for (a of accionesActivas(r); track a.id; let last = $last) {
+                  {{ a.tipoAccion?.nombre }}{{ last ? '' : ' · ' }}
+                }
+              </span>
+            </div>
           }
         </article>
       }
@@ -41,4 +51,6 @@
     }
   </div>
 </mat-dialog-content>
-<mat-dialog-actions align="end"><button mat-button mat-dialog-close>Cerrar</button></mat-dialog-actions>
+<mat-dialog-actions align="end"
+  ><button mat-button mat-dialog-close>Cerrar</button></mat-dialog-actions
+>

@@ -1,13 +1,86 @@
 <section class="approvers">
   <header>
-    <div><h2>Aprobadores de acciones correctivas</h2><p>Solo los usuarios incluidos aquí pueden aprobar y cerrar una acción documentada.</p></div>
-    <span><mat-icon>verified_user</mat-icon>{{aprobadores().length}} autorizado(s)</span>
+    <div>
+      <h2>Aprobadores de acciones correctivas</h2>
+      <p>Solo los usuarios incluidos aquí pueden aprobar y cerrar una acción documentada.</p>
+    </div>
+    <span><mat-icon>verified_user</mat-icon>{{ aprobadores().length }} autorizado(s)</span>
   </header>
-  <aside><mat-icon>info</mat-icon><div><b>¿Cómo funciona?</b><p>El encargado documenta y envía la acción a aprobación. Uno de estos usuarios revisa el tratamiento y realiza el cierre definitivo.</p></div></aside>
+  <aside>
+    <mat-icon>info</mat-icon>
+    <div>
+      <b>¿Cómo funciona?</b>
+      <p>
+        El encargado documenta y envía la acción a aprobación. Uno de estos usuarios revisa el
+        tratamiento y realiza el cierre definitivo.
+      </p>
+    </div>
+  </aside>
   <div class="selector">
-    <label><span>Buscar usuario activo</span><input [(ngModel)]="busqueda" placeholder="Nombre, correo o rol"></label>
-    <label><span>Usuario para autorizar</span><select [(ngModel)]="usuarioSeleccionadoId"><option value="">Selecciona un usuario</option>@for(usuario of usuariosFiltrados();track usuario.id){<option [value]="usuario.id">{{usuario.nombre}} · {{usuario.correo}} · {{usuario.rol?.nombre}}</option>}</select></label>
-    <button mat-flat-button color="primary" [disabled]="guardando()||!usuarioSeleccionadoId" (click)="agregar()"><mat-icon>person_add</mat-icon>{{guardando()?'Agregando...':'Autorizar usuario'}}</button>
+    <label
+      ><span>Buscar usuario activo</span
+      ><input [(ngModel)]="busqueda" placeholder="Nombre, correo o rol"
+    /></label>
+    <label
+      ><span>Usuario para autorizar</span
+      ><select [(ngModel)]="usuarioSeleccionadoId">
+        <option value="">Selecciona un usuario</option>
+        @for (usuario of usuariosFiltrados(); track usuario.id) {
+          <option [value]="usuario.id">
+            {{ usuario.nombre }} · {{ usuario.correo }} · {{ usuario.rol?.nombre }}
+          </option>
+        }
+      </select></label
+    >
+    <button
+      mat-flat-button
+      color="primary"
+      [disabled]="guardando() || !usuarioSeleccionadoId"
+      (click)="agregar()"
+    >
+      <mat-icon>person_add</mat-icon>{{ guardando() ? 'Agregando...' : 'Autorizar usuario' }}
+    </button>
   </div>
-  @if(cargando()){<div class="loading"><mat-spinner diameter="38"/></div>}@else{<div class="table"><table><thead><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th><th></th></tr></thead><tbody>@for(aprobador of aprobadores();track aprobador.id){<tr><td><b>{{aprobador.usuario?.nombre}}</b></td><td>{{aprobador.usuario?.correo}}</td><td>{{aprobador.usuario?.rol?.nombre || 'Sin rol'}}</td><td><span [class.inactive]="!aprobador.usuario?.estado">{{aprobador.usuario?.estado===false?'Usuario inactivo':'Autorizado'}}</span></td><td><button mat-button color="warn" (click)="retirar(aprobador)"><mat-icon>person_remove</mat-icon>Retirar</button></td></tr>}@empty{<tr><td colspan="5" class="empty">No hay usuarios autorizados.</td></tr>}</tbody></table></div>}
+  @if (cargando()) {
+    <div class="loading"><mat-spinner diameter="38" /></div>
+  } @else {
+    <div class="table">
+      <table>
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Correo</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (aprobador of aprobadores(); track aprobador.id) {
+            <tr>
+              <td>
+                <b>{{ aprobador.usuario?.nombre }}</b>
+              </td>
+              <td>{{ aprobador.usuario?.correo }}</td>
+              <td>{{ aprobador.usuario?.rol?.nombre || 'Sin rol' }}</td>
+              <td>
+                <span [class.inactive]="!aprobador.usuario?.estado">{{
+                  aprobador.usuario?.estado === false ? 'Usuario inactivo' : 'Autorizado'
+                }}</span>
+              </td>
+              <td>
+                <button mat-button color="warn" (click)="retirar(aprobador)">
+                  <mat-icon>person_remove</mat-icon>Retirar
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="empty">No hay usuarios autorizados.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
 </section>

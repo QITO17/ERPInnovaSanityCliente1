@@ -18,8 +18,16 @@ import { ProgramaDialogComponent, ProgramaDialogResult } from './programa-dialog
 @Component({
   selector: 'app-programas-tab',
   standalone: true,
-  imports: [DatePipe, FormsModule, MatButtonModule, MatIconModule, MatPaginatorModule,
-    MatProgressSpinnerModule, MatTooltipModule, EstadoChipComponent],
+  imports: [
+    DatePipe,
+    FormsModule,
+    MatButtonModule,
+    MatIconModule,
+    MatPaginatorModule,
+    MatProgressSpinnerModule,
+    MatTooltipModule,
+    EstadoChipComponent,
+  ],
   templateUrl: './programas-tab.component.html',
   styleUrl: './programas-tab.component.scss',
 })
@@ -35,47 +43,75 @@ export class ProgramasTabComponent implements OnInit {
   readonly tamano = signal(10);
   readonly filtrados = computed(() => {
     const termino = this.filtro().trim().toLowerCase();
-    return this.programas().filter(programa => !termino ||
-      `${programa.nombre} ${programa.descripcion ?? ''}`.toLowerCase().includes(termino));
+    return this.programas().filter(
+      (programa) =>
+        !termino ||
+        `${programa.nombre} ${programa.descripcion ?? ''}`.toLowerCase().includes(termino),
+    );
   });
-  readonly visibles = computed(() => this.filtrados().slice(
-    this.pagina() * this.tamano(),
-    (this.pagina() + 1) * this.tamano(),
-  ));
+  readonly visibles = computed(() =>
+    this.filtrados().slice(this.pagina() * this.tamano(), (this.pagina() + 1) * this.tamano()),
+  );
 
-  ngOnInit(): void { this.cargar(); }
-  puede(accion: string): boolean { return this.session.hasPermission(`calidad.${accion}`); }
-  buscar(valor: string): void { this.filtro.set(valor); this.pagina.set(0); }
-  paginar(evento: PageEvent): void { this.pagina.set(evento.pageIndex); this.tamano.set(evento.pageSize); }
+  ngOnInit(): void {
+    this.cargar();
+  }
+  puede(accion: string): boolean {
+    return this.session.hasPermission(`calidad.${accion}`);
+  }
+  buscar(valor: string): void {
+    this.filtro.set(valor);
+    this.pagina.set(0);
+  }
+  paginar(evento: PageEvent): void {
+    this.pagina.set(evento.pageIndex);
+    this.tamano.set(evento.pageSize);
+  }
 
   cargar(): void {
     this.cargando.set(true);
     this.api.listar<ProgramaCalidad>('programas').subscribe({
-      next: respuesta => this.programas.set(respuesta.data),
-      error: () => this.snack.open('No fue posible cargar los programas.', 'Cerrar', { duration: 4000 }),
+      next: (respuesta) => this.programas.set(respuesta.data),
+      error: () =>
+        this.snack.open('No fue posible cargar los programas.', 'Cerrar', { duration: 4000 }),
       complete: () => this.cargando.set(false),
     });
   }
 
   abrir(programa?: ProgramaCalidad): void {
-    this.dialog.open(ProgramaDialogComponent, {
-      width: '680px', maxWidth: '95vw', disableClose: true, data: { programa },
-    }).afterClosed().subscribe((resultado?: ProgramaDialogResult) => {
-      if (!resultado) return;
-      this.api.guardarPrograma(programa?.id ?? null, resultado.datos, resultado.archivo).subscribe({
-        next: respuesta => {
-          this.snack.open(respuesta.message || 'Programa guardado.', 'Cerrar', { duration: 2800 });
-          this.cargar();
-        },
-        error: error => this.snack.open(error.error?.message ?? 'No fue posible guardar el programa.', 'Cerrar', { duration: 4500 }),
+    this.dialog
+      .open(ProgramaDialogComponent, {
+        width: '680px',
+        maxWidth: '95vw',
+        disableClose: true,
+        data: { programa },
+      })
+      .afterClosed()
+      .subscribe((resultado?: ProgramaDialogResult) => {
+        if (!resultado) return;
+        this.api
+          .guardarPrograma(programa?.id ?? null, resultado.datos, resultado.archivo)
+          .subscribe({
+            next: (respuesta) => {
+              this.snack.open(respuesta.message || 'Programa guardado.', 'Cerrar', {
+                duration: 2800,
+              });
+              this.cargar();
+            },
+            error: (error) =>
+              this.snack.open(
+                error.error?.message ?? 'No fue posible guardar el programa.',
+                'Cerrar',
+                { duration: 4500 },
+              ),
+          });
       });
-    });
   }
 
   verPdf(programa: ProgramaCalidad): void {
     if (!programa.archivoPdf) return;
     this.api.descargarPrograma(programa.archivoPdf).subscribe({
-      next: archivo => {
+      next: (archivo) => {
         const url = URL.createObjectURL(archivo);
         const enlace = document.createElement('a');
         enlace.href = url;
@@ -100,9 +136,13 @@ export class ProgramasTabComponent implements OnInit {
         confirmButtonColor: '#c53633',
       });
       if (!resultado.isConfirmed) return;
-      this.api.desactivar<ProgramaCalidad>('programas', programa.id).subscribe({ next: () => this.cargar() });
+      this.api
+        .desactivar<ProgramaCalidad>('programas', programa.id)
+        .subscribe({ next: () => this.cargar() });
     } else {
-      this.api.actualizar<ProgramaCalidad>('programas', programa.id, { estado: true }).subscribe({ next: () => this.cargar() });
+      this.api
+        .actualizar<ProgramaCalidad>('programas', programa.id, { estado: true })
+        .subscribe({ next: () => this.cargar() });
     }
   }
 }

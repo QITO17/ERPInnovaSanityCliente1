@@ -1,1 +1,35 @@
-.page{max-width:1400px;margin:0 auto;padding:32px 28px 50px}.heading{margin-bottom:22px}.heading h1{margin:4px 0 6px;font-size:30px;color:#282828}.heading p{margin:0;color:#707070}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;color:#c53633}mat-tab-group{background:white;border:1px solid #e7e1e1;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.05);overflow:hidden}@media(max-width:800px){.page{padding:20px 12px}}
+.page {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 32px 28px 50px;
+}
+.heading {
+  margin-bottom: 22px;
+}
+.heading h1 {
+  margin: 4px 0 6px;
+  font-size: 30px;
+  color: #282828;
+}
+.heading p {
+  margin: 0;
+  color: #707070;
+}
+.eyebrow {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #c53633;
+}
+mat-tab-group {
+  background: white;
+  border: 1px solid #e7e1e1;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+@media (max-width: 800px) {
+  .page {
+    padding: 20px 12px;
+  }
+}

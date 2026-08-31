@@ -1,3 +1,86 @@
-<app-header/><main class="page">@if(loading()){<div class="loading"><mat-spinner/></div>}@else if(formato();as f){<button mat-button (click)="volver()"><mat-icon>arrow_back</mat-icon>Formatos</button><section class="summary"><div><span>{{f.codigo}}</span><h1>{{f.nombre}}</h1><p>{{f.descripcion||'Sin descripción'}}</p></div><app-calidad-estado-chip [valor]="f.estado"/><dl><div><dt>Tipo de inspección</dt><dd>{{f.tipoInspeccion?.nombre}}</dd></div><div><dt>Programa</dt><dd>{{f.programa?.nombre||'Sin programa'}}{{f.programa&&!f.programa.estado?' (Histórico · inactivo)':''}}</dd></div><div><dt>Versiones</dt><dd>{{versiones().length}}</dd></div></dl></section>
-<div class="section-title"><div><h2>Versiones</h2><p>Cada versión publicada queda bloqueada para edición.</p></div>@if(puede('crear')){<button mat-flat-button color="primary" (click)="nueva()"><mat-icon>add</mat-icon>Nueva versión</button>}</div>
-<section class="card"><div class="table"><table><thead><tr><th>Versión</th><th>Estado</th><th>Vigencia desde</th><th>Vigencia hasta</th><th>Publicación</th><th>Acciones</th></tr></thead><tbody>@for(v of versiones();track v.id){<tr><td><strong>Versión {{v.numeroVersion}}</strong></td><td><app-calidad-estado-chip [valor]="v.estadoVersion"/></td><td>{{v.fechaVigenciaDesde}}</td><td>{{v.fechaVigenciaHasta||'Indefinida'}}</td><td>{{v.fechaPublicacion||'—'}}</td><td><button mat-flat-button (click)="abrir(v)"><mat-icon>{{v.estadoVersion==='PUBLICADO'?'visibility':'edit'}}</mat-icon>{{v.estadoVersion==='PUBLICADO'?'Consultar':'Configurar'}}</button></td></tr>}@empty{<tr><td colspan="6" class="empty">Este formato aún no tiene versiones.</td></tr>}</tbody></table></div></section>}</main><app-footer/>
+<app-header />
+<main class="page">
+  @if (loading()) {
+    <div class="loading"><mat-spinner /></div>
+  } @else if (formato(); as f) {
+    <button mat-button (click)="volver()"><mat-icon>arrow_back</mat-icon>Formatos</button>
+    <section class="summary">
+      <div>
+        <span>{{ f.codigo }}</span>
+        <h1>{{ f.nombre }}</h1>
+        <p>{{ f.descripcion || 'Sin descripción' }}</p>
+      </div>
+      <app-calidad-estado-chip [valor]="f.estado" />
+      <dl>
+        <div>
+          <dt>Tipo de inspección</dt>
+          <dd>{{ f.tipoInspeccion?.nombre }}</dd>
+        </div>
+        <div>
+          <dt>Programa</dt>
+          <dd>
+            {{ f.programa?.nombre || 'Sin programa'
+            }}{{ f.programa && !f.programa.estado ? ' (Histórico · inactivo)' : '' }}
+          </dd>
+        </div>
+        <div>
+          <dt>Versiones</dt>
+          <dd>{{ versiones().length }}</dd>
+        </div>
+      </dl>
+    </section>
+    <div class="section-title">
+      <div>
+        <h2>Versiones</h2>
+        <p>Cada versión publicada queda bloqueada para edición.</p>
+      </div>
+      @if (puede('crear')) {
+        <button mat-flat-button color="primary" (click)="nueva()">
+          <mat-icon>add</mat-icon>Nueva versión
+        </button>
+      }
+    </div>
+    <section class="card">
+      <div class="table">
+        <table>
+          <thead>
+            <tr>
+              <th>Versión</th>
+              <th>Estado</th>
+              <th>Vigencia desde</th>
+              <th>Vigencia hasta</th>
+              <th>Publicación</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (v of versiones(); track v.id) {
+              <tr>
+                <td>
+                  <strong>Versión {{ v.numeroVersion }}</strong>
+                </td>
+                <td><app-calidad-estado-chip [valor]="v.estadoVersion" /></td>
+                <td>{{ v.fechaVigenciaDesde }}</td>
+                <td>{{ v.fechaVigenciaHasta || 'Indefinida' }}</td>
+                <td>{{ v.fechaPublicacion || '—' }}</td>
+                <td>
+                  <button mat-flat-button (click)="abrir(v)">
+                    <mat-icon>{{
+                      v.estadoVersion === 'PUBLICADO' ? 'visibility' : 'edit'
+                    }}</mat-icon
+                    >{{ v.estadoVersion === 'PUBLICADO' ? 'Consultar' : 'Configurar' }}
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty">Este formato aún no tiene versiones.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</main>
+<app-footer />
