@@ -1,0 +1,100 @@
+<h2 mat-dialog-title>Campos de la acción correctiva</h2>
+
+<mat-dialog-content>
+  <p class="intro">
+    Configura la información adicional que debe diligenciarse cuando
+    <strong>{{ data.nombreOrigen }}</strong> genere una acción correctiva.
+  </p>
+
+  @if (cargando()) {
+    <div class="loading"><mat-spinner diameter="38" /></div>
+  } @else {
+    <section>
+      <header>
+        <div>
+          <h3>Campos seleccionados</h3>
+          <p>Ordena los campos y define cuáles serán obligatorios.</p>
+        </div>
+        <span>{{ seleccionados().length }}</span>
+      </header>
+
+      <div class="selected-list">
+        @for (item of seleccionados(); track item.campo.id; let indice = $index) {
+          <article>
+            <div class="order-actions">
+              <button
+                mat-icon-button
+                type="button"
+                aria-label="Subir campo"
+                [disabled]="indice === 0"
+                (click)="mover(indice, -1)"
+              >
+                <mat-icon>arrow_upward</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                type="button"
+                aria-label="Bajar campo"
+                [disabled]="indice === seleccionados().length - 1"
+                (click)="mover(indice, 1)"
+              >
+                <mat-icon>arrow_downward</mat-icon>
+              </button>
+            </div>
+            <div class="field-info">
+              <b>{{ item.campo.nombre }}</b>
+              <small>{{ item.campo.descripcion || item.campo.codigo }}</small>
+            </div>
+            <mat-checkbox
+              [checked]="item.obligatorio"
+              (change)="cambiarObligatorio(item.campo.id, $event.checked)"
+            >
+              Obligatorio
+            </mat-checkbox>
+            <button
+              mat-icon-button
+              type="button"
+              aria-label="Quitar campo"
+              (click)="quitar(item.campo.id)"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+          </article>
+        } @empty {
+          <div class="empty">No se han seleccionado campos.</div>
+        }
+      </div>
+    </section>
+
+    <section>
+      <header>
+        <div>
+          <h3>Campos disponibles</h3>
+          <p>Solo se muestran campos activos del maestro.</p>
+        </div>
+      </header>
+      <div class="available-list">
+        @for (campo of disponibles(); track campo.id) {
+          <button mat-stroked-button type="button" (click)="agregar(campo)">
+            <mat-icon>add</mat-icon>
+            {{ campo.nombre }}
+          </button>
+        } @empty {
+          <div class="empty">No hay más campos disponibles.</div>
+        }
+      </div>
+    </section>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Cancelar</button>
+  <button
+    mat-flat-button
+    color="primary"
+    [disabled]="cargando() || guardando()"
+    (click)="guardar()"
+  >
+    {{ guardando() ? 'Guardando...' : 'Guardar configuración' }}
+  </button>
+</mat-dialog-actions>

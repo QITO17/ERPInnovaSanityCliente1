@@ -1,12 +1,29 @@
-<section class="rules-page">
-  <div class="toolbar"><div><h2>Reglas por parámetro</h2><p>Define una vez cómo se interpreta cada medición y reutilízala en todos los formatos.</p></div>
-    @if (puedeEditar()) { <button mat-flat-button color="primary" (click)="nueva()"><mat-icon>add</mat-icon>Nuevo escenario</button> }
+<section class="rules-page" [class.dialog-mode]="enDetalleParametro()">
+  <div class="toolbar">
+    <div>
+      <h2>{{ enDetalleParametro() ? 'Escenarios del parámetro' : 'Reglas por parámetro' }}</h2>
+      <p>Define una vez cómo se interpreta cada medición y reutilízala en todos los formatos.</p>
+    </div>
+    @if (puedeEditar()) {
+      <button mat-flat-button color="primary" (click)="nueva()">
+        <mat-icon>add</mat-icon>
+        Nuevo escenario
+      </button>
+    }
   </div>
-  <mat-form-field appearance="outline" class="parameter-select"><mat-label>Parámetro</mat-label>
-    <mat-select [value]="parametroId()" (selectionChange)="seleccionarParametro($event.value)">
-      @for (p of parametros(); track p.id) { <mat-option [value]="p.id">{{p.nombre}} · {{p.tipoCampo?.nombre}}</mat-option> }
-    </mat-select>
-  </mat-form-field>
+
+  @if (!enDetalleParametro()) {
+    <mat-form-field appearance="outline" class="parameter-select">
+      <mat-label>Parámetro</mat-label>
+      <mat-select [value]="parametroId()" (selectionChange)="seleccionarParametro($event.value)">
+        @for (parametro of parametros(); track parametro.id) {
+          <mat-option [value]="parametro.id">
+            {{ parametro.nombre }} · {{ parametro.tipoCampo?.nombre }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
   @if (parametro(); as p) {
     <div class="summary"><span><b>Unidad</b>{{p.unidadMedida?.simbolo || 'Sin unidad'}}</span><span><b>Rango de referencia</b>{{p.valorMinimo ?? '—'}} a {{p.valorMaximo ?? '—'}}</span><span><b>Escenarios</b>{{reglas().length}}</span></div>
     <div class="layout"><aside>
@@ -22,7 +39,7 @@
       <mat-form-field appearance="outline"><mat-label>Código</mat-label><input matInput formControlName="codigo" placeholder="PH_BAJO"></mat-form-field>
       <mat-form-field appearance="outline"><mat-label>Nombre visible</mat-label><input matInput formControlName="nombre" placeholder="Valor por debajo del rango"></mat-form-field>
       <mat-form-field appearance="outline"><mat-label>Resultado</mat-label><mat-select formControlName="resultado"><mat-option value="CUMPLE">Cumple</mat-option><mat-option value="NO_CUMPLE">No cumple</mat-option></mat-select></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Condición</mat-label><mat-select formControlName="operador">
+      <mat-form-field appearance="outline"><mat-label>Condición</mat-label><mat-select formControlName="operador" (selectionChange)="seleccionarOperador($event.value)">
         @if (esSiNo()) { <mat-option value="IGUAL">Es igual a</mat-option><mat-option value="DIFERENTE">Es diferente de</mat-option> }
         @else { @for (o of operadoresNumericos; track o.value) { <mat-option [value]="o.value">{{o.label}}</mat-option> } }
       </mat-select></mat-form-field>
@@ -32,7 +49,7 @@
       @if (form.controls.resultado.value === 'NO_CUMPLE') {
         <mat-form-field appearance="outline"><mat-label>Severidad</mat-label><mat-select formControlName="nivelSeveridadId"><mat-option [value]="null">Sin severidad</mat-option>@for(s of severidades();track s.id){<mat-option [value]="s.id">{{s.nombre}}</mat-option>}</mat-select></mat-form-field>
         <mat-form-field appearance="outline" class="full"><mat-label>Mensaje para el inspector</mat-label><textarea matInput formControlName="mensajeIncumplimiento"></textarea></mat-form-field>
-        <mat-form-field appearance="outline" class="full"><mat-label>Acciones automáticas</mat-label><mat-select formControlName="acciones" multiple>@for(a of tiposAccion();track a.id){<mat-option [value]="a.id">{{a.nombre}}</mat-option>}</mat-select></mat-form-field>
+        <mat-form-field appearance="outline" class="full"><mat-label>Comportamientos automáticos</mat-label><mat-select formControlName="acciones" multiple>@for(a of tiposAccion();track a.id){<mat-option [value]="a.id" [matTooltip]="ayudaAccion(a.codigo)">{{a.nombre}}</mat-option>}</mat-select><mat-hint>Solo “Solicitar acción correctiva” crea una acción. Las demás opciones definen alertas y requisitos.</mat-hint></mat-form-field>
       }
       <mat-checkbox formControlName="estado">Escenario activo</mat-checkbox>
       <div class="buttons full">@if (reglaActual(); as r) { <button type="button" mat-button (click)="cambiarEstado(r)">{{r.estado?'Desactivar':'Activar'}}</button> }
@@ -40,3 +57,9 @@
     </form></div>
   }
 </section>
+
+@if (enDetalleParametro()) {
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close>Cerrar</button>
+  </mat-dialog-actions>
+}

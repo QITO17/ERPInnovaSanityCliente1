@@ -4,18 +4,6 @@ import { AuthLayoutComponent } from '../core/layouts/auth-layout.component';
 import { MainLayoutComponent } from '../core/layouts/main-layout.component';
 import { LoginComponent } from './modules/auth/pages/login/login.component';
 import { HomeComponent } from './modules/home/pages/home/home';
-import { Dashboard as AdminDashboardComponent } from './modules/administration/dashboard/dashboard';
-import { Menus } from './modules/administration/menus/menus';
-import { Permissions } from './modules/administration/permissions/permissions';
-import { Roles } from './modules/administration/roles/roles';
-import { Users } from './modules/administration/users/users';
-import { Maestros } from './modules/maestros/pages/maestros/maestros';
-import { MateriaPrima } from './modules/maestros/pages/materia-prima/materia-prima';
-import { Proveedores } from './modules/maestros/pages/proveedores/proveedores';
-import { Productos } from './modules/maestros/pages/productos/productos';
-import { LugarAreaComponent } from './modules/maestros/pages/lugar-area/lugar-area';
-import { VehiculosComponent } from './modules/maestros/pages/vehiculos/vehiculos';
-import { Recepciones } from './modules/recepcion/pages/recepciones/recepciones';
 import { PermissionGuard } from './core/guards/permission.guard';
 
 export const routes: Routes = [
@@ -93,7 +81,8 @@ export const routes: Routes = [
 
           {
             path: '',
-            component: AdminDashboardComponent
+            loadComponent: () => import('./modules/administration/dashboard/dashboard')
+              .then(m => m.Dashboard)
           },
 
 
@@ -101,7 +90,7 @@ export const routes: Routes = [
 
           {
             path: 'usuarios',
-            component: Users
+            loadComponent: () => import('./modules/administration/users/users').then(m => m.Users)
           },
 
 
@@ -109,7 +98,7 @@ export const routes: Routes = [
 
           {
             path: 'roles',
-            component: Roles
+            loadComponent: () => import('./modules/administration/roles/roles').then(m => m.Roles)
           },
 
 
@@ -117,7 +106,7 @@ export const routes: Routes = [
 
           {
             path: 'permisos',
-            component: Permissions
+            loadComponent: () => import('./modules/administration/permissions/permissions').then(m => m.Permissions)
           },
 
 
@@ -125,7 +114,7 @@ export const routes: Routes = [
 
           {
             path: 'menus',
-            component: Menus
+            loadComponent: () => import('./modules/administration/menus/menus').then(m => m.Menus)
           },
 
 
@@ -138,31 +127,31 @@ export const routes: Routes = [
 
           {
             path: '',
-            component: Maestros
+            loadComponent: () => import('./modules/maestros/pages/maestros/maestros').then(m => m.Maestros)
           },
 
           {
             path: 'materia-prima',
-            component: MateriaPrima
+            loadComponent: () => import('./modules/maestros/pages/materia-prima/materia-prima').then(m => m.MateriaPrima)
           },
 
           {
             path: 'proveedores',
-            component: Proveedores
+            loadComponent: () => import('./modules/maestros/pages/proveedores/proveedores').then(m => m.Proveedores)
           },
 
           {
             path: 'productos',
-            component: Productos
+            loadComponent: () => import('./modules/maestros/pages/productos/productos').then(m => m.Productos)
           },
           {
             path: 'lugar-area',
-            component: LugarAreaComponent
+            loadComponent: () => import('./modules/maestros/pages/lugar-area/lugar-area').then(m => m.LugarAreaComponent)
           },
 
           {
             path: 'vehiculos',
-            component: VehiculosComponent
+            loadComponent: () => import('./modules/maestros/pages/vehiculos/vehiculos').then(m => m.VehiculosComponent)
           },
 
         ]
@@ -170,7 +159,7 @@ export const routes: Routes = [
 
       {
         path: 'recepcion',
-        component: Recepciones
+        loadComponent: () => import('./modules/recepcion/pages/recepciones/recepciones').then(m => m.Recepciones)
       },
 
       {
@@ -199,6 +188,21 @@ export const routes: Routes = [
             path: 'formatos/:formatoId/versiones/:versionId',
             loadComponent: () => import('./modules/calidad/pages/version-editor/version-editor.component')
               .then(m => m.VersionEditorComponent)
+          },
+          {
+            path: 'inspecciones',
+            loadComponent: () => import('./modules/calidad/pages/inspecciones-calidad/inspecciones-calidad.component')
+              .then(m => m.InspeccionesCalidadComponent)
+          },
+          {
+            path: 'inspecciones/:id',
+            loadComponent: () => import('./modules/calidad/pages/inspeccion-ejecucion/inspeccion-ejecucion.component')
+              .then(m => m.InspeccionEjecucionComponent)
+          },
+          {
+            path: 'acciones-correctivas',
+            loadComponent: () => import('./modules/calidad/pages/acciones-correctivas/acciones-correctivas.component')
+              .then(m => m.AccionesCorrectivasComponent)
           }
         ]
       }

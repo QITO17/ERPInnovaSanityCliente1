@@ -1,48 +1,113 @@
-<h2 mat-dialog-title>{{ data.registro ? 'Editar' : 'Nuevo' }} {{ data.config.titulo.toLowerCase() }}</h2>
+<h2 mat-dialog-title>
+  {{ data.registro ? 'Editar' : 'Nuevo' }} {{ data.config.titulo.toLowerCase() }}
+</h2>
 <mat-dialog-content>
   <form class="form-grid" [formGroup]="form">
-    <mat-form-field appearance="outline"><mat-label>Código</mat-label><input matInput formControlName="codigo"></mat-form-field>
-    <mat-form-field appearance="outline"><mat-label>Nombre</mat-label><input matInput formControlName="nombre"></mat-form-field>
-    <mat-form-field appearance="outline" class="full"><mat-label>Descripción</mat-label><textarea matInput formControlName="descripcion"></textarea></mat-form-field>
+    <mat-form-field appearance="outline"
+      ><mat-label>Código</mat-label><input matInput formControlName="codigo"
+    /></mat-form-field>
+    <mat-form-field appearance="outline"
+      ><mat-label>Nombre</mat-label><input matInput formControlName="nombre"
+    /></mat-form-field>
+    <mat-form-field appearance="outline" class="full"
+      ><mat-label>Descripción</mat-label
+      ><textarea matInput formControlName="descripcion"></textarea>
+    </mat-form-field>
     @if (data.config.camposExtra.includes('simbolo')) {
-      <mat-form-field appearance="outline"><mat-label>Símbolo</mat-label><input matInput formControlName="simbolo"></mat-form-field>
+      <mat-form-field appearance="outline"
+        ><mat-label>Símbolo</mat-label><input matInput formControlName="simbolo"
+      /></mat-form-field>
     }
     @if (data.config.camposExtra.includes('unidadMedidaId')) {
-      <mat-form-field appearance="outline"><mat-label>Unidad predeterminada</mat-label><mat-select formControlName="unidadMedidaId">
-        <mat-option [value]="null">Sin unidad</mat-option>@for (u of data.unidades; track u.id) { <mat-option [value]="u.id">{{u.nombre}} ({{u.simbolo}})</mat-option> }
-      </mat-select></mat-form-field>
+      <mat-form-field appearance="outline"
+        ><mat-label>Unidad predeterminada</mat-label
+        ><mat-select formControlName="unidadMedidaId">
+          <mat-option [value]="null">Sin unidad</mat-option>
+          @for (u of data.unidades; track u.id) {
+            <mat-option [value]="u.id">{{ u.nombre }} ({{ u.simbolo }})</mat-option>
+          }
+        </mat-select></mat-form-field
+      >
     }
     @if (esParametro) {
-      <mat-form-field appearance="outline"><mat-label>Tipo de respuesta</mat-label><mat-select formControlName="tipoCampoId">
-        @for (t of data.tiposCampo; track t.id) { <mat-option [value]="t.id">{{t.nombre}}</mat-option> }
-      </mat-select></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Unidad de medida</mat-label><mat-select formControlName="unidadMedidaId">
-        <mat-option [value]="null">Sin unidad</mat-option>@for (u of data.unidades; track u.id) { <mat-option [value]="u.id">{{u.nombre}} ({{u.simbolo}})</mat-option> }
-      </mat-select></mat-form-field>
+      <mat-form-field appearance="outline"
+        ><mat-label>Tipo de respuesta</mat-label
+        ><mat-select formControlName="tipoCampoId">
+          @for (t of data.tiposCampo; track t.id) {
+            <mat-option [value]="t.id">{{ t.nombre }}</mat-option>
+          }
+        </mat-select></mat-form-field
+      >
+      <mat-form-field appearance="outline"
+        ><mat-label>Unidad de medida</mat-label
+        ><mat-select formControlName="unidadMedidaId">
+          <mat-option [value]="null">Sin unidad</mat-option>
+          @for (u of data.unidades; track u.id) {
+            <mat-option [value]="u.id">{{ u.nombre }} ({{ u.simbolo }})</mat-option>
+          }
+        </mat-select></mat-form-field
+      >
       @if (tipoSeleccionado?.codigo === 'NUMERO') {
-        <mat-form-field appearance="outline"><mat-label>Valor mínimo</mat-label><input matInput type="number" formControlName="valorMinimo"></mat-form-field>
-        <mat-form-field appearance="outline"><mat-label>Valor máximo</mat-label><input matInput type="number" formControlName="valorMaximo"></mat-form-field>
-        <mat-form-field appearance="outline"><mat-label>Decimales</mat-label><input matInput type="number" formControlName="precisionDecimal"></mat-form-field>
+        <mat-form-field appearance="outline"
+          ><mat-label>Valor mínimo</mat-label
+          ><input matInput type="number" formControlName="valorMinimo"
+        /></mat-form-field>
+        <mat-form-field appearance="outline"
+          ><mat-label>Valor máximo</mat-label
+          ><input matInput type="number" formControlName="valorMaximo"
+        /></mat-form-field>
+        <mat-form-field appearance="outline"
+          ><mat-label>Decimales</mat-label
+          ><input matInput type="number" formControlName="precisionDecimal"
+        /></mat-form-field>
       }
-      <div class="parameter-help full">Estos valores y sus reglas se reutilizan en todos los formatos que seleccionen este parámetro.</div>
+      <div class="parameter-help full">
+        Estos valores y sus reglas se reutilizan en todos los formatos que seleccionen este
+        parámetro.
+      </div>
       <div class="parameter-checks full">
-        <mat-checkbox formControlName="esObligatorioDefault">Obligatorio por defecto</mat-checkbox>
-        <mat-checkbox formControlName="permiteObservacionDefault">Permite observación</mat-checkbox>
-        <mat-checkbox formControlName="requiereEvidenciaDefault">Requiere evidencia</mat-checkbox>
-        <mat-checkbox formControlName="bloquearAlGuardarDefault">Bloquear al guardar</mat-checkbox>
+        <mat-checkbox formControlName="esObligatorioDefault">
+          Obligatorio en la inspección
+        </mat-checkbox>
+        <mat-checkbox formControlName="bloquearAlGuardarDefault">
+          Bloquear después del primer guardado
+        </mat-checkbox>
+      </div>
+      <div class="parameter-help full">
+        La observación, evidencia, nueva medición y acciones correctivas se configuran
+        exclusivamente en los escenarios del parámetro.
       </div>
     }
     @if (data.config.camposExtra.includes('orden')) {
-      <mat-form-field appearance="outline"><mat-label>Orden</mat-label><input matInput type="number" formControlName="orden"></mat-form-field>
+      <mat-form-field appearance="outline"
+        ><mat-label>Orden</mat-label><input matInput type="number" formControlName="orden"
+      /></mat-form-field>
     }
     @if (data.config.camposExtra.includes('categoriaElementoId')) {
-      <mat-form-field appearance="outline"><mat-label>Categoría</mat-label><mat-select formControlName="categoriaElementoId">
-        @for (categoria of data.categorias; track categoria.id) { <mat-option [value]="categoria.id">{{ categoria.nombre }}</mat-option> }
-      </mat-select></mat-form-field>
+      <mat-form-field appearance="outline"
+        ><mat-label>Categoría</mat-label
+        ><mat-select formControlName="categoriaElementoId">
+          @for (categoria of data.categorias; track categoria.id) {
+            <mat-option [value]="categoria.id">{{ categoria.nombre }}</mat-option>
+          }
+        </mat-select></mat-form-field
+      >
     }
-    @if (data.config.camposExtra.includes('permiteOpciones')) { <mat-checkbox formControlName="permiteOpciones">Permite opciones</mat-checkbox> }
-    @if (data.config.camposExtra.includes('permiteUnidad')) { <mat-checkbox formControlName="permiteUnidad">Permite unidad</mat-checkbox> }
+    @if (data.config.camposExtra.includes('permiteOpciones')) {
+      <mat-checkbox formControlName="permiteOpciones">Permite opciones</mat-checkbox>
+    }
+    @if (data.config.camposExtra.includes('permiteUnidad')) {
+      <mat-checkbox formControlName="permiteUnidad">Permite unidad</mat-checkbox>
+    }
+    @if (data.config.camposExtra.includes('obligatorio')) {
+      <mat-checkbox formControlName="obligatorio">
+        Obligatorio por defecto al asignarlo
+      </mat-checkbox>
+    }
     <mat-checkbox formControlName="estado">Activo</mat-checkbox>
   </form>
 </mat-dialog-content>
-<mat-dialog-actions align="end"><button mat-button mat-dialog-close>Cancelar</button><button mat-flat-button color="primary" (click)="guardar()">Guardar</button></mat-dialog-actions>
+<mat-dialog-actions align="end"
+  ><button mat-button mat-dialog-close>Cancelar</button
+  ><button mat-flat-button color="primary" (click)="guardar()">Guardar</button></mat-dialog-actions
+>

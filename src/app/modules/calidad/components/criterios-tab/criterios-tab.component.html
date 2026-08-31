@@ -1,3 +1,63 @@
-<div class="toolbar"><div><h2>Criterios reutilizables</h2><p>Una pregunta y sus acciones se aplican a todos los elementos seleccionados en un checklist.</p></div>@if(puede('crear')){<button mat-flat-button color="primary" (click)="abrir()"><mat-icon>add</mat-icon>Nuevo criterio</button>}</div>
-<label class="search"><mat-icon>search</mat-icon><input placeholder="Buscar por nombre o pregunta" [ngModel]="filtro()" (ngModelChange)="filtro.set($event)"></label>
-<div class="cards">@for(c of visibles();track c.id){<article><header><div><h3>{{c.nombre}}</h3><p>{{c.pregunta}}</p></div><app-calidad-estado-chip [valor]="c.estado?'ACTIVO':'INACTIVO'" /></header><div class="details"><span><b>Respuesta:</b> {{c.tipoCampo?.nombre}}</span><span><b>Cumple:</b> {{c.resultadoEsperado==='CUMPLE'?'Sí':'No'}}</span><span><b>Severidad:</b> {{c.nivelSeveridad?.nombre}}</span></div><div class="actions"><span>Al incumplir:</span>@for(a of c.acciones||[];track a.id){@if(a.estado){<b>{{a.tipoAccion?.nombre}}</b>}}</div>@if(puede('editar')){<button mat-stroked-button (click)="abrir(c)"><mat-icon>edit</mat-icon>Editar</button>}</article>}@empty{<div class="empty">No hay criterios que coincidan con la búsqueda.</div>}</div>
+<div class="toolbar">
+  <div>
+    <h2>Criterios reutilizables</h2>
+    <p>
+      Una pregunta y sus acciones se aplican a todos los elementos seleccionados en un checklist.
+    </p>
+  </div>
+  @if (puede('crear')) {
+    <button mat-flat-button color="primary" (click)="abrir()">
+      <mat-icon>add</mat-icon>Nuevo criterio
+    </button>
+  }
+</div>
+<label class="search"
+  ><mat-icon>search</mat-icon
+  ><input
+    placeholder="Buscar por nombre o pregunta"
+    [ngModel]="filtro()"
+    (ngModelChange)="filtro.set($event)"
+/></label>
+<div class="cards">
+  @for (c of visibles(); track c.id) {
+    <article>
+      <header>
+        <div>
+          <h3>{{ c.nombre }}</h3>
+          <p>{{ c.pregunta }}</p>
+        </div>
+        <app-calidad-estado-chip [valor]="c.estado ? 'ACTIVO' : 'INACTIVO'" />
+      </header>
+
+      <div class="details">
+        <span><b>Respuesta:</b> {{ c.tipoCampo?.nombre }}</span>
+        <span><b>Cumple:</b> {{ c.resultadoEsperado === 'CUMPLE' ? 'Sí' : 'No' }}</span>
+        <span><b>Severidad:</b> {{ c.nivelSeveridad?.nombre }}</span>
+      </div>
+
+      <div class="actions">
+        <span>Al incumplir:</span>
+        @for (a of c.acciones || []; track a.id) {
+          @if (a.estado) {
+            <b>{{ a.tipoAccion?.nombre }}</b>
+          }
+        }
+      </div>
+
+      @if (puede('editar')) {
+        <div class="card-buttons">
+          <button mat-stroked-button (click)="abrirCamposAccion(c)">
+            <mat-icon>assignment</mat-icon>
+            Campos de acción
+          </button>
+          <button mat-stroked-button (click)="abrir(c)">
+            <mat-icon>edit</mat-icon>
+            Editar
+          </button>
+        </div>
+      }
+    </article>
+  } @empty {
+    <div class="empty">No hay criterios que coincidan con la búsqueda.</div>
+  }
+</div>

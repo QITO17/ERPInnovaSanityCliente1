@@ -22,12 +22,51 @@ export class SeccionEditorDialog{readonly data=inject<SeccionDialogData>(MAT_DIA
 
 export interface CampoDialogData { seccionId:string; campo?:CampoFormato; orden:number; tipos:TipoCampo[]; parametros:ParametroCalidad[]; unidades:UnidadMedida[]; }
 @Component({selector:'app-campo-editor-dialog',standalone:true,imports:[ReactiveFormsModule,MatDialogModule,MatButtonModule,MatCheckboxModule,MatFormFieldModule,MatInputModule,MatSelectModule],templateUrl:'./campo-editor-dialog.html',styleUrl:'./editor-dialogs.scss'})
-export class CampoEditorDialog{
- readonly data=inject<CampoDialogData>(MAT_DIALOG_DATA);private readonly ref=inject(MatDialogRef<CampoEditorDialog>);private readonly fb=inject(FormBuilder);
- readonly form=this.fb.group({codigo:[this.data.campo?.codigo??''],etiqueta:[this.data.campo?.etiqueta??''],descripcion:[this.data.campo?.descripcion??''],textoAyuda:[this.data.campo?.textoAyuda??''],tipoCampoId:[this.data.campo?.tipoCampoId??null as string|null],parametroCalidadId:[this.data.campo?.parametroCalidadId??null as string|null,Validators.required],unidadMedidaId:[this.data.campo?.unidadMedidaId??null as string|null],esObligatorio:[this.data.campo?.esObligatorio??false],permiteObservacion:[this.data.campo?.permiteObservacion??true],requiereEvidencia:[this.data.campo?.requiereEvidencia??false],bloquearAlGuardar:[this.data.campo?.bloquearAlGuardar??false],valorMinimo:[this.data.campo?.valorMinimo??null as number|string|null],valorMaximo:[this.data.campo?.valorMaximo??null as number|string|null],precisionDecimal:[this.data.campo?.precisionDecimal??null as number|null],orden:[this.data.campo?.orden??this.data.orden,[Validators.required,Validators.min(0)]],estado:[this.data.campo?.estado??true]});
- get parametro():ParametroCalidad|undefined{return this.data.parametros.find(p=>p.id===this.form.controls.parametroCalidadId.value);}
- get reglasHeredadas():ReglaCalidad[]{return (this.parametro?.reglas??[]).filter(r=>r.estado);}
- guardar():void{this.form.markAllAsTouched();if(this.form.invalid)return;const b=this.form.getRawValue();this.ref.close({parametroCalidadId:b.parametroCalidadId,etiqueta:b.etiqueta?.trim()||undefined,descripcion:b.descripcion||null,textoAyuda:b.textoAyuda||null,esObligatorio:b.esObligatorio,permiteObservacion:b.permiteObservacion,requiereEvidencia:b.requiereEvidencia,bloquearAlGuardar:b.bloquearAlGuardar,orden:b.orden,estado:b.estado,seccionFormatoId:this.data.seccionId});}
+export class CampoEditorDialog {
+  readonly data = inject<CampoDialogData>(MAT_DIALOG_DATA);
+  private readonly ref = inject(MatDialogRef<CampoEditorDialog>);
+  private readonly fb = inject(FormBuilder);
+
+  readonly form = this.fb.group({
+    etiqueta: [this.data.campo?.etiqueta ?? ''],
+    descripcion: [this.data.campo?.descripcion ?? ''],
+    textoAyuda: [this.data.campo?.textoAyuda ?? ''],
+    parametroCalidadId: [
+      this.data.campo?.parametroCalidadId ?? null as string | null,
+      Validators.required,
+    ],
+    orden: [
+      this.data.campo?.orden ?? this.data.orden,
+      [Validators.required, Validators.min(0)],
+    ],
+    estado: [this.data.campo?.estado ?? true],
+  });
+
+  get parametro(): ParametroCalidad | undefined {
+    return this.data.parametros.find(
+      (parametro) => parametro.id === this.form.controls.parametroCalidadId.value,
+    );
+  }
+
+  get reglasHeredadas(): ReglaCalidad[] {
+    return (this.parametro?.reglas ?? []).filter((regla) => regla.estado);
+  }
+
+  guardar(): void {
+    this.form.markAllAsTouched();
+    if (this.form.invalid) return;
+
+    const valor = this.form.getRawValue();
+    this.ref.close({
+      parametroCalidadId: valor.parametroCalidadId,
+      etiqueta: valor.etiqueta?.trim() || undefined,
+      descripcion: valor.descripcion?.trim() || null,
+      textoAyuda: valor.textoAyuda?.trim() || null,
+      orden: valor.orden,
+      estado: valor.estado,
+      seccionFormatoId: this.data.seccionId,
+    });
+  }
 }
 
 export interface OpcionesDialogData { campo:CampoFormato; readonly:boolean; }

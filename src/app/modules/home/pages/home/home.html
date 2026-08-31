@@ -1,69 +1,127 @@
-
 <div class="home-page">
+  <app-header />
 
-    <!-- NAVBAR -->
-
-    <app-header></app-header>
-
-    <!-- CONTENIDO -->
-
-    <div class="home-container">
-
-        <div class="welcome-card">
-
-            <img
-                [src]="logo"
-                alt="Logo">
-
-            <h1>
-
-                ¡Bienvenido!
-
-            </h1>
-
-            <p>
-
-                Selecciona el módulo al que deseas ingresar.
-
-            </p>
-
+  <main class="home-container">
+    <section class="quick-access" aria-labelledby="quick-access-title">
+      <header class="section-heading">
+        <div>
+          <span>INICIO</span>
+          <h1 id="quick-access-title">Accesos rápidos</h1>
         </div>
+        <small>Desplázate horizontalmente para ver todos los módulos.</small>
+      </header>
 
-        <div class="modules-grid">
+      <div class="modules-row">
+        @for (module of modulos(); track module.title) {
+          <button class="module-card" type="button" (click)="abrir(module)">
+            <span class="module-icon" [style.background-color]="module.color">
+              {{ module.icon }}
+            </span>
+            <span class="module-copy">
+              <strong>{{ module.title }}</strong>
+              <small>{{ module.description }}</small>
+            </span>
+            <span class="module-arrow">→</span>
+          </button>
+        }
+      </div>
+    </section>
 
-            @for(module of modules;track module.title){
+    @if (puedeVerCalidad()) {
+      <section class="quality-summary" aria-labelledby="quality-summary-title">
+        <header class="section-heading">
+          <div>
+            <span>INFORMACIÓN DE HOY</span>
+            <h2 id="quality-summary-title">Resumen de Calidad</h2>
+          </div>
+          <small>Actualizado con la programación y las acciones registradas.</small>
+        </header>
 
-            <div
-                class="module-card"
-                (click)="open(module)">
-
-                <div
-                    class="icon"
-                    [style.background]="module.color">
-
-                    {{module.icon}}
-
+        @if (cargandoResumen()) {
+          <div class="kpi-grid" aria-label="Cargando resumen de Calidad">
+            @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+              <div class="kpi-card skeleton-card">
+                <span class="skeleton skeleton-icon"></span>
+                <div>
+                  <span class="skeleton skeleton-label"></span>
+                  <span class="skeleton skeleton-value"></span>
                 </div>
-
-                <h2>
-
-                    {{module.title}}
-
-                </h2>
-
-                <span>
-
-                    {{module.description}}
-
-                </span>
-
-            </div>
-
+              </div>
             }
+          </div>
+        } @else if (errorResumen()) {
+          <div class="summary-message error-message">
+            <span class="message-icon">!</span>
+            <div>
+              <b>No pudimos cargar el resumen</b>
+              <span>Los accesos continúan disponibles. Puedes intentar nuevamente.</span>
+            </div>
+            <button class="retry-button" type="button" (click)="cargarResumen()">Reintentar</button>
+          </div>
+        } @else if (resumen(); as datos) {
+          @if (datos.programadas === 0) {
+            <div class="summary-message empty-message">
+              <span class="message-icon">✓</span>
+              <div>
+                <b>No hay inspecciones programadas para hoy</b>
+                <span>Los indicadores de inspección se muestran en cero.</span>
+              </div>
+            </div>
+          }
 
-        </div>
+          <div class="kpi-grid">
+            <article class="kpi-card neutral">
+              <span class="kpi-icon">◫</span>
+              <div>
+                <span>Inspecciones programadas hoy</span>
+                <strong>{{ datos.programadas }}</strong>
+              </div>
+            </article>
 
-    </div>
+            <article class="kpi-card success">
+              <span class="kpi-icon">✓</span>
+              <div>
+                <span>Inspecciones ejecutadas hoy</span>
+                <strong>{{ datos.ejecutadas }}</strong>
+              </div>
+            </article>
 
-    <app-footer></app-footer>
+            <article class="kpi-card warning">
+              <span class="kpi-icon">◷</span>
+              <div>
+                <span>Inspecciones pendientes hoy</span>
+                <strong>{{ datos.pendientes }}</strong>
+              </div>
+            </article>
+
+            <article class="kpi-card success">
+              <span class="kpi-icon">%</span>
+              <div>
+                <span>Cumplimiento de inspecciones</span>
+                <strong>{{ datos.cumplimiento_porcentaje | number: '1.0-2' }}%</strong>
+              </div>
+            </article>
+
+            <article class="kpi-card attention">
+              <span class="kpi-icon">!</span>
+              <div>
+                <span>Acciones correctivas abiertas</span>
+                <strong>{{ datos.acciones_abiertas }}</strong>
+              </div>
+            </article>
+
+            <article class="kpi-card warning">
+              <span class="kpi-icon">⌛</span>
+              <div>
+                <span>Pendientes de aprobación</span>
+                <strong>{{ datos.pendientes_aprobacion }}</strong>
+              </div>
+            </article>
+          </div>
+        }
+      </section>
+    }
+  </main>
+
+  <app-footer />
 </div>

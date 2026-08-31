@@ -39,7 +39,7 @@ export interface ChecklistDialogData {
       <mat-form-field appearance="outline" class="category-select"><mat-label>Categorías que desea incluir</mat-label><mat-select multiple [value]="categoriasSeleccionadas()" (valueChange)="cambiarCategorias($event)">
         @for(categoria of data.categorias;track categoria.id){@if(categoria.estado){<mat-option [value]="categoria.id">{{ categoria.nombre }}</mat-option>}}
       </mat-select><mat-hint>Puede combinar equipos, utensilios, áreas y surtido.</mat-hint></mat-form-field>
-      <section class="selector-head"><div><h3>Elementos que debe revisar el inspector</h3><p>El criterio se mostrará una vez para cada elemento seleccionado.</p></div><strong>{{ seleccionados().size }} seleccionados</strong></section>
+      <section class="selector-head"><div><h3>Elementos que debe revisar el inspector</h3><p>La pregunta del criterio se mostrará una sola vez, encima de este grupo.</p></div><strong>{{ seleccionados().size }} seleccionados</strong></section>
       <div class="selector-tools"><label><mat-icon>search</mat-icon><input placeholder="Buscar elemento" [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)"></label><mat-checkbox [checked]="todosVisiblesSeleccionados()" [indeterminate]="algunoVisibleSeleccionado()&&!todosVisiblesSeleccionados()" (change)="alternarVisibles($event)">Seleccionar todos los visibles</mat-checkbox></div>
       <div class="category-list">
         @for (grupo of grupos(); track grupo.categoria.id) {

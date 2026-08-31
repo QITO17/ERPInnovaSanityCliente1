@@ -42,13 +42,13 @@
                     </mat-menu>
                   }
                 </div>
-                <div class="field-table"><table><thead><tr><th>Campo</th><th>Tipo</th><th>Parámetro / Unidad</th><th>Obligatorio</th><th>Bloqueo</th><th>Orden</th><th>Reglas</th><th>Acciones</th></tr></thead><tbody>
+                <div class="field-table"><table><thead><tr><th>Campo</th><th>Tipo</th><th>Parámetro / Unidad</th><th>Comportamiento</th><th>Orden</th><th>Reglas</th><th>Acciones</th></tr></thead><tbody>
                   @for (c of (s.campos || []); track c.id; let ci = $index) { @if (c.estado) {
-                    <tr><td><strong>{{ c.etiqueta }}</strong><small>{{ c.codigo }}</small></td><td>{{ c.tipoCampo?.nombre }}</td><td>{{ c.parametro?.nombre || '—' }}<small>{{ c.unidadMedida?.simbolo || '' }}</small></td><td>{{ c.esObligatorio ? 'Sí' : 'No' }}</td><td>{{ c.bloquearAlGuardar ? 'Sí' : 'No' }}</td><td>{{ c.orden }}</td><td>{{ c.parametro?.reglas?.length || 0 }}</td>
+                    <tr><td><strong>{{ c.etiqueta }}</strong><small>{{ c.codigo }}</small></td><td>{{ c.tipoCampo?.nombre }}</td><td>{{ c.parametro?.nombre || '—' }}<small>{{ c.unidadMedida?.simbolo || '' }}</small></td><td>{{ esObligatorio(c) ? 'Obligatorio' : 'Opcional' }} · {{ seBloquea(c) ? 'se bloquea al guardar' : 'editable durante el día' }}</td><td>{{ c.orden }}</td><td>{{ c.parametro?.reglas?.length || 0 }}</td>
                       <td class="actions">
                         @if (!readonly() && puede('calidad', 'editar')) { <button mat-icon-button matTooltip="Editar" (click)="abrirCampo(s, c)"><mat-icon>edit</mat-icon></button> }
                         @if (permiteOpciones(c)) { <button mat-icon-button matTooltip="Opciones" (click)="opciones(c)"><mat-icon>list</mat-icon></button> }
-                        <button mat-icon-button matTooltip="Reglas" (click)="reglas(c)"><mat-icon>rule</mat-icon></button>
+                        <button mat-icon-button matTooltip="Ver escenarios heredados" (click)="reglas(c)"><mat-icon>rule</mat-icon></button>
                         @if (!readonly() && puede('calidad', 'editar')) {
                           <button mat-icon-button matTooltip="Subir" [disabled]="ci === 0" (click)="moverCampo(s, c, -1)"><mat-icon>arrow_upward</mat-icon></button>
                           <button mat-icon-button matTooltip="Bajar" (click)="moverCampo(s, c, 1)"><mat-icon>arrow_downward</mat-icon></button>
@@ -90,7 +90,7 @@
                       <header><div><span class="field-order">{{ s.orden }}.{{ c.orden }}</span><div><h4>{{ c.etiqueta }}</h4><p>{{ c.textoAyuda || c.descripcion || 'Sin texto de ayuda' }}</p></div></div><span class="visible-badge"><mat-icon>visibility</mat-icon>Visible</span></header>
                       <div class="field-purpose"><mat-icon>edit_note</mat-icon><div><b>Respuesta esperada</b><span>{{ tipoRespuesta(c) }}</span></div></div>
                       @if (permiteOpciones(c) && (c.opciones || []).length) { <div class="option-list"><b>Opciones disponibles</b>@for (o of (c.opciones || []); track o.id) {@if(o.estado){<span>{{ o.etiqueta }}</span>}}</div> }
-                      <div class="field-flags">@if (c.esObligatorio) { <span class="flag required"><mat-icon>priority_high</mat-icon>Obligatorio</span> }@if (c.bloquearAlGuardar) { <span class="flag"><mat-icon>lock</mat-icon>Se bloquea al guardar</span> }@if (c.requiereEvidencia) { <span class="flag"><mat-icon>attach_file</mat-icon>Requiere evidencia</span> }@if (c.permiteObservacion) { <span class="flag"><mat-icon>comment</mat-icon>Permite observación</span> }</div>
+                      <div class="field-flags">@if (esObligatorio(c)) { <span class="flag required"><mat-icon>priority_high</mat-icon>Respuesta obligatoria</span> } @else { <span class="flag"><mat-icon>remove_circle_outline</mat-icon>Respuesta opcional</span> }@if (seBloquea(c)) { <span class="flag required"><mat-icon>lock</mat-icon>Se bloquea al guardar</span> } @else { <span class="flag"><mat-icon>edit</mat-icon>Editable durante el día</span> }</div>
                       @if (reglasVisibles(c).length) {
                         <div class="rule-explanation"><h5>¿Cómo se interpreta la respuesta?</h5><p>El color indica el resultado que producirá cada escenario.</p></div>
                         <div class="rule-grid">@for (r of reglasVisibles(c); track r.id) {
@@ -108,7 +108,7 @@
                     <article class="checklist-card">
                       <header><div><span class="checklist-order"><mat-icon>checklist</mat-icon></span><div><h4>{{ checklist.nombre }}</h4><p>{{ checklist.descripcion || 'Lista reutilizable de verificación' }}</p></div></div><span class="visible-badge"><mat-icon>visibility</mat-icon>Visible</span></header>
                       <div class="criterion-box"><span>CRITERIO PARA TODOS LOS ELEMENTOS</span><h5>{{ checklist.criterio?.pregunta }}</h5><p>Respuesta que cumple: <b>{{ checklist.criterio?.resultadoEsperado === 'CUMPLE' ? 'Sí / Cumple' : 'No / No cumple' }}</b></p></div>
-                      <div class="checklist-summary"><span><mat-icon>fact_check</mat-icon><b>{{ (checklist.elementos || []).length }}</b> elementos seleccionados</span>@if(checklist.criterio?.nivelSeveridad?.nombre){<span><mat-icon>warning</mat-icon>Severidad {{ checklist.criterio?.nivelSeveridad?.nombre }}</span>}@if(checklist.criterio?.permiteObservacion){<span><mat-icon>comment</mat-icon>Permite observación</span>}@if(checklist.criterio?.requiereEvidencia){<span><mat-icon>attach_file</mat-icon>Solicita evidencia</span>}</div>
+                      <div class="checklist-summary"><span><mat-icon>fact_check</mat-icon><b>{{ (checklist.elementos || []).length }}</b> elementos seleccionados</span>@if(checklist.criterio?.nivelSeveridad?.nombre){<span><mat-icon>warning</mat-icon>Severidad {{ checklist.criterio?.nivelSeveridad?.nombre }}</span>}@if(criterioTieneAccion(checklist, 'EXIGIR_OBSERVACION')){<span><mat-icon>comment</mat-icon>Exige observación al incumplir</span>}@if(criterioTieneAccion(checklist, 'EXIGIR_EVIDENCIA')){<span><mat-icon>attach_file</mat-icon>Exige evidencia en la acción</span>}</div>
                       @if (accionesCriterioVisibles(checklist).length) { <div class="checklist-actions"><b>Si un elemento no cumple:</b>@for(accion of accionesCriterioVisibles(checklist);track accion.id){<span>{{ accion.tipoAccion?.nombre }}</span>}</div> }
                       <details><summary>Ver los {{ (checklist.elementos || []).length }} elementos</summary><div class="checklist-elements">@for(item of checklist.elementos || [];track item.id){@if(item.estado){<span>{{ item.nombreSnapshot }}</span>}}</div></details>
                     </article>
