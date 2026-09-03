@@ -24,6 +24,6 @@ export class CategoriasProductosService {
   private readonly apiUrlUnidades = 'http://localhost:3000/api/unidad-medida';
 
   getAllUnidades(): Observable<ApiResponse<UnidadMedida[]>> {
-    return this.http.get<ApiResponse<CategoriaProducto[]>>(this.apiUrlUnidades);
+    return this.http.get<ApiResponse<UnidadMedida[]>>(this.apiUrlUnidades);
   }
 }

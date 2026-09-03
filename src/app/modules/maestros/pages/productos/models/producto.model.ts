@@ -1,8 +1,11 @@
+import { ClasificacionMp } from '../../categoria-productos/models/categoria-producto.model';
+
 export interface CategoriaProducto {
   id: string;
   codigo: string;
   nombre: string;
   descripcion?: string;
+  clasificacionMp?: ClasificacionMp | null;
   estado: boolean;
   createdAt?: string;
   updatedAt?: string;
@@ -14,12 +17,13 @@ export interface Producto {
   nombre: string;
   descripcion?: string;
 
-  categoriaProductoId: string;
+  categoriaProductoId?: string;
 
   categoriaProducto?: CategoriaProducto;
+  categoria?: CategoriaProducto;
 
-  unidadMedida?: string;
-  unidadMedidaId: string;
+  unidadMedida?: UnidadMedida | string;
+  unidadMedidaId?: string;
 
   estado: boolean;
 

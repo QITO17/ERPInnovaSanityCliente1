@@ -105,11 +105,11 @@
           *matCellDef="let producto"
         >
 
-          @if (producto.categoria) {
+          @if (obtenerCategoria(producto); as categoria) {
 
-            {{ producto.categoria.codigo }}
+            {{ categoria.codigo }}
             -
-            {{ producto.categoria.nombre }}
+            {{ categoria.nombre }}
 
           } @else {
 
@@ -147,11 +147,11 @@
           *matCellDef="let producto"
         >
 
-          @if (producto.unidadMedida) {
+          @if (obtenerUnidadMedida(producto); as unidadMedida) {
 
-            {{ producto.unidadMedida.codigo }}
+            {{ unidadMedida.codigo }}
             -
-            {{ producto.unidadMedida.nombre }}
+            {{ unidadMedida.nombre }}
 
           } @else {
 

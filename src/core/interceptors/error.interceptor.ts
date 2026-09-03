@@ -1,53 +1,44 @@
+import { HttpContextToken, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import Swal from 'sweetalert2';
 
-export const errorInterceptor: HttpInterceptorFn = (req, next) => {
+export const SKIP_GLOBAL_ERROR_ALERT = new HttpContextToken<boolean>(() => false);
 
+export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
 
   return next(req).pipe(
-
     catchError((error: HttpErrorResponse) => {
+      if (req.context.get(SKIP_GLOBAL_ERROR_ALERT)) {
+        return throwError(() => error);
+      }
 
-      const message =
-        error.error?.message ||
-        'Ha ocurrido un error inesperado.';
+      const body = error.error as { message?: string } | null;
+      const message = body?.message ?? 'Ha ocurrido un error inesperado.';
 
-    
       if (error.status === 403) {
-
-        Swal.fire({
+        void Swal.fire({
           icon: 'warning',
           title: 'Acceso denegado',
           text: message,
-          confirmButtonText: 'Aceptar'
+          confirmButtonText: 'Aceptar',
         }).then(() => {
-
           if (router.url !== '/home') {
-            console.clear();
-            router.navigateByUrl('/home');
+            void router.navigateByUrl('/home');
           }
-
         });
-
       } else {
-
-      
-        Swal.fire({
+        void Swal.fire({
           icon: 'error',
           title: 'Error',
           text: message,
-          confirmButtonText: 'Aceptar'
+          confirmButtonText: 'Aceptar',
         });
-
       }
 
       return throwError(() => error);
-
-    })
-
+    }),
   );
 };

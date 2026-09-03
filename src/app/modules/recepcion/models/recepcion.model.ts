@@ -1,49 +1,8 @@
-// ============================================================
-// RECEPCIÓN
-// ============================================================
-
-export type EstadoRecepcion =
-  | 'PENDIENTE'
-  | 'RECIBIDA'
-  | 'RECHAZADA'
-  | 'ANULADA';
-
-export interface Recepcion {
-  id: string;
-
-  numero: string;
-  fechaRecepcion: string;
-
-  proveedorId: string;
-  bodegaId?: string | null;
-  lugarAreaId?: string | null;
-
-  estado: string;
-  observaciones?: string | null;
-
-  usuarioRecepcionId?: string | null;
-
-  createdAt?: string;
-  updatedAt?: string;
-
-  // Relaciones GET /:id
-  proveedor?: RecepcionProveedor;
-  bodega?: RecepcionBodega;
-  lugarArea?: RecepcionLugarArea;
-
-  detalles?: DetalleRecepcion[];
-  vehiculos?: RecepcionVehiculoRelacion[];
-
-  verificacion?: VerificacionRecepcion;
-  temperaturas?: TemperaturaRecepcion[];
-  condicionAmbiental?: CondicionAmbientalRecepcion;
-  resultado?: ResultadoRecepcion;
-}
-
-
-// ============================================================
-// PROVEEDOR
-// ============================================================
+export type TipoRecepcion = 'MATERIA_PRIMA' | 'FORANEO';
+export type EstadoRecepcion = 'EN_PROCESO' | 'TERMINADA';
+export type ClasificacionMp = 'PERECEDERA' | 'NO_PERECEDERA';
+export type TipoMovimientoInventario = 'EN' | 'SA';
+export type CondicionTermica = 'REFRIGERADO' | 'CONGELADO';
 
 export interface RecepcionProveedor {
   id: string;
@@ -51,329 +10,227 @@ export interface RecepcionProveedor {
   numeroDocumento?: string;
 }
 
-
-// ============================================================
-// BODEGA
-// ============================================================
-
-export interface RecepcionBodega {
+export interface RecepcionProducto {
   id: string;
   codigo?: string;
   nombre?: string;
+  categoriaProductoId?: string;
+  categoriaProducto?: CategoriaProducto;
 }
 
-
-// ============================================================
-// LUGAR / ÁREA
-// ============================================================
-
-export interface RecepcionLugarArea {
+export interface RecepcionUnidadMedida {
   id: string;
   codigo?: string;
   nombre?: string;
-  tipo?: string;
+  simbolo?: string;
 }
 
-
-// ============================================================
-// VEHÍCULO
-// ============================================================
-
-export interface RecepcionVehiculoRelacion {
-  id: string;
-  recepcionId: string;
-  vehiculoId: string;
-
-  vehiculo?: RecepcionVehiculo;
-}
-
-export interface RecepcionVehiculo {
+export interface RecepcionVehiculoCatalogo {
   id: string;
   codigo?: string;
   placa?: string;
   tipoVehiculo?: string;
 }
 
-
-// ============================================================
-// PRODUCTO
-// ============================================================
-
-export interface RecepcionProducto {
-  id: string;
-  codigo?: string;
-  nombre?: string;
-}
-
-
-// ============================================================
-// UNIDAD DE MEDIDA
-// ============================================================
-
-export interface RecepcionUnidadMedida {
-  id: string;
-  codigo?: string;
-  nombre?: string;
-}
-
-
-// ============================================================
-// DETALLE DE RECEPCIÓN
-// ============================================================
-
 export interface DetalleRecepcion {
-  id?: string;
-
-  recepcionId?: string;
-
+  id: string;
+  recepcionId: string;
   productoId: string;
-
   unidadMedidaId: string;
-
-  cantidad: number;
-
-  lote?: string | null;
-
+  cantidadSolicitada?: number | null;
+  cantidadRecibida: number;
   fechaVencimiento?: string | null;
-
+  loteProveedor: string;
   observaciones?: string | null;
-
-  // Relaciones
   producto?: RecepcionProducto;
-
   unidadMedida?: RecepcionUnidadMedida;
-}
-
-
-// ============================================================
-// VERIFICACIÓN
-// ============================================================
-
-export interface VerificacionRecepcion {
-  id?: string;
-
-  recepcionId?: string;
-
-  certificadoCalidad?: boolean | null;
-
-  plagas?: boolean | null;
-
-  rotuladoCorrecto?: boolean | null;
-
-  condicionesEmbalaje?: boolean | null;
-
-  aparienciaColorTextura?: boolean | null;
-
-  empaqueEmbalaje?: boolean | null;
-
-  olor?: boolean | null;
-
   createdAt?: string;
   updatedAt?: string;
 }
 
-
-// ============================================================
-// TEMPERATURA
-// ============================================================
-
-export interface TemperaturaRecepcion {
-  id?: string;
-
-  recepcionId?: string;
-
+export interface CrearDetalleRecepcionDto {
   productoId: string;
-
-  temperatura: number;
-
-  hora?: string | null;
-
-  observaciones?: string | null;
-
-  producto?: RecepcionProducto;
-}
-
-
-// ============================================================
-// CONDICIÓN AMBIENTAL
-// ============================================================
-
-export interface CondicionAmbientalRecepcion {
-  id?: string;
-
-  recepcionId?: string;
-
-  temperatura?: number | null;
-
-  desinfeccionRealizada?: boolean | null;
-
-  productoDesinfeccion?: string | null;
-
-  concentracionDesinfeccion?: string | null;
-
-  observaciones?: string | null;
-}
-
-
-// ============================================================
-// RESULTADO
-// ============================================================
-
-export type ResultadoRecepcionEstado =
-  | 'ACEPTADO'
-  | 'RECHAZADO'
-  | 'ACEPTADO_CON_OBSERVACIONES'
-  | string;
-
-export interface ResultadoRecepcion {
-  id?: string;
-
-  recepcionId?: string;
-
-  resultado: ResultadoRecepcionEstado;
-
-  observaciones?: string | null;
-
-  fechaDecision?: string | null;
-}
-
-
-// ============================================================
-// CREAR RECEPCIÓN
-// ============================================================
-
-export interface CreateRecepcion {
-  numero: string;
-  fechaRecepcion: string;
-  proveedorId: string;
-  bodegaId?: string | null;
-  lugarAreaId?: string | null;
-  estado?: EstadoRecepcion;
-  observaciones?: string | null;
-  usuarioRecepcionId?: string | null;
-
-  detalles?: CreateDetalleRecepcion[];
-  verificacion?: CreateVerificacionRecepcion;
-  temperaturas?: CreateTemperaturaRecepcion[];
-  condicionAmbiental?: CreateCondicionAmbientalRecepcion;
-  resultado?: CreateResultadoRecepcion;
-}
-
-
-// ============================================================
-// ACTUALIZAR RECEPCIÓN
-// ============================================================
-
-export interface UpdateRecepcion {
-  numero?: string;
-  fechaRecepcion?: string;
-  proveedorId?: string;
-  bodegaId?: string | null;
-  lugarAreaId?: string | null;
-  estado?: EstadoRecepcion;
-  observaciones?: string | null;
-  usuarioRecepcionId?: string | null;
-
-  detalles?: CreateDetalleRecepcion[];
-  verificacion?: CreateVerificacionRecepcion;
-  temperaturas?: CreateTemperaturaRecepcion[];
-  condicionAmbiental?: CreateCondicionAmbientalRecepcion;
-  resultado?: CreateResultadoRecepcion;
-}
-
-
-// ============================================================
-// CREAR DETALLE
-// ============================================================
-
-export interface CreateDetalleRecepcion {
-  recepcionId?: string;
-
-  productoId: string;
-
   unidadMedidaId: string;
-
-  cantidad: number;
-
-  lote?: string | null;
-
+  cantidadSolicitada?: number | null;
+  cantidadRecibida: number;
   fechaVencimiento?: string | null;
-
+  loteProveedor: string;
   observaciones?: string | null;
 }
 
+export type DetalleRecepcionPayload = CrearDetalleRecepcionDto;
 
-// ============================================================
-// VERIFICACIÓN
-// ============================================================
+export interface DetalleMovimientoInventario {
+  id: string;
+  productoId: string;
+  unidadMedidaId: string;
+  cantidad: number;
+  loteProveedor: string;
+  fechaVencimiento?: string | null;
+  producto?: RecepcionProducto;
+  unidadMedida?: RecepcionUnidadMedida;
+}
 
-export interface CreateVerificacionRecepcion {
+export interface MovimientoInventario {
+  id: string;
+  tipoMovimiento: TipoMovimientoInventario;
+  fechaMovimiento: string;
+  recepcionId?: string | null;
+  bodegaId: string;
+  usuarioId?: string | null;
+  observaciones?: string | null;
+  detalles: DetalleMovimientoInventario[];
+}
+
+export interface VerificacionRecepcion {
+  id?: string;
   recepcionId?: string;
-
   certificadoCalidad?: boolean | null;
-
   plagas?: boolean | null;
-
   rotuladoCorrecto?: boolean | null;
-
   condicionesEmbalaje?: boolean | null;
-
   aparienciaColorTextura?: boolean | null;
-
   empaqueEmbalaje?: boolean | null;
+  olor?: boolean | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
 
+export interface VerificacionRecepcionPayload {
+  certificadoCalidad?: boolean | null;
+  plagas?: boolean | null;
+  rotuladoCorrecto?: boolean | null;
+  condicionesEmbalaje?: boolean | null;
+  aparienciaColorTextura?: boolean | null;
+  empaqueEmbalaje?: boolean | null;
   olor?: boolean | null;
 }
 
-
-// ============================================================
-// TEMPERATURA
-// ============================================================
-
-export interface CreateTemperaturaRecepcion {
+export interface CondicionAmbientalRecepcion {
+  id?: string;
   recepcionId?: string;
+  sensorCava?: string | null;
+  temperaturaCava?: number | null;
+  desinfectanteArea?: string | null;
+  observaciones?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
 
-  productoId: string;
-
-  temperatura: number;
-
-  hora?: string | null;
-
+export interface CondicionAmbientalPayload {
+  sensorCava?: string | null;
+  temperaturaCava?: number | null;
+  desinfectanteArea?: string | null;
   observaciones?: string | null;
 }
 
-
-// ============================================================
-// CONDICIÓN AMBIENTAL
-// ============================================================
-
-export interface CreateCondicionAmbientalRecepcion {
-  recepcionId?: string;
-
+export interface RecepcionVehiculo {
+  id: string;
+  recepcionId: string;
+  vehiculoId: string;
   temperatura?: number | null;
+  precinto?: string | null;
+  guiaTransporte?: string | null;
+  hora?: string | null;
+  vehiculoConductorOk?: boolean | null;
+  vehiculo?: RecepcionVehiculoCatalogo;
+  createdAt?: string;
+  updatedAt?: string;
+}
 
-  desinfeccionRealizada?: boolean | null;
+export interface RecepcionVehiculoPayload {
+  vehiculoId: string;
+  temperatura?: number | null;
+  precinto?: string | null;
+  guiaTransporte?: string | null;
+  hora?: string | null;
+  vehiculoConductorOk?: boolean | null;
+}
 
-  productoDesinfeccion?: string | null;
+export interface TemperaturaRecepcion {
+  id: string;
+  recepcionId: string;
+  productoId: string;
+  condicionTermica: CondicionTermica;
+  temperatura: number;
+  hora?: string | null;
+  observaciones?: string | null;
+  producto?: RecepcionProducto;
+  createdAt?: string;
+  updatedAt?: string;
+}
 
-  concentracionDesinfeccion?: string | null;
-
+export interface TemperaturaRecepcionPayload {
+  productoId: string;
+  condicionTermica: CondicionTermica;
+  temperatura: number;
+  hora?: string | null;
   observaciones?: string | null;
 }
 
-
-// ============================================================
-// RESULTADO
-// ============================================================
-
-export interface CreateResultadoRecepcion {
+export interface VerificacionLimpiezaRecepcion {
+  id?: string;
   recepcionId?: string;
+  plataformaOk?: boolean | null;
+  termometroOk?: boolean | null;
+  pistolaAspersionOk?: boolean | null;
+  presion?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
 
-  resultado: string;
+export interface VerificacionLimpiezaPayload {
+  plataformaOk?: boolean | null;
+  termometroOk?: boolean | null;
+  pistolaAspersionOk?: boolean | null;
+  presion?: string | null;
+}
 
+export interface Recepcion {
+  id: string;
+  numero: string;
+  tipoRecepcion: TipoRecepcion;
+  fechaRecepcion: string;
+  proveedorId: string;
+  bodegaId: string;
+  lugarAreaId?: string | null;
+  lote?: string | null;
+  estado: EstadoRecepcion;
   observaciones?: string | null;
+  usuarioRecepcionId?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  proveedor?: RecepcionProveedor;
+  detalles: DetalleRecepcion[];
+  vehiculos?: RecepcionVehiculo[];
+  verificacion?: VerificacionRecepcion | null;
+  temperaturas?: TemperaturaRecepcion[];
+  condicionAmbiental?: CondicionAmbientalRecepcion | null;
+  verificacionLimpieza?: VerificacionLimpiezaRecepcion | null;
+  movimientoInventario?: MovimientoInventario | null;
+}
 
-  fechaDecision?: string | null;
+export interface CrearRecepcionDto {
+  tipoRecepcion: TipoRecepcion;
+  fechaRecepcion: string;
+  proveedorId: string;
+  bodegaId: string;
+  lugarAreaId?: string | null;
+  observaciones?: string | null;
+  detalles: CrearDetalleRecepcionDto[];
+  verificacion?: VerificacionRecepcionPayload | null;
+  condicionAmbiental?: CondicionAmbientalPayload | null;
+}
+
+export type CrearRecepcionPayload = CrearRecepcionDto;
+
+export interface ActualizarRecepcionPayload {
+  tipoRecepcion?: TipoRecepcion;
+  fechaRecepcion?: string;
+  proveedorId?: string;
+  bodegaId?: string;
+  lugarAreaId?: string | null;
+  observaciones?: string | null;
 }
 
 export interface Proveedor {
@@ -389,13 +246,19 @@ export interface Proveedor {
   estado: boolean;
 }
 
+export interface CategoriaProducto {
+  id: string;
+  codigo: string;
+  nombre: string;
+  descripcion?: string | null;
+  clasificacionMp?: ClasificacionMp | null;
+  estado: boolean;
+}
+
 export interface Bodega {
   id: string;
   codigo: string;
   nombre: string;
-  tipo: string;
-  descripcion?: string;
-  direccion?: string;
   estado: boolean;
 }
 
@@ -403,16 +266,6 @@ export interface LugarArea {
   id: string;
   codigo: string;
   nombre: string;
-  tipo: string;
-  descripcion?: string;
-  estado: boolean;
-}
-
-export interface CategoriaProducto {
-  id: string;
-  codigo: string;
-  nombre: string;
-  descripcion?: string;
   estado: boolean;
 }
 
@@ -420,7 +273,7 @@ export interface UnidadMedida {
   id: string;
   codigo: string;
   nombre: string;
-  abreviatura: string;
+  simbolo: string;
   descripcion?: string;
   estado: boolean;
 }
@@ -433,7 +286,19 @@ export interface Producto {
   categoriaProductoId: string;
   unidadMedidaId: string;
   estado: boolean;
-
   categoriaProducto?: CategoriaProducto;
   unidadMedida?: UnidadMedida;
+}
+
+export interface Vehiculo {
+  id: string;
+  codigo: string;
+  placa: string;
+  tipoVehiculo: string;
+  marca?: string;
+  modelo?: string;
+  capacidadKg?: number;
+  proveedorId: string;
+  descripcion?: string;
+  estado: boolean;
 }

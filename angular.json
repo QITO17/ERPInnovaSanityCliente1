@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "bombones_el_principe": {
+    "productos_de_pollo_el_principe": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -58,10 +58,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "bombones_el_principe:build:production"
+              "buildTarget": "productos_de_pollo_el_principe:build:production"
             },
             "development": {
-              "buildTarget": "bombones_el_principe:build:development"
+              "buildTarget": "productos_de_pollo_el_principe:build:development"
             }
           },
           "defaultConfiguration": "development"

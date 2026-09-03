@@ -1,23 +1,37 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ProductoTableComponent } from './producto-table';
 
-import { ProductoTable } from './producto-table';
+describe('ProductoTableComponent', () => {
+  it('usa las relaciones anidadas con los nombres del contrato', () => {
+    const component = new ProductoTableComponent();
+    const categoria = { id: 'cat-1', codigo: 'CAT', nombre: 'Categoría', estado: true };
+    const unidadMedida = { id: 'uni-1', codigo: 'KG', nombre: 'Kilogramo', estado: true };
+    const producto = {
+      id: 'prod-1',
+      codigo: 'P1',
+      nombre: 'Producto',
+      categoriaProducto: categoria,
+      unidadMedida,
+      estado: true,
+    };
 
-describe('ProductoTable', () => {
-  let component: ProductoTable;
-  let fixture: ComponentFixture<ProductoTable>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [ProductoTable]
-    })
-    .compileComponents();
-
-    fixture = TestBed.createComponent(ProductoTable);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
+    expect(component.obtenerCategoria(producto)).toBe(categoria);
+    expect(component.obtenerUnidadMedida(producto)).toBe(unidadMedida);
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('resuelve categoría y unidad desde los IDs cuando no vienen anidadas', () => {
+    const component = new ProductoTableComponent();
+    component.categorias = [{ id: 'cat-1', codigo: 'CAT', nombre: 'Categoría', estado: true }];
+    component.unidadesMedida = [{ id: 'uni-1', codigo: 'KG', nombre: 'Kilogramo', estado: true }];
+    const producto = {
+      id: 'prod-1',
+      codigo: 'P1',
+      nombre: 'Producto',
+      categoriaProductoId: 'cat-1',
+      unidadMedidaId: 'uni-1',
+      estado: true,
+    };
+
+    expect(component.obtenerCategoria(producto)?.nombre).toBe('Categoría');
+    expect(component.obtenerUnidadMedida(producto)?.nombre).toBe('Kilogramo');
   });
 });

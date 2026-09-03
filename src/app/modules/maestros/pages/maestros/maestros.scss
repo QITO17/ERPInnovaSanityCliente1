@@ -192,6 +192,13 @@
 }
 
 
+.master-card.categorias-productos::before {
+
+    background: #3156A3;
+
+}
+
+
 /* ICON */
 
 .card-icon {
@@ -231,6 +238,15 @@
     background: rgba(52, 73, 94, .12);
 
     color: #34495E;
+
+}
+
+
+.categorias-productos .card-icon {
+
+    background: rgba(49, 86, 163, .12);
+
+    color: #3156A3;
 
 }
 

@@ -1,284 +1,320 @@
-// import { Injectable, inject } from '@angular/core';
-// import { HttpClient } from '@angular/common/http';
-// import { Observable } from 'rxjs';
-
-// import {
-//   Recepcion,
-//   CreateRecepcion,
-//   UpdateRecepcion
-// } from '../models/recepcion.model';
-
-// import { ApiResponse } from '../../../core/interfaces/api-response.interface';
-
-// @Injectable({
-//   providedIn: 'root'
-// })
-// export class RecepcionService {
-
-//   private readonly http = inject(HttpClient);
-
-//   private readonly apiUrl =
-//     'http://localhost:3000/api/recepciones';
-
-//   getAll(): Observable<ApiResponse<Recepcion[]>> {
-//     return this.http.get<ApiResponse<Recepcion[]>>(
-//       this.apiUrl
-//     );
-//   }
-
-//   getById(
-//     id: string
-//   ): Observable<ApiResponse<Recepcion>> {
-
-//     return this.http.get<ApiResponse<Recepcion>>(
-//       `${this.apiUrl}/${id}`
-//     );
-//   }
-
-//   create(
-//     body: CreateRecepcion
-//   ): Observable<ApiResponse<Recepcion>> {
-
-//     return this.http.post<ApiResponse<Recepcion>>(
-//       this.apiUrl,
-//       body
-//     );
-//   }
-
-
-//   update(
-//     id: string,
-//     body: UpdateRecepcion
-//   ): Observable<ApiResponse<Recepcion>> {
-
-//     return this.http.put<ApiResponse<Recepcion>>(
-//       `${this.apiUrl}/${id}`,
-//       body
-//     );
-//   }
-
-//   delete(
-//     id: string
-//   ): Observable<ApiResponse<null>> {
-
-//     return this.http.delete<ApiResponse<null>>(
-//       `${this.apiUrl}/${id}`
-//     );
-//   }
-// }
-
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import {
-  HttpClient,
-  HttpParams,
-} from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import {
-  Recepcion,
-  CreateRecepcion,
-  UpdateRecepcion,
-} from '../models/recepcion.model';
-
-import {
-  Proveedor,
-  Bodega,
-  LugarArea,
-  CategoriaProducto,
-  UnidadMedida,
-  Producto,
-} from '../models/recepcion.model';
-
+import { API_CONFIG } from '../../../core/config/api.config';
 import { ApiResponse } from '../../../core/interfaces/api-response.interface';
+import { SKIP_GLOBAL_ERROR_ALERT } from '../../../../core/interceptors/error.interceptor';
+import {
+  ActualizarRecepcionPayload,
+  CondicionAmbientalPayload,
+  CondicionAmbientalRecepcion,
+  CrearRecepcionPayload,
+  DetalleRecepcion,
+  DetalleRecepcionPayload,
+  Producto,
+  Proveedor,
+  Recepcion,
+  RecepcionVehiculo,
+  RecepcionVehiculoPayload,
+  TemperaturaRecepcion,
+  TemperaturaRecepcionPayload,
+  UnidadMedida,
+  Vehiculo,
+  VerificacionLimpiezaPayload,
+  VerificacionLimpiezaRecepcion,
+  VerificacionRecepcion,
+  VerificacionRecepcionPayload,
+} from '../models/recepcion.model';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable({ providedIn: 'root' })
 export class RecepcionService {
-
-  // ============================================================
-  // DEPENDENCIAS
-  // ============================================================
-
   private readonly http = inject(HttpClient);
+  private readonly baseUrl = API_CONFIG.BASE_URL;
+  private readonly recepcionesUrl = `${this.baseUrl}/recepciones`;
+  private readonly proveedoresUrl = `${this.baseUrl}/proveedores`;
+  private readonly productosUrl = `${this.baseUrl}/productos`;
+  private readonly unidadesMedidaUrl = `${this.baseUrl}/unidad-medida`;
+  private readonly vehiculosUrl = `${this.baseUrl}/vehiculos`;
 
-  // ============================================================
-  // URLS
-  // ============================================================
-
-  private readonly apiUrl =
-    'http://localhost:3000/api/recepciones';
-
-  private readonly proveedoresUrl =
-    'http://localhost:3000/api/proveedores';
-
-  private readonly bodegasUrl =
-    'http://localhost:3000/api/bodegas';
-
-  private readonly lugaresAreasUrl =
-    'http://localhost:3000/api/lugar-area';
-
-  private readonly productosUrl =
-    'http://localhost:3000/api/productos';
-
-  private readonly categoriasUrl =
-    'http://localhost:3000/api/categorias-productos';
-
-  private readonly unidadesMedidaUrl =
-    'http://localhost:3000/api/unidad-medida';
-
-
-  // ============================================================
-  // RECEPCIONES
-  // ============================================================
+  private options(): { context: HttpContext } {
+    return {
+      context: new HttpContext().set(SKIP_GLOBAL_ERROR_ALERT, true),
+    };
+  }
 
   getAll(): Observable<ApiResponse<Recepcion[]>> {
-    return this.http.get<ApiResponse<Recepcion[]>>(
-      this.apiUrl
+    return this.http.get<ApiResponse<Recepcion[]>>(this.recepcionesUrl, this.options());
+  }
+
+  getById(id: string): Observable<ApiResponse<Recepcion>> {
+    return this.http.get<ApiResponse<Recepcion>>(`${this.recepcionesUrl}/${id}`, this.options());
+  }
+
+  create(body: CrearRecepcionPayload): Observable<ApiResponse<Recepcion>> {
+    return this.http.post<ApiResponse<Recepcion>>(this.recepcionesUrl, body, this.options());
+  }
+
+  update(id: string, body: ActualizarRecepcionPayload): Observable<ApiResponse<Recepcion>> {
+    return this.http.put<ApiResponse<Recepcion>>(`${this.recepcionesUrl}/${id}`, body, this.options());
+  }
+
+  finalizar(id: string): Observable<ApiResponse<Recepcion>> {
+    return this.http.patch<ApiResponse<Recepcion>>(
+      `${this.recepcionesUrl}/${id}/finalizar`,
+      {},
+      this.options(),
     );
   }
 
-  getById(
-    id: string
-  ): Observable<ApiResponse<Recepcion>> {
-    return this.http.get<ApiResponse<Recepcion>>(
-      `${this.apiUrl}/${id}`
+  getDetalles(recepcionId: string): Observable<ApiResponse<DetalleRecepcion[]>> {
+    return this.http.get<ApiResponse<DetalleRecepcion[]>>(
+      `${this.recepcionesUrl}/${recepcionId}/detalles`,
+      this.options(),
     );
   }
 
-  create(
-    body: CreateRecepcion
-  ): Observable<ApiResponse<Recepcion>> {
-    return this.http.post<ApiResponse<Recepcion>>(
-      this.apiUrl,
-      body
+  getDetalleById(recepcionId: string, id: string): Observable<ApiResponse<DetalleRecepcion>> {
+    return this.http.get<ApiResponse<DetalleRecepcion>>(
+      `${this.recepcionesUrl}/${recepcionId}/detalles/${id}`,
+      this.options(),
     );
   }
 
-  update(
+  createDetalle(
+    recepcionId: string,
+    body: DetalleRecepcionPayload,
+  ): Observable<ApiResponse<DetalleRecepcion>> {
+    return this.http.post<ApiResponse<DetalleRecepcion>>(
+      `${this.recepcionesUrl}/${recepcionId}/detalles`,
+      body,
+      this.options(),
+    );
+  }
+
+  updateDetalle(
+    recepcionId: string,
     id: string,
-    body: UpdateRecepcion
-  ): Observable<ApiResponse<Recepcion>> {
-    return this.http.put<ApiResponse<Recepcion>>(
-      `${this.apiUrl}/${id}`,
-      body
+    body: DetalleRecepcionPayload,
+  ): Observable<ApiResponse<DetalleRecepcion>> {
+    return this.http.put<ApiResponse<DetalleRecepcion>>(
+      `${this.recepcionesUrl}/${recepcionId}/detalles/${id}`,
+      body,
+      this.options(),
     );
   }
 
-  delete(
-    id: string
-  ): Observable<ApiResponse<null>> {
+  deleteDetalle(recepcionId: string, id: string): Observable<ApiResponse<null>> {
     return this.http.delete<ApiResponse<null>>(
-      `${this.apiUrl}/${id}`
+      `${this.recepcionesUrl}/${recepcionId}/detalles/${id}`,
+      this.options(),
     );
   }
 
-
-  // ============================================================
-  // PROVEEDORES
-  // ============================================================
-
-  getProveedores(
-    search: string = ''
-  ): Observable<ApiResponse<Proveedor[]>> {
-
-    const params = new HttpParams()
-      .set('search', search.trim());
-
-      console.log('panda')
-    return this.http.get<ApiResponse<Proveedor[]>>(
-      this.proveedoresUrl,
-      { params }
-    ); 
-  }
-
-
-  // ============================================================
-  // BODEGAS
-  // ============================================================
-
-  getBodegas(
-    search: string = ''
-  ): Observable<ApiResponse<Bodega[]>> {
-
-    const params = new HttpParams()
-      .set('search', search.trim());
-
-    return this.http.get<ApiResponse<Bodega[]>>(
-      this.bodegasUrl,
-      { params }
+  getVehiculosRecepcion(recepcionId: string): Observable<ApiResponse<RecepcionVehiculo[]>> {
+    return this.http.get<ApiResponse<RecepcionVehiculo[]>>(
+      `${this.recepcionesUrl}/${recepcionId}/vehiculos`,
+      this.options(),
     );
   }
 
-
-  // ============================================================
-  // LUGARES / ÁREAS
-  // ============================================================
-
-  getLugaresAreas(
-    search: string = ''
-  ): Observable<ApiResponse<LugarArea[]>> {
-
-    const params = new HttpParams()
-      .set('search', search.trim());
-
-    return this.http.get<ApiResponse<LugarArea[]>>(
-      this.lugaresAreasUrl,
-      { params }
+  getVehiculoById(
+    recepcionId: string,
+    id: string,
+  ): Observable<ApiResponse<RecepcionVehiculo>> {
+    return this.http.get<ApiResponse<RecepcionVehiculo>>(
+      `${this.recepcionesUrl}/${recepcionId}/vehiculos/${id}`,
+      this.options(),
     );
   }
 
-
-  // ============================================================
-  // PRODUCTOS
-  // ============================================================
-
-  getProductos(
-    search: string = ''
-  ): Observable<ApiResponse<Producto[]>> {
-
-    const params = new HttpParams()
-      .set('search', search.trim());
-
-    return this.http.get<ApiResponse<Producto[]>>(
-      this.productosUrl,
-      { params }
+  createVehiculo(
+    recepcionId: string,
+    body: RecepcionVehiculoPayload,
+  ): Observable<ApiResponse<RecepcionVehiculo>> {
+    return this.http.post<ApiResponse<RecepcionVehiculo>>(
+      `${this.recepcionesUrl}/${recepcionId}/vehiculos`,
+      body,
+      this.options(),
     );
   }
 
-
-  // ============================================================
-  // CATEGORÍAS DE PRODUCTOS
-  // ============================================================
-
-  getCategoriasProductos(
-    search: string = ''
-  ): Observable<ApiResponse<CategoriaProducto[]>> {
-
-    const params = new HttpParams()
-      .set('search', search.trim());
-
-    return this.http.get<ApiResponse<CategoriaProducto[]>>(
-      this.categoriasUrl,
-      { params }
+  updateVehiculo(
+    recepcionId: string,
+    id: string,
+    body: RecepcionVehiculoPayload,
+  ): Observable<ApiResponse<RecepcionVehiculo>> {
+    return this.http.put<ApiResponse<RecepcionVehiculo>>(
+      `${this.recepcionesUrl}/${recepcionId}/vehiculos/${id}`,
+      body,
+      this.options(),
     );
   }
 
-
-  // ============================================================
-  // UNIDADES DE MEDIDA
-  // ============================================================
-
-  getUnidadesMedida(
-    search: string = ''
-  ): Observable<ApiResponse<UnidadMedida[]>> {
-
-    const params = new HttpParams()
-      .set('search', search.trim());
-
-    return this.http.get<ApiResponse<UnidadMedida[]>>(
-      this.unidadesMedidaUrl,
-      { params }
+  deleteVehiculo(recepcionId: string, id: string): Observable<ApiResponse<null>> {
+    return this.http.delete<ApiResponse<null>>(
+      `${this.recepcionesUrl}/${recepcionId}/vehiculos/${id}`,
+      this.options(),
     );
+  }
+
+  getTemperaturas(recepcionId: string): Observable<ApiResponse<TemperaturaRecepcion[]>> {
+    return this.http.get<ApiResponse<TemperaturaRecepcion[]>>(
+      `${this.recepcionesUrl}/${recepcionId}/temperaturas`,
+      this.options(),
+    );
+  }
+
+  getTemperaturaById(
+    recepcionId: string,
+    id: string,
+  ): Observable<ApiResponse<TemperaturaRecepcion>> {
+    return this.http.get<ApiResponse<TemperaturaRecepcion>>(
+      `${this.recepcionesUrl}/${recepcionId}/temperaturas/${id}`,
+      this.options(),
+    );
+  }
+
+  createTemperatura(
+    recepcionId: string,
+    body: TemperaturaRecepcionPayload,
+  ): Observable<ApiResponse<TemperaturaRecepcion>> {
+    return this.http.post<ApiResponse<TemperaturaRecepcion>>(
+      `${this.recepcionesUrl}/${recepcionId}/temperaturas`,
+      body,
+      this.options(),
+    );
+  }
+
+  updateTemperatura(
+    recepcionId: string,
+    id: string,
+    body: TemperaturaRecepcionPayload,
+  ): Observable<ApiResponse<TemperaturaRecepcion>> {
+    return this.http.put<ApiResponse<TemperaturaRecepcion>>(
+      `${this.recepcionesUrl}/${recepcionId}/temperaturas/${id}`,
+      body,
+      this.options(),
+    );
+  }
+
+  deleteTemperatura(recepcionId: string, id: string): Observable<ApiResponse<null>> {
+    return this.http.delete<ApiResponse<null>>(
+      `${this.recepcionesUrl}/${recepcionId}/temperaturas/${id}`,
+      this.options(),
+    );
+  }
+
+  getVerificacion(recepcionId: string): Observable<ApiResponse<VerificacionRecepcion>> {
+    return this.http.get<ApiResponse<VerificacionRecepcion>>(
+      `${this.recepcionesUrl}/${recepcionId}/verificacion`,
+      this.options(),
+    );
+  }
+
+  createVerificacion(
+    recepcionId: string,
+    body: VerificacionRecepcionPayload,
+  ): Observable<ApiResponse<VerificacionRecepcion>> {
+    return this.http.post<ApiResponse<VerificacionRecepcion>>(
+      `${this.recepcionesUrl}/${recepcionId}/verificacion`,
+      body,
+      this.options(),
+    );
+  }
+
+  updateVerificacion(
+    recepcionId: string,
+    body: VerificacionRecepcionPayload,
+  ): Observable<ApiResponse<VerificacionRecepcion>> {
+    return this.http.put<ApiResponse<VerificacionRecepcion>>(
+      `${this.recepcionesUrl}/${recepcionId}/verificacion`,
+      body,
+      this.options(),
+    );
+  }
+
+  getCondicionAmbiental(recepcionId: string): Observable<ApiResponse<CondicionAmbientalRecepcion>> {
+    return this.http.get<ApiResponse<CondicionAmbientalRecepcion>>(
+      `${this.recepcionesUrl}/${recepcionId}/condicion-ambiental`,
+      this.options(),
+    );
+  }
+
+  createCondicionAmbiental(
+    recepcionId: string,
+    body: CondicionAmbientalPayload,
+  ): Observable<ApiResponse<CondicionAmbientalRecepcion>> {
+    return this.http.post<ApiResponse<CondicionAmbientalRecepcion>>(
+      `${this.recepcionesUrl}/${recepcionId}/condicion-ambiental`,
+      body,
+      this.options(),
+    );
+  }
+
+  updateCondicionAmbiental(
+    recepcionId: string,
+    body: CondicionAmbientalPayload,
+  ): Observable<ApiResponse<CondicionAmbientalRecepcion>> {
+    return this.http.put<ApiResponse<CondicionAmbientalRecepcion>>(
+      `${this.recepcionesUrl}/${recepcionId}/condicion-ambiental`,
+      body,
+      this.options(),
+    );
+  }
+
+  getVerificacionLimpieza(
+    recepcionId: string,
+  ): Observable<ApiResponse<VerificacionLimpiezaRecepcion>> {
+    return this.http.get<ApiResponse<VerificacionLimpiezaRecepcion>>(
+      `${this.recepcionesUrl}/${recepcionId}/verificacion-limpieza`,
+      this.options(),
+    );
+  }
+
+  createVerificacionLimpieza(
+    recepcionId: string,
+    body: VerificacionLimpiezaPayload,
+  ): Observable<ApiResponse<VerificacionLimpiezaRecepcion>> {
+    return this.http.post<ApiResponse<VerificacionLimpiezaRecepcion>>(
+      `${this.recepcionesUrl}/${recepcionId}/verificacion-limpieza`,
+      body,
+      this.options(),
+    );
+  }
+
+  updateVerificacionLimpieza(
+    recepcionId: string,
+    body: VerificacionLimpiezaPayload,
+  ): Observable<ApiResponse<VerificacionLimpiezaRecepcion>> {
+    return this.http.put<ApiResponse<VerificacionLimpiezaRecepcion>>(
+      `${this.recepcionesUrl}/${recepcionId}/verificacion-limpieza`,
+      body,
+      this.options(),
+    );
+  }
+
+  getProveedores(search = ''): Observable<ApiResponse<Proveedor[]>> {
+    const params = new HttpParams().set('search', search.trim());
+    return this.http.get<ApiResponse<Proveedor[]>>(this.proveedoresUrl, {
+      ...this.options(),
+      params,
+    });
+  }
+
+  getProductos(search = ''): Observable<ApiResponse<Producto[]>> {
+    const params = new HttpParams().set('search', search.trim());
+    return this.http.get<ApiResponse<Producto[]>>(this.productosUrl, {
+      ...this.options(),
+      params,
+    });
+  }
+
+  getUnidadesMedida(): Observable<ApiResponse<UnidadMedida[]>> {
+    return this.http.get<ApiResponse<UnidadMedida[]>>(this.unidadesMedidaUrl, this.options());
+  }
+
+  getVehiculosCatalogo(): Observable<ApiResponse<Vehiculo[]>> {
+    return this.http.get<ApiResponse<Vehiculo[]>>(this.vehiculosUrl, this.options());
   }
 }

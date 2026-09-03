@@ -27,7 +27,7 @@ import { MatButtonModule } from '@angular/material/button';
 
 import { MatTooltipModule } from '@angular/material/tooltip';
 
-import { Producto } from '../../models/producto.model';
+import { CategoriaProducto, Producto, UnidadMedida } from '../../models/producto.model';
 
 @Component({
   selector: 'app-producto-table',
@@ -52,6 +52,12 @@ import { Producto } from '../../models/producto.model';
 export class ProductoTableComponent implements AfterViewInit, OnChanges {
   @Input()
   productos: Producto[] = [];
+
+  @Input()
+  categorias: CategoriaProducto[] = [];
+
+  @Input()
+  unidadesMedida: UnidadMedida[] = [];
 
   @Output()
   edit = new EventEmitter<Producto>();
@@ -105,5 +111,19 @@ export class ProductoTableComponent implements AfterViewInit, OnChanges {
 
   onDelete(producto: Producto): void {
     this.delete.emit(producto);
+  }
+
+  obtenerCategoria(producto: Producto): CategoriaProducto | undefined {
+    return producto.categoriaProducto
+      ?? producto.categoria
+      ?? this.categorias.find(categoria => categoria.id === producto.categoriaProductoId);
+  }
+
+  obtenerUnidadMedida(producto: Producto): UnidadMedida | undefined {
+    const relacion = producto.unidadMedida;
+    if (relacion && typeof relacion !== 'string') {
+      return relacion;
+    }
+    return this.unidadesMedida.find(unidad => unidad.id === producto.unidadMedidaId);
   }
 }

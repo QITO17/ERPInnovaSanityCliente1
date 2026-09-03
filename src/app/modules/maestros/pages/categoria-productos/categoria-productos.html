@@ -1,0 +1,62 @@
+<div class="categoria-productos-page">
+
+    <app-header></app-header>
+
+    <main class="main-content">
+
+        <div class="toolbar">
+
+            <div class="toolbar-left">
+
+                <h1 class="page-title">Categorías de Productos</h1>
+
+                <button
+                    mat-raised-button
+                    color="primary"
+                    (click)="createCategoria()"
+                    [disabled]="!canCreate"
+                    class="btn-create">
+
+                    <mat-icon>
+                        add_circle
+                    </mat-icon>
+
+                    Nueva categoría
+
+                </button>
+
+            </div>
+
+            <div class="toolbar-right">
+
+                <button
+                    mat-icon-button
+                    (click)="volverMaestros()"
+                    matTooltip="Volver a maestros">
+
+                    <mat-icon>
+                        arrow_back
+                    </mat-icon>
+
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="content">
+
+            <app-categoria-producto-table
+                [categorias]="categorias()"
+                (view)="viewCategoria($event)"
+                (edit)="editCategoria($event)"
+                (delete)="deleteCategoria($event)">
+            </app-categoria-producto-table>
+
+        </div>
+
+    </main>
+
+    <app-footer></app-footer>
+
+</div>

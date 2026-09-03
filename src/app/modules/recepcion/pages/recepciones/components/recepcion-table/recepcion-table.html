@@ -1,410 +1,58 @@
 <div class="table-container">
-
-    <div class="table-toolbar">
-
-        <mat-form-field
-            appearance="outline"
-            class="search">
-
-            <mat-label>
-                Buscar recepción
-            </mat-label>
-
-            <input
-                matInput
-                (keyup)="applyFilter($event)"
-                placeholder="Número, proveedor, vehículo, lote...">
-
-            <mat-icon matPrefix>
-                search
-            </mat-icon>
-
-        </mat-form-field>
-
-    </div>
-
-
-    <div class="table-wrapper">
-
-        <table
-            mat-table
-            [dataSource]="dataSource"
-            matSort>
-
-
-            <!-- NÚMERO -->
-
-            <ng-container matColumnDef="numero">
-
-                <th
-                    mat-header-cell
-                    *matHeaderCellDef
-                    mat-sort-header>
-
-                    Recepción
-
-                </th>
-
-                <td
-                    mat-cell
-                    *matCellDef="let recepcion">
-
-                    <div class="recepcion-cell">
-
-                        <div class="icon">
-
-                            <mat-icon>
-                                assignment
-                            </mat-icon>
-
-                        </div>
-
-                        <div>
-
-                            <span class="numero">
-                                {{ recepcion.numero }}
-                            </span>
-
-                            <span class="fecha">
-                                {{
-                                    formatearFecha(
-                                        recepcion.fechaRecepcion
-                                    )
-                                }}
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                </td>
-
-            </ng-container>
-
-
-            <!-- FECHA -->
-
-            <ng-container matColumnDef="fechaRecepcion">
-
-                <th
-                    mat-header-cell
-                    *matHeaderCellDef
-                    mat-sort-header>
-
-                    Fecha
-
-                </th>
-
-                <td
-                    mat-cell
-                    *matCellDef="let recepcion">
-
-                    <span class="fecha-principal">
-
-                        {{
-                            formatearFecha(
-                                recepcion.fechaRecepcion
-                            )
-                        }}
-
-                    </span>
-
-                </td>
-
-            </ng-container>
-
-
-            <!-- PROVEEDOR -->
-
-            <ng-container matColumnDef="proveedor">
-
-                <th
-                    mat-header-cell
-                    *matHeaderCellDef
-                    mat-sort-header>
-
-                    Proveedor
-
-                </th>
-
-                <td
-                    mat-cell
-                    *matCellDef="let recepcion">
-
-                    <div class="relation-cell">
-
-                        <mat-icon>
-                            business
-                        </mat-icon>
-
-                        <span>
-                            {{ obtenerProveedor(recepcion) }}
-                        </span>
-
-                    </div>
-
-                </td>
-
-            </ng-container>
-
-
-            <!-- BODEGA -->
-
-            <ng-container matColumnDef="bodega">
-
-                <th
-                    mat-header-cell
-                    *matHeaderCellDef
-                    mat-sort-header>
-
-                    Bodega
-
-                </th>
-
-                <td
-                    mat-cell
-                    *matCellDef="let recepcion">
-
-                    <div class="relation-cell">
-
-                        <mat-icon>
-                            warehouse
-                        </mat-icon>
-
-                        <span>
-                            {{ obtenerBodega(recepcion) }}
-                        </span>
-
-                    </div>
-
-                </td>
-
-            </ng-container>
-
-
-            <!-- LUGAR / ÁREA -->
-
-            <ng-container matColumnDef="lugarArea">
-
-                <th
-                    mat-header-cell
-                    *matHeaderCellDef
-                    mat-sort-header>
-
-                    Lugar / Área
-
-                </th>
-
-                <td
-                    mat-cell
-                    *matCellDef="let recepcion">
-
-                    <div class="relation-cell">
-
-                        <mat-icon>
-                            location_on
-                        </mat-icon>
-
-                        <span>
-                            {{ obtenerLugarArea(recepcion) }}
-                        </span>
-
-                    </div>
-
-                </td>
-
-            </ng-container>
-
-
-            <!-- VEHÍCULOS -->
-
-            <ng-container matColumnDef="vehiculo">
-
-                <th
-                    mat-header-cell
-                    *matHeaderCellDef>
-
-                    Vehículo
-
-                </th>
-
-                <td
-                    mat-cell
-                    *matCellDef="let recepcion">
-
-                    <div class="relation-cell">
-
-                        <mat-icon>
-                            local_shipping
-                        </mat-icon>
-
-                        <span>
-                            {{ obtenerVehiculos(recepcion) }}
-                        </span>
-
-                    </div>
-
-                </td>
-
-            </ng-container>
-
-
-            <!-- LOTES -->
-
-            <ng-container matColumnDef="lotes">
-
-                <th
-                    mat-header-cell
-                    *matHeaderCellDef>
-
-                    Lote
-
-                </th>
-
-                <td
-                    mat-cell
-                    *matCellDef="let recepcion">
-
-                    <span class="lote">
-                        {{ obtenerLotes(recepcion) }}
-                    </span>
-
-                </td>
-
-            </ng-container>
-
-
-            <!-- ESTADO -->
-
-            <ng-container matColumnDef="estado">
-
-                <th
-                    mat-header-cell
-                    *matHeaderCellDef>
-
-                    Estado
-
-                </th>
-
-                <td
-                    mat-cell
-                    *matCellDef="let recepcion">
-
-                    <span
-                        class="estado"
-                        [ngClass]="
-                            obtenerEstadoClase(
-                                recepcion.estado
-                            )
-                        ">
-
-                        <span class="estado-dot"></span>
-
-                        {{
-                            obtenerEstadoTexto(
-                                recepcion.estado
-                            )
-                        }}
-
-                    </span>
-
-                </td>
-
-            </ng-container>
-
-
-            <!-- ACCIONES -->
-
-            <ng-container matColumnDef="acciones">
-
-                <th
-                    mat-header-cell
-                    *matHeaderCellDef>
-
-                    Acciones
-
-                </th>
-
-                <td
-                    mat-cell
-                    *matCellDef="let recepcion">
-
-                    <div class="actions">
-
-                        <button
-                            mat-icon-button
-                            class="edit-button"
-                            matTooltip="Editar"
-                            type="button"
-                            (click)="onEdit(recepcion)">
-
-                            <mat-icon>
-                                edit
-                            </mat-icon>
-
-                        </button>
-
-
-                        <button
-                            mat-icon-button
-                            class="delete-button"
-                            matTooltip="Eliminar"
-                            type="button"
-                            (click)="onDelete(recepcion)">
-
-                            <mat-icon>
-                                delete
-                            </mat-icon>
-
-                        </button>
-
-                    </div>
-
-                </td>
-
-            </ng-container>
-
-
-            <tr
-                mat-header-row
-                *matHeaderRowDef="displayedColumns">
-            </tr>
-
-
-            <tr
-                mat-row
-                *matRowDef="
-                    let row;
-                    columns: displayedColumns;
-                ">
-            </tr>
-
-
-            <tr
-                class="mat-row"
-                *matNoDataRow>
-
-                <td
-                    class="no-data"
-                    [attr.colspan]="displayedColumns.length">
-
-                    No se encontraron recepciones.
-
-                </td>
-
-            </tr>
-
-        </table>
-
-    </div>
-
-
-    <mat-paginator
-        [pageSize]="10"
-        [pageSizeOptions]="[5, 10, 25]"
-        showFirstLastButtons
-        aria-label="Paginación de recepciones">
-
-    </mat-paginator>
-
+  <div class="table-toolbar">
+    <mat-form-field appearance="outline" class="search">
+      <mat-label>Buscar recepción</mat-label>
+      <input matInput (keyup)="applyFilter($event)" placeholder="Número, tipo, proveedor, lote del proveedor..." />
+      <mat-icon matPrefix>search</mat-icon>
+    </mat-form-field>
+  </div>
+
+  <div class="table-wrapper">
+    <table mat-table [dataSource]="dataSource" matSort>
+      <ng-container matColumnDef="numero">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Recepción</th>
+        <td mat-cell *matCellDef="let recepcion">
+          <div class="recepcion-cell"><mat-icon>assignment</mat-icon><strong>{{ recepcion.numero || 'Sin número' }}</strong></div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="tipoRecepcion">
+        <th mat-header-cell *matHeaderCellDef>Tipo</th>
+        <td mat-cell *matCellDef="let recepcion">{{ obtenerTipoTexto(recepcion) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="fechaRecepcion">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Fecha</th>
+        <td mat-cell *matCellDef="let recepcion">{{ formatearFecha(recepcion.fechaRecepcion) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="proveedor">
+        <th mat-header-cell *matHeaderCellDef>Proveedor</th>
+        <td mat-cell *matCellDef="let recepcion"><div class="relation-cell"><mat-icon>business</mat-icon><span>{{ obtenerProveedor(recepcion) }}</span></div></td>
+      </ng-container>
+
+      <ng-container matColumnDef="lotesProveedor">
+        <th mat-header-cell *matHeaderCellDef>Lotes del proveedor</th>
+        <td mat-cell *matCellDef="let recepcion"><span class="lote">{{ obtenerLotesProveedor(recepcion) }}</span></td>
+      </ng-container>
+
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let recepcion"><span class="estado" [ngClass]="obtenerEstadoClase(recepcion.estado)"><span class="estado-dot"></span>{{ obtenerEstadoTexto(recepcion.estado) }}</span></td>
+      </ng-container>
+
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef>Acciones</th>
+        <td mat-cell *matCellDef="let recepcion">
+          <button mat-icon-button type="button" matTooltip="Ver detalle" (click)="onOpen(recepcion)"><mat-icon>visibility</mat-icon></button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      <tr class="mat-row" *matNoDataRow><td class="no-data" [attr.colspan]="displayedColumns.length">No se encontraron recepciones.</td></tr>
+    </table>
+  </div>
+
+  <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25]" showFirstLastButtons aria-label="Paginación de recepciones"></mat-paginator>
 </div>

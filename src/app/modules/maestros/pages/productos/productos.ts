@@ -28,8 +28,11 @@ import {
 } from './services/productos';
 
 import {
-  Producto
+  CategoriaProducto,
+  Producto,
+  UnidadMedida
 } from './models/producto.model';
+import { CategoriasProductosService } from './services/categorias-productos';
 
 import {
   ProductoTableComponent
@@ -70,6 +73,9 @@ export class Productos implements OnInit {
   private readonly productosService =
     inject(ProductosService);
 
+  private readonly catalogosService =
+    inject(CategoriasProductosService);
+
   private readonly dialog =
     inject(MatDialog);
 
@@ -79,6 +85,10 @@ export class Productos implements OnInit {
 
   readonly productos =
     signal<Producto[]>([]);
+
+  readonly categorias = signal<CategoriaProducto[]>([]);
+
+  readonly unidadesMedida = signal<UnidadMedida[]>([]);
 
     
   loading = false;
@@ -92,7 +102,20 @@ export class Productos implements OnInit {
   ngOnInit(): void {
 
     this.obtenerProductos();
+    this.obtenerCatalogos();
 
+  }
+
+  private obtenerCatalogos(): void {
+    this.catalogosService.getAll().subscribe({
+      next: response => this.categorias.set(response.data ?? []),
+      error: error => console.error('Error cargando categorías de productos:', error)
+    });
+
+    this.catalogosService.getAllUnidades().subscribe({
+      next: response => this.unidadesMedida.set(response.data ?? []),
+      error: error => console.error('Error cargando unidades de medida:', error)
+    });
   }
 
 

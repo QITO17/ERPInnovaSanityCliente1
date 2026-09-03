@@ -108,9 +108,15 @@ export class ProductoFormDialogComponent {
 
       nombre: this.producto.nombre,
 
-      categoriaProductoId: this.producto.categoriaProductoId,
+      categoriaProductoId:
+        this.producto.categoriaProductoId
+        ?? this.producto.categoriaProducto?.id
+        ?? this.producto.categoria?.id
+        ?? '',
 
-     unidadMedidaId: this.producto.unidadMedidaId,
+      unidadMedidaId:
+        this.producto.unidadMedidaId
+        ?? (typeof this.producto.unidadMedida === 'object' ? this.producto.unidadMedida.id : ''),
 
       descripcion: this.producto.descripcion ?? '',
 

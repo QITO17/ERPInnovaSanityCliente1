@@ -1,0 +1,387 @@
+<app-header></app-header>
+
+<main class="detalle-page">
+  <section class="page-header">
+    <div class="header-main">
+      <button mat-icon-button type="button" (click)="volver()" aria-label="Volver">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div class="title-icon"><mat-icon>inventory_2</mat-icon></div>
+      <div>
+        <h1>Detalle de recepción</h1>
+        @if (recepcion(); as item) {
+          <p>{{ item.numero || 'Sin número' }} · {{ obtenerTipoTexto() }}</p>
+        }
+      </div>
+    </div>
+
+    @if (recepcion(); as item) {
+      <div class="header-actions">
+        <span class="status-chip" [class.terminada]="item.estado === 'TERMINADA'">
+          {{ obtenerEstadoTexto() }}
+        </span>
+        @if (puedeEditar) {
+          <button mat-flat-button type="button" (click)="finalizar()" [disabled]="saving()">
+            <mat-icon>task_alt</mat-icon>
+            Terminar proceso
+          </button>
+        }
+      </div>
+    }
+  </section>
+
+  @if (loading()) {
+    <section class="loading-state">
+      <mat-spinner diameter="44"></mat-spinner>
+      <span>Cargando recepción...</span>
+    </section>
+  } @else if (recepcion(); as item) {
+    @if (esHistoricaSinClasificar) {
+      <section class="notice warning">
+        <mat-icon>history</mat-icon>
+        <div>
+          <strong>Recepción histórica sin clasificar</strong>
+          <span>Se muestra en modo lectura hasta que exista una decisión funcional para clasificarla.</span>
+        </div>
+      </section>
+    } @else if (esTerminada) {
+      <section class="notice success">
+        <mat-icon>lock</mat-icon>
+        <div>
+          <strong>Recepción terminada</strong>
+          <span>La información se conserva en modo de solo lectura.</span>
+        </div>
+      </section>
+    }
+
+    <section class="content-card">
+      <mat-tab-group animationDuration="150ms">
+        <mat-tab label="Resumen">
+          <div class="tab-content">
+            <section class="form-section">
+              <div class="section-heading">
+                <div>
+                  <h2>Información general</h2>
+                  <p>Datos principales de la recepción.</p>
+                </div>
+                @if (puedeEditar) {
+                  <button mat-stroked-button type="button" (click)="guardarResumen()" [disabled]="saving()">
+                    <mat-icon>save</mat-icon> Guardar
+                  </button>
+                }
+              </div>
+
+              <div class="summary-meta">
+                <div><span>Tipo</span><strong>{{ obtenerTipoTexto() }}</strong></div>
+                <div><span>Número de recepción</span><strong>{{ item.numero || '—' }}</strong></div>
+                <div><span>Estado</span><strong>{{ obtenerEstadoTexto() }}</strong></div>
+              </div>
+
+              <form [formGroup]="resumenForm" class="form-grid">
+                <mat-form-field appearance="outline">
+                  <mat-label>Fecha de recepción</mat-label>
+                  <input matInput type="date" formControlName="fechaRecepcion" />
+                  @if (errorControl(resumenForm.controls.fechaRecepcion); as error) { <mat-error>{{ error }}</mat-error> }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Proveedor</mat-label>
+                  <mat-select formControlName="proveedorId">
+                    @for (proveedor of proveedores; track proveedor.id) {
+                      <mat-option [value]="proveedor.id">{{ proveedor.razonSocial }} - {{ proveedor.numeroDocumento }}</mat-option>
+                    }
+                  </mat-select>
+                  @if (errorControl(resumenForm.controls.proveedorId); as error) { <mat-error>{{ error }}</mat-error> }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Bodega</mat-label>
+                  <mat-select formControlName="bodegaId">
+                    @for (bodega of bodegas; track bodega.id) {
+                      @if (bodega.estado || bodega.id === resumenForm.controls.bodegaId.value) {
+                        <mat-option [value]="bodega.id">{{ bodega.codigo }} - {{ bodega.nombre }}</mat-option>
+                      }
+                    }
+                  </mat-select>
+                  @if (errorControl(resumenForm.controls.bodegaId); as error) { <mat-error>{{ error }}</mat-error> }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Lugar o área (opcional)</mat-label>
+                  <mat-select formControlName="lugarAreaId">
+                    <mat-option [value]="null">Sin seleccionar</mat-option>
+                    @for (lugar of lugaresArea; track lugar.id) {
+                      @if (lugar.estado || lugar.id === resumenForm.controls.lugarAreaId.value) {
+                        <mat-option [value]="lugar.id">{{ lugar.codigo }} - {{ lugar.nombre }}</mat-option>
+                      }
+                    }
+                  </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="span-2">
+                  <mat-label>Observaciones</mat-label>
+                  <textarea matInput rows="3" formControlName="observaciones"></textarea>
+                </mat-form-field>
+              </form>
+            </section>
+
+            <section class="form-section">
+              <div class="section-heading">
+                <div>
+                  <h2>Productos recibidos</h2>
+                  <p>Detalle de cantidades, unidad y lote del proveedor.</p>
+                </div>
+                @if (puedeCrear) {
+                  <button mat-stroked-button type="button" (click)="agregarDetalle()" [disabled]="saving()">
+                    <mat-icon>add</mat-icon> Agregar producto
+                  </button>
+                }
+              </div>
+
+              <div class="cards">
+                @for (detalle of detalles.controls; track $index; let i = $index) {
+                  <form class="row-card" [formGroup]="detalle">
+                    <div class="row-card-header">
+                      <strong>Producto {{ i + 1 }}</strong>
+                      @if (puedeGuardarRelacionado(detalle.controls.id.value) || puedeEliminar) {
+                        <div>
+                          @if (puedeGuardarRelacionado(detalle.controls.id.value)) { <button mat-icon-button type="button" (click)="guardarDetalle(i)" [disabled]="saving()" aria-label="Guardar producto"><mat-icon>save</mat-icon></button> }
+                          @if (puedeEliminar) { <button mat-icon-button type="button" (click)="eliminarDetalle(i)" [disabled]="saving() || detalles.length <= 1" aria-label="Eliminar producto"><mat-icon>delete</mat-icon></button> }
+                        </div>
+                      }
+                    </div>
+
+                    <div class="form-grid detail-grid">
+                      <mat-form-field appearance="outline">
+                        <mat-label>Producto</mat-label>
+                        <mat-select formControlName="productoId">
+                          @for (producto of productos; track producto.id) {
+                            <mat-option [value]="producto.id">{{ producto.codigo }} - {{ producto.nombre }} · {{ obtenerClasificacionProducto(producto) }}</mat-option>
+                          }
+                        </mat-select>
+                        @if (errorControl(detalle.controls.productoId); as error) { <mat-error>{{ error }}</mat-error> }
+                      </mat-form-field>
+
+                      <mat-form-field appearance="outline">
+                        <mat-label>Unidad de medida</mat-label>
+                        <mat-select formControlName="unidadMedidaId">
+                          @for (unidad of unidadesMedida; track unidad.id) {
+                            <mat-option [value]="unidad.id">{{ unidad.codigo }} - {{ unidad.nombre }} @if (unidad.simbolo) { ({{ unidad.simbolo }}) }</mat-option>
+                          }
+                        </mat-select>
+                        @if (errorControl(detalle.controls.unidadMedidaId); as error) { <mat-error>{{ error }}</mat-error> }
+                      </mat-form-field>
+
+                      <mat-form-field appearance="outline">
+                        <mat-label>Cantidad solicitada</mat-label>
+                        <input matInput type="number" step="any" formControlName="cantidadSolicitada" />
+                        @if (errorControl(detalle.controls.cantidadSolicitada); as error) { <mat-error>{{ error }}</mat-error> }
+                      </mat-form-field>
+
+                      <mat-form-field appearance="outline">
+                        <mat-label>Cantidad recibida</mat-label>
+                        <input matInput type="number" step="any" formControlName="cantidadRecibida" />
+                        @if (errorControl(detalle.controls.cantidadRecibida); as error) { <mat-error>{{ error }}</mat-error> }
+                      </mat-form-field>
+
+                      <mat-form-field appearance="outline">
+                        <mat-label>Fecha de vencimiento</mat-label>
+                        <input matInput type="date" formControlName="fechaVencimiento" />
+                      </mat-form-field>
+
+                      @if (productoPorId(detalle.controls.productoId.value); as producto) {
+                        <div class="product-classification">
+                          <span>Categoría: {{ obtenerCategoriaProducto(producto) }}</span>
+                          <strong>{{ obtenerClasificacionProducto(producto) }}</strong>
+                        </div>
+                      }
+
+                      <mat-form-field appearance="outline">
+                        <mat-label>Lote del proveedor</mat-label>
+                        <input matInput formControlName="loteProveedor" maxlength="100" />
+                        @if (errorControl(detalle.controls.loteProveedor); as error) { <mat-error>{{ error }}</mat-error> }
+                      </mat-form-field>
+
+                      <mat-form-field appearance="outline" class="span-2">
+                        <mat-label>Observaciones</mat-label>
+                        <textarea matInput rows="2" formControlName="observaciones"></textarea>
+                      </mat-form-field>
+                    </div>
+                  </form>
+                }
+              </div>
+            </section>
+
+            <section class="form-section">
+              <div class="section-heading">
+                <div>
+                  <h2>Verificación de recepción</h2>
+                  <p>Se conserva el campo “Plagas” sin reinterpretar su booleano.</p>
+                </div>
+                @if (puedeGuardarRelacionado(item.verificacion?.id ?? null)) {
+                  <button mat-stroked-button type="button" (click)="guardarVerificacion()" [disabled]="saving()"><mat-icon>save</mat-icon> Guardar</button>
+                }
+              </div>
+              <form [formGroup]="verificacionForm" class="checkbox-grid">
+                <mat-checkbox formControlName="certificadoCalidad">Certificado de calidad</mat-checkbox>
+                <mat-checkbox formControlName="plagas">Plagas</mat-checkbox>
+                <mat-checkbox formControlName="rotuladoCorrecto">Rotulado correcto</mat-checkbox>
+                <mat-checkbox formControlName="condicionesEmbalaje">Condiciones de embalaje</mat-checkbox>
+                @if (esForaneo) {
+                  <mat-checkbox formControlName="aparienciaColorTextura">Apariencia, color y textura</mat-checkbox>
+                  <mat-checkbox formControlName="empaqueEmbalaje">Empaque / embalaje</mat-checkbox>
+                  <mat-checkbox formControlName="olor">Olor</mat-checkbox>
+                }
+              </form>
+            </section>
+
+            @if (esForaneo) {
+              <section class="form-section">
+                <div class="section-heading">
+                  <div><h2>Condición de cava</h2><p>Aplica únicamente a foráneos.</p></div>
+                  @if (puedeGuardarRelacionado(item.condicionAmbiental?.id ?? null)) {
+                    <button mat-stroked-button type="button" (click)="guardarCondicionAmbiental()" [disabled]="saving()"><mat-icon>save</mat-icon> Guardar</button>
+                  }
+                </div>
+                <form [formGroup]="condicionAmbientalForm" class="form-grid">
+                  <mat-form-field appearance="outline"><mat-label>Sensor de cava</mat-label><input matInput formControlName="sensorCava" maxlength="150" /></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label>Temperatura de cava</mat-label><input matInput type="number" step="any" formControlName="temperaturaCava" /><span matSuffix>°C</span></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label>Desinfectante del área</mat-label><input matInput formControlName="desinfectanteArea" maxlength="150" /></mat-form-field>
+                  <mat-form-field appearance="outline" class="span-2"><mat-label>Observaciones</mat-label><textarea matInput rows="2" formControlName="observaciones"></textarea></mat-form-field>
+                </form>
+              </section>
+            }
+
+            @if (item.movimientoInventario; as movimiento) {
+              <section class="form-section movement-section">
+                <div class="section-heading">
+                  <div><h2>Movimiento de inventario</h2><p>Generado automáticamente al finalizar la recepción.</p></div>
+                  <span class="status-chip terminada">{{ obtenerTipoMovimiento(movimiento.tipoMovimiento) }}</span>
+                </div>
+                <div class="movement-meta">
+                  <div><span>Fecha</span><strong>{{ formatearFecha(movimiento.fechaMovimiento) }}</strong></div>
+                  <div><span>Bodega</span><strong>{{ obtenerBodega(movimiento.bodegaId) }}</strong></div>
+                </div>
+                <div class="movement-table-wrapper">
+                  <table class="movement-table">
+                    <thead><tr><th>Producto</th><th>Cantidad</th><th>Unidad</th><th>Lote del proveedor</th><th>Vencimiento</th></tr></thead>
+                    <tbody>
+                      @for (detalleMovimiento of movimiento.detalles; track detalleMovimiento.id) {
+                        <tr>
+                          <td>{{ obtenerProducto(detalleMovimiento.productoId) }}</td>
+                          <td>{{ detalleMovimiento.cantidad }}</td>
+                          <td>{{ obtenerUnidad(detalleMovimiento.unidadMedidaId) }}</td>
+                          <td>{{ detalleMovimiento.loteProveedor }}</td>
+                          <td>{{ formatearFecha(detalleMovimiento.fechaVencimiento) }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            }
+
+            <section class="notice pending">
+              <mat-icon>attach_file</mat-icon>
+              <div><strong>Documentos adjuntos</strong><span>Pendiente de configuración. No se enviarán archivos hasta que exista un contrato backend.</span></div>
+            </section>
+          </div>
+        </mat-tab>
+
+        <mat-tab label="Vehículos">
+          <div class="tab-content">
+            <div class="section-heading">
+              <div><h2>Vehículos</h2><p>La placa se muestra como referencia; el payload utiliza vehiculoId.</p></div>
+              @if (puedeCrear) { <button mat-stroked-button type="button" (click)="agregarVehiculo()" [disabled]="saving()"><mat-icon>add</mat-icon> Agregar vehículo</button> }
+            </div>
+
+            @if (vehiculos.length === 0) { <div class="empty-state"><mat-icon>local_shipping</mat-icon><span>No hay vehículos registrados.</span></div> }
+            <div class="cards">
+              @for (vehiculoForm of vehiculos.controls; track $index; let i = $index) {
+                <form class="row-card" [formGroup]="vehiculoForm">
+                  <div class="row-card-header">
+                    <strong>Vehículo {{ i + 1 }}</strong>
+                    @if (puedeGuardarRelacionado(vehiculoForm.controls.id.value)) {
+                      <div><button mat-icon-button type="button" (click)="guardarVehiculo(i)" [disabled]="saving()"><mat-icon>save</mat-icon></button></div>
+                    }
+                  </div>
+                  <div class="form-grid">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Placa / vehículo</mat-label>
+                      <mat-select formControlName="vehiculoId">
+                        @for (vehiculo of vehiculosCatalogo; track vehiculo.id) {
+                          @if (vehiculo.estado || vehiculo.id === vehiculoForm.controls.vehiculoId.value) {
+                            <mat-option [value]="vehiculo.id">{{ vehiculo.placa }} - {{ vehiculo.codigo }}</mat-option>
+                          }
+                        }
+                      </mat-select>
+                      @if (errorControl(vehiculoForm.controls.vehiculoId); as error) { <mat-error>{{ error }}</mat-error> }
+                    </mat-form-field>
+                    <mat-form-field appearance="outline"><mat-label>Temperatura</mat-label><input matInput type="number" step="any" formControlName="temperatura" /><span matSuffix>°C</span></mat-form-field>
+                    <mat-form-field appearance="outline"><mat-label>Precinto</mat-label><input matInput formControlName="precinto" maxlength="100" /></mat-form-field>
+                    <mat-form-field appearance="outline"><mat-label>Guía de transporte</mat-label><input matInput formControlName="guiaTransporte" maxlength="100" /></mat-form-field>
+                    <mat-form-field appearance="outline"><mat-label>Hora</mat-label><input matInput type="time" formControlName="hora" /></mat-form-field>
+                    <div class="checkbox-field"><mat-checkbox formControlName="vehiculoConductorOk">Vehículo / conductor OK</mat-checkbox></div>
+                  </div>
+                </form>
+              }
+            </div>
+          </div>
+        </mat-tab>
+
+        <mat-tab label="Temperaturas de productos">
+          <div class="tab-content">
+            <div class="section-heading">
+              <div><h2>Temperaturas de productos</h2><p>Solo pueden seleccionarse productos pertenecientes a esta recepción.</p></div>
+              @if (puedeCrear) { <button mat-stroked-button type="button" (click)="agregarTemperatura()" [disabled]="saving()"><mat-icon>add</mat-icon> Agregar temperatura</button> }
+            </div>
+
+            @if (temperaturas.length === 0) { <div class="empty-state"><mat-icon>thermostat</mat-icon><span>No hay temperaturas registradas.</span></div> }
+            <div class="cards">
+              @for (temperaturaForm of temperaturas.controls; track $index; let i = $index) {
+                <form class="row-card" [formGroup]="temperaturaForm">
+                  <div class="row-card-header">
+                    <strong>Registro {{ i + 1 }}</strong>
+                    @if (puedeGuardarRelacionado(temperaturaForm.controls.id.value) || puedeEliminar) { <div>@if (puedeGuardarRelacionado(temperaturaForm.controls.id.value)) { <button mat-icon-button type="button" (click)="guardarTemperatura(i)" [disabled]="saving()"><mat-icon>save</mat-icon></button> } @if (puedeEliminar) { <button mat-icon-button type="button" (click)="eliminarTemperatura(i)" [disabled]="saving()"><mat-icon>delete</mat-icon></button> }</div> }
+                  </div>
+                  <div class="form-grid">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Producto</mat-label>
+                      <mat-select formControlName="productoId">
+                        @for (producto of productosRecepcion; track producto.id) { <mat-option [value]="producto.id">{{ producto.codigo }} - {{ producto.nombre }}</mat-option> }
+                      </mat-select>
+                      @if (errorControl(temperaturaForm.controls.productoId); as error) { <mat-error>{{ error }}</mat-error> }
+                    </mat-form-field>
+                    <mat-form-field appearance="outline"><mat-label>Condición térmica</mat-label><mat-select formControlName="condicionTermica">@for (condicion of condicionesTermicas; track condicion.value) { <mat-option [value]="condicion.value">{{ condicion.label }}</mat-option> }</mat-select></mat-form-field>
+                    <mat-form-field appearance="outline"><mat-label>Temperatura</mat-label><input matInput type="number" step="any" formControlName="temperatura" /><span matSuffix>°C</span>@if (errorControl(temperaturaForm.controls.temperatura); as error) { <mat-error>{{ error }}</mat-error> }</mat-form-field>
+                    <mat-form-field appearance="outline"><mat-label>Hora</mat-label><input matInput type="time" formControlName="hora" /></mat-form-field>
+                    <mat-form-field appearance="outline" class="span-2"><mat-label>Observaciones</mat-label><textarea matInput rows="2" formControlName="observaciones"></textarea></mat-form-field>
+                  </div>
+                </form>
+              }
+            </div>
+          </div>
+        </mat-tab>
+
+        @if (esForaneo) {
+          <mat-tab label="Verificación de limpieza">
+            <div class="tab-content">
+              <div class="section-heading">
+                <div><h2>Verificación de limpieza</h2><p>Aplica únicamente a recepciones de foráneo.</p></div>
+                @if (puedeGuardarRelacionado(item.verificacionLimpieza?.id ?? null)) { <button mat-stroked-button type="button" (click)="guardarLimpieza()" [disabled]="saving()"><mat-icon>save</mat-icon> Guardar</button> }
+              </div>
+              <form [formGroup]="limpiezaForm" class="cleaning-grid">
+                <mat-checkbox formControlName="plataformaOk">Plataforma OK</mat-checkbox>
+                <mat-checkbox formControlName="termometroOk">Termómetro OK</mat-checkbox>
+                <mat-checkbox formControlName="pistolaAspersionOk">Pistola aspersión OK</mat-checkbox>
+                <mat-form-field appearance="outline"><mat-label>Presión</mat-label><input matInput formControlName="presion" maxlength="50" /><mat-hint>Texto según el formato actual.</mat-hint></mat-form-field>
+              </form>
+            </div>
+          </mat-tab>
+        }
+      </mat-tab-group>
+    </section>
+  }
+</main>
+
+<app-footer></app-footer>

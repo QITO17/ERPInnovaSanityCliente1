@@ -16,8 +16,10 @@ import { Productos } from './modules/maestros/pages/productos/productos';
 import { LugarAreaComponent } from './modules/maestros/pages/lugar-area/lugar-area';
 import { VehiculosComponent } from './modules/maestros/pages/vehiculos/vehiculos';
 import { Recepciones } from './modules/recepcion/pages/recepciones/recepciones';
+import { RecepcionDetalle } from './modules/recepcion/pages/recepcion-detalle/recepcion-detalle';
 import { PermissionGuard } from './core/guards/permission.guard';
 import { Bodega } from './modules/maestros/pages/bodegas/bodegas';
+import { CategoriaProductos } from './modules/maestros/pages/categoria-productos/categoria-productos';
 
 export const routes: Routes = [
 
@@ -156,6 +158,12 @@ export const routes: Routes = [
             path: 'productos',
             component: Productos
           },
+
+          {
+            path: 'categoria-productos',
+            component: CategoriaProductos
+          },
+
           {
             path: 'lugar-area',
             component: LugarAreaComponent
@@ -176,7 +184,12 @@ export const routes: Routes = [
 
       {
         path: 'recepcion',
-        component: Recepciones
+        canActivate: [PermissionGuard],
+        data: { permission: 'Recepcion.Ver' },
+        children: [
+          { path: '', component: Recepciones },
+          { path: ':id', component: RecepcionDetalle }
+        ]
       },
 
       {

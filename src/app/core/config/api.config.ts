@@ -14,4 +14,6 @@ export const API_CONFIG = {
   PERMISSIONS: '/permisos',
 
   MENUS: '/menus',
+
+  CATEGORIA_PRODUCTOS: '/categoria-producto',
 } as const;
