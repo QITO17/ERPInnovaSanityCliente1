@@ -1,0 +1,303 @@
+<app-header />
+
+<main class="page">
+  @if (cargando()) {
+    <div class="loading"><mat-spinner /></div>
+  } @else if (inspeccion(); as actual) {
+    <button mat-button (click)="router.navigate(['/calidad/inspecciones'])">
+      <mat-icon>arrow_back</mat-icon>
+      Inspecciones
+    </button>
+
+    <header class="inspection-header">
+      <div>
+        <span>{{ actual.version?.formato?.codigo }}</span>
+        <h1>{{ actual.version?.formato?.nombre }}</h1>
+        <p>Versión {{ actual.version?.numeroVersion }}</p>
+      </div>
+      <strong>{{ actual.estado }}</strong>
+    </header>
+
+    <section class="meta">
+      <div>
+        <small>Fecha</small><b>{{ actual.fechaInspeccion }}</b>
+      </div>
+      <div>
+        <small>Hora de inicio</small><b>{{ actual.fechaInicio | date: 'shortTime' }}</b>
+      </div>
+      <div>
+        <small>Lugar</small>
+        <b>{{ actual.lugarInspeccion?.nombre || 'Lugar no especificado' }}</b>
+        @if (actual.lugarInspeccion?.categoria?.nombre) {
+          <span>{{ actual.lugarInspeccion?.categoria?.nombre }}</span>
+        }
+      </div>
+      <div>
+        <small>Responsable</small><b>{{ actual.iniciador?.nombre }}</b>
+      </div>
+    </section>
+
+    <aside [class.warn]="!editable()">
+      <mat-icon>{{ editable() ? 'info' : 'lock' }}</mat-icon>
+      {{
+        editable()
+          ? 'Los campos configurados para bloqueo quedan protegidos con el primer guardado. Los demás pueden corregirse durante el día.'
+          : 'Esta inspección está en modo consulta y ya no admite cambios.'
+      }}
+    </aside>
+
+    @for (alerta of alertas(); track alerta.id) {
+      <aside class="warn">
+        <mat-icon>warning</mat-icon>
+        <div>
+          <b>{{ alerta.regla?.nombre || 'Resultado no conforme' }}</b>
+          <span>{{ alerta.mensaje || alerta.descripcion }}</span>
+        </div>
+      </aside>
+    }
+
+    @for (seccion of secciones(); track seccion.id) {
+      <section class="seccion">
+        <div class="section-heading">
+          <h2>{{ seccion.nombre }}</h2>
+          @if (seccion.descripcion) {
+            <p>{{ seccion.descripcion }}</p>
+          }
+        </div>
+
+        @for (grupo of checklists(seccion); track grupo.id) {
+          <section class="checklist-group">
+            <div class="check-head">
+              <div>
+                <span class="checklist-name">{{ grupo.nombre }}</span>
+                <h3>{{ grupo.criterio?.pregunta }}</h3>
+                @if (grupo.descripcion) {
+                  <p>{{ grupo.descripcion }}</p>
+                }
+                <small>
+                  Los elementos aparecen en Cumple por defecto. Cambia únicamente los que no
+                  cumplan.
+                </small>
+              </div>
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="!editable()"
+                (click)="marcarGrupoCumple(grupo)"
+              >
+                <mat-icon>done_all</mat-icon>
+                Marcar todos como Cumple
+              </button>
+            </div>
+
+            <div class="checklist-rows">
+              @for (elemento of elementosChecklist(grupo); track elemento.id) {
+                <div
+                  class="check-row"
+                  [class.non-compliant]="checklist[elemento.id].resultado === 'NO_CUMPLE'"
+                  [class.invalid]="checklistInvalidos().includes(elemento.id)"
+                >
+                  <strong>{{ elemento.nombreSnapshot }}</strong>
+                  <mat-button-toggle-group
+                    class="result-toggle"
+                    [disabled]="!editable()"
+                    [(ngModel)]="checklist[elemento.id].resultado"
+                    (ngModelChange)="limpiarErrorChecklist(elemento.id)"
+                    aria-label="Resultado de {{ elemento.nombreSnapshot }}"
+                  >
+                    <mat-button-toggle class="complies-toggle" value="CUMPLE">
+                      <mat-icon>check</mat-icon>
+                      Cumple
+                    </mat-button-toggle>
+                    <mat-button-toggle class="fails-toggle" value="NO_CUMPLE">
+                      <mat-icon>close</mat-icon>
+                      No cumple
+                    </mat-button-toggle>
+                  </mat-button-toggle-group>
+
+                  @if (checklist[elemento.id].resultado === 'NO_CUMPLE') {
+                    @if (grupo.criterio?.mensajeIncumplimiento) {
+                      <div class="finding-message">
+                        <mat-icon>info</mat-icon>
+                        {{ grupo.criterio?.mensajeIncumplimiento }}
+                      </div>
+                    }
+                    <label class="observation">
+                      <span>
+                        Comentario {{ requiereObservacion(grupo) ? '*' : '(Opcional)' }}
+                      </span>
+                      <textarea
+                        [(ngModel)]="checklist[elemento.id].observacion"
+                        (ngModelChange)="limpiarErrorChecklist(elemento.id)"
+                        [disabled]="!editable()"
+                        placeholder="Describe qué encontraste"
+                      ></textarea>
+                      @if (checklistInvalidos().includes(elemento.id)) {
+                        <small class="validation-error">
+                          <mat-icon>error</mat-icon>
+                          El comentario es obligatorio porque así está configurado el criterio.
+                        </small>
+                      }
+                    </label>
+                  }
+                </div>
+              }
+            </div>
+          </section>
+        }
+
+        @if (campos(seccion).length) {
+          <section class="parameters-group">
+            <div class="parameters-heading">
+              <h3>Mediciones y datos</h3>
+              <p>
+                Registra el valor solicitado. El sistema lo compara con los escenarios del
+                parámetro.
+              </p>
+            </div>
+
+            @for (campo of campos(seccion); track campo.id) {
+              <article
+                class="parameter-card"
+                [class.failed]="resultadoParametro(campo) === 'NO_CUMPLE'"
+                [class.invalid]="parametrosInvalidos().includes(campo.id)"
+              >
+                <div class="parameter-info">
+                  <label>
+                    {{ campo.etiqueta }}
+                    @if (esObligatorio(campo)) {
+                      <b>*</b>
+                    }
+                  </label>
+                  @if (campo.textoAyuda || campo.descripcion) {
+                    <p>{{ campo.textoAyuda || campo.descripcion }}</p>
+                  }
+                  <small class="expected-range">
+                    <mat-icon>straighten</mat-icon>
+                    Rango esperado: {{ rango(campo) }} {{ unidad(campo) }}
+                  </small>
+                  @if (seBloqueaAlGuardar(campo)) {
+                    <small class="lock">
+                      <mat-icon>lock</mat-icon>
+                      {{
+                        bloqueado(campo)
+                          ? 'Valor guardado: ya no se puede modificar.'
+                          : 'Este valor quedará bloqueado al guardar.'
+                      }}
+                    </small>
+                  } @else {
+                    <small class="editable-note">
+                      <mat-icon>edit</mat-icon>
+                      Puedes corregir este valor durante el día.
+                    </small>
+                  }
+                </div>
+
+                <div class="parameter-control">
+                  @if (campo.tipoCampo?.codigo === 'SI_NO') {
+                    <select
+                      [(ngModel)]="valores[campo.id]"
+                      (ngModelChange)="limpiarErrorParametro(campo.id)"
+                      [disabled]="bloqueado(campo)"
+                    >
+                      <option [ngValue]="true">Sí</option>
+                      <option [ngValue]="false">No</option>
+                    </select>
+                  } @else {
+                    <div class="input-with-unit">
+                      <input
+                        [type]="tipoInput(campo)"
+                        [(ngModel)]="valores[campo.id]"
+                        (ngModelChange)="limpiarErrorParametro(campo.id)"
+                        [disabled]="bloqueado(campo)"
+                      />
+                      @if (unidad(campo)) {
+                        <span>{{ unidad(campo) }}</span>
+                      }
+                    </div>
+                  }
+
+                  @if (resultadoParametro(campo); as resultado) {
+                    <strong
+                      class="parameter-result"
+                      [class.complies]="resultado === 'CUMPLE'"
+                      [class.fails]="resultado === 'NO_CUMPLE'"
+                    >
+                      <mat-icon>{{ resultado === 'CUMPLE' ? 'check_circle' : 'cancel' }}</mat-icon>
+                      {{ resultado === 'CUMPLE' ? 'Cumple' : 'No cumple' }}
+                    </strong>
+                  }
+                </div>
+
+                @if (resultadoParametro(campo) === 'NO_CUMPLE') {
+                  @if (mensajeParametro(campo); as mensaje) {
+                    <div class="finding-message parameter-message">
+                      <mat-icon>warning</mat-icon>
+                      {{ mensaje }}
+                    </div>
+                  }
+                  <label class="observation parameter-observation">
+                    <span>
+                      Comentario {{ observacionParametroObligatoria(campo) ? '*' : '(Opcional)' }}
+                    </span>
+                    <textarea
+                      [(ngModel)]="observaciones[campo.id]"
+                      (ngModelChange)="limpiarErrorParametro(campo.id)"
+                      [disabled]="bloqueado(campo)"
+                      placeholder="Explica el resultado encontrado"
+                    ></textarea>
+                    @if (parametrosInvalidos().includes(campo.id)) {
+                      <small class="validation-error">
+                        <mat-icon>error</mat-icon>
+                        El comentario es obligatorio porque así está configurado el escenario.
+                      </small>
+                    }
+                  </label>
+                }
+              </article>
+            }
+          </section>
+        }
+      </section>
+    }
+
+    <footer class="actions">
+      @if (editable() && !datosGuardados()) {
+        <span class="action-help">
+          <mat-icon>info</mat-icon>
+          Guarda el formulario para habilitar el cierre.
+        </span>
+      }
+      <button
+        mat-stroked-button
+        [disabled]="!editable() || guardando() || cerrando()"
+        (click)="guardar()"
+      >
+        <mat-icon>save</mat-icon>
+        {{ guardando() ? 'Guardando...' : 'Guardar' }}
+      </button>
+      <button
+        mat-flat-button
+        color="primary"
+        [disabled]="
+          guardando() ||
+          cerrando() ||
+          !datosGuardados() ||
+          actual.estado === 'CERRADA' ||
+          actual.estado === 'CERRADA_INCOMPLETA'
+        "
+        [matTooltip]="
+          datosGuardados()
+            ? 'La inspección no podrá cerrarse mientras existan acciones correctivas pendientes.'
+            : 'Primero guarda el checklist y los campos obligatorios.'
+        "
+        (click)="cerrar()"
+      >
+        <mat-icon>task_alt</mat-icon>
+        {{ cerrando() ? 'Cerrando...' : 'Cerrar inspección' }}
+      </button>
+    </footer>
+  }
+</main>
+
+<app-footer />

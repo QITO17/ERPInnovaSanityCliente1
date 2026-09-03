@@ -1,0 +1,489 @@
+<app-header />
+
+<main class="page">
+  <header>
+    <span>CALIDAD</span>
+    <h1>Acciones correctivas</h1>
+    <p>Atiende las acciones pendientes y consulta el historial de las acciones ya ejecutadas.</p>
+  </header>
+
+  @if (cargando()) {
+    <div class="loading"><mat-spinner /></div>
+  } @else {
+    <aside class="guide">
+      <mat-icon>info</mat-icon>
+      <div>
+        <b>{{ inspecciones().length }} inspección(es) tienen acciones activas.</b>
+        <span
+          >Documenta las acciones y envíalas a aprobación. Permanecerán aquí hasta que un usuario
+          autorizado las cierre.</span
+        >
+      </div>
+    </aside>
+
+    <div class="columns">
+      <span>Formato</span>
+      <span>Fecha</span>
+      <span>Inicio</span>
+      <span>Responsable</span>
+      <span>Estado</span>
+      <span>Acciones</span>
+    </div>
+
+    <mat-accordion multi>
+      @for (grupo of inspecciones(); track grupo.inspeccion.id) {
+        <mat-expansion-panel>
+          <mat-expansion-panel-header>
+            <mat-panel-title class="inspection-summary">
+              <span>
+                <b>{{ grupo.inspeccion.version?.formato?.nombre }}</b>
+                <small>{{ grupo.inspeccion.version?.formato?.codigo }}</small>
+              </span>
+              <span>{{ grupo.inspeccion.fechaInspeccion }}</span>
+              <span>{{ grupo.inspeccion.fechaInicio | date: 'shortTime' }}</span>
+              <span>{{ grupo.inspeccion.iniciador?.nombre || 'Sin responsable' }}</span>
+              <span class="inspection-status">{{ grupo.inspeccion.estado }}</span>
+              <span class="action-count">{{ grupo.acciones.length }} activa(s)</span>
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+
+          <div class="inspection-detail">
+            <div class="context">
+              <mat-icon>assignment_late</mat-icon>
+              <div>
+                <b>Acciones requeridas para esta inspección</b>
+                <span
+                  >{{ grupo.inspeccion.lugarInspeccion?.nombre || 'Lugar no especificado' }} ·
+                  Versión {{ grupo.inspeccion.version?.numeroVersion }}</span
+                >
+              </div>
+            </div>
+
+            @for (a of grupo.acciones; track a.id) {
+              <article class="action-card">
+                <header>
+                  <div>
+                    <span>ACCIÓN CORRECTIVA</span>
+                    <h3>{{ a.desviacion?.regla?.nombre || nombreOrigen(a) }}</h3>
+                  </div>
+                  <b class="action-status">{{ etiquetaEstado(a) }}</b>
+                </header>
+
+                <div class="trace">
+                  <span><b>Formato</b>{{ grupo.inspeccion.version?.formato?.nombre }}</span>
+                  <span><b>Inspección</b>{{ grupo.inspeccion.fechaInspeccion }}</span>
+                  <span
+                    ><b>Lugar</b
+                    >{{ grupo.inspeccion.lugarInspeccion?.nombre || 'Lugar no especificado' }}</span
+                  >
+                  <span><b>Parámetro / elemento</b>{{ nombreOrigen(a) }}</span>
+                  <span><b>Valor obtenido</b>{{ valorOriginal(a) }} {{ unidad(a) }}</span>
+                  <span><b>Resultado esperado</b>{{ esperado(a) }}</span>
+                  <span
+                    ><b>Regla disparada</b
+                    >{{ a.desviacion?.regla?.nombre || 'Criterio de checklist' }}</span
+                  >
+                  <span class="wide"
+                    ><b>Mensaje</b
+                    >{{
+                      a.desviacion?.mensaje ||
+                        a.descripcion ||
+                        'Incumplimiento detectado durante la inspección.'
+                    }}</span
+                  >
+                </div>
+
+                <div class="requirements">
+                  <b>{{
+                    a.estado === 'PENDIENTE_APROBACION'
+                      ? 'Documentación enviada'
+                      : 'Requisitos para enviar a aprobación'
+                  }}</b>
+                  @if (camposDe(a).length) {
+                    <span [class.done]="camposObligatoriosOk(a)">
+                      <mat-icon>{{
+                        camposObligatoriosOk(a) ? 'check_circle' : 'radio_button_unchecked'
+                      }}</mat-icon>
+                      Campos del tratamiento
+                    </span>
+                  }
+                  <span
+                    [class.done]="
+                      !a.requisitos?.requiereObservacion ||
+                      tieneObservacion(a) ||
+                      !!comentarios[a.id]?.trim()
+                    "
+                  >
+                    <mat-icon>{{
+                      !a.requisitos?.requiereObservacion ||
+                      tieneObservacion(a) ||
+                      !!comentarios[a.id]?.trim()
+                        ? 'check_circle'
+                        : 'radio_button_unchecked'
+                    }}</mat-icon>
+                    Comentario {{ a.requisitos?.requiereObservacion ? 'obligatorio' : 'opcional' }}
+                  </span>
+                  <span
+                    [class.done]="
+                      !a.requisitos?.requiereNuevaMedicion ||
+                      tieneMedicion(a) ||
+                      resultadoMedicion(a) === true
+                    "
+                  >
+                    <mat-icon>{{
+                      !a.requisitos?.requiereNuevaMedicion ||
+                      tieneMedicion(a) ||
+                      resultadoMedicion(a) === true
+                        ? 'check_circle'
+                        : 'radio_button_unchecked'
+                    }}</mat-icon>
+                    Nueva medición
+                    {{ a.requisitos?.requiereNuevaMedicion ? 'obligatoria' : 'no requerida' }}
+                  </span>
+                  <span
+                    [class.done]="
+                      !a.requisitos?.requiereEvidencia || (a.evidencias?.length || 0) > 0
+                    "
+                  >
+                    <mat-icon>{{
+                      !a.requisitos?.requiereEvidencia || (a.evidencias?.length || 0) > 0
+                        ? 'check_circle'
+                        : 'radio_button_unchecked'
+                    }}</mat-icon>
+                    Evidencia {{ a.requisitos?.requiereEvidencia ? 'obligatoria' : 'opcional' }}
+                  </span>
+                </div>
+
+                <div class="history">
+                  <b>Seguimientos registrados</b>
+                  @for (s of a.seguimientos; track s.id) {
+                    <small
+                      >{{ s.tipoRegistro }} · {{ s.fechaRegistro | date: 'short' }} —
+                      {{ s.descripcion || s.valorNumero }}</small
+                    >
+                  } @empty {
+                    <small>Todavía no hay seguimientos.</small>
+                  }
+                  <b>Evidencias adjuntas</b>
+                  @for (e of a.evidencias; track e.id) {
+                    <button mat-button (click)="descargar(e)">
+                      <mat-icon>download</mat-icon>{{ e.nombreArchivo }}
+                    </button>
+                  } @empty {
+                    <small>Todavía no hay evidencias.</small>
+                  }
+                </div>
+
+                @if (a.estado === 'PENDIENTE_APROBACION') {
+                  @if (camposDe(a).length) {
+                    <section class="dynamic-fields readonly-fields">
+                      <h4>Información del tratamiento</h4>
+                      @for (campo of camposDe(a); track campo.id) {
+                        <div>
+                          <b>{{ campo.nombre }}</b>
+                          <p>{{ campo.valorTexto || 'Sin información registrada' }}</p>
+                        </div>
+                      }
+                    </section>
+                  }
+
+                  <div class="approval-box" [class.authorized]="a.puedeCerrar">
+                    <mat-icon>{{ a.puedeCerrar ? 'fact_check' : 'hourglass_top' }}</mat-icon>
+                    <div>
+                      <b>Pendiente de aprobación</b>
+                      <span
+                        >Enviada {{ a.fechaEnvioAprobacion | date: 'short' }} por
+                        {{ a.remitenteAprobacion?.nombre || 'el encargado' }}.</span
+                      >
+                      @if (a.puedeCerrar) {
+                        <small
+                          >Revisa la documentación anterior. Tienes autorización para aprobar y
+                          cerrar esta acción.</small
+                        >
+                      } @else {
+                        <small
+                          >No tienes permisos para cerrar esta acción. Debe hacerlo un usuario
+                          configurado como aprobador.</small
+                        >
+                      }
+                    </div>
+                    @if (a.puedeCerrar) {
+                      <button
+                        mat-flat-button
+                        color="primary"
+                        [disabled]="cerrando() === a.id"
+                        (click)="aprobarYCerrar(a)"
+                      >
+                        <mat-icon>verified</mat-icon>
+                        {{ cerrando() === a.id ? 'Cerrando...' : 'Aprobar y cerrar' }}
+                      </button>
+                    }
+                  </div>
+                } @else {
+                  <div class="tools">
+                    @if (camposDe(a).length) {
+                      <section class="dynamic-fields">
+                        <h4>Información del tratamiento</h4>
+                        <p>Completa los campos definidos para este parámetro o criterio.</p>
+                        @for (campo of camposDe(a); track campo.id) {
+                          <label>
+                            <span
+                              >{{ campo.nombre }} {{ campo.obligatorio ? '*' : '(Opcional)' }}</span
+                            >
+                            <textarea
+                              [(ngModel)]="valoresCampos[campo.id]"
+                              rows="3"
+                              [placeholder]="'Escribe ' + campo.nombre.toLowerCase()"
+                            ></textarea>
+                          </label>
+                        }
+                      </section>
+                    }
+
+                    <label>
+                      <span
+                        >Comentario del tratamiento
+                        {{ a.requisitos?.requiereObservacion ? '*' : '(Opcional)' }}</span
+                      >
+                      <input [(ngModel)]="comentarios[a.id]" placeholder="Describe lo realizado" />
+                    </label>
+
+                    @if (a.requisitos?.requiereNuevaMedicion) {
+                      <label>
+                        <span>Nueva medición *</span>
+                        <input type="number" [(ngModel)]="mediciones[a.id]" placeholder="Valor" />
+                        @if (resultadoMedicion(a) === true) {
+                          <b class="measurement-result complies"
+                            ><mat-icon>check_circle</mat-icon>Cumple</b
+                          >
+                        } @else if (resultadoMedicion(a) === false) {
+                          <b class="measurement-result fails"
+                            ><mat-icon>cancel</mat-icon>No cumple</b
+                          >
+                        } @else {
+                          <small>Ingresa un valor para evaluarlo automáticamente.</small>
+                        }
+                      </label>
+                    }
+
+                    <label>
+                      <span
+                        >Evidencia {{ a.requisitos?.requiereEvidencia ? '*' : '(Opcional)' }}</span
+                      >
+                      <input
+                        type="file"
+                        accept=".jpg,.jpeg,.png,.pdf"
+                        (change)="seleccionar(a.id, $event)"
+                      />
+                      <button mat-stroked-button (click)="evidencia(a.id)">Subir</button>
+                    </label>
+                    @if (a.requisitos?.requiereEvidencia) {
+                      <small>Obligatoria para enviar esta acción a aprobación.</small>
+                    }
+
+                    <button
+                      class="close-action"
+                      mat-flat-button
+                      color="primary"
+                      [disabled]="!puedeEnviar(a) || cerrando() === a.id"
+                      (click)="enviarAprobacion(a)"
+                    >
+                      <mat-icon>send</mat-icon>
+                      {{ cerrando() === a.id ? 'Guardando...' : 'Guardar y enviar a aprobación' }}
+                    </button>
+                  </div>
+                }
+              </article>
+            }
+          </div>
+        </mat-expansion-panel>
+      } @empty {
+        <div class="empty">
+          <mat-icon>task_alt</mat-icon>
+          <b>No hay inspecciones con acciones pendientes.</b>
+          <span>Cuando una regla genere una acción, aparecerá aquí asociada a su inspección.</span>
+        </div>
+      }
+    </mat-accordion>
+
+    <section class="corrective-history">
+      <h2>Historial de acciones correctivas</h2>
+      <p>
+        Consulta las acciones ejecutadas y el tratamiento que se registró para cada incumplimiento.
+      </p>
+      <div class="history-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Formato</th>
+              <th>Fecha inspección</th>
+              <th>Parámetro / elemento</th>
+              <th>Responsable</th>
+              <th>Fecha de cierre</th>
+              <th>Estado</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of historial(); track a.id) {
+              <tr>
+                <td>
+                  <b>{{ a.desviacion?.inspeccion?.version?.formato?.nombre || 'Sin formato' }}</b>
+                  <small>{{ a.desviacion?.inspeccion?.version?.formato?.codigo }}</small>
+                </td>
+                <td>{{ a.desviacion?.inspeccion?.fechaInspeccion || 'Sin fecha' }}</td>
+                <td>{{ nombreOrigen(a) }}</td>
+                <td>
+                  {{
+                    a.responsable?.nombre ||
+                      a.desviacion?.inspeccion?.iniciador?.nombre ||
+                      'Sin responsable'
+                  }}
+                </td>
+                <td>{{ a.fechaCierre | date: 'short' }}</td>
+                <td><span class="closed-status">CERRADA</span></td>
+                <td>
+                  <button mat-button (click)="accionSeleccionada.set(a)">
+                    <mat-icon>visibility</mat-icon>Ver
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="history-empty">
+                  Todavía no hay acciones correctivas cerradas.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</main>
+
+<app-footer />
+
+@if (accionSeleccionada(); as a) {
+  <div class="summary-backdrop" (click)="accionSeleccionada.set(null)">
+    <article class="action-summary" (click)="$event.stopPropagation()">
+      <header>
+        <div>
+          <span>RESUMEN DE ACCIÓN CORRECTIVA</span>
+          <h2>{{ a.desviacion?.regla?.nombre || nombreOrigen(a) }}</h2>
+          <p>
+            {{ a.desviacion?.inspeccion?.version?.formato?.nombre }} · Inspección
+            {{ a.desviacion?.inspeccion?.fechaInspeccion }}
+          </p>
+        </div>
+        <button mat-icon-button aria-label="Cerrar resumen" (click)="accionSeleccionada.set(null)">
+          <mat-icon>close</mat-icon>
+        </button>
+      </header>
+
+      <div class="summary-state">
+        <mat-icon>task_alt</mat-icon>
+        <div>
+          <b>Acción ejecutada</b>
+          <span
+            >Cerrada {{ a.fechaCierre | date: 'short'
+            }}{{ a.cerrador?.nombre ? ' por ' + a.cerrador?.nombre : '' }}</span
+          >
+        </div>
+      </div>
+
+      <section class="summary-grid">
+        <span><b>Parámetro / elemento</b>{{ nombreOrigen(a) }}</span>
+        <span><b>Valor que generó la acción</b>{{ valorOriginal(a) }} {{ unidad(a) }}</span>
+        <span><b>Resultado esperado</b>{{ esperado(a) }}</span>
+        <span
+          ><b>Responsable</b
+          >{{
+            a.responsable?.nombre ||
+              a.desviacion?.inspeccion?.iniciador?.nombre ||
+              'Sin responsable'
+          }}</span
+        >
+        <span><b>Inicio del tratamiento</b>{{ a.fechaInicio | date: 'short' }}</span>
+        <span><b>Cierre</b>{{ a.fechaCierre | date: 'short' }}</span>
+        <span
+          ><b>Lugar</b
+          >{{ a.desviacion?.inspeccion?.lugarInspeccion?.nombre || 'Lugar no especificado' }}</span
+        >
+        <span class="wide"
+          ><b>Motivo</b
+          >{{
+            a.desviacion?.mensaje ||
+              a.descripcion ||
+              'Incumplimiento detectado durante la inspección.'
+          }}</span
+        >
+      </section>
+
+      <section class="treatment-summary">
+        <h3>Tratamiento realizado</h3>
+        @if (camposDe(a).length) {
+          <div>
+            <b>Campos del tratamiento</b>
+            @for (campo of camposDe(a); track campo.id) {
+              <p>
+                <strong>{{ campo.nombre }}:</strong>
+                {{ campo.valorTexto || 'Sin información registrada' }}
+              </p>
+            }
+          </div>
+        }
+        <div>
+          <b>Comentarios</b>
+          @for (s of seguimientosDe(a, 'OBSERVACION'); track s.id) {
+            <p>
+              {{ s.descripcion }} <small>{{ s.fechaRegistro | date: 'short' }}</small>
+            </p>
+          } @empty {
+            <p class="muted">No se registraron comentarios.</p>
+          }
+        </div>
+        <div>
+          <b>Nuevas mediciones</b>
+          @for (s of seguimientosDe(a, 'NUEVA_MEDICION'); track s.id) {
+            <p>
+              {{ s.valorNumero }} {{ unidad(a) }}
+              <span
+                [class.complies]="s.resultadoCumple"
+                [class.fails]="s.resultadoCumple === false"
+                >{{ s.resultadoCumple ? 'Cumple' : 'No cumple' }}</span
+              >
+              <small>{{ s.fechaRegistro | date: 'short' }}</small>
+            </p>
+          } @empty {
+            <p class="muted">No se requirió una nueva medición.</p>
+          }
+        </div>
+        @if (a.observacionCierre) {
+          <div>
+            <b>Observación de cierre</b>
+            <p>{{ a.observacionCierre }}</p>
+          </div>
+        }
+        <div>
+          <b>Evidencias</b>
+          <div class="summary-files">
+            @for (e of a.evidencias; track e.id) {
+              <button mat-stroked-button (click)="descargar(e)">
+                <mat-icon>download</mat-icon>{{ e.nombreArchivo }}
+              </button>
+            } @empty {
+              <p class="muted">No se adjuntaron evidencias.</p>
+            }
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <button mat-flat-button color="primary" (click)="accionSeleccionada.set(null)">
+          Cerrar resumen
+        </button>
+      </footer>
+    </article>
+  </div>
+}

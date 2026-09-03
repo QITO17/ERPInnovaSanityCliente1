@@ -1,0 +1,123 @@
+<section class="places-config">
+  <header class="toolbar">
+    <div>
+      <h2>Lugares de inspección</h2>
+      <p>Crea una categoría, selecciónala y administra sus lugares.</p>
+    </div>
+    @if (puede('crear')) {
+      <button mat-flat-button color="primary" type="button" (click)="abrirCategoria()">
+        <mat-icon>add</mat-icon>
+        Nueva categoría
+      </button>
+    }
+  </header>
+
+  @if (cargando()) {
+    <div class="loading"><mat-spinner diameter="42" /></div>
+  } @else {
+    <div class="split-layout">
+      <aside class="categories-panel">
+        <header>
+          <div>
+            <b>Categorías</b>
+            <small>Selecciona una para ver sus lugares</small>
+          </div>
+          <span>{{ categorias().length }}</span>
+        </header>
+
+        <div class="category-list">
+          @for (categoria of categorias(); track categoria.id) {
+            <article
+              [class.selected]="categoria.id === categoriaSeleccionadaId()"
+              [class.inactive]="!categoria.estado"
+              (click)="seleccionarCategoria(categoria.id)"
+            >
+              <span class="order">{{ categoria.orden }}</span>
+              <button class="category-name" type="button">
+                <b>{{ categoria.nombre }}</b>
+                <small>{{ categoria.estado ? 'Activa' : 'Inactiva' }}</small>
+              </button>
+              @if (puede('editar')) {
+                <button
+                  mat-icon-button
+                  type="button"
+                  aria-label="Editar categoría"
+                  (click)="$event.stopPropagation(); abrirCategoria(categoria)"
+                >
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button
+                  mat-icon-button
+                  type="button"
+                  [attr.aria-label]="categoria.estado ? 'Inactivar categoría' : 'Activar categoría'"
+                  (click)="$event.stopPropagation(); cambiarEstadoCategoria(categoria)"
+                >
+                  <mat-icon>{{ categoria.estado ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+                </button>
+              }
+            </article>
+          } @empty {
+            <div class="empty">Crea la primera categoría para comenzar.</div>
+          }
+        </div>
+      </aside>
+
+      <section class="places-panel">
+        @if (categoriaSeleccionada(); as categoria) {
+          <header>
+            <div>
+              <span>LUGARES DE</span>
+              <h3>{{ categoria.nombre }}</h3>
+              @if (!categoria.estado) {
+                <small class="inactive-message">
+                  Esta categoría está inactiva y no aparece al iniciar inspecciones.
+                </small>
+              }
+            </div>
+            @if (puede('crear') && categoria.estado) {
+              <button mat-stroked-button color="primary" type="button" (click)="abrirLugar()">
+                <mat-icon>add_location_alt</mat-icon>
+                Nuevo lugar
+              </button>
+            }
+          </header>
+
+          <div class="places-table">
+            <div class="table-header">
+              <span>Orden</span>
+              <span>Lugar</span>
+              <span>Estado</span>
+              <span>Acciones</span>
+            </div>
+            @for (lugar of lugaresSeleccionados(); track lugar.id) {
+              <div class="place-row" [class.inactive]="!lugar.estado">
+                <span class="order">{{ lugar.orden }}</span>
+                <b>{{ lugar.nombre }}</b>
+                <span class="status" [class.active]="lugar.estado">
+                  {{ lugar.estado ? 'Activo' : 'Inactivo' }}
+                </span>
+                <span class="row-actions">
+                  @if (puede('editar')) {
+                    <button mat-icon-button type="button" (click)="abrirLugar(lugar)">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                    <button mat-icon-button type="button" (click)="cambiarEstadoLugar(lugar)">
+                      <mat-icon>{{ lugar.estado ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+                    </button>
+                  }
+                </span>
+              </div>
+            } @empty {
+              <div class="empty">Esta categoría todavía no tiene lugares.</div>
+            }
+          </div>
+        } @else {
+          <div class="empty full">
+            <mat-icon>location_off</mat-icon>
+            <b>No hay una categoría seleccionada.</b>
+          </div>
+        }
+      </section>
+    </div>
+  }
+</section>

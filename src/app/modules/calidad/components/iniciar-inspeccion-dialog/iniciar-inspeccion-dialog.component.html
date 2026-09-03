@@ -1,0 +1,58 @@
+<h2 mat-dialog-title>Selecciona el lugar</h2>
+
+<mat-dialog-content>
+  <p>
+    Antes de iniciar <strong>{{ data.formatoNombre }}</strong
+    >, indica dónde se realizará la inspección. El lugar no podrá cambiarse después.
+  </p>
+
+  @if (cargandoCategorias()) {
+    <div class="loading"><mat-spinner diameter="38" /></div>
+  } @else if (!categorias().length) {
+    <div class="empty">
+      <mat-icon>location_off</mat-icon>
+      <b>No hay categorías activas disponibles.</b>
+      <span>Configúralas primero en Calidad → Configuración → Lugares de inspección.</span>
+    </div>
+  } @else {
+    <div class="fields">
+      <mat-form-field appearance="outline">
+        <mat-label>Categoría *</mat-label>
+        <mat-select [ngModel]="categoriaId" (ngModelChange)="cambiarCategoria($event)">
+          @for (categoria of categorias(); track categoria.id) {
+            <mat-option [value]="categoria.id">
+              {{ categoria.orden }}. {{ categoria.nombre }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Lugar *</mat-label>
+        <mat-select [(ngModel)]="lugarId" [disabled]="!categoriaId || cargandoLugares()">
+          @for (lugar of lugares(); track lugar.id) {
+            <mat-option [value]="lugar.id">{{ lugar.orden }}. {{ lugar.nombre }}</mat-option>
+          }
+        </mat-select>
+        @if (cargandoLugares()) {
+          <mat-hint>Cargando lugares...</mat-hint>
+        } @else if (categoriaId && !lugares().length) {
+          <mat-hint>Esta categoría no tiene lugares activos.</mat-hint>
+        }
+      </mat-form-field>
+    </div>
+
+    <aside>
+      <mat-icon>info</mat-icon>
+      El lugar quedará asociado a la inspección, sus hallazgos y sus acciones correctivas.
+    </aside>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="ref.close()">Cancelar</button>
+  <button mat-flat-button color="primary" type="button" [disabled]="!lugarId" (click)="confirmar()">
+    <mat-icon>play_arrow</mat-icon>
+    Iniciar inspección
+  </button>
+</mat-dialog-actions>

@@ -22,23 +22,52 @@ export interface MaestroCalidad extends EntidadBase {
   permiteObservacionDefault?: boolean;
   requiereEvidenciaDefault?: boolean;
   bloquearAlGuardarDefault?: boolean;
+  obligatorio?: boolean;
   reglas?: ReglaCalidad[];
   categoriaElementoId?: string;
   categoria?: CategoriaElemento;
 }
 
 export interface TipoInspeccion extends MaestroCalidad {}
-export interface UnidadMedida extends MaestroCalidad { simbolo: string; }
+export interface UnidadMedida extends MaestroCalidad {
+  simbolo: string;
+}
 export interface ParametroCalidad extends MaestroCalidad {
   tipoCampoId: string;
   tipoCampo?: TipoCampo | null;
   reglas?: ReglaCalidad[];
+  camposAccion?: AsignacionCampoAccion[];
 }
-export interface TipoCampo extends MaestroCalidad { permiteOpciones: boolean; permiteUnidad: boolean; }
-export interface NivelSeveridad extends MaestroCalidad { orden: number; }
+export interface TipoCampo extends MaestroCalidad {
+  permiteOpciones: boolean;
+  permiteUnidad: boolean;
+}
+export interface NivelSeveridad extends MaestroCalidad {
+  orden: number;
+}
 export interface TipoAccion extends MaestroCalidad {}
-export interface LugarInspeccion extends MaestroCalidad {}
-export interface CategoriaElemento extends MaestroCalidad { orden: number; elementos?: ElementoInspeccion[]; }
+export interface CategoriaLugarInspeccion extends EntidadBase {
+  nombre: string;
+  orden: number;
+  lugares?: LugarInspeccion[];
+}
+export interface LugarInspeccion extends EntidadBase {
+  nombre: string;
+  orden: number;
+  categoriaLugarInspeccionId: string;
+  categoria?: CategoriaLugarInspeccion;
+}
+export interface ProgramaCalidad extends EntidadBase {
+  nombre: string;
+  descripcion?: string | null;
+  archivoPdf?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+export interface CategoriaElemento extends MaestroCalidad {
+  orden: number;
+  elementos?: ElementoInspeccion[];
+}
 export interface ElementoInspeccion extends MaestroCalidad {
   categoriaElementoId: string;
   categoria?: CategoriaElemento;
@@ -62,6 +91,7 @@ export interface CriterioInspeccion extends MaestroCalidad {
   nivelSeveridad?: NivelSeveridad;
   acciones?: AccionCriterio[];
   tipoAccionIds?: string[];
+  requiereObservacionIncumplimiento?: boolean;
 }
 
 export type EstadoVersion = 'BORRADOR' | 'PUBLICADO' | 'OBSOLETO';
@@ -72,6 +102,8 @@ export interface FormatoCalidad extends EntidadBase {
   descripcion?: string | null;
   tipoInspeccionId: string;
   tipoInspeccion?: TipoInspeccion;
+  programaId?: string | null;
+  programa?: ProgramaCalidad | null;
   versiones?: VersionFormato[];
 }
 
@@ -163,12 +195,37 @@ export interface ReglaCalidad extends EntidadBase {
   nivelSeveridad?: NivelSeveridad | null;
   condiciones?: CondicionRegla[];
   acciones?: AccionRegla[];
+  requiereObservacionIncumplimiento?: boolean;
+  camposAccion?: AsignacionCampoAccion[];
+}
+
+export interface CampoAccionCorrectiva extends MaestroCalidad {
+  obligatorio: boolean;
+  orden: number;
+}
+
+export interface AsignacionCampoAccion {
+  id: string;
+  campoAccionCorrectivaId: string;
+  orden: number;
+  obligatorioOverride?: boolean | null;
+  campo?: CampoAccionCorrectiva;
 }
 
 export type TipoCondicion = 'RANGO' | 'VALOR_EXACTO' | 'LISTA' | 'OBLIGATORIO';
-export type OperadorCondicion = 'IGUAL' | 'DIFERENTE' | 'MAYOR_QUE' | 'MAYOR_IGUAL' |
-  'MENOR_QUE' | 'MENOR_IGUAL' | 'ENTRE' | 'FUERA_DE_RANGO' | 'EN_LISTA' |
-  'NO_EN_LISTA' | 'VACIO' | 'NO_VACIO';
+export type OperadorCondicion =
+  | 'IGUAL'
+  | 'DIFERENTE'
+  | 'MAYOR_QUE'
+  | 'MAYOR_IGUAL'
+  | 'MENOR_QUE'
+  | 'MENOR_IGUAL'
+  | 'ENTRE'
+  | 'FUERA_DE_RANGO'
+  | 'EN_LISTA'
+  | 'NO_EN_LISTA'
+  | 'VACIO'
+  | 'NO_VACIO';
 
 export interface CondicionRegla extends EntidadBase {
   reglaCalidadId: string;
@@ -189,17 +246,187 @@ export interface AccionRegla extends EntidadBase {
 }
 
 export type RecursoCalidad =
-  'tipos-inspeccion' | 'unidades-medida' | 'parametros' | 'tipos-campo' |
-  'niveles-severidad' | 'tipos-accion' | 'lugares-inspeccion' | 'formatos' |
-  'versiones-formato' | 'secciones-formato' | 'campos-formato' | 'opciones-campo' |
-  'categorias-elemento' | 'elementos-inspeccion' | 'criterios-inspeccion' |
-  'acciones-criterio' | 'checklists-seccion';
+  | 'tipos-inspeccion'
+  | 'unidades-medida'
+  | 'parametros'
+  | 'tipos-campo'
+  | 'niveles-severidad'
+  | 'tipos-accion'
+  | 'lugares-inspeccion'
+  | 'formatos'
+  | 'versiones-formato'
+  | 'secciones-formato'
+  | 'campos-formato'
+  | 'opciones-campo'
+  | 'categorias-elemento'
+  | 'elementos-inspeccion'
+  | 'criterios-inspeccion'
+  | 'programas'
+  | 'acciones-criterio'
+  | 'checklists-seccion'
+  | 'campos-accion-correctiva';
 
 export type RecursoReglas = 'reglas-calidad' | 'condiciones-regla' | 'acciones-regla';
 
 export interface MaestroConfig {
   key: RecursoCalidad;
   titulo: string;
-  camposExtra: ('simbolo' | 'unidadMedidaId' | 'permiteOpciones' | 'permiteUnidad' | 'orden' |
-    'configuracionParametro' | 'categoriaElementoId')[];
+  camposExtra: (
+    | 'simbolo'
+    | 'unidadMedidaId'
+    | 'permiteOpciones'
+    | 'permiteUnidad'
+    | 'orden'
+    | 'configuracionParametro'
+    | 'categoriaElementoId'
+    | 'obligatorio'
+  )[];
+}
+
+export interface DiaProgramacion {
+  id?: string;
+  diaSemana: number;
+}
+
+export interface ProgramacionFormato {
+  id: string;
+  formatoCalidadId: string;
+  fechaInicio: string;
+  fechaFin?: string | null;
+  horaProgramada?: string | null;
+  activo: boolean;
+  dias: DiaProgramacion[];
+  formato?: FormatoCalidad;
+  versionPublicada?: VersionFormato;
+  inspeccion?: InspeccionCalidad | null;
+}
+
+export type EstadoInspeccion =
+  'BORRADOR' | 'EN_PROCESO' | 'PENDIENTE_ACCION' | 'CERRADA' | 'CERRADA_INCOMPLETA';
+
+export interface UsuarioResumen {
+  id: string;
+  nombre: string;
+  correo: string;
+  estado?: boolean;
+  rol?: { id: string; nombre: string };
+}
+
+export interface RespuestaInspeccion {
+  id: string;
+  campoFormatoId: string;
+  valorTexto?: string | null;
+  valorNumero?: number | string | null;
+  valorBooleano?: boolean | null;
+  valorFecha?: string | null;
+  valorHora?: string | null;
+  observacion?: string | null;
+  bloqueada: boolean;
+  campo?: CampoFormato;
+}
+
+export interface RespuestaChecklist {
+  id: string;
+  elementoChecklistId: string;
+  resultado: 'CUMPLE' | 'NO_CUMPLE';
+  cumple: boolean;
+  observacion?: string | null;
+  seleccion?: ElementoChecklist;
+  criterio?: CriterioInspeccion;
+}
+
+export interface InspeccionCalidad {
+  id: string;
+  versionFormatoId: string;
+  lugarInspeccionId?: string | null;
+  estado: EstadoInspeccion;
+  fechaInspeccion: string;
+  fechaInicio: string;
+  fechaCierre?: string | null;
+  iniciador?: UsuarioResumen;
+  lugarInspeccion?: LugarInspeccion;
+  version?: VersionFormato;
+  respuestas?: RespuestaInspeccion[];
+  respuestasChecklist?: RespuestaChecklist[];
+  desviaciones?: DesviacionCalidad[];
+  vencida?: boolean;
+}
+
+export interface DesviacionCalidad {
+  id: string;
+  estado: 'ABIERTA' | 'EN_TRATAMIENTO' | 'CERRADA';
+  mensaje?: string | null;
+  descripcion?: string | null;
+  inspeccion?: InspeccionCalidad;
+  regla?: ReglaCalidad;
+  respuesta?: RespuestaInspeccion;
+  respuestaChecklist?: RespuestaChecklist;
+  accionesCorrectivas?: AccionCorrectiva[];
+}
+
+export interface RequisitosAccion {
+  requiereObservacion: boolean;
+  requiereEvidencia: boolean;
+  requiereNuevaMedicion: boolean;
+  bloqueaContinuidad: boolean;
+  generaAlerta: boolean;
+}
+
+export interface SeguimientoAccion {
+  id: string;
+  tipoRegistro: 'NUEVA_MEDICION' | 'OBSERVACION' | 'AJUSTE' | 'VERIFICACION';
+  descripcion?: string | null;
+  valorNumero?: number | string | null;
+  resultadoCumple?: boolean | null;
+  fechaRegistro: string;
+}
+
+export interface EvidenciaAccion {
+  id: string;
+  nombreArchivo: string;
+  tipoArchivo: string;
+  urlArchivo: string;
+  fechaCarga: string;
+}
+
+export interface AccionCorrectiva {
+  id: string;
+  descripcion?: string | null;
+  estado: 'PENDIENTE' | 'EN_PROCESO' | 'PENDIENTE_APROBACION' | 'CERRADA';
+  fechaAsignacion?: string;
+  fechaInicio?: string | null;
+  fechaEnvioAprobacion?: string | null;
+  fechaCierre?: string | null;
+  observacionCierre?: string | null;
+  tipoAccion?: TipoAccion;
+  responsable?: UsuarioResumen;
+  remitenteAprobacion?: UsuarioResumen;
+  cerrador?: UsuarioResumen;
+  seguimientos?: SeguimientoAccion[];
+  evidencias?: EvidenciaAccion[];
+  desviacion?: DesviacionCalidad;
+  requisitos?: RequisitosAccion;
+  puedeCerrar?: boolean;
+  camposAdicionales?: CampoAccionInstancia[];
+}
+
+export interface CampoAccionInstancia {
+  id: string;
+  campoAccionCorrectivaId?: string | null;
+  codigo: string;
+  nombre: string;
+  obligatorio: boolean;
+  orden: number;
+  valorTexto?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface AprobadorAccionCorrectiva {
+  id: string;
+  usuarioId: string;
+  estado: boolean;
+  usuario?: UsuarioResumen;
+  agregadoPorUsuario?: UsuarioResumen;
+  created_at?: string;
 }

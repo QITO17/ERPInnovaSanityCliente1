@@ -1,0 +1,95 @@
+.intro {
+  margin-top: 0;
+  color: #626262;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 45px;
+}
+
+section {
+  margin-top: 18px;
+  border: 1px solid #e2e2e2;
+  border-radius: 12px;
+  padding: 15px;
+}
+
+section header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+section header h3,
+section header p {
+  margin: 0;
+}
+
+section header p {
+  margin-top: 3px;
+  color: #727272;
+  font-size: 13px;
+}
+
+section header > span {
+  border-radius: 999px;
+  padding: 5px 10px;
+  background: #eaf2fb;
+  color: #275f99;
+  font-weight: 700;
+}
+
+.selected-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.selected-list article {
+  display: grid;
+  grid-template-columns: auto minmax(220px, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  border-radius: 9px;
+  padding: 9px;
+  background: #f8f8f8;
+}
+
+.order-actions {
+  display: flex;
+}
+
+.field-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.field-info small {
+  color: #707070;
+}
+
+.available-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.empty {
+  padding: 18px;
+  text-align: center;
+  color: #777;
+}
+
+@media (max-width: 650px) {
+  .selected-list article {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .selected-list mat-checkbox {
+    grid-column: 2 / -1;
+  }
+}

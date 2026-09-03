@@ -1,0 +1,38 @@
+mat-dialog-content > p {
+  margin-top: 0;
+  color: #626262;
+}
+
+.fields {
+  display: grid;
+  gap: 5px;
+  margin-top: 20px;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 45px;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 34px 18px;
+  border-radius: 10px;
+  background: #faf7f7;
+  color: #666;
+  text-align: center;
+}
+
+aside {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 13px;
+  border-radius: 9px;
+  background: #eef5ff;
+  color: #315f8c;
+  font-size: 13px;
+}

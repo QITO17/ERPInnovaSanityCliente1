@@ -1,0 +1,97 @@
+<app-header />
+<main class="page">
+  <header>
+    <span>CALIDAD</span>
+    <h1>Inspecciones</h1>
+    <p>Ejecuta únicamente formatos con una versión publicada.</p>
+  </header>
+  <aside>
+    <mat-icon>info</mat-icon> Los campos obligatorios quedan bloqueados con el primer guardado. Los
+    informativos pueden corregirse durante el día de la inspección.
+  </aside>
+  @if (cargando()) {
+    <div class="loading"><mat-spinner diameter="44" /></div>
+  } @else {
+    <section>
+      <h2>Programadas para hoy</h2>
+      <div class="cards">
+        @for (p of programados(); track p.id) {
+          <article>
+            <div>
+              <small>{{ p.horaProgramada?.slice(0, 5) || 'Sin hora sugerida' }}</small>
+              <h3>{{ p.formato?.nombre }}</h3>
+              <p>Versión {{ p.versionPublicada?.numeroVersion }}</p>
+            </div>
+            @if (p.inspeccion) {
+              <button mat-stroked-button (click)="abrir(p.inspeccion.id)">
+                <mat-icon>play_arrow</mat-icon>Continuar
+              </button>
+            } @else {
+              <button
+                mat-flat-button
+                color="primary"
+                [disabled]="iniciando() === p.formato?.id"
+                (click)="iniciar(p.formato!)"
+              >
+                <mat-icon>play_arrow</mat-icon>Iniciar inspección
+              </button>
+            }
+          </article>
+        } @empty {
+          <p class="empty">No hay formatos programados para hoy.</p>
+        }
+      </div>
+    </section>
+    <section>
+      <h2>Formatos disponibles</h2>
+      <div class="cards compact">
+        @for (f of formatos(); track f.id) {
+          <article>
+            <div>
+              <small>{{ f.codigo }}</small>
+              <h3>{{ f.nombre }}</h3>
+              <p>Versión publicada {{ f.versiones?.[0]?.numeroVersion }}</p>
+            </div>
+            <button mat-stroked-button [disabled]="iniciando() === f.id" (click)="iniciar(f)">
+              Iniciar
+            </button>
+          </article>
+        }
+      </div>
+    </section>
+    <section>
+      <h2>Historial</h2>
+      <div class="table">
+        <table>
+          <thead>
+            <tr>
+              <th>Formato</th>
+              <th>Fecha</th>
+              <th>Inicio</th>
+              <th>Lugar</th>
+              <th>Responsable</th>
+              <th>Estado</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (i of inspecciones(); track i.id) {
+              <tr>
+                <td>{{ i.version?.formato?.nombre }}</td>
+                <td>{{ i.fechaInspeccion }}</td>
+                <td>{{ i.fechaInicio | date: 'shortTime' }}</td>
+                <td>{{ i.lugarInspeccion?.nombre || 'Lugar no especificado' }}</td>
+                <td>{{ i.iniciador?.nombre }}</td>
+                <td>
+                  <span class="estado">{{ i.estado }}</span>
+                </td>
+                <td><button mat-button (click)="abrir(i.id)">Abrir</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</main>
+<app-footer />

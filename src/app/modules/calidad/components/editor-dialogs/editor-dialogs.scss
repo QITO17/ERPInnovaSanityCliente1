@@ -1,3 +1,222 @@
-.dialog-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;min-width:620px;padding-top:8px}.dialog-grid.fields{min-width:760px}.full{grid-column:1/-1}.checks{display:flex;gap:18px;flex-wrap:wrap}.manager,.rules-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;min-height:420px}.list,.rules-layout aside{border-right:1px solid #e4e4e4;padding-right:16px}.list-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.list-row{width:100%;border:0;background:white;border-radius:8px;padding:10px;display:flex;align-items:center;justify-content:space-between;text-align:left;cursor:pointer}.list-row:hover,.list-row.active{background:#fff4e0}.list-row span{display:flex;flex-direction:column}.list-row small{color:#777;margin-top:3px}.editor,.mini-form{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:8px 12px}.editor h3{grid-column:1/-1}.editor-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.rules-layout{min-width:1000px}.rule-editor{min-width:0}.rule-buttons{display:flex;gap:10px;margin-bottom:18px}.subgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;border-top:1px solid #eee}.compact-row{display:block;width:100%;padding:8px;margin-bottom:5px;border:1px solid #e3e3e3;border-radius:7px;background:#fafafa;text-align:left;cursor:pointer}.mini-form{padding-top:8px}.mini-form button{align-self:center}.empty{text-align:center;color:#777;padding:25px}@media(max-width:800px){.dialog-grid,.dialog-grid.fields{min-width:0;grid-template-columns:1fr}.full{grid-column:auto}.manager,.rules-layout,.subgrid{grid-template-columns:1fr;min-width:0}.list,.rules-layout aside{border-right:0;border-bottom:1px solid #ddd;padding:0 0 12px}.rules-layout{min-width:650px}}
-.inherited{display:flex;gap:10px 20px;flex-wrap:wrap;padding:12px 14px;background:#f6f4f1;border-radius:9px;color:#555}.inherited strong{width:100%;color:#292929}
-.inherited-intro{margin:0 0 18px;color:#666}.inherited-rules{display:grid;gap:12px;min-width:680px}.inherited-rule{border:1px solid #e2ddd6;border-radius:12px;padding:16px 18px;background:#fff}.inherited-rule header{display:flex;justify-content:space-between;align-items:start;gap:20px;margin-bottom:12px}.inherited-rule h3{margin:3px 0 0;font-size:18px}.result{font-size:11px;font-weight:800;text-transform:uppercase;color:#b22d2a}.result.ok{color:#28753d}.severity{padding:5px 9px;border-radius:999px;background:#fff3df;color:#75501c;font-size:12px}.rule-line{display:flex;align-items:start;gap:9px;padding:7px 0;color:#505050}.rule-line mat-icon{width:19px;height:19px;font-size:19px;color:#b9792b}.actions-summary{border-top:1px solid #eee;margin-top:4px;padding-top:11px}@media(max-width:800px){.inherited-rules{min-width:0}.inherited-rule header{flex-direction:column;gap:8px}}
+.dialog-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 14px;
+  min-width: 620px;
+  padding-top: 8px;
+}
+.dialog-grid.fields {
+  min-width: 760px;
+}
+.full {
+  grid-column: 1/-1;
+}
+.checks {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.manager,
+.rules-layout {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 22px;
+  min-height: 420px;
+}
+.list,
+.rules-layout aside {
+  border-right: 1px solid #e4e4e4;
+  padding-right: 16px;
+}
+.list-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.list-row {
+  width: 100%;
+  border: 0;
+  background: white;
+  border-radius: 8px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  cursor: pointer;
+}
+.list-row:hover,
+.list-row.active {
+  background: #fff4e0;
+}
+.list-row span {
+  display: flex;
+  flex-direction: column;
+}
+.list-row small {
+  color: #777;
+  margin-top: 3px;
+}
+.editor,
+.mini-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+  gap: 8px 12px;
+}
+.editor h3 {
+  grid-column: 1/-1;
+}
+.editor-actions {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rules-layout {
+  min-width: 1000px;
+}
+.rule-editor {
+  min-width: 0;
+}
+.rule-buttons {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.subgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  border-top: 1px solid #eee;
+}
+.compact-row {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 5px;
+  border: 1px solid #e3e3e3;
+  border-radius: 7px;
+  background: #fafafa;
+  text-align: left;
+  cursor: pointer;
+}
+.mini-form {
+  padding-top: 8px;
+}
+.mini-form button {
+  align-self: center;
+}
+.empty {
+  text-align: center;
+  color: #777;
+  padding: 25px;
+}
+@media (max-width: 800px) {
+  .dialog-grid,
+  .dialog-grid.fields {
+    min-width: 0;
+    grid-template-columns: 1fr;
+  }
+  .full {
+    grid-column: auto;
+  }
+  .manager,
+  .rules-layout,
+  .subgrid {
+    grid-template-columns: 1fr;
+    min-width: 0;
+  }
+  .list,
+  .rules-layout aside {
+    border-right: 0;
+    border-bottom: 1px solid #ddd;
+    padding: 0 0 12px;
+  }
+  .rules-layout {
+    min-width: 650px;
+  }
+}
+.inherited {
+  display: flex;
+  gap: 10px 20px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  background: #f6f4f1;
+  border-radius: 9px;
+  color: #555;
+}
+.inherited strong {
+  width: 100%;
+  color: #292929;
+}
+.inherited-intro {
+  margin: 0 0 18px;
+  color: #666;
+}
+.inherited-rules {
+  display: grid;
+  gap: 12px;
+  min-width: 680px;
+}
+.inherited-rule {
+  border: 1px solid #e2ddd6;
+  border-radius: 12px;
+  padding: 16px 18px;
+  background: #fff;
+}
+.inherited-rule header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 20px;
+  margin-bottom: 12px;
+}
+.inherited-rule h3 {
+  margin: 3px 0 0;
+  font-size: 18px;
+}
+.result {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #b22d2a;
+}
+.result.ok {
+  color: #28753d;
+}
+.severity {
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #fff3df;
+  color: #75501c;
+  font-size: 12px;
+}
+.rule-line {
+  display: flex;
+  align-items: start;
+  gap: 9px;
+  padding: 7px 0;
+  color: #505050;
+}
+.rule-line mat-icon {
+  width: 19px;
+  height: 19px;
+  font-size: 19px;
+  color: #b9792b;
+}
+.actions-summary {
+  border-top: 1px solid #eee;
+  margin-top: 4px;
+  padding-top: 11px;
+}
+@media (max-width: 800px) {
+  .inherited-rules {
+    min-width: 0;
+  }
+  .inherited-rule header {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
