@@ -17,12 +17,12 @@ import {
   Recepcion,
   RecepcionVehiculo,
   RecepcionVehiculoPayload,
+  ResultadoRecepcion,
+  ResultadoRecepcionPayload,
   TemperaturaRecepcion,
   TemperaturaRecepcionPayload,
   UnidadMedida,
   Vehiculo,
-  VerificacionLimpiezaPayload,
-  VerificacionLimpiezaRecepcion,
   VerificacionRecepcion,
   VerificacionRecepcionPayload,
 } from '../models/recepcion.model';
@@ -56,7 +56,11 @@ export class RecepcionService {
   }
 
   update(id: string, body: ActualizarRecepcionPayload): Observable<ApiResponse<Recepcion>> {
-    return this.http.put<ApiResponse<Recepcion>>(`${this.recepcionesUrl}/${id}`, body, this.options());
+    return this.http.put<ApiResponse<Recepcion>>(
+      `${this.recepcionesUrl}/${id}`,
+      body,
+      this.options(),
+    );
   }
 
   finalizar(id: string): Observable<ApiResponse<Recepcion>> {
@@ -118,10 +122,7 @@ export class RecepcionService {
     );
   }
 
-  getVehiculoById(
-    recepcionId: string,
-    id: string,
-  ): Observable<ApiResponse<RecepcionVehiculo>> {
+  getVehiculoById(recepcionId: string, id: string): Observable<ApiResponse<RecepcionVehiculo>> {
     return this.http.get<ApiResponse<RecepcionVehiculo>>(
       `${this.recepcionesUrl}/${recepcionId}/vehiculos/${id}`,
       this.options(),
@@ -263,32 +264,30 @@ export class RecepcionService {
     );
   }
 
-  getVerificacionLimpieza(
-    recepcionId: string,
-  ): Observable<ApiResponse<VerificacionLimpiezaRecepcion>> {
-    return this.http.get<ApiResponse<VerificacionLimpiezaRecepcion>>(
-      `${this.recepcionesUrl}/${recepcionId}/verificacion-limpieza`,
+  getResultado(recepcionId: string): Observable<ApiResponse<ResultadoRecepcion>> {
+    return this.http.get<ApiResponse<ResultadoRecepcion>>(
+      `${this.recepcionesUrl}/${recepcionId}/resultado`,
       this.options(),
     );
   }
 
-  createVerificacionLimpieza(
+  createResultado(
     recepcionId: string,
-    body: VerificacionLimpiezaPayload,
-  ): Observable<ApiResponse<VerificacionLimpiezaRecepcion>> {
-    return this.http.post<ApiResponse<VerificacionLimpiezaRecepcion>>(
-      `${this.recepcionesUrl}/${recepcionId}/verificacion-limpieza`,
+    body: ResultadoRecepcionPayload,
+  ): Observable<ApiResponse<ResultadoRecepcion>> {
+    return this.http.post<ApiResponse<ResultadoRecepcion>>(
+      `${this.recepcionesUrl}/${recepcionId}/resultado`,
       body,
       this.options(),
     );
   }
 
-  updateVerificacionLimpieza(
+  updateResultado(
     recepcionId: string,
-    body: VerificacionLimpiezaPayload,
-  ): Observable<ApiResponse<VerificacionLimpiezaRecepcion>> {
-    return this.http.put<ApiResponse<VerificacionLimpiezaRecepcion>>(
-      `${this.recepcionesUrl}/${recepcionId}/verificacion-limpieza`,
+    body: ResultadoRecepcionPayload,
+  ): Observable<ApiResponse<ResultadoRecepcion>> {
+    return this.http.put<ApiResponse<ResultadoRecepcion>>(
+      `${this.recepcionesUrl}/${recepcionId}/resultado`,
       body,
       this.options(),
     );

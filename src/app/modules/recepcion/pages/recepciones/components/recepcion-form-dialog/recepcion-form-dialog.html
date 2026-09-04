@@ -1,10 +1,10 @@
-<h2 mat-dialog-title class="dialog-title">
+<div mat-dialog-title class="dialog-title">
   <div class="title-icon"><mat-icon>inventory_2</mat-icon></div>
   <div>
     <h2>Nueva recepción</h2>
     <p>Registra la información inicial definida en el formato de recepción.</p>
   </div>
-</h2>
+</div>
 
 <mat-dialog-content>
   <form [formGroup]="form" class="recepcion-form">
@@ -13,20 +13,11 @@
         <mat-icon>description</mat-icon>
         <div>
           <h3>Información general</h3>
-          <p>Selecciona el tipo antes de diligenciar los productos.</p>
+          <p>Registra el proveedor y la ubicación donde ingresarán los productos.</p>
         </div>
       </div>
 
       <div class="form-grid">
-        <mat-form-field appearance="outline">
-          <mat-label>Tipo de recepción</mat-label>
-          <mat-select formControlName="tipoRecepcion">
-            @for (tipo of tiposRecepcion; track tipo.value) {
-              <mat-option [value]="tipo.value">{{ tipo.label }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-
         <mat-form-field appearance="outline">
           <mat-label>Fecha de recepción</mat-label>
           <input matInput type="date" formControlName="fechaRecepcion" />
@@ -123,10 +114,13 @@
               </button>
             </div>
 
-            <div class="form-grid detail-grid">
-              <mat-form-field appearance="outline">
+            <div class="detail-layout">
+              <mat-form-field appearance="outline" class="product-selector">
                 <mat-label>Producto</mat-label>
-                <mat-select formControlName="productoId" (selectionChange)="onProductoSeleccionado(i)">
+                <mat-select
+                  formControlName="productoId"
+                  (selectionChange)="onProductoSeleccionado(i)"
+                >
                   <mat-option disabled>
                     <input
                       matInput
@@ -138,7 +132,8 @@
                   </mat-option>
                   @for (producto of productosFiltrados; track producto.id) {
                     <mat-option [value]="producto.id">
-                      {{ producto.codigo }} - {{ producto.nombre }} · {{ obtenerClasificacionProducto(producto) }}
+                      {{ producto.codigo }} - {{ producto.nombre }} ·
+                      {{ obtenerClasificacionProducto(producto) }}
                     </mat-option>
                   }
                 </mat-select>
@@ -148,54 +143,77 @@
               </mat-form-field>
 
               @if (productoSeleccionado(i); as producto) {
-                <div class="product-classification">
-                  <span>Categoría: {{ obtenerCategoriaProducto(producto) }}</span>
-                  <strong>{{ obtenerClasificacionProducto(producto) }}</strong>
+                <input type="hidden" formControlName="unidadMedidaId" />
+                <div class="product-summary" aria-label="Información del producto seleccionado">
+                  <div class="info-pill">
+                    <mat-icon>category</mat-icon>
+                    <span>
+                      <small>Categoría</small>
+                      <strong>{{ obtenerCategoriaProducto(producto) }}</strong>
+                    </span>
+                  </div>
+                  <div class="info-pill" [class.perishable]="esProductoPerecedero(producto.id)">
+                    <mat-icon>
+                      {{ esProductoPerecedero(producto.id) ? 'ac_unit' : 'inventory_2' }}
+                    </mat-icon>
+                    <span>
+                      <small>Clasificación</small>
+                      <strong>{{ obtenerClasificacionProducto(producto) }}</strong>
+                    </span>
+                  </div>
+                  <div class="info-pill">
+                    <mat-icon>straighten</mat-icon>
+                    <span>
+                      <small>Unidad</small>
+                      <strong>{{ obtenerUnidadProducto(producto) }}</strong>
+                    </span>
+                  </div>
                 </div>
               }
 
-              <mat-form-field appearance="outline">
-                <mat-label>Unidad de medida</mat-label>
-                <mat-select formControlName="unidadMedidaId">
-                  @for (unidad of unidadesMedida; track unidad.id) {
-                    <mat-option [value]="unidad.id">
-                      {{ unidad.codigo }} - {{ unidad.nombre }} @if (unidad.simbolo) { ({{ unidad.simbolo }}) }
-                    </mat-option>
+              <div class="detail-fields">
+                <mat-form-field appearance="outline">
+                  <mat-label>Cantidad solicitada</mat-label>
+                  <input matInput type="number" step="any" formControlName="cantidadSolicitada" />
+                  @if (errorControl(detalle.controls.cantidadSolicitada); as error) {
+                    <mat-error>{{ error }}</mat-error>
                   }
-                </mat-select>
-                @if (errorControl(detalle.controls.unidadMedidaId); as error) {
-                  <mat-error>{{ error }}</mat-error>
-                }
-              </mat-form-field>
+                </mat-form-field>
 
-              <mat-form-field appearance="outline">
-                <mat-label>Cantidad solicitada</mat-label>
-                <input matInput type="number" step="any" formControlName="cantidadSolicitada" />
-                @if (errorControl(detalle.controls.cantidadSolicitada); as error) {
-                  <mat-error>{{ error }}</mat-error>
-                }
-              </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Cantidad recibida</mat-label>
+                  <input matInput type="number" step="any" formControlName="cantidadRecibida" />
+                  @if (errorControl(detalle.controls.cantidadRecibida); as error) {
+                    <mat-error>{{ error }}</mat-error>
+                  }
+                </mat-form-field>
 
-              <mat-form-field appearance="outline">
-                <mat-label>Cantidad recibida</mat-label>
-                <input matInput type="number" step="any" formControlName="cantidadRecibida" />
-                @if (errorControl(detalle.controls.cantidadRecibida); as error) {
-                  <mat-error>{{ error }}</mat-error>
-                }
-              </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>
+                    Lote del proveedor
+                    @if (esProductoPerecedero(detalle.controls.productoId.value)) {
+                      *
+                    }
+                  </mat-label>
+                  <input matInput formControlName="loteProveedor" maxlength="100" />
+                  @if (errorControl(detalle.controls.loteProveedor); as error) {
+                    <mat-error>{{ error }}</mat-error>
+                  }
+                </mat-form-field>
 
-              <mat-form-field appearance="outline">
-                <mat-label>Fecha de vencimiento</mat-label>
-                <input matInput type="date" formControlName="fechaVencimiento" />
-              </mat-form-field>
-
-              <mat-form-field appearance="outline">
-                <mat-label>Lote del proveedor</mat-label>
-                <input matInput formControlName="loteProveedor" maxlength="100" />
-                @if (errorControl(detalle.controls.loteProveedor); as error) {
-                  <mat-error>{{ error }}</mat-error>
-                }
-              </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>
+                    Fecha de vencimiento
+                    @if (esProductoPerecedero(detalle.controls.productoId.value)) {
+                      *
+                    }
+                  </mat-label>
+                  <input matInput type="date" formControlName="fechaVencimiento" />
+                  @if (errorControl(detalle.controls.fechaVencimiento); as error) {
+                    <mat-error>{{ error }}</mat-error>
+                  }
+                </mat-form-field>
+              </div>
             </div>
 
             <mat-form-field appearance="outline" class="full-width">
@@ -215,7 +233,7 @@
         <mat-icon>fact_check</mat-icon>
         <div>
           <h3>Verificación de recepción</h3>
-          <p>Los controles adicionales se muestran únicamente para foráneo.</p>
+          <p>Completa los controles de calidad antes de finalizar la recepción.</p>
         </div>
       </div>
       <div class="checkbox-grid">
@@ -223,64 +241,65 @@
         <mat-checkbox formControlName="plagas">Plagas</mat-checkbox>
         <mat-checkbox formControlName="rotuladoCorrecto">Rotulado correcto</mat-checkbox>
         <mat-checkbox formControlName="condicionesEmbalaje">Condiciones de embalaje</mat-checkbox>
-        @if (esForaneo) {
-          <mat-checkbox formControlName="aparienciaColorTextura">Apariencia, color y textura</mat-checkbox>
-          <mat-checkbox formControlName="empaqueEmbalaje">Empaque / embalaje</mat-checkbox>
-          <mat-checkbox formControlName="olor">Olor</mat-checkbox>
-        }
+        <mat-checkbox formControlName="aparienciaColorTextura"
+          >Apariencia, color y textura</mat-checkbox
+        >
+        <mat-checkbox formControlName="empaqueEmbalaje">Empaque / embalaje</mat-checkbox>
+        <mat-checkbox formControlName="olor">Olor</mat-checkbox>
       </div>
     </section>
 
-    @if (esForaneo) {
-      <section class="form-section" formGroupName="condicionAmbiental">
-        <div class="section-header">
-          <mat-icon>ac_unit</mat-icon>
-          <div>
-            <h3>Condición de cava</h3>
-            <p>Aplica exclusivamente a recepciones de foráneo.</p>
-          </div>
+    <section class="form-section" formGroupName="condicionAmbiental">
+      <div class="section-header">
+        <mat-icon>thermostat</mat-icon>
+        <div>
+          <h3>Condición ambiental</h3>
+          <p>Registra las condiciones del área durante la recepción.</p>
         </div>
-        <div class="form-grid">
-          <mat-form-field appearance="outline">
-            <mat-label>Sensor de cava</mat-label>
-            <input matInput formControlName="sensorCava" maxlength="150" />
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Temperatura de cava</mat-label>
-            <input matInput type="number" step="any" formControlName="temperaturaCava" />
-            <span matSuffix>°C</span>
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Desinfectante del área</mat-label>
-            <input matInput formControlName="desinfectanteArea" maxlength="150" />
-          </mat-form-field>
-        </div>
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Observaciones de cava</mat-label>
-          <textarea matInput rows="2" formControlName="observaciones"></textarea>
-        </mat-form-field>
-      </section>
-    }
-
-    <section class="pending-section">
-      <mat-icon>attach_file</mat-icon>
-      <div>
-        <strong>Documentos adjuntos</strong>
-        <span>Pendiente de configuración del contrato de almacenamiento.</span>
       </div>
+      <div class="form-grid">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Temperatura</mat-label>
+          <input matInput type="number" step="any" formControlName="temperatura" />
+          <span matSuffix>°C</span>
+        </mat-form-field>
+        <div class="checkbox-field">
+          <mat-checkbox formControlName="desinfeccionRealizada"
+            >Desinfección realizada</mat-checkbox
+          >
+        </div>
+        <mat-form-field appearance="outline">
+          <mat-label>Producto de desinfección</mat-label>
+          <input matInput formControlName="productoDesinfeccion" maxlength="150" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Concentración</mat-label>
+          <input matInput formControlName="concentracionDesinfeccion" maxlength="50" />
+        </mat-form-field>
+      </div>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Observaciones ambientales</mat-label>
+        <textarea matInput rows="2" formControlName="observaciones"></textarea>
+      </mat-form-field>
     </section>
   </form>
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
-  <button mat-stroked-button type="button" (click)="cancelar()" [disabled]="loading()">Cancelar</button>
+  <button mat-stroked-button type="button" (click)="cancelar()" [disabled]="loading()">
+    Cancelar
+  </button>
   <button
     mat-flat-button
     type="button"
     (click)="guardar()"
     [disabled]="loading() || loadingCatalogos()"
   >
-    @if (loading()) { <mat-spinner diameter="20"></mat-spinner> } @else { <mat-icon>save</mat-icon> }
-    Guardar y continuar
+    @if (loading()) {
+      <mat-spinner diameter="20"></mat-spinner>
+    } @else {
+      <mat-icon>save</mat-icon>
+    }
+    Crear y continuar
   </button>
 </mat-dialog-actions>

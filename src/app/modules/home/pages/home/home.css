@@ -16,6 +16,33 @@
   padding: 32px 32px 64px;
 }
 
+.page-heading {
+  margin-bottom: 28px;
+}
+
+.page-heading h1 {
+  margin: 4px 0 6px;
+  color: #282828;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.page-heading p {
+  margin: 0;
+  max-width: 42rem;
+  color: #707070;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.eyebrow {
+  color: #c53633;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
 .section-heading {
   display: flex;
   align-items: end;
@@ -168,141 +195,6 @@
   line-height: 1;
 }
 
-.welcome-card {
-    width: 100%;
-    min-height: 300px;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-
-    text-align: center;
-
-    padding: 45px 30px;
-    margin-bottom: 30px;
-
-    background: #ffffff;
-
-    border-radius: 20px;
-
-    box-shadow:
-        0 10px 30px rgba(0, 0, 0, 0.08);
-
-    border: 1px solid rgba(0, 0, 0, 0.05);
-}
-
-.welcome-logo {
-    width: 110px;
-    height: 110px;
-
-    object-fit: contain;
-
-    margin-bottom: 20px;
-
-    filter: drop-shadow(
-        0 5px 10px rgba(0, 0, 0, 0.10)
-    );
-}
-
-.welcome-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.welcome-badge {
-    display: inline-flex;
-    align-items: center;
-
-    padding: 7px 16px;
-
-    margin-bottom: 12px;
-
-    border-radius: 30px;
-
-    background: #fff9c4;
-    color: #8a7900;
-
-    font-size: 12px;
-    font-weight: 700;
-
-    letter-spacing: 1.2px;
-}
-
-.welcome-card h1 {
-    margin: 0 0 12px;
-
-    font-size: 42px;
-    line-height: 1.1;
-
-    font-weight: 800;
-
-    color: #c53633;
-}
-
-.welcome-card p {
-    max-width: 650px;
-
-    margin: 0;
-
-    font-size: 19px;
-    line-height: 1.6;
-
-    color: #555;
-
-    font-weight: 400;
-}
-
-
-/* Responsive */
-
-@media (max-width: 768px) {
-
-    .welcome-card {
-        min-height: 260px;
-        padding: 35px 20px;
-    }
-
-    .welcome-logo {
-        width: 90px;
-        height: 90px;
-    }
-
-    .welcome-card h1 {
-        font-size: 34px;
-    }
-
-    .welcome-card p {
-        font-size: 16px;
-    }
-
-}
-
-@media (max-width: 480px) {
-
-    .welcome-card {
-        padding: 30px 15px;
-    }
-
-    .welcome-logo {
-        width: 75px;
-        height: 75px;
-    }
-
-    .welcome-card h1 {
-        font-size: 30px;
-    }
-
-    .welcome-card p {
-        font-size: 15px;
-    }
-
-    .welcome-badge {
-        font-size: 10px;
-    }
-
-}
 .kpi-icon {
   width: 34px;
   height: 34px;
@@ -435,6 +327,14 @@
 @media (max-width: 700px) {
   .home-container {
     padding: 24px 16px 48px;
+  }
+
+  .page-heading {
+    margin-bottom: 22px;
+  }
+
+  .page-heading h1 {
+    font-size: 24px;
   }
 
   .section-heading {

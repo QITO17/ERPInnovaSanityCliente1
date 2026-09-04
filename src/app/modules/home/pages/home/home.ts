@@ -26,6 +26,7 @@ export class HomeComponent {
   readonly cargandoResumen = signal(false);
   readonly errorResumen = signal(false);
   readonly puedeVerCalidad = computed(() => this.session.hasPermission('calidad.ver'));
+  readonly nombreUsuario = computed(() => this.session.userName().split(' ')[0] || '');
   readonly modulos = computed(() =>
     modulesCards.filter(
       (modulo) => !modulo.permission || this.session.hasPermission(modulo.permission),
@@ -33,7 +34,6 @@ export class HomeComponent {
   );
 
   private resumenSolicitado = false;
-  logo = 'assets/logos/logo_1.png';
 
   constructor() {
     effect(() => {

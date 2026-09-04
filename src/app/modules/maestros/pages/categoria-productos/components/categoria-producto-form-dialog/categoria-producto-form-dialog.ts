@@ -1,16 +1,8 @@
 import { Component, inject } from '@angular/core';
 
-import {
-  MAT_DIALOG_DATA,
-  MatDialogModule,
-  MatDialogRef
-} from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 
-import {
-  FormBuilder,
-  ReactiveFormsModule,
-  Validators
-} from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -28,7 +20,7 @@ import {
   CategoriaProducto,
   CrearCategoriaProductoDto,
   ActualizarCategoriaProductoDto,
-  ClasificacionMp
+  ClasificacionMp,
 } from '../../models/categoria-producto.model';
 
 @Component({
@@ -44,80 +36,44 @@ import {
     MatButtonModule,
     MatIconModule,
     MatProgressSpinnerModule,
-    MatSelectModule
+    MatSelectModule,
   ],
 
   templateUrl: './categoria-producto-form-dialog.html',
-  styleUrl: './categoria-producto-form-dialog.scss'
+  styleUrl: './categoria-producto-form-dialog.scss',
 })
 export class CategoriaProductoFormDialogComponent {
-
   private readonly fb = inject(FormBuilder);
 
-  private readonly dialogRef =
-    inject(MatDialogRef<CategoriaProductoFormDialogComponent>);
+  private readonly dialogRef = inject(MatDialogRef<CategoriaProductoFormDialogComponent>);
 
-  private readonly service =
-    inject(CategoriaProductoService);
+  private readonly service = inject(CategoriaProductoService);
 
-  readonly categoria =
-    inject<CategoriaProducto | null>(MAT_DIALOG_DATA);
+  readonly categoria = inject<CategoriaProducto | null>(MAT_DIALOG_DATA);
 
   loading = false;
 
   readonly clasificacionesMp = [
     {
-      value: null,
-      label: 'No aplica'
-    },
-    {
       value: 'PERECEDERA' as ClasificacionMp,
-      label: 'Materia prima perecedera'
+      label: 'Materia prima perecedera',
     },
     {
       value: 'NO_PERECEDERA' as ClasificacionMp,
-      label: 'Materia prima no perecedera'
-    }
+      label: 'Materia prima no perecedera',
+    },
   ];
 
   readonly form = this.fb.nonNullable.group({
+    codigo: ['', [Validators.required, Validators.maxLength(50)]],
 
-    codigo: [
-      '',
-      [
-        Validators.required,
-        Validators.maxLength(50)
-      ]
-    ],
+    nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(150)]],
 
-    nombre: [
-      '',
-      [
-        Validators.required,
-        Validators.minLength(2),
-        Validators.maxLength(150)
-      ]
-    ],
+    descripcion: [null as string | null, [Validators.maxLength(500)]],
 
-    descripcion: [
-      null as string | null,
-      [
-        Validators.maxLength(500)
-      ]
-    ],
+    clasificacionMp: ['NO_PERECEDERA' as ClasificacionMp, [Validators.required]],
 
-    clasificacionMp: [
-      null as ClasificacionMp | null,
-      []
-    ],
-
-    estado: [
-      true,
-      [
-        Validators.required
-      ]
-    ]
-
+    estado: [true, [Validators.required]],
   });
 
   get editando(): boolean {
@@ -125,29 +81,24 @@ export class CategoriaProductoFormDialogComponent {
   }
 
   ngOnInit(): void {
-
     if (!this.categoria) {
       return;
     }
 
     this.form.patchValue({
-
       codigo: this.categoria.codigo,
 
       nombre: this.categoria.nombre,
 
       descripcion: this.categoria.descripcion ?? null,
 
-      clasificacionMp: this.categoria.clasificacionMp ?? null,
+      clasificacionMp: this.categoria.clasificacionMp,
 
-      estado: this.categoria.estado
-
+      estado: this.categoria.estado,
     });
-
   }
 
   guardar(): void {
-
     this.form.markAllAsTouched();
 
     if (this.form.invalid) {
@@ -159,7 +110,6 @@ export class CategoriaProductoFormDialogComponent {
     const formValue = this.form.getRawValue();
 
     const body: CrearCategoriaProductoDto = {
-
       codigo: formValue.codigo.trim(),
 
       nombre: formValue.nombre.trim(),
@@ -168,14 +118,11 @@ export class CategoriaProductoFormDialogComponent {
 
       clasificacionMp: formValue.clasificacionMp,
 
-      estado: formValue.estado
-
+      estado: formValue.estado,
     };
 
     if (this.editando) {
-
       const updateBody: ActualizarCategoriaProductoDto = {
-
         codigo: body.codigo,
 
         nombre: body.nombre,
@@ -184,105 +131,76 @@ export class CategoriaProductoFormDialogComponent {
 
         clasificacionMp: body.clasificacionMp,
 
-        estado: body.estado
-
+        estado: body.estado,
       };
 
-      this.service
-        .update(
-          this.categoria!.id,
-          updateBody
-        )
-        .subscribe({
+      this.service.update(this.categoria!.id, updateBody).subscribe({
+        next: (response) => {
+          this.loading = false;
 
-          next: (response) => {
+          Swal.fire({
+            title: 'Categoría actualizada',
+            text: response.message,
+            icon: 'success',
+            timer: 1800,
+            showConfirmButton: false,
+          });
 
-            this.loading = false;
+          this.dialogRef.close(true);
+        },
 
-            Swal.fire({
-              title: 'Categoría actualizada',
-              text: response.message,
-              icon: 'success',
-              timer: 1800,
-              showConfirmButton: false
-            });
+        error: (error) => {
+          this.loading = false;
 
-            this.dialogRef.close(true);
+          let errorMessage = error?.error?.message ?? 'Error al actualizar la categoría.';
 
-          },
-
-          error: (error) => {
-
-            this.loading = false;
-
-            let errorMessage =
-              error?.error?.message ??
-              'Error al actualizar la categoría.';
-
-            if (error?.error?.errors) {
-              console.error('Errores de validación:', error.error.errors);
-            }
-
-            Swal.fire({
-              title: 'Error',
-              text: errorMessage,
-              icon: 'error'
-            });
-
+          if (error?.error?.errors) {
+            console.error('Errores de validación:', error.error.errors);
           }
 
-        });
-
+          Swal.fire({
+            title: 'Error',
+            text: errorMessage,
+            icon: 'error',
+          });
+        },
+      });
     } else {
+      this.service.create(body).subscribe({
+        next: (response) => {
+          this.loading = false;
 
-      this.service
-        .create(body)
-        .subscribe({
+          Swal.fire({
+            title: 'Categoría creada',
+            text: response.message,
+            icon: 'success',
+            timer: 1800,
+            showConfirmButton: false,
+          });
 
-          next: (response) => {
+          this.dialogRef.close(true);
+        },
 
-            this.loading = false;
+        error: (error) => {
+          this.loading = false;
 
-            Swal.fire({
-              title: 'Categoría creada',
-              text: response.message,
-              icon: 'success',
-              timer: 1800,
-              showConfirmButton: false
-            });
+          let errorMessage = error?.error?.message ?? 'Error al crear la categoría.';
 
-            this.dialogRef.close(true);
-
-          },
-
-          error: (error) => {
-
-            this.loading = false;
-
-            let errorMessage =
-              error?.error?.message ??
-              'Error al crear la categoría.';
-
-            if (error?.error?.errors) {
-              console.error('Errores de validación:', error.error.errors);
-            }
-
-            Swal.fire({
-              title: 'Error',
-              text: errorMessage,
-              icon: 'error'
-            });
-
+          if (error?.error?.errors) {
+            console.error('Errores de validación:', error.error.errors);
           }
 
-        });
-
+          Swal.fire({
+            title: 'Error',
+            text: errorMessage,
+            icon: 'error',
+          });
+        },
+      });
     }
-
   }
 
   cerrar(): void {
     this.dialogRef.close(false);
   }
-
 }

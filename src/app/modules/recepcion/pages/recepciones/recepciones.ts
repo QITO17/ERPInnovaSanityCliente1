@@ -54,7 +54,9 @@ export class Recepciones implements OnInit {
       error: (error: HttpErrorResponse) => {
         this.loading.set(false);
         const body = error.error as ApiErrorResponse | null;
-        this.snackBar.open(body?.message ?? 'Error cargando recepciones', 'Cerrar', { duration: 4000 });
+        this.snackBar.open(body?.message ?? 'Error cargando recepciones', 'Cerrar', {
+          duration: 4000,
+        });
       },
     });
   }
@@ -74,6 +76,9 @@ export class Recepciones implements OnInit {
 
     dialogRef.afterClosed().subscribe((recepcion: Recepcion | null | undefined) => {
       if (recepcion?.id) {
+        this.snackBar.open(`Recepción ${recepcion.numero} creada correctamente.`, 'Cerrar', {
+          duration: 3000,
+        });
         void this.router.navigate(['/recepcion', recepcion.id]);
       }
     });

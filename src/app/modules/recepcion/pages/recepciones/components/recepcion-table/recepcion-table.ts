@@ -1,5 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+  ViewChild,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -32,7 +41,14 @@ export class RecepcionTable implements AfterViewInit, OnChanges {
   @Input() recepciones: Recepcion[] = [];
   @Output() open = new EventEmitter<Recepcion>();
 
-  displayedColumns: string[] = ['numero', 'tipoRecepcion', 'fechaRecepcion', 'proveedor', 'lotesProveedor', 'estado', 'acciones'];
+  displayedColumns: string[] = [
+    'numero',
+    'fechaRecepcion',
+    'proveedor',
+    'lotesProveedor',
+    'estado',
+    'acciones',
+  ];
   dataSource = new MatTableDataSource<Recepcion>([]);
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
@@ -48,11 +64,14 @@ export class RecepcionTable implements AfterViewInit, OnChanges {
     this.dataSource.filterPredicate = (recepcion, filter) => {
       const texto = [
         recepcion.numero,
-        this.obtenerTipoTexto(recepcion),
         recepcion.estado,
         recepcion.proveedor?.razonSocial,
         recepcion.proveedor?.numeroDocumento,
-        ...(recepcion.detalles ?? []).flatMap((detalle) => [detalle.loteProveedor, detalle.producto?.nombre, detalle.producto?.codigo]),
+        ...(recepcion.detalles ?? []).flatMap((detalle) => [
+          detalle.loteProveedor,
+          detalle.producto?.nombre,
+          detalle.producto?.codigo,
+        ]),
       ]
         .filter((value): value is string => typeof value === 'string' && value.length > 0)
         .join(' ')
@@ -71,19 +90,17 @@ export class RecepcionTable implements AfterViewInit, OnChanges {
   }
 
   obtenerProveedor(recepcion: Recepcion): string {
-    return recepcion.proveedor?.razonSocial ?? recepcion.proveedor?.numeroDocumento ?? recepcion.proveedorId;
-  }
-
-  obtenerTipoTexto(recepcion: Recepcion): string {
-    switch (recepcion.tipoRecepcion) {
-      case 'MATERIA_PRIMA': return 'Materia prima';
-      case 'FORANEO': return 'Foráneo';
-      default: return 'Sin clasificar';
-    }
+    return (
+      recepcion.proveedor?.razonSocial ??
+      recepcion.proveedor?.numeroDocumento ??
+      recepcion.proveedorId
+    );
   }
 
   obtenerLotesProveedor(recepcion: Recepcion): string {
-    const lotes = (recepcion.detalles ?? []).map((detalle) => detalle.loteProveedor).filter(Boolean);
+    const lotes = (recepcion.detalles ?? [])
+      .map((detalle) => detalle.loteProveedor)
+      .filter(Boolean);
     return lotes.length ? [...new Set(lotes)].join(', ') : '—';
   }
 
@@ -92,11 +109,19 @@ export class RecepcionTable implements AfterViewInit, OnChanges {
     const date = new Date(`${fecha.substring(0, 10)}T00:00:00`);
     return Number.isNaN(date.getTime())
       ? fecha
-      : new Intl.DateTimeFormat('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date);
+      : new Intl.DateTimeFormat('es-CO', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+        }).format(date);
   }
 
   obtenerEstadoTexto(estado?: string): string {
-    return estado === 'TERMINADA' ? 'Terminada' : estado === 'EN_PROCESO' ? 'En proceso' : estado ?? '—';
+    return estado === 'TERMINADA'
+      ? 'Terminada'
+      : estado === 'EN_PROCESO'
+        ? 'En proceso'
+        : (estado ?? '—');
   }
 
   obtenerEstadoClase(estado?: string): string {

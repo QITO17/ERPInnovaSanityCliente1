@@ -188,10 +188,9 @@ export const routes: Routes = [
         canActivate: [PermissionGuard],
         data: { permission: 'Recepcion.Ver' },
         children: [
-          { path: '', component: Recepciones },
+          { path: '', pathMatch: 'full', component: Recepciones },
           { path: ':id', component: RecepcionDetalle }
-        ],
-        loadComponent: () => import('./modules/recepcion/pages/recepciones/recepciones').then(m => m.Recepciones)
+        ]
       },
 
       {

@@ -1,40 +1,19 @@
 <div class="home-page">
   <app-header />
 
-    <!-- NAVBAR -->
-
-    <app-header></app-header>
-
-    <!-- CONTENIDO -->
-
-    <div class="home-container">
-
-        <div class="welcome-card">
-
-    <img
-        [src]="logo"
-        alt="Logo"
-        class="welcome-logo">
-
-    <div class="welcome-content">
-
-        <span class="welcome-badge">
-            PANEL DE ADMINISTRACIÓN
-        </span>
-
-        <h1>
-            ¡Bienvenido!
-        </h1>
-
-        <p>
-            Selecciona el módulo al que deseas ingresar
-            y comienza a gestionar la plataforma.
-        </p>
-
-    </div>
-
-</div>
   <main class="home-container">
+    <header class="page-heading">
+      <span class="eyebrow">INICIO</span>
+      <h1>
+        @if (nombreUsuario()) {
+          Bienvenido, {{ nombreUsuario() }}
+        } @else {
+          Bienvenido
+        }
+      </h1>
+      <p>Un vistazo rápido a tus módulos y al estado operativo de hoy.</p>
+    </header>
+
     <section class="quick-access" aria-labelledby="quick-access-title">
       <header class="section-heading">
         <div>
