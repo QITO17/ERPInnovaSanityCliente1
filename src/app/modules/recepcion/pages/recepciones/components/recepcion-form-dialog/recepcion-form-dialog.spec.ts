@@ -37,6 +37,9 @@ describe('RecepcionFormDialog', () => {
         codigo: 'PER',
         nombre: 'Perecederos',
         clasificacionMp: 'PERECEDERA' as const,
+        requiereLote: true,
+        requiereFechaVencimiento: true,
+        requiereTemperatura: true,
         estado: true,
       },
       {
@@ -44,6 +47,9 @@ describe('RecepcionFormDialog', () => {
         codigo: 'NPE',
         nombre: 'No perecederos',
         clasificacionMp: 'NO_PERECEDERA' as const,
+        requiereLote: true,
+        requiereFechaVencimiento: false,
+        requiereTemperatura: false,
         estado: true,
       },
     ];
@@ -137,15 +143,15 @@ describe('RecepcionFormDialog', () => {
     );
   });
 
-  it('exige lote y vencimiento para un producto perecedero', () => {
+  it('exige lote y vencimiento según la configuración de categoría', () => {
     const detalle = seleccionar(PERECEDERO_ID);
     expect(detalle.controls.loteProveedor.errors?.['required']).toBe(true);
     expect(detalle.controls.fechaVencimiento.errors?.['required']).toBe(true);
   });
 
-  it('permite lote y vencimiento vacíos para un producto no perecedero', () => {
+  it('exige lote y permite vencimiento vacío cuando así lo configura la categoría', () => {
     const detalle = seleccionar(NO_PERECEDERO_ID);
-    expect(detalle.controls.loteProveedor.valid).toBe(true);
+    expect(detalle.controls.loteProveedor.errors?.['required']).toBe(true);
     expect(detalle.controls.fechaVencimiento.valid).toBe(true);
   });
 
@@ -158,5 +164,7 @@ describe('RecepcionFormDialog', () => {
     expect('numero' in payload).toBe(false);
     expect('estado' in payload).toBe(false);
     expect('tipoRecepcion' in payload).toBe(false);
+    expect('verificacion' in payload).toBe(false);
+    expect('condicionAmbiental' in payload).toBe(false);
   });
 });

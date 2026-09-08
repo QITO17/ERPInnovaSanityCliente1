@@ -17,7 +17,11 @@
 
     @if (recepcion(); as item) {
       <div class="header-actions">
-        <span class="status-chip" [class.terminada]="item.estado === 'TERMINADA'">
+        <span
+          class="status-chip"
+          [class.terminada]="item.estado === 'TERMINADA'"
+          [class.rechazada]="item.estado === 'RECHAZADA'"
+        >
           {{ obtenerEstadoTexto() }}
         </span>
         @if (puedeEditar) {
@@ -42,6 +46,14 @@
         <div>
           <strong>Recepción terminada</strong>
           <span>La información se conserva en modo de solo lectura.</span>
+        </div>
+      </section>
+    } @else if (esRechazada) {
+      <section class="notice rejected">
+        <mat-icon>block</mat-icon>
+        <div>
+          <strong>Recepción rechazada</strong>
+          <span>No se generó movimiento de inventario y la información es de solo lectura.</span>
         </div>
       </section>
     }
@@ -181,7 +193,7 @@
                                 ><mat-icon>category</mat-icon
                                 >{{ obtenerCategoriaProducto(producto) }}</span
                               >
-                              <span [class.perishable]="esProductoPerecedero(producto.id)">
+                              <span [class.perishable]="requiereFechaVencimiento(producto.id)">
                                 <mat-icon>label</mat-icon
                                 >{{ obtenerClasificacionProducto(producto) }}
                               </span>
@@ -295,11 +307,19 @@
                             formControlName="cantidadRecibida"
                         /></mat-form-field>
                         <mat-form-field appearance="outline"
-                          ><mat-label>Lote del proveedor</mat-label
+                          ><mat-label>
+                            Lote del proveedor
+                            @if (requiereLote(detalle.controls.productoId.value)) {
+                              *
+                            }</mat-label
                           ><input matInput formControlName="loteProveedor" maxlength="100"
                         /></mat-form-field>
                         <mat-form-field appearance="outline"
-                          ><mat-label>Fecha de vencimiento</mat-label
+                          ><mat-label>
+                            Fecha de vencimiento
+                            @if (requiereFechaVencimiento(detalle.controls.productoId.value)) {
+                              *
+                            }</mat-label
                           ><input matInput type="date" formControlName="fechaVencimiento"
                         /></mat-form-field>
                         <mat-form-field appearance="outline" class="span-2"
@@ -334,8 +354,20 @@
               <div class="section-heading">
                 <div>
                   <h2>Verificación de recepción</h2>
-                  <p>Se conserva el campo “Plagas” sin reinterpretar su booleano.</p>
+                  <p>
+                    Verifica las condiciones generales de la recepción. Los controles aparecen en
+                    Cumple por defecto; al marcar No cumple la novedad se enviará a Acciones de
+                    mejora.
+                  </p>
                 </div>
+                <button
+                  mat-icon-button
+                  type="button"
+                  matTooltip="Si marcas No cumple, se creará una acción de mejora para registrar allí la observación y la decisión."
+                  aria-label="Ayuda sobre la verificación"
+                >
+                  <mat-icon>help_outline</mat-icon>
+                </button>
                 @if (puedeGuardarRelacionado(item.verificacion?.id ?? null)) {
                   <button
                     mat-stroked-button
@@ -347,21 +379,29 @@
                   </button>
                 }
               </div>
-              <form [formGroup]="verificacionForm" class="checkbox-grid">
-                <mat-checkbox formControlName="certificadoCalidad"
-                  >Certificado de calidad</mat-checkbox
-                >
-                <mat-checkbox formControlName="plagas">Plagas</mat-checkbox>
-                <mat-checkbox formControlName="rotuladoCorrecto">Rotulado correcto</mat-checkbox>
-                <mat-checkbox formControlName="condicionesEmbalaje"
-                  >Condiciones de embalaje</mat-checkbox
-                >
-                <mat-checkbox formControlName="aparienciaColorTextura">
-                  Apariencia, color y textura
-                </mat-checkbox>
-                <mat-checkbox formControlName="empaqueEmbalaje">Empaque / embalaje</mat-checkbox>
-                <mat-checkbox formControlName="olor">Olor</mat-checkbox>
-              </form>
+              <div class="verification-grid">
+                @for (control of controlesVerificacion; track control.campo) {
+                  <div class="verification-item">
+                    <div class="verification-control">
+                      <strong>{{ control.etiqueta }}</strong>
+                      <mat-button-toggle-group
+                        [formControl]="controlVerificacion(control.campo)"
+                        (change)="guardarVerificacion()"
+                        [attr.aria-label]="control.etiqueta"
+                      >
+                        <mat-button-toggle class="complies" [value]="true">
+                          <mat-icon>check</mat-icon>
+                          Cumple
+                        </mat-button-toggle>
+                        <mat-button-toggle class="does-not-comply" [value]="false">
+                          <mat-icon>close</mat-icon>
+                          No cumple
+                        </mat-button-toggle>
+                      </mat-button-toggle-group>
+                    </div>
+                  </div>
+                }
+              </div>
             </section>
 
             <section class="form-section">
@@ -573,18 +613,25 @@
             <div class="section-heading">
               <div>
                 <h2>Temperaturas de productos</h2>
-                <p>Solo pueden seleccionarse productos pertenecientes a esta recepción.</p>
+                <p>
+                  Registra la temperatura medida. La condición térmica se asigna automáticamente.
+                </p>
               </div>
-              @if (puedeCrear) {
-                <button
-                  mat-stroked-button
-                  type="button"
-                  (click)="agregarTemperatura()"
-                  [disabled]="saving()"
-                >
-                  <mat-icon>add</mat-icon> Agregar temperatura
-                </button>
-              }
+            </div>
+
+            <div class="temperature-guide">
+              <div>
+                <mat-icon>ac_unit</mat-icon>
+                <span><strong>≤ 0 °C</strong> Congelado</span>
+              </div>
+              <div>
+                <mat-icon>severe_cold</mat-icon>
+                <span><strong>&gt; 0 a 4 °C</strong> Refrigerado · Cumple</span>
+              </div>
+              <div class="warning">
+                <mat-icon>warning_amber</mat-icon>
+                <span><strong>&gt; 4 °C</strong> No cumple · Genera acción de mejora</span>
+              </div>
             </div>
 
             @if (temperaturas.length === 0) {
@@ -594,76 +641,84 @@
             }
             <div class="cards">
               @for (temperaturaForm of temperaturas.controls; track $index; let i = $index) {
-                <form class="row-card" [formGroup]="temperaturaForm">
-                  <div class="row-card-header">
-                    <strong>Registro {{ i + 1 }}</strong>
-                    @if (
-                      puedeGuardarRelacionado(temperaturaForm.controls.id.value) || puedeEliminar
-                    ) {
+                <form class="row-card temperature-card" [formGroup]="temperaturaForm">
+                  <div class="temperature-card-header">
+                    <div class="product-identity">
+                      <span class="product-icon"><mat-icon>inventory_2</mat-icon></span>
                       <div>
-                        @if (puedeGuardarRelacionado(temperaturaForm.controls.id.value)) {
-                          <button
-                            mat-icon-button
-                            type="button"
-                            (click)="guardarTemperatura(i)"
-                            [disabled]="saving()"
-                          >
-                            <mat-icon>save</mat-icon>
-                          </button>
-                        }
-                        @if (puedeEliminar) {
-                          <button
-                            mat-icon-button
-                            type="button"
-                            (click)="eliminarTemperatura(i)"
-                            [disabled]="saving()"
-                          >
-                            <mat-icon>delete</mat-icon>
-                          </button>
-                        }
+                        <small>Producto {{ i + 1 }}</small>
+                        <h3>
+                          {{
+                            productoRecepcionPorId(temperaturaForm.controls.productoId.value)
+                              ?.codigo
+                          }}
+                          -
+                          {{
+                            productoRecepcionPorId(temperaturaForm.controls.productoId.value)
+                              ?.nombre
+                          }}
+                        </h3>
                       </div>
-                    }
+                    </div>
+                    <div class="temperature-card-actions">
+                      @if (temperaturaForm.controls.temperatura.value !== null) {
+                        <span
+                          class="temperature-status"
+                          [class.warning]="
+                            temperaturaFueraDeRango(temperaturaForm.controls.temperatura.value)
+                          "
+                        >
+                          {{
+                            temperaturaFueraDeRango(temperaturaForm.controls.temperatura.value)
+                              ? 'No cumple'
+                              : 'Cumple'
+                          }}
+                        </span>
+                      }
+                      @if (puedeGuardarRelacionado(temperaturaForm.controls.id.value)) {
+                        <button
+                          mat-icon-button
+                          type="button"
+                          matTooltip="Guardar temperatura"
+                          (click)="guardarTemperatura(i)"
+                          [disabled]="saving()"
+                        >
+                          <mat-icon>save</mat-icon>
+                        </button>
+                      }
+                    </div>
                   </div>
                   <div class="form-grid">
-                    <mat-form-field appearance="outline">
-                      <mat-label>Producto</mat-label>
-                      <mat-select formControlName="productoId">
-                        @for (producto of productosRecepcion; track producto.id) {
-                          <mat-option [value]="producto.id"
-                            >{{ producto.codigo }} - {{ producto.nombre }}</mat-option
-                          >
-                        }
-                      </mat-select>
-                      @if (errorControl(temperaturaForm.controls.productoId); as error) {
-                        <mat-error>{{ error }}</mat-error>
-                      }
-                    </mat-form-field>
+                    <input type="hidden" formControlName="detalleRecepcionId" />
+                    <input type="hidden" formControlName="productoId" />
+                    <input type="hidden" formControlName="condicionTermica" />
+                    <div class="thermal-condition">
+                      <span>Condición térmica automática</span>
+                      <strong>
+                        {{
+                          condicionTermicaAutomatica(temperaturaForm.controls.temperatura.value) ===
+                          'CONGELADO'
+                            ? 'Congelado'
+                            : 'Refrigerado'
+                        }}
+                      </strong>
+                      <small>Se calcula a partir de la temperatura registrada.</small>
+                    </div>
                     <mat-form-field appearance="outline"
-                      ><mat-label>Condición térmica</mat-label
-                      ><mat-select formControlName="condicionTermica">
-                        @for (condicion of condicionesTermicas; track condicion.value) {
-                          <mat-option [value]="condicion.value">{{ condicion.label }}</mat-option>
-                        }
-                      </mat-select></mat-form-field
-                    >
-                    <mat-form-field appearance="outline"
-                      ><mat-label>Temperatura</mat-label
+                      ><mat-label>Temperatura medida</mat-label
                       ><input
                         matInput
                         type="number"
                         step="any"
                         formControlName="temperatura"
+                        (input)="actualizarCondicionTemperatura(temperaturaForm)"
                       /><span matSuffix>°C</span>
                       @if (errorControl(temperaturaForm.controls.temperatura); as error) {
                         <mat-error>{{ error }}</mat-error>
                       }
                     </mat-form-field>
-                    <mat-form-field appearance="outline"
-                      ><mat-label>Hora</mat-label
-                      ><input matInput type="time" formControlName="hora"
-                    /></mat-form-field>
                     <mat-form-field appearance="outline" class="span-2"
-                      ><mat-label>Observaciones</mat-label
+                      ><mat-label>Observaciones del registro</mat-label
                       ><textarea matInput rows="2" formControlName="observaciones"></textarea>
                     </mat-form-field>
                   </div>
@@ -674,39 +729,106 @@
         </mat-tab>
 
         <mat-tab>
-          <ng-template mat-tab-label><mat-icon>fact_check</mat-icon>Resultado</ng-template>
+          <ng-template mat-tab-label>
+            <span class="improvement-tab-label" [class.has-actions]="cantidadAccionesMejora > 0">
+              <mat-icon>assignment_late</mat-icon>
+              <span>Acciones de mejora</span>
+              @if (cantidadAccionesMejora > 0) {
+                <span
+                  class="pending-actions-badge"
+                  [matTooltip]="accionesMejoraPendientes + ' acciones pendientes por cerrar'"
+                >
+                  {{ accionesMejoraPendientes }}
+                </span>
+              }
+            </span>
+          </ng-template>
           <div class="tab-content">
             <div class="section-heading">
               <div>
-                <h2>Resultado de recepción</h2>
-                <p>Registra la decisión operativa asociada a la recepción.</p>
+                <h2>Acciones de mejora</h2>
+                <p>
+                  Aquí se consolidan las novedades detectadas durante la recepción. Deben
+                  gestionarse antes de finalizar.
+                </p>
               </div>
-              @if (puedeGuardarRelacionado(item.resultado?.id ?? null)) {
-                <button
-                  mat-stroked-button
-                  type="button"
-                  (click)="guardarResultado()"
-                  [disabled]="saving()"
-                >
-                  <mat-icon>save</mat-icon>
-                  Guardar
-                </button>
-              }
             </div>
-            <form [formGroup]="resultadoForm" class="form-grid">
-              <mat-form-field appearance="outline">
-                <mat-label>Resultado</mat-label>
-                <input matInput formControlName="resultado" maxlength="30" />
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Fecha de decisión</mat-label>
-                <input matInput type="date" formControlName="fechaDecision" />
-              </mat-form-field>
-              <mat-form-field appearance="outline" class="span-2">
-                <mat-label>Observaciones</mat-label>
-                <textarea matInput rows="3" formControlName="observaciones"></textarea>
-              </mat-form-field>
-            </form>
+
+            @if (!item.accionesMejora?.length) {
+              <div class="empty-state compact-empty">
+                <mat-icon>task_alt</mat-icon>
+                <span>No hay acciones de mejora pendientes para esta recepción.</span>
+              </div>
+            } @else {
+              <div class="improvement-grid">
+                @for (accion of item.accionesMejora; track accion.id) {
+                  <article class="improvement-card">
+                    <header>
+                      <div>
+                        <small>{{ origenAccion(accion) }}</small>
+                        <h3>{{ etiquetaAccion(accion) }}</h3>
+                      </div>
+                      <span class="noncompliance-badge">No cumple</span>
+                    </header>
+
+                    <dl>
+                      <div>
+                        <dt>Afectación</dt>
+                        <dd>{{ afectacionAccion(accion) }}</dd>
+                      </div>
+                    </dl>
+
+                    <mat-form-field appearance="outline" class="action-observation">
+                      <mat-label>Observación *</mat-label>
+                      <textarea
+                        matInput
+                        rows="2"
+                        maxlength="2000"
+                        [value]="observacionAccion(accion)"
+                        (input)="actualizarObservacionAccion(accion.id, $any($event.target).value)"
+                        [disabled]="soloLectura || saving()"
+                      ></textarea>
+                      @if (!observacionAccion(accion).trim()) {
+                        <mat-hint>Describe la novedad antes de tomar una decisión.</mat-hint>
+                      }
+                    </mat-form-field>
+
+                    <div class="decision-area">
+                      <span>Decisión</span>
+                      <div>
+                        <button
+                          mat-stroked-button
+                          type="button"
+                          class="decision-receive"
+                          [class.selected]="accion.decision === 'RECIBIR'"
+                          (click)="guardarDecisionAccion(accion, 'RECIBIR')"
+                          [disabled]="soloLectura || saving()"
+                        >
+                          Recibir
+                        </button>
+                        <button
+                          mat-stroked-button
+                          type="button"
+                          class="decision-reject"
+                          [class.selected]="accion.decision === 'NO_RECIBIR'"
+                          (click)="guardarDecisionAccion(accion, 'NO_RECIBIR')"
+                          [disabled]="soloLectura || saving()"
+                        >
+                          No recibir
+                        </button>
+                      </div>
+                    </div>
+
+                    <footer>
+                      <span>Estado</span>
+                      <strong [class.managed]="accion.estado === 'GESTIONADA'">
+                        {{ accion.estado === 'GESTIONADA' ? 'Gestionada' : 'Pendiente' }}
+                      </strong>
+                    </footer>
+                  </article>
+                }
+              </div>
+            }
           </div>
         </mat-tab>
       </mat-tab-group>

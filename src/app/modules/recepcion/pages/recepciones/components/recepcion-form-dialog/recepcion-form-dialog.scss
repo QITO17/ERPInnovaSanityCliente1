@@ -47,6 +47,41 @@ mat-dialog-content {
   background: #f7f9fc;
 }
 
+.validation-alert {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid #f2c8c8;
+  border-radius: 12px;
+  color: #8f2525;
+  background: #fff3f3;
+  box-shadow: 0 5px 14px rgb(143 37 37 / 10%);
+}
+
+.validation-alert mat-icon {
+  flex: 0 0 auto;
+}
+
+.validation-alert div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.validation-alert strong {
+  font-size: 13px;
+}
+
+.validation-alert span {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
 .recepcion-form {
   display: flex;
   flex-direction: column;

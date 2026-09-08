@@ -7,6 +7,8 @@ import { ApiResponse } from '../../../core/interfaces/api-response.interface';
 import { SKIP_GLOBAL_ERROR_ALERT } from '../../../../core/interceptors/error.interceptor';
 import {
   ActualizarRecepcionPayload,
+  AccionMejoraRecepcion,
+  AccionMejoraRecepcionPayload,
   CondicionAmbientalPayload,
   CondicionAmbientalRecepcion,
   CrearRecepcionPayload,
@@ -230,6 +232,18 @@ export class RecepcionService {
   ): Observable<ApiResponse<VerificacionRecepcion>> {
     return this.http.put<ApiResponse<VerificacionRecepcion>>(
       `${this.recepcionesUrl}/${recepcionId}/verificacion`,
+      body,
+      this.options(),
+    );
+  }
+
+  updateAccionMejora(
+    recepcionId: string,
+    id: string,
+    body: AccionMejoraRecepcionPayload,
+  ): Observable<ApiResponse<AccionMejoraRecepcion>> {
+    return this.http.put<ApiResponse<AccionMejoraRecepcion>>(
+      `${this.recepcionesUrl}/${recepcionId}/acciones-mejora/${id}`,
       body,
       this.options(),
     );

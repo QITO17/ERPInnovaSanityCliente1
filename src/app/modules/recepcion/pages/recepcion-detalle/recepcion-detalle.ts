@@ -14,6 +14,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -21,6 +22,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import Swal from 'sweetalert2';
@@ -34,16 +36,20 @@ import { CategoriaProductoService } from '../../../maestros/pages/categoria-prod
 import { LugarAreaService } from '../../../maestros/pages/lugar-area/services/lugar-area';
 import {
   ActualizarRecepcionPayload,
+  AccionMejoraRecepcion,
   Bodega,
+  CampoVerificacion,
   CategoriaProducto,
   CondicionAmbientalPayload,
   CondicionTermica,
   DetalleRecepcion,
   DetalleRecepcionPayload,
+  DecisionAccionMejora,
   LugarArea,
   Producto,
   Proveedor,
   Recepcion,
+  RecepcionProducto,
   RecepcionVehiculo,
   RecepcionVehiculoPayload,
   ResultadoRecepcionPayload,
@@ -78,10 +84,10 @@ type VehiculoForm = FormGroup<{
 
 type TemperaturaForm = FormGroup<{
   id: FormControl<string | null>;
+  detalleRecepcionId: FormControl<string>;
   productoId: FormControl<string>;
   condicionTermica: FormControl<CondicionTermica>;
   temperatura: FormControl<number | null>;
-  hora: FormControl<string>;
   observaciones: FormControl<string>;
 }>;
 
@@ -99,8 +105,10 @@ type TemperaturaForm = FormGroup<{
     MatSelectModule,
     MatCheckboxModule,
     MatButtonModule,
+    MatButtonToggleModule,
     MatIconModule,
     MatProgressSpinnerModule,
+    MatTooltipModule,
   ],
   templateUrl: './recepcion-detalle.html',
   styleUrl: './recepcion-detalle.scss',
@@ -128,10 +136,19 @@ export class RecepcionDetalle implements OnInit {
   bodegas: Bodega[] = [];
   lugaresArea: LugarArea[] = [];
   categorias: CategoriaProducto[] = [];
+  observacionesAcciones: Record<string, string> = {};
 
-  readonly condicionesTermicas: ReadonlyArray<{ value: CondicionTermica; label: string }> = [
-    { value: 'REFRIGERADO', label: 'Refrigerado' },
-    { value: 'CONGELADO', label: 'Congelado' },
+  readonly controlesVerificacion: ReadonlyArray<{
+    campo: CampoVerificacion;
+    etiqueta: string;
+  }> = [
+    { campo: 'certificadoCalidad', etiqueta: 'Certificado de calidad' },
+    { campo: 'plagas', etiqueta: 'Plagas' },
+    { campo: 'rotuladoCorrecto', etiqueta: 'Rotulado correcto' },
+    { campo: 'condicionesEmbalaje', etiqueta: 'Condiciones de embalaje' },
+    { campo: 'aparienciaColorTextura', etiqueta: 'Apariencia, color y textura' },
+    { campo: 'empaqueEmbalaje', etiqueta: 'Empaque / embalaje' },
+    { campo: 'olor', etiqueta: 'Olor' },
   ];
 
   readonly resumenForm = this.fb.group({
@@ -147,13 +164,13 @@ export class RecepcionDetalle implements OnInit {
   readonly temperaturas = this.fb.array<TemperaturaForm>([]);
 
   readonly verificacionForm = this.fb.nonNullable.group({
-    certificadoCalidad: this.fb.nonNullable.control(false),
-    plagas: this.fb.nonNullable.control(false),
-    rotuladoCorrecto: this.fb.nonNullable.control(false),
-    condicionesEmbalaje: this.fb.nonNullable.control(false),
-    aparienciaColorTextura: this.fb.nonNullable.control(false),
-    empaqueEmbalaje: this.fb.nonNullable.control(false),
-    olor: this.fb.nonNullable.control(false),
+    certificadoCalidad: this.fb.nonNullable.control(true),
+    plagas: this.fb.nonNullable.control(true),
+    rotuladoCorrecto: this.fb.nonNullable.control(true),
+    condicionesEmbalaje: this.fb.nonNullable.control(true),
+    aparienciaColorTextura: this.fb.nonNullable.control(true),
+    empaqueEmbalaje: this.fb.nonNullable.control(true),
+    olor: this.fb.nonNullable.control(true),
   });
 
   readonly condicionAmbientalForm = this.fb.group({
@@ -178,8 +195,12 @@ export class RecepcionDetalle implements OnInit {
     return this.recepcion()?.estado === 'TERMINADA';
   }
 
+  get esRechazada(): boolean {
+    return this.recepcion()?.estado === 'RECHAZADA';
+  }
+
   get soloLectura(): boolean {
-    return this.esTerminada;
+    return this.recepcion()?.estado !== 'EN_PROCESO';
   }
 
   get puedeCrear(): boolean {
@@ -201,6 +222,23 @@ export class RecepcionDetalle implements OnInit {
   get productosRecepcion(): Producto[] {
     const ids = new Set((this.recepcion()?.detalles ?? []).map((detalle) => detalle.productoId));
     return this.productos.filter((producto) => ids.has(producto.id));
+  }
+
+  get detallesConTemperatura(): DetalleRecepcion[] {
+    return (this.recepcion()?.detalles ?? []).filter((detalle) =>
+      this.requiereTemperatura(detalle.productoId),
+    );
+  }
+
+  get cantidadAccionesMejora(): number {
+    return this.recepcion()?.accionesMejora?.length ?? 0;
+  }
+
+  get accionesMejoraPendientes(): number {
+    return (
+      this.recepcion()?.accionesMejora?.filter((accion) => accion.estado === 'PENDIENTE').length ??
+      0
+    );
   }
 
   ngOnInit(): void {
@@ -285,14 +323,17 @@ export class RecepcionDetalle implements OnInit {
     this.resumenForm.controls.lugarAreaId.updateValueAndValidity({ emitEvent: false });
 
     this.verificacionForm.patchValue({
-      certificadoCalidad: recepcion.verificacion?.certificadoCalidad ?? false,
-      plagas: recepcion.verificacion?.plagas ?? false,
-      rotuladoCorrecto: recepcion.verificacion?.rotuladoCorrecto ?? false,
-      condicionesEmbalaje: recepcion.verificacion?.condicionesEmbalaje ?? false,
-      aparienciaColorTextura: recepcion.verificacion?.aparienciaColorTextura ?? false,
-      empaqueEmbalaje: recepcion.verificacion?.empaqueEmbalaje ?? false,
-      olor: recepcion.verificacion?.olor ?? false,
+      certificadoCalidad: recepcion.verificacion?.certificadoCalidad ?? true,
+      plagas: recepcion.verificacion?.plagas ?? true,
+      rotuladoCorrecto: recepcion.verificacion?.rotuladoCorrecto ?? true,
+      condicionesEmbalaje: recepcion.verificacion?.condicionesEmbalaje ?? true,
+      aparienciaColorTextura: recepcion.verificacion?.aparienciaColorTextura ?? true,
+      empaqueEmbalaje: recepcion.verificacion?.empaqueEmbalaje ?? true,
+      olor: recepcion.verificacion?.olor ?? true,
     });
+    this.observacionesAcciones = Object.fromEntries(
+      (recepcion.accionesMejora ?? []).map((accion) => [accion.id, accion.observacion ?? '']),
+    );
 
     this.condicionAmbientalForm.patchValue({
       temperatura: this.numeroNullable(recepcion.condicionAmbiental?.temperatura),
@@ -319,9 +360,25 @@ export class RecepcionDetalle implements OnInit {
     );
 
     this.temperaturas.clear();
-    (recepcion.temperaturas ?? []).forEach((temperatura) =>
-      this.temperaturas.push(this.crearTemperaturaForm(temperatura)),
-    );
+    const temperaturasAsignadas = new Set<string>();
+    this.detallesConTemperatura.forEach((detalle) => {
+      const temperatura = (recepcion.temperaturas ?? []).find(
+        (registro) =>
+          !temperaturasAsignadas.has(registro.id) &&
+          (registro.detalleRecepcionId === detalle.id ||
+            (!registro.detalleRecepcionId && registro.productoId === detalle.productoId)),
+      );
+      if (temperatura) temperaturasAsignadas.add(temperatura.id);
+      this.temperaturas.push(this.crearTemperaturaForm(detalle, temperatura));
+    });
+    (recepcion.temperaturas ?? [])
+      .filter(
+        (temperatura) =>
+          !temperaturasAsignadas.has(temperatura.id) && !temperatura.detalleRecepcionId,
+      )
+      .forEach((temperatura) =>
+        this.temperaturas.push(this.crearTemperaturaForm(undefined, temperatura)),
+      );
 
     if (this.soloLectura) {
       this.deshabilitarFormularios();
@@ -397,12 +454,14 @@ export class RecepcionDetalle implements OnInit {
   }
 
   private configurarReglasProducto(form: DetalleForm): void {
-    const perecedero = this.esProductoPerecedero(form.controls.productoId.value);
+    const categoria = this.categoriaDelProducto(form.controls.productoId.value);
     form.controls.loteProveedor.setValidators(
-      perecedero ? [Validators.required, Validators.maxLength(100)] : [Validators.maxLength(100)],
+      categoria?.requiereLote
+        ? [Validators.required, Validators.maxLength(100)]
+        : [Validators.maxLength(100)],
     );
     form.controls.fechaVencimiento.setValidators(
-      perecedero
+      categoria?.requiereFechaVencimiento
         ? [Validators.required, this.optionalDateValidator()]
         : [this.optionalDateValidator()],
     );
@@ -410,8 +469,28 @@ export class RecepcionDetalle implements OnInit {
     form.controls.fechaVencimiento.updateValueAndValidity({ emitEvent: false });
   }
 
-  esProductoPerecedero(productoId: string): boolean {
-    return this.productoPorId(productoId)?.categoriaProducto?.clasificacionMp === 'PERECEDERA';
+  private categoriaDelProducto(productoId: string): CategoriaProducto | undefined {
+    const productoDetalle = this.recepcion()?.detalles?.find(
+      (detalle) => detalle.productoId === productoId,
+    )?.producto;
+    const producto = productoDetalle ?? this.productoPorId(productoId);
+
+    return (
+      producto?.categoriaProducto ??
+      this.categorias.find((categoria) => categoria.id === producto?.categoriaProductoId)
+    );
+  }
+
+  requiereLote(productoId: string): boolean {
+    return this.categoriaDelProducto(productoId)?.requiereLote ?? false;
+  }
+
+  requiereFechaVencimiento(productoId: string): boolean {
+    return this.categoriaDelProducto(productoId)?.requiereFechaVencimiento ?? false;
+  }
+
+  requiereTemperatura(productoId: string): boolean {
+    return this.categoriaDelProducto(productoId)?.requiereTemperatura ?? false;
   }
 
   obtenerUnidadProducto(producto: Producto | undefined): string {
@@ -564,6 +643,9 @@ export class RecepcionDetalle implements OnInit {
       this.saving()
     )
       return;
+    this.verificacionForm.markAllAsTouched();
+    if (this.verificacionForm.invalid) return;
+
     const value = this.verificacionForm.getRawValue();
     const payload: VerificacionRecepcionPayload = {
       certificadoCalidad: value.certificadoCalidad,
@@ -573,6 +655,12 @@ export class RecepcionDetalle implements OnInit {
       aparienciaColorTextura: value.aparienciaColorTextura,
       empaqueEmbalaje: value.empaqueEmbalaje,
       olor: value.olor,
+      novedades: this.controlesVerificacion
+        .filter(({ campo }) => !value[campo])
+        .map(({ campo }) => ({
+          control: campo,
+          observacion: '',
+        })),
     };
 
     const request = this.recepcion()?.verificacion?.id
@@ -583,6 +671,61 @@ export class RecepcionDetalle implements OnInit {
       this.verificacionForm,
       'Verificación guardada',
       'No fue posible guardar la verificación.',
+    );
+  }
+
+  controlVerificacion(campo: CampoVerificacion): FormControl<boolean> {
+    return this.verificacionForm.controls[campo];
+  }
+
+  etiquetaControl(campo: string): string {
+    return this.controlesVerificacion.find((control) => control.campo === campo)?.etiqueta ?? campo;
+  }
+
+  etiquetaAccion(accion: AccionMejoraRecepcion): string {
+    return accion.origen === 'TEMPERATURA'
+      ? 'Temperatura fuera de rango'
+      : this.etiquetaControl(accion.control);
+  }
+
+  origenAccion(accion: AccionMejoraRecepcion): string {
+    return accion.origen === 'TEMPERATURA' ? 'Control de temperatura' : 'Verificación general';
+  }
+
+  afectacionAccion(accion: AccionMejoraRecepcion): string {
+    const producto = accion.detalleRecepcion?.producto;
+    return accion.afectacion === 'PRODUCTO' && producto
+      ? `${producto.codigo} - ${producto.nombre}`
+      : 'Recepción completa';
+  }
+
+  observacionAccion(accion: AccionMejoraRecepcion): string {
+    return this.observacionesAcciones[accion.id] ?? accion.observacion ?? '';
+  }
+
+  actualizarObservacionAccion(id: string, observacion: string): void {
+    this.observacionesAcciones[id] = observacion;
+  }
+
+  guardarDecisionAccion(accion: AccionMejoraRecepcion, decision: DecisionAccionMejora): void {
+    if (!this.puedeEditar || this.saving()) return;
+    const observacion = this.observacionAccion(accion).trim();
+    if (!observacion) {
+      void Swal.fire({
+        title: 'Observación requerida',
+        text: 'Describe la novedad antes de registrar la decisión.',
+        icon: 'warning',
+      });
+      return;
+    }
+    this.ejecutarGuardado(
+      this.service.updateAccionMejora(this.id, accion.id, {
+        decision,
+        observacion,
+      }),
+      this.verificacionForm,
+      'Novedad gestionada',
+      'No fue posible gestionar la novedad.',
     );
   }
 
@@ -620,7 +763,9 @@ export class RecepcionDetalle implements OnInit {
       guiaTransporte: this.fb.nonNullable.control(registro?.guiaTransporte ?? '', [
         Validators.maxLength(100),
       ]),
-      hora: this.fb.nonNullable.control(this.horaInput(registro?.hora)),
+      hora: this.fb.nonNullable.control(
+        registro ? this.horaInput(registro.hora) : this.horaActualInput(),
+      ),
       vehiculoConductorOk: this.fb.nonNullable.control(registro?.vehiculoConductorOk ?? false),
     });
     form.controls.vehiculoId.setValidators([
@@ -661,32 +806,44 @@ export class RecepcionDetalle implements OnInit {
     );
   }
 
-  private crearTemperaturaForm(registro?: TemperaturaRecepcion): TemperaturaForm {
+  private crearTemperaturaForm(
+    detalle?: DetalleRecepcion,
+    registro?: TemperaturaRecepcion,
+  ): TemperaturaForm {
+    const temperatura = this.numeroNullable(registro?.temperatura);
     const form = this.fb.group({
       id: this.fb.control<string | null>(registro?.id ?? null),
-      productoId: this.fb.nonNullable.control(registro?.productoId ?? '', [Validators.required]),
-      condicionTermica: this.fb.nonNullable.control<CondicionTermica>(
-        registro?.condicionTermica ?? 'REFRIGERADO',
+      detalleRecepcionId: this.fb.nonNullable.control(
+        registro?.detalleRecepcionId ?? detalle?.id ?? '',
         [Validators.required],
       ),
-      temperatura: this.fb.control<number | null>(this.numeroNullable(registro?.temperatura), [
+      productoId: this.fb.nonNullable.control(registro?.productoId ?? detalle?.productoId ?? '', [
         Validators.required,
       ]),
-      hora: this.fb.nonNullable.control(this.horaInput(registro?.hora)),
+      condicionTermica: this.fb.nonNullable.control<CondicionTermica>(
+        this.condicionTermicaAutomatica(temperatura),
+        [Validators.required],
+      ),
+      temperatura: this.fb.control<number | null>(temperatura, [Validators.required]),
       observaciones: this.fb.nonNullable.control(registro?.observaciones ?? '', [
         Validators.maxLength(2000),
       ]),
     });
-    form.controls.productoId.setValidators([
-      Validators.required,
-      this.seleccionCatalogoValidator(() => this.productosRecepcion),
-    ]);
-    form.controls.productoId.updateValueAndValidity({ emitEvent: false });
     return form;
   }
 
-  agregarTemperatura(): void {
-    if (this.puedeCrear && !this.saving()) this.temperaturas.push(this.crearTemperaturaForm());
+  actualizarCondicionTemperatura(form: TemperaturaForm): void {
+    form.controls.condicionTermica.setValue(
+      this.condicionTermicaAutomatica(form.controls.temperatura.value),
+    );
+  }
+
+  condicionTermicaAutomatica(temperatura: number | null): CondicionTermica {
+    return temperatura !== null && Number(temperatura) <= 0 ? 'CONGELADO' : 'REFRIGERADO';
+  }
+
+  temperaturaFueraDeRango(temperatura: number | null): boolean {
+    return temperatura !== null && Number(temperatura) > 4;
   }
 
   guardarTemperatura(index: number): void {
@@ -697,10 +854,9 @@ export class RecepcionDetalle implements OnInit {
     if (form.invalid) return;
     const value = form.getRawValue();
     const payload: TemperaturaRecepcionPayload = {
-      productoId: value.productoId,
+      detalleRecepcionId: value.detalleRecepcionId || null,
       condicionTermica: value.condicionTermica,
       temperatura: Number(value.temperatura),
-      hora: value.hora || null,
       observaciones: value.observaciones.trim() || null,
     };
     const request = value.id
@@ -778,10 +934,11 @@ export class RecepcionDetalle implements OnInit {
         .subscribe({
           next: (response) => {
             this.saving.set(false);
+            const rechazada = response.data.estado === 'RECHAZADA';
             void Swal.fire({
-              title: 'Recepción terminada',
+              title: rechazada ? 'Recepción rechazada' : 'Recepción terminada',
               text: response.message,
-              icon: 'success',
+              icon: rechazada ? 'warning' : 'success',
               timer: 1400,
               showConfirmButton: false,
             });
@@ -914,12 +1071,20 @@ export class RecepcionDetalle implements OnInit {
   obtenerEstadoTexto(): string {
     const estado = this.recepcion()?.estado;
     if (estado === 'TERMINADA') return 'Terminada';
+    if (estado === 'RECHAZADA') return 'Rechazada';
     if (estado === 'EN_PROCESO') return 'En proceso';
     return estado ?? '—';
   }
 
   productoPorId(id: string): Producto | undefined {
     return this.productos.find((producto) => producto.id === id);
+  }
+
+  productoRecepcionPorId(id: string): Producto | RecepcionProducto | undefined {
+    return (
+      this.recepcion()?.detalles?.find((detalle) => detalle.productoId === id)?.producto ??
+      this.productoPorId(id)
+    );
   }
 
   obtenerCategoriaProducto(producto: Producto | undefined): string {
@@ -1010,6 +1175,11 @@ export class RecepcionDetalle implements OnInit {
 
   private horaInput(hora?: string | null): string {
     return hora ? hora.substring(0, 5) : '';
+  }
+
+  private horaActualInput(): string {
+    const ahora = new Date();
+    return `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
   }
 
   private numeroNullable(value?: number | null): number | null {

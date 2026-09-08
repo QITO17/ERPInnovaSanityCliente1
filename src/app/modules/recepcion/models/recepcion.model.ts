@@ -1,4 +1,13 @@
-export type EstadoRecepcion = 'EN_PROCESO' | 'TERMINADA';
+export type EstadoRecepcion = 'EN_PROCESO' | 'TERMINADA' | 'RECHAZADA';
+export type CampoVerificacion =
+  | 'certificadoCalidad'
+  | 'plagas'
+  | 'rotuladoCorrecto'
+  | 'condicionesEmbalaje'
+  | 'aparienciaColorTextura'
+  | 'empaqueEmbalaje'
+  | 'olor';
+export type DecisionAccionMejora = 'RECIBIR' | 'NO_RECIBIR';
 export type ClasificacionMp = 'PERECEDERA' | 'NO_PERECEDERA';
 export type TipoDocumentoInventario = 'EN' | 'SA' | 'AJ' | 'TR';
 export type CondicionTermica = 'REFRIGERADO' | 'CONGELADO';
@@ -15,6 +24,9 @@ export interface CategoriaProducto {
   nombre: string;
   descripcion?: string | null;
   clasificacionMp: ClasificacionMp;
+  requiereLote?: boolean;
+  requiereFechaVencimiento?: boolean;
+  requiereTemperatura?: boolean;
   estado: boolean;
 }
 
@@ -73,7 +85,33 @@ export interface VerificacionRecepcion {
   olor?: boolean | null;
 }
 
-export type VerificacionRecepcionPayload = Omit<VerificacionRecepcion, 'id' | 'recepcionId'>;
+export interface VerificacionRecepcionPayload extends Omit<
+  VerificacionRecepcion,
+  'id' | 'recepcionId'
+> {
+  novedades?: Array<{
+    control: CampoVerificacion;
+    observacion: string;
+  }>;
+}
+
+export interface AccionMejoraRecepcion {
+  id: string;
+  recepcionId: string;
+  detalleRecepcionId?: string | null;
+  origen: 'VERIFICACION' | 'TEMPERATURA';
+  control: string;
+  afectacion: 'RECEPCION_COMPLETA' | 'PRODUCTO';
+  observacion: string;
+  decision?: DecisionAccionMejora | null;
+  estado: 'PENDIENTE' | 'GESTIONADA';
+  detalleRecepcion?: DetalleRecepcion;
+}
+
+export interface AccionMejoraRecepcionPayload {
+  observacion: string;
+  decision: DecisionAccionMejora;
+}
 
 export interface CondicionAmbientalRecepcion {
   id?: string;
@@ -112,6 +150,7 @@ export interface TemperaturaRecepcion {
   id: string;
   recepcionId: string;
   productoId: string;
+  detalleRecepcionId?: string | null;
   condicionTermica: CondicionTermica;
   temperatura: number;
   hora?: string | null;
@@ -119,10 +158,13 @@ export interface TemperaturaRecepcion {
   producto?: RecepcionProducto;
 }
 
-export type TemperaturaRecepcionPayload = Omit<
-  TemperaturaRecepcion,
-  'id' | 'recepcionId' | 'producto'
->;
+export interface TemperaturaRecepcionPayload {
+  detalleRecepcionId?: string | null;
+  condicionTermica: CondicionTermica;
+  temperatura: number;
+  hora?: string | null;
+  observaciones?: string | null;
+}
 
 export interface ResultadoRecepcion {
   id?: string;
@@ -170,6 +212,7 @@ export interface Recepcion {
   bodegaId: string;
   lugarAreaId?: string | null;
   estado: EstadoRecepcion;
+  tieneNovedades?: boolean;
   observaciones?: string | null;
   usuarioRecepcionId?: string | null;
   createdAt: string;
@@ -181,6 +224,7 @@ export interface Recepcion {
   temperaturas?: TemperaturaRecepcion[];
   condicionAmbiental?: CondicionAmbientalRecepcion | null;
   resultado?: ResultadoRecepcion | null;
+  accionesMejora?: AccionMejoraRecepcion[];
   movimientoInventario?: MovimientoInventario | null;
 }
 

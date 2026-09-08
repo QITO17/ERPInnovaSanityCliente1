@@ -13,7 +13,6 @@ import {
 } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -37,7 +36,6 @@ import {
   Proveedor,
   Recepcion,
   UnidadMedida,
-  VerificacionRecepcionPayload,
 } from '../../../../models/recepcion.model';
 import { RecepcionService } from '../../../../services/recepcion';
 
@@ -73,7 +71,6 @@ const fechaLocalActual = (): string => {
     MatIconModule,
     MatProgressSpinnerModule,
     MatSelectModule,
-    MatCheckboxModule,
   ],
 })
 export class RecepcionFormDialog implements OnInit {
@@ -87,6 +84,7 @@ export class RecepcionFormDialog implements OnInit {
 
   readonly loading = signal(false);
   readonly loadingCatalogos = signal(true);
+  readonly validationMessage = signal<string | null>(null);
 
   proveedores: Proveedor[] = [];
   proveedoresFiltrados: Proveedor[] = [];
@@ -104,22 +102,6 @@ export class RecepcionFormDialog implements OnInit {
     lugarAreaId: this.fb.control<string | null>(null),
     observaciones: this.fb.nonNullable.control('', [Validators.maxLength(5000)]),
     detalles: this.fb.array<DetalleForm>([], [Validators.required, Validators.minLength(1)]),
-    verificacion: this.fb.nonNullable.group({
-      certificadoCalidad: this.fb.nonNullable.control(false),
-      plagas: this.fb.nonNullable.control(false),
-      rotuladoCorrecto: this.fb.nonNullable.control(false),
-      condicionesEmbalaje: this.fb.nonNullable.control(false),
-      aparienciaColorTextura: this.fb.nonNullable.control(false),
-      empaqueEmbalaje: this.fb.nonNullable.control(false),
-      olor: this.fb.nonNullable.control(false),
-    }),
-    condicionAmbiental: this.fb.group({
-      temperatura: this.fb.control<number | null>(null),
-      desinfeccionRealizada: this.fb.nonNullable.control(false),
-      productoDesinfeccion: this.fb.nonNullable.control('', [Validators.maxLength(150)]),
-      concentracionDesinfeccion: this.fb.nonNullable.control('', [Validators.maxLength(50)]),
-      observaciones: this.fb.nonNullable.control('', [Validators.maxLength(2000)]),
-    }),
   });
 
   get detalles(): FormArray<DetalleForm> {
@@ -270,12 +252,14 @@ export class RecepcionFormDialog implements OnInit {
       this.seleccionCatalogoValidator(() => this.unidadesMedida),
     ]);
 
-    const perecedero = this.esProductoPerecedero(detalle.controls.productoId.value);
+    const categoria = this.categoriaDelProducto(detalle.controls.productoId.value);
     detalle.controls.loteProveedor.setValidators(
-      perecedero ? [Validators.required, Validators.maxLength(100)] : [Validators.maxLength(100)],
+      categoria?.requiereLote
+        ? [Validators.required, Validators.maxLength(100)]
+        : [Validators.maxLength(100)],
     );
     detalle.controls.fechaVencimiento.setValidators(
-      perecedero
+      categoria?.requiereFechaVencimiento
         ? [Validators.required, this.optionalDateValidator()]
         : [this.optionalDateValidator()],
     );
@@ -311,11 +295,20 @@ export class RecepcionFormDialog implements OnInit {
     this.configurarValidadoresDetalle(detalle);
   }
 
-  esProductoPerecedero(productoId: string): boolean {
+  private categoriaDelProducto(productoId: string): CategoriaProducto | undefined {
+    const producto = this.productos.find((item) => item.id === productoId);
     return (
-      this.productos.find((producto) => producto.id === productoId)?.categoriaProducto
-        ?.clasificacionMp === 'PERECEDERA'
+      producto?.categoriaProducto ??
+      this.categorias.find((categoria) => categoria.id === producto?.categoriaProductoId)
     );
+  }
+
+  requiereLote(productoId: string): boolean {
+    return this.categoriaDelProducto(productoId)?.requiereLote ?? false;
+  }
+
+  requiereFechaVencimiento(productoId: string): boolean {
+    return this.categoriaDelProducto(productoId)?.requiereFechaVencimiento ?? false;
   }
 
   obtenerUnidadProducto(producto: Producto | undefined): string {
@@ -368,42 +361,14 @@ export class RecepcionFormDialog implements OnInit {
       return base;
     });
 
-    const verificacionBase: VerificacionRecepcionPayload = {
-      certificadoCalidad: value.verificacion.certificadoCalidad,
-      plagas: value.verificacion.plagas,
-      rotuladoCorrecto: value.verificacion.rotuladoCorrecto,
-      condicionesEmbalaje: value.verificacion.condicionesEmbalaje,
-    };
-
-    const payload: CrearRecepcionPayload = {
+    return {
       fechaRecepcion: value.fechaRecepcion,
       proveedorId: value.proveedorId,
       bodegaId: value.bodegaId,
       lugarAreaId: value.lugarAreaId || null,
       observaciones: value.observaciones.trim() || null,
       detalles,
-      verificacion: verificacionBase,
-      condicionAmbiental: {
-        temperatura:
-          value.condicionAmbiental.temperatura === null
-            ? null
-            : Number(value.condicionAmbiental.temperatura),
-        desinfeccionRealizada: value.condicionAmbiental.desinfeccionRealizada,
-        productoDesinfeccion: value.condicionAmbiental.productoDesinfeccion.trim() || null,
-        concentracionDesinfeccion:
-          value.condicionAmbiental.concentracionDesinfeccion.trim() || null,
-        observaciones: value.condicionAmbiental.observaciones.trim() || null,
-      },
     };
-
-    payload.verificacion = {
-      ...verificacionBase,
-      aparienciaColorTextura: value.verificacion.aparienciaColorTextura,
-      empaqueEmbalaje: value.verificacion.empaqueEmbalaje,
-      olor: value.verificacion.olor,
-    };
-
-    return payload;
   }
 
   guardar(): void {
@@ -411,24 +376,19 @@ export class RecepcionFormDialog implements OnInit {
       return;
     }
 
+    this.validationMessage.set(null);
     this.limpiarErroresServidor(this.form);
     this.form.markAllAsTouched();
 
     if (this.detalles.length === 0) {
-      void Swal.fire({
-        title: 'Productos requeridos',
-        text: 'Debes agregar al menos un producto a la recepción.',
-        icon: 'warning',
-      });
+      this.validationMessage.set('Debes agregar al menos un producto a la recepción.');
       return;
     }
 
     if (this.form.invalid) {
-      void Swal.fire({
-        title: 'Formulario incompleto',
-        text: 'Revisa los campos obligatorios o inválidos antes de continuar.',
-        icon: 'warning',
-      });
+      this.validationMessage.set(
+        'Revisa los campos marcados. La fecha y los demás datos obligatorios deben estar completos.',
+      );
       return;
     }
 
@@ -473,6 +433,13 @@ export class RecepcionFormDialog implements OnInit {
     };
 
     const detalleErrores = this.formatearErroresApi(body?.errors);
+    if (error.status === 422) {
+      this.validationMessage.set(
+        [body?.message ?? defaultByStatus[422], detalleErrores].filter(Boolean).join(' '),
+      );
+      return;
+    }
+
     void Swal.fire({
       title: error.status === 422 ? 'Validación' : 'No fue posible completar la operación',
       text: [body?.message ?? defaultByStatus[error.status] ?? fallback, detalleErrores]
