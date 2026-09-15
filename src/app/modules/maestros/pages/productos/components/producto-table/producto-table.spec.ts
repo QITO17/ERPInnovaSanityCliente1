@@ -9,6 +9,7 @@ describe('ProductoTableComponent', () => {
       id: 'prod-1',
       codigo: 'P1',
       nombre: 'Producto',
+      tipoProducto: 'MP' as const,
       categoriaProducto: categoria,
       unidadMedida,
       estado: true,
@@ -26,6 +27,7 @@ describe('ProductoTableComponent', () => {
       id: 'prod-1',
       codigo: 'P1',
       nombre: 'Producto',
+      tipoProducto: 'MP' as const,
       categoriaProductoId: 'cat-1',
       unidadMedidaId: 'uni-1',
       estado: true,
@@ -33,5 +35,14 @@ describe('ProductoTableComponent', () => {
 
     expect(component.obtenerCategoria(producto)?.nombre).toBe('Categoría');
     expect(component.obtenerUnidadMedida(producto)?.nombre).toBe('Kilogramo');
+  });
+
+  it('muestra una etiqueta clara para cada tipo de producto', () => {
+    const component = new ProductoTableComponent();
+
+    expect(component.obtenerTipoProducto('MP')).toBe('Materia prima');
+    expect(component.obtenerTipoProducto('INSUMO')).toBe('Insumo');
+    expect(component.obtenerTipoProducto('EMPAQUE')).toBe('Material de empaque');
+    expect(component.obtenerTipoProducto('PT')).toBe('Producto terminado');
   });
 });

@@ -11,6 +11,7 @@ export type DecisionAccionMejora = 'RECIBIR' | 'NO_RECIBIR';
 export type ClasificacionMp = 'PERECEDERA' | 'NO_PERECEDERA';
 export type TipoDocumentoInventario = 'EN' | 'SA' | 'AJ' | 'TR';
 export type CondicionTermica = 'REFRIGERADO' | 'CONGELADO';
+export type TipoProducto = 'MP' | 'INSUMO' | 'EMPAQUE' | 'PT';
 
 export interface RecepcionProveedor {
   id: string;
@@ -37,14 +38,26 @@ export interface RecepcionUnidadMedida {
   simbolo?: string;
 }
 
+export interface CondicionTermicaConfigurada {
+  id: string;
+  codigo: CondicionTermica | string;
+  nombre: string;
+  temperaturaMinima: number | string | null;
+  temperaturaMaxima: number | string | null;
+  activo: boolean;
+}
+
 export interface RecepcionProducto {
   id: string;
   codigo?: string;
   nombre?: string;
+  tipoProducto?: TipoProducto;
   categoriaProductoId?: string;
   unidadMedidaId?: string;
+  condicionTermicaId?: string | null;
   categoriaProducto?: CategoriaProducto;
   unidadMedida?: RecepcionUnidadMedida;
+  condicionTermica?: CondicionTermicaConfigurada | null;
 }
 
 export interface DetalleRecepcion {
@@ -54,6 +67,7 @@ export interface DetalleRecepcion {
   unidadMedidaId: string;
   cantidadSolicitada?: number | null;
   cantidadRecibida: number;
+  costoUnitario?: number | null;
   fechaVencimiento?: string | null;
   loteProveedor?: string | null;
   observaciones?: string | null;
@@ -68,6 +82,7 @@ export interface DetalleRecepcionPayload {
   unidadMedidaId: string;
   cantidadSolicitada?: number | null;
   cantidadRecibida: number;
+  costoUnitario: number;
   fechaVencimiento?: string | null;
   loteProveedor?: string | null;
   observaciones?: string | null;
@@ -130,12 +145,18 @@ export interface RecepcionVehiculoCatalogo {
   codigo?: string;
   placa?: string;
   tipoVehiculo?: string;
+  marca?: string | null;
+  modelo?: string | null;
 }
 
 export interface RecepcionVehiculo {
   id: string;
   recepcionId: string;
-  vehiculoId: string;
+  vehiculoId?: string | null;
+  placaSnapshot: string;
+  tipoVehiculoSnapshot?: string | null;
+  marcaSnapshot?: string | null;
+  modeloSnapshot?: string | null;
   temperatura?: number | null;
   precinto?: string | null;
   guiaTransporte?: string | null;
@@ -144,7 +165,19 @@ export interface RecepcionVehiculo {
   vehiculo?: RecepcionVehiculoCatalogo;
 }
 
-export type RecepcionVehiculoPayload = Omit<RecepcionVehiculo, 'id' | 'recepcionId' | 'vehiculo'>;
+export interface RecepcionVehiculoPayload {
+  vehiculoId?: string | null;
+  placa?: string | null;
+  tipoVehiculo?: string | null;
+  marca?: string | null;
+  modelo?: string | null;
+  guardarEnMaestro?: boolean;
+  temperatura?: number | null;
+  precinto?: string | null;
+  guiaTransporte?: string | null;
+  hora?: string | null;
+  vehiculoConductorOk?: boolean | null;
+}
 
 export interface TemperaturaRecepcion {
   id: string;
@@ -160,7 +193,6 @@ export interface TemperaturaRecepcion {
 
 export interface TemperaturaRecepcionPayload {
   detalleRecepcionId?: string | null;
-  condicionTermica: CondicionTermica;
   temperatura: number;
   hora?: string | null;
   observaciones?: string | null;
@@ -281,11 +313,14 @@ export interface Producto {
   id: string;
   codigo: string;
   nombre: string;
+  tipoProducto?: TipoProducto;
   categoriaProductoId: string;
   unidadMedidaId: string;
+  condicionTermicaId?: string | null;
   estado: boolean;
   categoriaProducto?: CategoriaProducto;
   unidadMedida?: UnidadMedida;
+  condicionTermica?: CondicionTermicaConfigurada | null;
 }
 
 export interface Vehiculo {
@@ -293,6 +328,8 @@ export interface Vehiculo {
   codigo: string;
   placa: string;
   tipoVehiculo: string;
+  marca?: string | null;
+  modelo?: string | null;
   proveedorId: string;
   estado: boolean;
 }

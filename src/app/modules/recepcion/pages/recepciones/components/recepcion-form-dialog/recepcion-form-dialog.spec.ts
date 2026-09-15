@@ -131,7 +131,11 @@ describe('RecepcionFormDialog', () => {
     const detalle = component.detalles.at(0);
     detalle.controls.productoId.setValue(productoId);
     component.onProductoSeleccionado(0);
-    detalle.patchValue({ cantidadSolicitada: 100, cantidadRecibida: 98 });
+    detalle.patchValue({
+      cantidadSolicitada: 100,
+      cantidadRecibida: 98,
+      costoUnitario: 12500.25,
+    });
     return detalle;
   };
 
@@ -161,6 +165,7 @@ describe('RecepcionFormDialog', () => {
     const payload = component.construirPayload();
     expect(payload.detalles[0].unidadMedidaId).toBe(UNIDAD_ID);
     expect(payload.detalles[0].cantidadRecibida).toBe(98);
+    expect(payload.detalles[0].costoUnitario).toBe(12500.25);
     expect('numero' in payload).toBe(false);
     expect('estado' in payload).toBe(false);
     expect('tipoRecepcion' in payload).toBe(false);

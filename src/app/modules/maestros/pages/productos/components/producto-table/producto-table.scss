@@ -1,166 +1,194 @@
 :host {
-    display: block;
+  display: block;
 }
 
 .table-container {
-    background: #ffffff;
-    border-radius: 16px;
-    overflow: hidden;
+  background: #ffffff;
+  border-radius: 16px;
+  overflow: hidden;
 }
 
 .table-toolbar {
-    display: flex;
-    justify-content: flex-end;
-    padding: 20px 20px 10px;
+  display: flex;
+  justify-content: flex-end;
+  padding: 20px 20px 10px;
 }
 
 .search {
-    width: 350px;
+  width: 350px;
 }
 
 .table-wrapper {
-    width: 100%;
-    overflow-x: auto;
+  width: 100%;
+  overflow-x: auto;
 }
 
 table {
-    width: 100%;
+  width: 100%;
 }
 
 th {
-    background: #fafafa;
-    color: #333;
-    font-weight: 700;
-    font-size: 13px;
+  background: #fafafa;
+  color: #333;
+  font-weight: 700;
+  font-size: 13px;
 }
 
 td {
-    color: #444;
-    font-size: 14px;
+  color: #444;
+  font-size: 14px;
 }
 
 .codigo {
-    display: inline-flex;
-    align-items: center;
+  display: inline-flex;
+  align-items: center;
 
-    padding: 5px 10px;
+  padding: 5px 10px;
 
-    border-radius: 7px;
+  border-radius: 7px;
 
-    background: rgba(252, 239, 81, .35);
+  background: rgba(252, 239, 81, 0.35);
 
-    color: #444;
+  color: #444;
 
-    font-size: 12px;
+  font-size: 12px;
 
-    font-weight: 700;
+  font-weight: 700;
 
-    white-space: nowrap;
+  white-space: nowrap;
 }
 
 .name-cell {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
 }
 
 .icon {
-    width: 38px;
-    height: 38px;
+  width: 38px;
+  height: 38px;
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
-    border-radius: 10px;
+  border-radius: 10px;
 
-    background: rgba(197, 54, 51, .10);
+  background: rgba(197, 54, 51, 0.1);
 }
 
 .icon mat-icon {
-    color: #C53633;
+  color: #c53633;
 }
 
 .descripcion {
-    color: #666;
+  color: #666;
+}
+
+.tipo-producto {
+  display: inline-flex;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #eef2f7;
+  color: #3b4a5a;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tipo-producto[data-tipo='MP'] {
+  background: #e8f3ff;
+  color: #245b91;
+}
+
+.tipo-producto[data-tipo='INSUMO'] {
+  background: #edf7ed;
+  color: #28733d;
+}
+
+.tipo-producto[data-tipo='EMPAQUE'] {
+  background: #fff4dd;
+  color: #8a5a00;
+}
+
+.tipo-producto[data-tipo='PT'] {
+  background: #f4eafd;
+  color: #6f3d91;
 }
 
 .estado {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
 
-    padding: 5px 10px;
+  padding: 5px 10px;
 
-    border-radius: 20px;
+  border-radius: 20px;
 
-    font-size: 12px;
-    font-weight: 600;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .estado-dot {
-    width: 7px;
-    height: 7px;
+  width: 7px;
+  height: 7px;
 
-    border-radius: 50%;
+  border-radius: 50%;
 }
 
 .estado.activo {
-    background: rgba(39, 174, 96, .10);
-    color: #208a4b;
+  background: rgba(39, 174, 96, 0.1);
+  color: #208a4b;
 }
 
 .estado.activo .estado-dot {
-    background: #27ae60;
+  background: #27ae60;
 }
 
 .estado.inactivo {
-    background: rgba(197, 54, 51, .10);
-    color: #C53633;
+  background: rgba(197, 54, 51, 0.1);
+  color: #c53633;
 }
 
 .estado.inactivo .estado-dot {
-    background: #C53633;
+  background: #c53633;
 }
 
 .actions {
-    display: flex;
-    align-items: center;
-    gap: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .edit-button {
-    color: #2980B9;
+  color: #2980b9;
 }
 
 .delete-button {
-    color: #C53633;
+  color: #c53633;
 }
 
 .mat-mdc-row:hover {
-    background: #fafafa;
+  background: #fafafa;
 }
 
 .no-data {
-    text-align: center;
-    padding: 35px;
-    color: #777;
+  text-align: center;
+  padding: 35px;
+  color: #777;
 }
 
 mat-paginator {
-    border-top: 1px solid #eeeeee;
+  border-top: 1px solid #eeeeee;
 }
 
 @media (max-width: 768px) {
+  .table-toolbar {
+    justify-content: stretch;
+  }
 
-    .table-toolbar {
-        justify-content: stretch;
-    }
-    
-
-    .search {
-        width: 100%;
-    }
-
+  .search {
+    width: 100%;
+  }
 }

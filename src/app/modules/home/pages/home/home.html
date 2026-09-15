@@ -130,6 +130,39 @@
               </div>
             </article>
           </div>
+
+          @if (datos.tareas_pendientes_total > 0) {
+            <section class="pending-tasks" aria-labelledby="pending-tasks-title">
+              <header>
+                <div>
+                  <span>TAREAS DE ACCIONES CORRECTIVAS</span>
+                  <h3 id="pending-tasks-title">
+                    {{
+                      datos.tareas_visibilidad_global
+                        ? 'Tareas pendientes'
+                        : 'Mis tareas pendientes'
+                    }}
+                  </h3>
+                  <p>{{ datos.tareas_pendientes_total }} tarea(s) requieren seguimiento.</p>
+                </div>
+                <button type="button" (click)="verTareas()">Ver tareas</button>
+              </header>
+
+              <div class="task-preview-list">
+                @for (tarea of datos.tareas_pendientes; track tarea.id) {
+                  <article [class.overdue]="tarea.vencida" [class.due-soon]="tarea.proximaVencer">
+                    <div>
+                      <b>{{ tarea.descripcion }}</b>
+                      <span>{{ tarea.usuarioAsignado?.nombre || 'Sin responsable' }}</span>
+                    </div>
+                    <time [attr.datetime]="tarea.fechaLimite">
+                      {{ tarea.vencida ? 'Vencida' : 'Límite' }}: {{ tarea.fechaLimite }}
+                    </time>
+                  </article>
+                }
+              </div>
+            </section>
+          }
         }
       </section>
     }

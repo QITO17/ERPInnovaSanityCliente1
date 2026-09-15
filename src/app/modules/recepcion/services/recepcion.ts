@@ -316,7 +316,9 @@ export class RecepcionService {
   }
 
   getProductos(search = ''): Observable<ApiResponse<Producto[]>> {
-    const params = new HttpParams().set('search', search.trim());
+    const params = new HttpParams()
+      .set('search', search.trim())
+      .set('tipoProducto', 'MP,INSUMO,EMPAQUE');
     return this.http.get<ApiResponse<Producto[]>>(this.productosUrl, {
       ...this.options(),
       params,

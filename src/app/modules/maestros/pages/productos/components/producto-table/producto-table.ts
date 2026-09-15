@@ -27,7 +27,12 @@ import { MatButtonModule } from '@angular/material/button';
 
 import { MatTooltipModule } from '@angular/material/tooltip';
 
-import { CategoriaProducto, Producto, UnidadMedida } from '../../models/producto.model';
+import {
+  CategoriaProducto,
+  Producto,
+  TipoProducto,
+  UnidadMedida,
+} from '../../models/producto.model';
 
 @Component({
   selector: 'app-producto-table',
@@ -68,8 +73,10 @@ export class ProductoTableComponent implements AfterViewInit, OnChanges {
   displayedColumns: string[] = [
     'codigo',
     'nombre',
+    'tipoProducto',
     'categoria',
     'unidadMedida',
+    'condicionTermica',
     'descripcion',
     'estado',
     'acciones',
@@ -114,9 +121,11 @@ export class ProductoTableComponent implements AfterViewInit, OnChanges {
   }
 
   obtenerCategoria(producto: Producto): CategoriaProducto | undefined {
-    return producto.categoriaProducto
-      ?? producto.categoria
-      ?? this.categorias.find(categoria => categoria.id === producto.categoriaProductoId);
+    return (
+      producto.categoriaProducto ??
+      producto.categoria ??
+      this.categorias.find((categoria) => categoria.id === producto.categoriaProductoId)
+    );
   }
 
   obtenerUnidadMedida(producto: Producto): UnidadMedida | undefined {
@@ -124,6 +133,25 @@ export class ProductoTableComponent implements AfterViewInit, OnChanges {
     if (relacion && typeof relacion !== 'string') {
       return relacion;
     }
-    return this.unidadesMedida.find(unidad => unidad.id === producto.unidadMedidaId);
+    return this.unidadesMedida.find((unidad) => unidad.id === producto.unidadMedidaId);
+  }
+
+  obtenerTipoProducto(tipo: TipoProducto): string {
+    const etiquetas: Record<TipoProducto, string> = {
+      MP: 'Materia prima',
+      INSUMO: 'Insumo',
+      EMPAQUE: 'Material de empaque',
+      PT: 'Producto terminado',
+    };
+
+    return etiquetas[tipo];
+  }
+
+  obtenerCondicionTermica(producto: Producto): string {
+    if (producto.condicionTermica?.nombre) return producto.condicionTermica.nombre;
+    const categoria = this.obtenerCategoria(producto);
+    const esCarnica =
+      categoria?.codigo === 'MP-CAR' || categoria?.nombre?.trim().toUpperCase() === 'MP CÁRNICAS';
+    return esCarnica ? 'Pendiente de configurar' : 'No aplica';
   }
 }

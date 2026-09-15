@@ -41,7 +41,7 @@ import {
   CampoVerificacion,
   CategoriaProducto,
   CondicionAmbientalPayload,
-  CondicionTermica,
+  CondicionTermicaConfigurada,
   DetalleRecepcion,
   DetalleRecepcionPayload,
   DecisionAccionMejora,
@@ -67,6 +67,7 @@ type DetalleForm = FormGroup<{
   unidadMedidaId: FormControl<string>;
   cantidadSolicitada: FormControl<number | null>;
   cantidadRecibida: FormControl<number | null>;
+  costoUnitario: FormControl<number | null>;
   fechaVencimiento: FormControl<string>;
   loteProveedor: FormControl<string>;
   observaciones: FormControl<string>;
@@ -74,7 +75,13 @@ type DetalleForm = FormGroup<{
 
 type VehiculoForm = FormGroup<{
   id: FormControl<string | null>;
+  modo: FormControl<'REGISTRADO' | 'OCASIONAL'>;
   vehiculoId: FormControl<string>;
+  placa: FormControl<string>;
+  tipoVehiculo: FormControl<string>;
+  marca: FormControl<string>;
+  modelo: FormControl<string>;
+  guardarEnMaestro: FormControl<boolean>;
   temperatura: FormControl<number | null>;
   precinto: FormControl<string>;
   guiaTransporte: FormControl<string>;
@@ -86,7 +93,6 @@ type TemperaturaForm = FormGroup<{
   id: FormControl<string | null>;
   detalleRecepcionId: FormControl<string>;
   productoId: FormControl<string>;
-  condicionTermica: FormControl<CondicionTermica>;
   temperatura: FormControl<number | null>;
   observaciones: FormControl<string>;
 }>;
@@ -420,6 +426,10 @@ export class RecepcionDetalle implements OnInit {
         this.numeroNullable(detalle?.cantidadRecibida),
         [Validators.required, this.requiredPositiveValidator()],
       ),
+      costoUnitario: this.fb.control<number | null>(this.numeroNullable(detalle?.costoUnitario), [
+        Validators.required,
+        this.requiredPositiveValidator(),
+      ]),
       fechaVencimiento: this.fb.nonNullable.control(this.fechaInput(detalle?.fechaVencimiento), [
         this.optionalDateValidator(),
       ]),
@@ -546,6 +556,7 @@ export class RecepcionDetalle implements OnInit {
       cantidadSolicitada:
         value.cantidadSolicitada === null ? null : Number(value.cantidadSolicitada),
       cantidadRecibida: Number(value.cantidadRecibida),
+      costoUnitario: Number(value.costoUnitario),
       loteProveedor: value.loteProveedor.trim(),
       fechaVencimiento: value.fechaVencimiento || null,
       observaciones: value.observaciones.trim() || null,
@@ -703,6 +714,12 @@ export class RecepcionDetalle implements OnInit {
     return this.observacionesAcciones[accion.id] ?? accion.observacion ?? '';
   }
 
+  ayudaJustificacionAccion(accion: AccionMejoraRecepcion): string {
+    return accion.origen === 'TEMPERATURA'
+      ? 'Indica por qué decides recibir o rechazar y qué acción aplicaste; por ejemplo, choque térmico en congelador.'
+      : 'Indica por qué decides recibir o rechazar y qué acción aplicaste para controlar o minimizar la novedad.';
+  }
+
   actualizarObservacionAccion(id: string, observacion: string): void {
     this.observacionesAcciones[id] = observacion;
   }
@@ -712,8 +729,8 @@ export class RecepcionDetalle implements OnInit {
     const observacion = this.observacionAccion(accion).trim();
     if (!observacion) {
       void Swal.fire({
-        title: 'Observación requerida',
-        text: 'Describe la novedad antes de registrar la decisión.',
+        title: 'Justificación requerida',
+        text: this.ayudaJustificacionAccion(accion),
         icon: 'warning',
       });
       return;
@@ -755,9 +772,20 @@ export class RecepcionDetalle implements OnInit {
   }
 
   private crearVehiculoForm(registro?: RecepcionVehiculo): VehiculoForm {
+    const modo = registro?.vehiculoId ? 'REGISTRADO' : 'OCASIONAL';
     const form = this.fb.group({
       id: this.fb.control<string | null>(registro?.id ?? null),
-      vehiculoId: this.fb.nonNullable.control(registro?.vehiculoId ?? '', [Validators.required]),
+      modo: this.fb.nonNullable.control<'REGISTRADO' | 'OCASIONAL'>(modo),
+      vehiculoId: this.fb.nonNullable.control(registro?.vehiculoId ?? ''),
+      placa: this.fb.nonNullable.control(registro?.placaSnapshot ?? '', [Validators.maxLength(20)]),
+      tipoVehiculo: this.fb.nonNullable.control(registro?.tipoVehiculoSnapshot ?? '', [
+        Validators.maxLength(50),
+      ]),
+      marca: this.fb.nonNullable.control(registro?.marcaSnapshot ?? '', [Validators.maxLength(80)]),
+      modelo: this.fb.nonNullable.control(registro?.modeloSnapshot ?? '', [
+        Validators.maxLength(80),
+      ]),
+      guardarEnMaestro: this.fb.nonNullable.control(false),
       temperatura: this.fb.control<number | null>(this.numeroNullable(registro?.temperatura)),
       precinto: this.fb.nonNullable.control(registro?.precinto ?? '', [Validators.maxLength(100)]),
       guiaTransporte: this.fb.nonNullable.control(registro?.guiaTransporte ?? '', [
@@ -768,16 +796,69 @@ export class RecepcionDetalle implements OnInit {
       ),
       vehiculoConductorOk: this.fb.nonNullable.control(registro?.vehiculoConductorOk ?? false),
     });
-    form.controls.vehiculoId.setValidators([
-      Validators.required,
-      this.seleccionCatalogoValidator(() => this.vehiculosCatalogo.filter((item) => item.estado)),
-    ]);
-    form.controls.vehiculoId.updateValueAndValidity({ emitEvent: false });
+    this.configurarModoVehiculo(form, modo, false);
     return form;
   }
 
+  vehiculosDisponibles(form: VehiculoForm): Vehiculo[] {
+    const proveedorId = this.recepcion()?.proveedorId;
+    const seleccionado = form.controls.vehiculoId.value;
+    const usados = new Set(
+      this.vehiculos.controls
+        .filter((actual) => actual !== form)
+        .map((actual) => actual.controls.vehiculoId.value)
+        .filter(Boolean),
+    );
+    return this.vehiculosCatalogo.filter(
+      (vehiculo) =>
+        (vehiculo.id === seleccionado ||
+          (vehiculo.estado && (!proveedorId || vehiculo.proveedorId === proveedorId))) &&
+        !usados.has(vehiculo.id),
+    );
+  }
+
+  cambiarModoVehiculo(form: VehiculoForm, modo: 'REGISTRADO' | 'OCASIONAL'): void {
+    this.configurarModoVehiculo(form, modo, true);
+  }
+
+  private configurarModoVehiculo(
+    form: VehiculoForm,
+    modo: 'REGISTRADO' | 'OCASIONAL',
+    limpiar: boolean,
+  ): void {
+    form.controls.modo.setValue(modo, { emitEvent: false });
+    if (limpiar) {
+      form.controls.vehiculoId.setValue('');
+      form.controls.placa.setValue('');
+      form.controls.tipoVehiculo.setValue('');
+      form.controls.marca.setValue('');
+      form.controls.modelo.setValue('');
+      form.controls.guardarEnMaestro.setValue(false);
+    }
+    form.controls.vehiculoId.setValidators(
+      modo === 'REGISTRADO'
+        ? [
+            Validators.required,
+            this.seleccionCatalogoValidator(() => this.vehiculosDisponibles(form)),
+          ]
+        : [],
+    );
+    form.controls.placa.setValidators(
+      modo === 'OCASIONAL'
+        ? [Validators.required, Validators.maxLength(20)]
+        : [Validators.maxLength(20)],
+    );
+    form.controls.vehiculoId.updateValueAndValidity({ emitEvent: false });
+    form.controls.placa.updateValueAndValidity({ emitEvent: false });
+  }
+
+  get hayVehiculoNuevoPendiente(): boolean {
+    return this.vehiculos.controls.some((form) => !form.controls.id.value);
+  }
+
   agregarVehiculo(): void {
-    if (this.puedeCrear && !this.saving()) this.vehiculos.push(this.crearVehiculoForm());
+    if (!this.puedeCrear || this.saving() || this.hayVehiculoNuevoPendiente) return;
+    this.vehiculos.push(this.crearVehiculoForm());
   }
 
   guardarVehiculo(index: number): void {
@@ -785,10 +866,22 @@ export class RecepcionDetalle implements OnInit {
     if (!this.puedeGuardarRelacionado(form.controls.id.value) || this.saving()) return;
     this.limpiarErroresServidor(form);
     form.markAllAsTouched();
-    if (form.invalid) return;
     const value = form.getRawValue();
+    if (value.modo === 'OCASIONAL' && value.guardarEnMaestro && !value.tipoVehiculo.trim()) {
+      form.controls.tipoVehiculo.setErrors({ required: true });
+    }
+    if (form.invalid) return;
     const payload: RecepcionVehiculoPayload = {
-      vehiculoId: value.vehiculoId,
+      ...(value.modo === 'REGISTRADO'
+        ? { vehiculoId: value.vehiculoId }
+        : {
+            vehiculoId: null,
+            placa: value.placa.trim().toUpperCase(),
+            tipoVehiculo: value.tipoVehiculo.trim() || null,
+            marca: value.marca.trim() || null,
+            modelo: value.modelo.trim() || null,
+            guardarEnMaestro: value.guardarEnMaestro,
+          }),
       temperatura: value.temperatura === null ? null : Number(value.temperatura),
       precinto: value.precinto.trim() || null,
       guiaTransporte: value.guiaTransporte.trim() || null,
@@ -806,6 +899,41 @@ export class RecepcionDetalle implements OnInit {
     );
   }
 
+  quitarVehiculo(index: number): void {
+    const form = this.vehiculos.at(index);
+    const id = form.controls.id.value;
+    if (!id) {
+      if (this.puedeCrear && !this.saving()) this.vehiculos.removeAt(index);
+      return;
+    }
+    if (!this.puedeEditar || this.saving()) return;
+
+    void Swal.fire({
+      title: '¿Quitar vehículo?',
+      text: 'Solo se retirará de esta recepción. El vehículo continuará disponible en el maestro.',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, quitar',
+      cancelButtonText: 'Cancelar',
+    }).then((resultado) => {
+      if (!resultado.isConfirmed) return;
+      this.saving.set(true);
+      this.service
+        .deleteVehiculo(this.id, id)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: () => {
+            this.saving.set(false);
+            this.recargarRecepcion();
+          },
+          error: (error: HttpErrorResponse) => {
+            this.saving.set(false);
+            this.mostrarErrorHttp(error, null, 'No fue posible quitar el vehículo.');
+          },
+        });
+    });
+  }
+
   private crearTemperaturaForm(
     detalle?: DetalleRecepcion,
     registro?: TemperaturaRecepcion,
@@ -820,10 +948,6 @@ export class RecepcionDetalle implements OnInit {
       productoId: this.fb.nonNullable.control(registro?.productoId ?? detalle?.productoId ?? '', [
         Validators.required,
       ]),
-      condicionTermica: this.fb.nonNullable.control<CondicionTermica>(
-        this.condicionTermicaAutomatica(temperatura),
-        [Validators.required],
-      ),
       temperatura: this.fb.control<number | null>(temperatura, [Validators.required]),
       observaciones: this.fb.nonNullable.control(registro?.observaciones ?? '', [
         Validators.maxLength(2000),
@@ -832,18 +956,30 @@ export class RecepcionDetalle implements OnInit {
     return form;
   }
 
-  actualizarCondicionTemperatura(form: TemperaturaForm): void {
-    form.controls.condicionTermica.setValue(
-      this.condicionTermicaAutomatica(form.controls.temperatura.value),
-    );
+  condicionTermicaProducto(productoId: string): CondicionTermicaConfigurada | null {
+    return this.productoRecepcionPorId(productoId)?.condicionTermica ?? null;
   }
 
-  condicionTermicaAutomatica(temperatura: number | null): CondicionTermica {
-    return temperatura !== null && Number(temperatura) <= 0 ? 'CONGELADO' : 'REFRIGERADO';
+  rangoEsperado(productoId: string): string {
+    const condicion = this.condicionTermicaProducto(productoId);
+    if (!condicion) return 'Pendiente de configurar';
+    const minima = this.numeroNullable(condicion.temperaturaMinima);
+    const maxima = this.numeroNullable(condicion.temperaturaMaxima);
+    if (condicion.codigo === 'CONGELADO' && maxima !== null) return `< ${maxima} °C`;
+    if (minima !== null && maxima !== null) return `${minima} a ${maxima} °C`;
+    if (minima !== null) return `≥ ${minima} °C`;
+    if (maxima !== null) return `≤ ${maxima} °C`;
+    return 'Sin límites configurados';
   }
 
-  temperaturaFueraDeRango(temperatura: number | null): boolean {
-    return temperatura !== null && Number(temperatura) > 4;
+  temperaturaCumple(productoId: string, temperatura: number | null): boolean | null {
+    const condicion = this.condicionTermicaProducto(productoId);
+    const valor = this.numeroNullable(temperatura);
+    if (!condicion || valor === null) return null;
+    const minima = this.numeroNullable(condicion.temperaturaMinima);
+    const maxima = this.numeroNullable(condicion.temperaturaMaxima);
+    if (condicion.codigo === 'CONGELADO') return maxima !== null && valor < maxima;
+    return (minima === null || valor >= minima) && (maxima === null || valor <= maxima);
   }
 
   guardarTemperatura(index: number): void {
@@ -855,7 +991,6 @@ export class RecepcionDetalle implements OnInit {
     const value = form.getRawValue();
     const payload: TemperaturaRecepcionPayload = {
       detalleRecepcionId: value.detalleRecepcionId || null,
-      condicionTermica: value.condicionTermica,
       temperatura: Number(value.temperatura),
       observaciones: value.observaciones.trim() || null,
     };
@@ -1136,6 +1271,16 @@ export class RecepcionDetalle implements OnInit {
         }).format(date);
   }
 
+  formatearMoneda(valor?: number | null): string {
+    if (valor === null || valor === undefined || !Number.isFinite(Number(valor))) return '—';
+    return new Intl.NumberFormat('es-CO', {
+      style: 'currency',
+      currency: 'COP',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 6,
+    }).format(Number(valor));
+  }
+
   private seleccionCatalogoValidator(catalogo: () => ReadonlyArray<{ id: string }>): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       if (!control.value) return null;
@@ -1182,7 +1327,7 @@ export class RecepcionDetalle implements OnInit {
     return `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
   }
 
-  private numeroNullable(value?: number | null): number | null {
+  private numeroNullable(value?: number | string | null): number | null {
     return value === null || value === undefined ? null : Number(value);
   }
 }

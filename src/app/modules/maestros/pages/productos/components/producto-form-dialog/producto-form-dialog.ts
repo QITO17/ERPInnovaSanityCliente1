@@ -30,6 +30,8 @@ import {
   UpdateProducto,
   CategoriaProducto,
   UnidadMedida,
+  TipoProducto,
+  CondicionTermica,
 } from '../../models/producto.model';
 
 @Component({
@@ -70,14 +72,28 @@ export class ProductoFormDialogComponent {
   readonly categorias = signal<CategoriaProducto[]>([]);
 
   readonly unidadesMedida = signal<UnidadMedida[]>([]);
+
+  readonly condicionesTermicas = signal<CondicionTermica[]>([]);
+
+  readonly tiposProducto: ReadonlyArray<{ value: TipoProducto; label: string }> = [
+    { value: 'MP', label: 'Materia prima' },
+    { value: 'INSUMO', label: 'Insumo' },
+    { value: 'EMPAQUE', label: 'Material de empaque' },
+    { value: 'PT', label: 'Producto terminado' },
+  ];
+
   readonly form = this.fb.nonNullable.group({
-    codigo: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
+    codigo: [''],
 
     nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(150)]],
+
+    tipoProducto: this.fb.nonNullable.control<TipoProducto>('MP', [Validators.required]),
 
     categoriaProductoId: ['', [Validators.required]],
 
     unidadMedidaId: ['', Validators.required],
+
+    condicionTermicaId: this.fb.control<string | null>(null),
 
     descripcion: ['', [Validators.maxLength(500)]],
 
@@ -99,6 +115,11 @@ export class ProductoFormDialogComponent {
   ngOnInit(): void {
     this.obtenerCategorias();
     this.obtenerUnidades();
+    this.obtenerCondicionesTermicas();
+
+    this.form.controls.categoriaProductoId.valueChanges.subscribe(() => {
+      this.actualizarValidacionCondicionTermica();
+    });
     if (!this.producto) {
       return;
     }
@@ -108,20 +129,60 @@ export class ProductoFormDialogComponent {
 
       nombre: this.producto.nombre,
 
+      tipoProducto: this.producto.tipoProducto,
+
       categoriaProductoId:
-        this.producto.categoriaProductoId
-        ?? this.producto.categoriaProducto?.id
-        ?? this.producto.categoria?.id
-        ?? '',
+        this.producto.categoriaProductoId ??
+        this.producto.categoriaProducto?.id ??
+        this.producto.categoria?.id ??
+        '',
 
       unidadMedidaId:
-        this.producto.unidadMedidaId
-        ?? (typeof this.producto.unidadMedida === 'object' ? this.producto.unidadMedida.id : ''),
+        this.producto.unidadMedidaId ??
+        (typeof this.producto.unidadMedida === 'object' ? this.producto.unidadMedida.id : ''),
+
+      condicionTermicaId:
+        this.producto.condicionTermicaId ?? this.producto.condicionTermica?.id ?? null,
 
       descripcion: this.producto.descripcion ?? '',
 
       estado: this.producto.estado,
     });
+
+    this.actualizarValidacionCondicionTermica();
+  }
+
+  obtenerCondicionesTermicas(): void {
+    this.service.getCondicionesTermicas().subscribe({
+      next: (response) => this.condicionesTermicas.set(response.data),
+      error: (error) => {
+        Swal.fire({
+          title: 'Error',
+          text: error?.error?.message ?? 'No fue posible cargar las condiciones térmicas.',
+          icon: 'error',
+        });
+      },
+    });
+  }
+
+  esCategoriaCarnica(): boolean {
+    const categoria = this.categorias().find(
+      (item) => item.id === this.form.controls.categoriaProductoId.value,
+    );
+    return (
+      categoria?.codigo === 'MP-CAR' || categoria?.nombre?.trim().toUpperCase() === 'MP CÁRNICAS'
+    );
+  }
+
+  private actualizarValidacionCondicionTermica(): void {
+    const control = this.form.controls.condicionTermicaId;
+    if (this.esCategoriaCarnica()) {
+      control.setValidators([Validators.required]);
+    } else {
+      control.clearValidators();
+      control.setValue(null, { emitEvent: false });
+    }
+    control.updateValueAndValidity({ emitEvent: false });
   }
 
   obtenerCategorias(): void {
@@ -132,6 +193,8 @@ export class ProductoFormDialogComponent {
         const categoriasActivas = response.data.filter((categoria) => categoria.estado);
 
         this.categorias.set(categoriasActivas);
+
+        this.actualizarValidacionCondicionTermica();
 
         this.loadingCategorias.set(false);
       },
@@ -168,15 +231,17 @@ export class ProductoFormDialogComponent {
     const value = this.form.getRawValue();
 
     const body: CreateProducto = {
-      codigo: value.codigo.trim(),
-
       nombre: value.nombre.trim(),
 
       descripcion: value.descripcion.trim(),
 
+      tipoProducto: value.tipoProducto,
+
       categoriaProductoId: value.categoriaProductoId,
 
-     unidadMedidaId: value.unidadMedidaId,
+      unidadMedidaId: value.unidadMedidaId,
+
+      condicionTermicaId: this.esCategoriaCarnica() ? value.condicionTermicaId : null,
 
       estado: value.estado,
     };

@@ -223,6 +223,97 @@
   --tone: #bd4a47;
 }
 
+.pending-tasks {
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid #dde2e7;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 5px 16px rgba(32, 33, 36, 0.05);
+}
+
+.pending-tasks > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 12px;
+}
+
+.pending-tasks > header span {
+  color: #c53633;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.pending-tasks h3,
+.pending-tasks p {
+  margin: 3px 0 0;
+}
+
+.pending-tasks p {
+  color: #6d6d6d;
+  font-size: 13px;
+}
+
+.pending-tasks > header button {
+  padding: 9px 14px;
+  border: 1px solid #c53633;
+  border-radius: 8px;
+  background: #fff;
+  color: #a52e2b;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.task-preview-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.task-preview-list article {
+  display: grid;
+  gap: 10px;
+  padding: 13px;
+  border: 1px solid #e3e6e8;
+  border-left: 4px solid #6b7d8d;
+  border-radius: 9px;
+  background: #fafbfc;
+}
+
+.task-preview-list article.overdue {
+  border-color: #e5b0ad;
+  border-left-color: #bd4a47;
+  background: #fff1f0;
+}
+
+.task-preview-list article.due-soon {
+  border-color: #ead59b;
+  border-left-color: #c48519;
+  background: #fff8e5;
+}
+
+.task-preview-list article > div {
+  display: grid;
+  gap: 4px;
+}
+
+.task-preview-list article b {
+  overflow: hidden;
+  color: #2b2b2b;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-preview-list article span,
+.task-preview-list time {
+  color: #666;
+  font-size: 12px;
+}
+
 .summary-message {
   display: flex;
   align-items: center;
@@ -322,6 +413,10 @@
   .module-card {
     flex-grow: 0;
   }
+
+  .task-preview-list {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 700px) {
@@ -358,6 +453,11 @@
   .summary-message {
     align-items: flex-start;
     flex-wrap: wrap;
+  }
+
+  .pending-tasks > header {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
 
