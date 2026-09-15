@@ -16,7 +16,7 @@ import {
 export class ProductosService {
   private readonly http = inject(HttpClient);
 
-  private readonly url = 'http://localhost:3000/api/productos';
+  private readonly url = 'https://back-bombones-elprincipe.onrender.com/api/productos';
 
   getAll(): Observable<ApiResponse<Producto[]>> {
     return this.http.get<ApiResponse<Producto[]>>(this.url);

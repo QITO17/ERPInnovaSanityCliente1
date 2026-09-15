@@ -18,7 +18,7 @@ export class BodegaService {
   private readonly http = inject(HttpClient);
 
   private readonly url =
-    'http://localhost:3000/api/bodegas';
+    'https://back-bombones-elprincipe.onrender.com/api/bodegas';
 
   getAll(): Observable<ApiResponse<Bodega[]>> {
     return this.http.get<ApiResponse<Bodega[]>>(

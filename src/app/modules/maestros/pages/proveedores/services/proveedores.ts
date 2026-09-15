@@ -16,7 +16,7 @@ export class ProveedoresService {
 
   private readonly http = inject(HttpClient);
 
-  private readonly url = 'http://localhost:3000/api/proveedores';
+  private readonly url = 'https://back-bombones-elprincipe.onrender.com/api/proveedores';
 
   getAll(): Observable<ApiResponse<Proveedor[]>> {
 

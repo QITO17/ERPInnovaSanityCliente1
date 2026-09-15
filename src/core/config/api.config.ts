@@ -1,5 +1,5 @@
 export const API_CONFIG = {
-  BASE_URL: 'http://localhost:3000/api',
+  BASE_URL: 'https://back-bombones-elprincipe.onrender.com/api',
 
   AUTH: {
     LOGIN: '/auth/login',
