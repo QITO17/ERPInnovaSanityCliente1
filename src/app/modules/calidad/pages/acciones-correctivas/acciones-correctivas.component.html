@@ -4,7 +4,13 @@
   <header>
     <span>CALIDAD</span>
     <h1>Acciones correctivas</h1>
-    <p>Atiende las acciones pendientes y consulta el historial de las acciones ya ejecutadas.</p>
+    <p>
+      {{
+        mostrandoTareasPendientes
+          ? 'Consulta y documenta las tareas pendientes de acciones correctivas.'
+          : 'Atiende las acciones pendientes y consulta el historial de las acciones ya ejecutadas.'
+      }}
+    </p>
   </header>
 
   @if (cargando()) {
@@ -13,7 +19,10 @@
     <aside class="guide">
       <mat-icon>info</mat-icon>
       <div>
-        <b>{{ inspecciones().length }} inspección(es) tienen acciones activas.</b>
+        <b>
+          {{ inspecciones().length }} inspección(es)
+          {{ mostrandoTareasPendientes ? 'tienen tareas pendientes.' : 'tienen acciones activas.' }}
+        </b>
         <span
           >Documenta las acciones y envíalas a aprobación. Permanecerán aquí hasta que un usuario
           autorizado las cierre.</span
@@ -35,8 +44,14 @@
         <mat-expansion-panel>
           <mat-expansion-panel-header>
             <mat-panel-title class="inspection-summary">
-              <span>
-                <b>{{ grupo.inspeccion.version?.formato?.nombre }}</b>
+              <span class="format-summary">
+                <b
+                  class="format-name"
+                  [matTooltip]="grupo.inspeccion.version?.formato?.nombre || 'Sin formato'"
+                  matTooltipPosition="above"
+                >
+                  {{ grupo.inspeccion.version?.formato?.nombre || 'Sin formato' }}
+                </b>
                 <small>{{ grupo.inspeccion.version?.formato?.codigo }}</small>
               </span>
               <span>{{ grupo.inspeccion.fechaInspeccion }}</span>
@@ -174,6 +189,194 @@
                   }
                 </div>
 
+                <section
+                  class="task-block"
+                  [class.overdue]="a.tarea?.vencida"
+                  [class.due-soon]="a.tarea?.proximaVencer"
+                >
+                  <header>
+                    <div>
+                      <span>TAREA DE LA ACCIÓN</span>
+                      <h4>{{ a.tarea ? 'Tarea asignada' : 'Asignación opcional' }}</h4>
+                    </div>
+                    @if (a.tarea) {
+                      <b class="task-status" [class.completed]="a.tarea.estado === 'COMPLETADA'">
+                        {{ a.tarea.vencida ? 'VENCIDA' : a.tarea.estado }}
+                      </b>
+                    }
+                  </header>
+
+                  @if (a.estado !== 'PENDIENTE_APROBACION') {
+                    <mat-slide-toggle
+                      [(ngModel)]="asignarTarea[a.id]"
+                      [disabled]="!!a.tarea"
+                      matTooltip="Actívalo cuando esta acción deba quedar asignada como una tarea individual."
+                    >
+                      Asignar tarea
+                    </mat-slide-toggle>
+                  }
+
+                  @if (asignarTarea[a.id] || a.tarea) {
+                    @if (formularioTarea(a); as tareaForm) {
+                      <div class="task-grid">
+                        <label>
+                          <span>Responsable *</span>
+                          <select
+                            [(ngModel)]="tareaForm.usuarioAsignadoId"
+                            [disabled]="
+                              a.tarea?.estado === 'COMPLETADA' ||
+                              a.estado === 'PENDIENTE_APROBACION'
+                            "
+                          >
+                            <option value="">Selecciona un usuario</option>
+                            @for (usuario of usuarios(); track usuario.id) {
+                              <option [value]="usuario.id">
+                                {{ usuario.nombre }} · {{ usuario.correo }}
+                              </option>
+                            }
+                          </select>
+                        </label>
+                        <label>
+                          <span>Fecha límite *</span>
+                          <input
+                            type="date"
+                            [(ngModel)]="tareaForm.fechaLimite"
+                            [disabled]="
+                              a.tarea?.estado === 'COMPLETADA' ||
+                              a.estado === 'PENDIENTE_APROBACION'
+                            "
+                          />
+                        </label>
+                        <label class="wide">
+                          <span>Descripción de la tarea *</span>
+                          <textarea
+                            rows="2"
+                            [(ngModel)]="tareaForm.descripcion"
+                            [disabled]="
+                              a.tarea?.estado === 'COMPLETADA' ||
+                              a.estado === 'PENDIENTE_APROBACION'
+                            "
+                            placeholder="Indica claramente qué debe realizar el responsable"
+                          ></textarea>
+                        </label>
+                        <label class="wide">
+                          <span>Documentación de lo realizado *</span>
+                          <textarea
+                            rows="3"
+                            [(ngModel)]="tareaForm.documentacion"
+                            [disabled]="
+                              a.tarea?.estado === 'COMPLETADA' ||
+                              a.estado === 'PENDIENTE_APROBACION'
+                            "
+                            placeholder="El responsable debe explicar qué hizo y cuál fue el resultado"
+                          ></textarea>
+                        </label>
+                      </div>
+
+                      <div class="task-help">
+                        <mat-icon>info</mat-icon>
+                        <span>
+                          La tarea requiere documentación y al menos una evidencia. Mientras siga
+                          pendiente, la acción no podrá enviarse a aprobación.
+                        </span>
+                      </div>
+
+                      @if (a.tarea?.evidencias?.length) {
+                        <div class="task-files">
+                          <b>Evidencias de la tarea</b>
+                          @for (evidencia of a.tarea?.evidencias; track evidencia.id) {
+                            <button mat-button type="button" (click)="descargar(evidencia)">
+                              <mat-icon>download</mat-icon>
+                              {{ evidencia.nombreArchivo }}
+                            </button>
+                          }
+                        </div>
+                      }
+
+                      @if (
+                        a.estado !== 'PENDIENTE_APROBACION' && a.tarea?.estado !== 'COMPLETADA'
+                      ) {
+                        <div class="task-actions">
+                          <button
+                            mat-stroked-button
+                            type="button"
+                            [disabled]="!tareaAsignable(a) || guardandoTarea() === a.id"
+                            matTooltip="Guarda la asignación y la documentación registrada."
+                            (click)="guardarDocumentacionTarea(a)"
+                          >
+                            <mat-icon>description</mat-icon>
+                            {{ a.tarea ? 'Documentar tarea' : 'Guardar tarea' }}
+                          </button>
+
+                          <div class="task-upload">
+                            <input
+                              class="file-input-hidden"
+                              [id]="'task-evidence-' + a.id"
+                              type="file"
+                              accept=".jpg,.jpeg,.png,.pdf"
+                              [disabled]="!a.tarea"
+                              (change)="seleccionarEvidenciaTarea(a.id, $event)"
+                            />
+                            <label
+                              class="file-picker-button"
+                              [class.disabled]="!a.tarea"
+                              [attr.for]="a.tarea ? 'task-evidence-' + a.id : null"
+                              matTooltip="Primero guarda la tarea y luego selecciona la evidencia."
+                            >
+                              <mat-icon>folder_open</mat-icon>
+                              Buscar archivo
+                            </label>
+                            <span class="selected-file-name">
+                              {{
+                                archivosTarea[a.id]?.name ||
+                                  (a.tarea
+                                    ? 'Ningún archivo seleccionado'
+                                    : 'Primero guarda la tarea')
+                              }}
+                            </span>
+                            <button
+                              mat-flat-button
+                              color="primary"
+                              type="button"
+                              [disabled]="
+                                !a.tarea || !archivosTarea[a.id] || guardandoTarea() === a.id
+                              "
+                              matTooltip="Adjunta la evidencia obligatoria de lo realizado."
+                              (click)="adjuntarEvidenciaTarea(a)"
+                            >
+                              <mat-icon>attach_file</mat-icon>
+                              Adjuntar evidencia
+                            </button>
+                          </div>
+
+                          @if (a.tarea) {
+                            <button
+                              mat-flat-button
+                              color="primary"
+                              type="button"
+                              [disabled]="
+                                !a.tarea.documentacion?.trim() ||
+                                !a.tarea.evidencias?.length ||
+                                guardandoTarea() === a.id
+                              "
+                              matTooltip="Completa la tarea después de guardar la documentación y adjuntar evidencia."
+                              (click)="completarTarea(a)"
+                            >
+                              <mat-icon>task_alt</mat-icon>
+                              Completar tarea
+                            </button>
+                          }
+                        </div>
+                      }
+                    }
+                  } @else {
+                    <p class="task-empty">
+                      Esta acción no tiene una tarea adicional. El flujo de tratamiento continúa
+                      normalmente.
+                    </p>
+                  }
+                </section>
+
                 @if (a.estado === 'PENDIENTE_APROBACION') {
                   @if (camposDe(a).length) {
                     <section class="dynamic-fields readonly-fields">
@@ -300,65 +503,80 @@
       } @empty {
         <div class="empty">
           <mat-icon>task_alt</mat-icon>
-          <b>No hay inspecciones con acciones pendientes.</b>
-          <span>Cuando una regla genere una acción, aparecerá aquí asociada a su inspección.</span>
+          <b>
+            {{
+              mostrandoTareasPendientes
+                ? 'No tienes tareas pendientes.'
+                : 'No hay inspecciones con acciones pendientes.'
+            }}
+          </b>
+          <span>
+            {{
+              mostrandoTareasPendientes
+                ? 'Las tareas asignadas aparecerán aquí hasta que sean completadas.'
+                : 'Cuando una regla genere una acción, aparecerá aquí asociada a su inspección.'
+            }}
+          </span>
         </div>
       }
     </mat-accordion>
 
-    <section class="corrective-history">
-      <h2>Historial de acciones correctivas</h2>
-      <p>
-        Consulta las acciones ejecutadas y el tratamiento que se registró para cada incumplimiento.
-      </p>
-      <div class="history-table">
-        <table>
-          <thead>
-            <tr>
-              <th>Formato</th>
-              <th>Fecha inspección</th>
-              <th>Parámetro / elemento</th>
-              <th>Responsable</th>
-              <th>Fecha de cierre</th>
-              <th>Estado</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (a of historial(); track a.id) {
+    @if (!mostrandoTareasPendientes) {
+      <section class="corrective-history">
+        <h2>Historial de acciones correctivas</h2>
+        <p>
+          Consulta las acciones ejecutadas y el tratamiento que se registró para cada
+          incumplimiento.
+        </p>
+        <div class="history-table">
+          <table>
+            <thead>
               <tr>
-                <td>
-                  <b>{{ a.desviacion?.inspeccion?.version?.formato?.nombre || 'Sin formato' }}</b>
-                  <small>{{ a.desviacion?.inspeccion?.version?.formato?.codigo }}</small>
-                </td>
-                <td>{{ a.desviacion?.inspeccion?.fechaInspeccion || 'Sin fecha' }}</td>
-                <td>{{ nombreOrigen(a) }}</td>
-                <td>
-                  {{
-                    a.responsable?.nombre ||
-                      a.desviacion?.inspeccion?.iniciador?.nombre ||
-                      'Sin responsable'
-                  }}
-                </td>
-                <td>{{ a.fechaCierre | date: 'short' }}</td>
-                <td><span class="closed-status">CERRADA</span></td>
-                <td>
-                  <button mat-button (click)="accionSeleccionada.set(a)">
-                    <mat-icon>visibility</mat-icon>Ver
-                  </button>
-                </td>
+                <th>Formato</th>
+                <th>Fecha inspección</th>
+                <th>Parámetro / elemento</th>
+                <th>Responsable</th>
+                <th>Fecha de cierre</th>
+                <th>Estado</th>
+                <th></th>
               </tr>
-            } @empty {
-              <tr>
-                <td colspan="7" class="history-empty">
-                  Todavía no hay acciones correctivas cerradas.
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    </section>
+            </thead>
+            <tbody>
+              @for (a of historial(); track a.id) {
+                <tr>
+                  <td>
+                    <b>{{ a.desviacion?.inspeccion?.version?.formato?.nombre || 'Sin formato' }}</b>
+                    <small>{{ a.desviacion?.inspeccion?.version?.formato?.codigo }}</small>
+                  </td>
+                  <td>{{ a.desviacion?.inspeccion?.fechaInspeccion || 'Sin fecha' }}</td>
+                  <td>{{ nombreOrigen(a) }}</td>
+                  <td>
+                    {{
+                      a.responsable?.nombre ||
+                        a.desviacion?.inspeccion?.iniciador?.nombre ||
+                        'Sin responsable'
+                    }}
+                  </td>
+                  <td>{{ a.fechaCierre | date: 'short' }}</td>
+                  <td><span class="closed-status">CERRADA</span></td>
+                  <td>
+                    <button mat-button (click)="accionSeleccionada.set(a)">
+                      <mat-icon>visibility</mat-icon>Ver
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7" class="history-empty">
+                    Todavía no hay acciones correctivas cerradas.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
   }
 </main>
 
@@ -463,6 +681,16 @@
           <div>
             <b>Observación de cierre</b>
             <p>{{ a.observacionCierre }}</p>
+          </div>
+        }
+        @if (a.tarea) {
+          <div>
+            <b>Tarea asociada</b>
+            <p><strong>Responsable:</strong> {{ a.tarea.usuarioAsignado?.nombre }}</p>
+            <p><strong>Fecha límite:</strong> {{ a.tarea.fechaLimite }}</p>
+            <p><strong>Descripción:</strong> {{ a.tarea.descripcion }}</p>
+            <p><strong>Documentación:</strong> {{ a.tarea.documentacion }}</p>
+            <p><strong>Estado:</strong> {{ a.tarea.estado }}</p>
           </div>
         }
         <div>

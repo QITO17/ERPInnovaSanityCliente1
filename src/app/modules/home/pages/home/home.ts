@@ -47,6 +47,12 @@ export class HomeComponent {
     void this.router.navigate([modulo.route]);
   }
 
+  verTareas(): void {
+    void this.router.navigate(['/calidad/acciones-correctivas'], {
+      queryParams: { tareas: 'pendientes' },
+    });
+  }
+
   cargarResumen(): void {
     this.resumenSolicitado = true;
     this.cargandoResumen.set(true);

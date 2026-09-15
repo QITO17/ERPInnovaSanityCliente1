@@ -57,11 +57,6 @@ export class ConfiguracionCalidadComponent implements OnInit {
   readonly tabsFinales: MaestroConfig[] = [
     { key: 'niveles-severidad', titulo: 'Severidades', camposExtra: ['orden'] },
     { key: 'tipos-accion', titulo: 'Tipos de acción', camposExtra: [] },
-    {
-      key: 'tipos-campo',
-      titulo: 'Tipos de campo (técnico)',
-      camposExtra: ['permiteOpciones', 'permiteUnidad'],
-    },
   ];
   ngOnInit(): void {
     this.api.listar<UnidadMedida>('unidades-medida').subscribe((r) => this.unidades.set(r.data));

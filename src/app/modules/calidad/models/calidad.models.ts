@@ -387,6 +387,22 @@ export interface EvidenciaAccion {
   tipoArchivo: string;
   urlArchivo: string;
   fechaCarga: string;
+  tareaAccionCorrectivaId?: string | null;
+}
+
+export interface TareaAccionCorrectiva {
+  id: string;
+  accionCorrectivaId: string;
+  usuarioAsignadoId: string;
+  fechaLimite: string;
+  descripcion: string;
+  documentacion?: string | null;
+  estado: 'PENDIENTE' | 'COMPLETADA';
+  fechaCompletada?: string | null;
+  usuarioAsignado?: UsuarioResumen;
+  evidencias?: EvidenciaAccion[];
+  vencida?: boolean;
+  proximaVencer?: boolean;
 }
 
 export interface AccionCorrectiva {
@@ -408,6 +424,7 @@ export interface AccionCorrectiva {
   requisitos?: RequisitosAccion;
   puedeCerrar?: boolean;
   camposAdicionales?: CampoAccionInstancia[];
+  tarea?: TareaAccionCorrectiva | null;
 }
 
 export interface CampoAccionInstancia {

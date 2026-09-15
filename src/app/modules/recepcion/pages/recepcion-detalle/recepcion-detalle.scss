@@ -260,7 +260,7 @@ h1 {
 
 .product-metrics {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   gap: 7px;
   margin-top: 14px;
 }
@@ -318,6 +318,146 @@ h1 {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 12px;
+}
+
+.vehicle-cards {
+  grid-template-columns: 1fr;
+}
+
+.vehicle-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border-left: 4px solid #4b75bd;
+}
+
+.vehicle-card .row-card-header {
+  margin-bottom: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e6ebf2;
+}
+
+.vehicle-heading,
+.vehicle-card-actions,
+.vehicle-mode,
+.option-help,
+.vehicle-save-actions {
+  display: flex;
+  align-items: center;
+}
+
+.vehicle-heading {
+  min-width: 0;
+  gap: 10px;
+}
+
+.vehicle-heading > mat-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 11px;
+  color: #3156a3;
+  background: #eaf2ff;
+}
+
+.vehicle-heading > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.vehicle-heading strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vehicle-heading small,
+.save-master-help {
+  color: #718096;
+  font-size: 11px;
+}
+
+.vehicle-card-actions {
+  gap: 6px;
+}
+
+.remove-vehicle-button {
+  color: #a33d3d;
+}
+
+.vehicle-mode {
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f6f8fb;
+}
+
+.vehicle-mode > strong {
+  color: #33445a;
+  font-size: 13px;
+}
+
+.vehicle-mode mat-button-toggle-group {
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.vehicle-option-panel,
+.vehicle-operational-data {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #dfe7f2;
+  border-radius: 12px;
+  background: #fbfcfe;
+}
+
+.vehicle-snapshot {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 11px 13px;
+  border: 1px solid #d9e5dd;
+  border-radius: 10px;
+  color: #40584a;
+  background: #f2f8f4;
+  font-size: 11px;
+}
+
+.vehicle-snapshot > strong {
+  grid-column: 1 / -1;
+  font-size: 12px;
+}
+
+.option-help {
+  gap: 7px;
+  color: #52657c;
+  font-size: 12px;
+}
+
+.option-help mat-icon {
+  width: 18px;
+  height: 18px;
+  color: #4b75bd;
+  font-size: 18px;
+}
+
+.save-master-help {
+  margin-left: 34px;
+}
+
+.vehicle-operational-data h3 {
+  margin: 0 0 2px;
+  color: #33445a;
+  font-size: 13px;
+}
+
+.vehicle-save-actions {
+  justify-content: flex-end;
 }
 
 .temperature-guide {
@@ -745,15 +885,25 @@ button mat-icon {
   }
 
   .page-header,
-  .section-heading {
+  .section-heading,
+  .vehicle-mode {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .vehicle-mode mat-button-toggle-group {
+    width: 100%;
+  }
+
+  .vehicle-mode mat-button-toggle {
+    flex: 1;
   }
 
   .form-grid,
   .checkbox-grid,
   .verification-grid,
-  .temperature-guide {
+  .temperature-guide,
+  .vehicle-snapshot {
     grid-template-columns: 1fr;
   }
 

@@ -6,63 +6,39 @@ import { ApiResponse } from '../../../../../core/interfaces/api-response.interfa
 import {
   Producto,
   CreateProducto,
-  UpdateProducto
+  UpdateProducto,
+  CondicionTermica,
 } from '../models/producto.model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ProductosService {
-
   private readonly http = inject(HttpClient);
 
   private readonly url = 'http://localhost:3000/api/productos';
 
   getAll(): Observable<ApiResponse<Producto[]>> {
-
-    return this.http.get<ApiResponse<Producto[]>>(
-      this.url
-    );
-
+    return this.http.get<ApiResponse<Producto[]>>(this.url);
   }
 
   getById(id: string): Observable<ApiResponse<Producto>> {
-
-    return this.http.get<ApiResponse<Producto>>(
-      `${this.url}/${id}`
-    );
-
+    return this.http.get<ApiResponse<Producto>>(`${this.url}/${id}`);
   }
 
-  create(
-    body: CreateProducto
-  ): Observable<ApiResponse<Producto>> {
-
-    return this.http.post<ApiResponse<Producto>>(
-      this.url,
-      body
-    );
-
+  getCondicionesTermicas(): Observable<ApiResponse<CondicionTermica[]>> {
+    return this.http.get<ApiResponse<CondicionTermica[]>>(`${this.url}/condiciones-termicas`);
   }
 
-  update(
-    id: string,
-    body: UpdateProducto
-  ): Observable<ApiResponse<Producto>> {
+  create(body: CreateProducto): Observable<ApiResponse<Producto>> {
+    return this.http.post<ApiResponse<Producto>>(this.url, body);
+  }
 
-    return this.http.put<ApiResponse<Producto>>(
-      `${this.url}/${id}`,
-      body
-    );
-
+  update(id: string, body: UpdateProducto): Observable<ApiResponse<Producto>> {
+    return this.http.put<ApiResponse<Producto>>(`${this.url}/${id}`, body);
   }
 
   delete(id: string): Observable<ApiResponse<void>> {
-
-    return this.http.delete<ApiResponse<void>>(
-      `${this.url}/${id}`
-    );
-
+    return this.http.delete<ApiResponse<void>>(`${this.url}/${id}`);
   }
-
 }

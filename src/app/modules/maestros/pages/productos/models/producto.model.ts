@@ -1,5 +1,16 @@
 import { ClasificacionMp } from '../../categoria-productos/models/categoria-producto.model';
 
+export type TipoProducto = 'MP' | 'INSUMO' | 'EMPAQUE' | 'PT';
+
+export interface CondicionTermica {
+  id: string;
+  codigo: 'REFRIGERADO' | 'CONGELADO' | string;
+  nombre: string;
+  temperaturaMinima: number | string | null;
+  temperaturaMaxima: number | string | null;
+  activo: boolean;
+}
+
 export interface CategoriaProducto {
   id: string;
   codigo: string;
@@ -16,6 +27,7 @@ export interface Producto {
   codigo: string;
   nombre: string;
   descripcion?: string;
+  tipoProducto: TipoProducto;
 
   categoriaProductoId?: string;
 
@@ -25,6 +37,9 @@ export interface Producto {
   unidadMedida?: UnidadMedida | string;
   unidadMedidaId?: string;
 
+  condicionTermicaId?: string | null;
+  condicionTermica?: CondicionTermica | null;
+
   estado: boolean;
 
   createdAt?: string;
@@ -32,14 +47,15 @@ export interface Producto {
 }
 
 export interface CreateProducto {
-  codigo: string;
   nombre: string;
   descripcion?: string;
+  tipoProducto: TipoProducto;
 
   categoriaProductoId: string;
 
   unidadMedidaId: string;
   unidadMedida?: UnidadMedida;
+  condicionTermicaId?: string | null;
   estado: boolean;
 }
 
@@ -51,14 +67,14 @@ export interface UnidadMedida {
   estado: boolean;
 }
 
-
 export interface UpdateProducto {
-  codigo?: string;
   nombre?: string;
   descripcion?: string;
+  tipoProducto?: TipoProducto;
 
   categoriaProductoId?: string;
   unidadMedidaId?: string;
+  condicionTermicaId?: string | null;
 
   unidadMedida?: string;
 

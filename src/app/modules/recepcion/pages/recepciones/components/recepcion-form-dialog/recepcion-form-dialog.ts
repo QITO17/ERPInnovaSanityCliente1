@@ -44,6 +44,7 @@ type DetalleForm = FormGroup<{
   unidadMedidaId: FormControl<string>;
   cantidadSolicitada: FormControl<number | null>;
   cantidadRecibida: FormControl<number | null>;
+  costoUnitario: FormControl<number | null>;
   fechaVencimiento: FormControl<string>;
   loteProveedor: FormControl<string>;
   observaciones: FormControl<string>;
@@ -216,6 +217,10 @@ export class RecepcionFormDialog implements OnInit {
         Validators.required,
         this.requiredPositiveValidator(),
       ]),
+      costoUnitario: this.fb.control<number | null>(null, [
+        Validators.required,
+        this.requiredPositiveValidator(),
+      ]),
       fechaVencimiento: this.fb.nonNullable.control('', [this.optionalDateValidator()]),
       loteProveedor: this.fb.nonNullable.control('', [Validators.maxLength(100)]),
       observaciones: this.fb.nonNullable.control('', [Validators.maxLength(2000)]),
@@ -353,6 +358,7 @@ export class RecepcionFormDialog implements OnInit {
         cantidadSolicitada:
           detalle.cantidadSolicitada === null ? null : Number(detalle.cantidadSolicitada),
         cantidadRecibida: Number(detalle.cantidadRecibida),
+        costoUnitario: Number(detalle.costoUnitario),
         loteProveedor: detalle.loteProveedor.trim(),
         fechaVencimiento: detalle.fechaVencimiento || null,
         observaciones: detalle.observaciones.trim() || null,

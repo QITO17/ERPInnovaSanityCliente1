@@ -14,8 +14,10 @@
           [tiposCampo]="tiposCampo()"
           [categorias]="categorias()"
       /></mat-tab>
+      @if ($first) {
+        <mat-tab label="Programas"><app-programas-tab /></mat-tab>
+      }
     }
-    <mat-tab label="Programas"><app-programas-tab /></mat-tab>
     <mat-tab label="Criterios"><app-criterios-tab /></mat-tab>
     @for (tab of tabsChecklists; track tab.key) {
       <mat-tab [label]="tab.titulo"

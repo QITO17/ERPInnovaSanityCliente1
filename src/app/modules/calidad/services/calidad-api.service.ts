@@ -31,6 +31,7 @@ import {
   RespuestaInspeccion,
   ReglaCalidad,
   SeccionFormato,
+  TareaAccionCorrectiva,
   UsuarioResumen,
   VersionFormato,
 } from '../models/calidad.models';
@@ -290,10 +291,46 @@ export class CalidadApiService {
     );
   }
 
-  listarAcciones(soloPendientes = true): Observable<ApiResponse<AccionCorrectiva[]>> {
+  listarAcciones(
+    soloPendientes = true,
+    tareasPendientes = false,
+  ): Observable<ApiResponse<AccionCorrectiva[]>> {
     return this.http.get<ApiResponse<AccionCorrectiva[]>>(
       `${this.calidadUrl}/acciones-correctivas`,
-      { params: { solo_pendientes: soloPendientes } },
+      {
+        params: {
+          solo_pendientes: soloPendientes,
+          ...(tareasPendientes ? { tareas_pendientes: true } : {}),
+        },
+      },
+    );
+  }
+
+  usuariosActivosTareas(): Observable<ApiResponse<UsuarioResumen[]>> {
+    return this.http.get<ApiResponse<UsuarioResumen[]>>(
+      `${this.calidadUrl}/tareas-accion-correctiva/usuarios-activos`,
+    );
+  }
+
+  guardarTareaAccion(
+    accionId: string,
+    datos: {
+      usuarioAsignadoId: string;
+      fechaLimite: string;
+      descripcion: string;
+      documentacion?: string | null;
+    },
+  ): Observable<ApiResponse<TareaAccionCorrectiva>> {
+    return this.http.put<ApiResponse<TareaAccionCorrectiva>>(
+      `${this.calidadUrl}/acciones-correctivas/${accionId}/tarea`,
+      datos,
+    );
+  }
+
+  completarTareaAccion(accionId: string): Observable<ApiResponse<TareaAccionCorrectiva>> {
+    return this.http.post<ApiResponse<TareaAccionCorrectiva>>(
+      `${this.calidadUrl}/acciones-correctivas/${accionId}/tarea/completar`,
+      {},
     );
   }
 
@@ -354,10 +391,14 @@ export class CalidadApiService {
     id: string,
     archivo: File,
     descripcion?: string,
+    tareaAccionCorrectivaId?: string,
   ): Observable<ApiResponse<EvidenciaAccion>> {
     const form = new FormData();
     form.append('archivo', archivo);
     if (descripcion) form.append('descripcion', descripcion);
+    if (tareaAccionCorrectivaId) {
+      form.append('tareaAccionCorrectivaId', tareaAccionCorrectivaId);
+    }
     return this.http.post<ApiResponse<EvidenciaAccion>>(
       `${this.calidadUrl}/acciones-correctivas/${id}/evidencias`,
       form,

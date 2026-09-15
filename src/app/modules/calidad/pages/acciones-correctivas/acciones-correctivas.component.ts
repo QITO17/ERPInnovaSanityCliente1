@@ -1,11 +1,14 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { forkJoin, Observable, of, switchMap } from 'rxjs';
 import Swal from 'sweetalert2';
 import { AppHeader } from '../../../../layouts/components/app-header/app-header';
@@ -15,8 +18,16 @@ import {
   EvidenciaAccion,
   InspeccionCalidad,
   SeguimientoAccion,
+  UsuarioResumen,
 } from '../../models/calidad.models';
 import { CalidadApiService } from '../../services/calidad-api.service';
+
+interface FormularioTarea {
+  usuarioAsignadoId: string;
+  fechaLimite: string;
+  descripcion: string;
+  documentacion: string;
+}
 
 @Component({
   selector: 'app-acciones-correctivas',
@@ -28,6 +39,8 @@ import { CalidadApiService } from '../../services/calidad-api.service';
     MatExpansionModule,
     MatIconModule,
     MatProgressSpinnerModule,
+    MatSlideToggleModule,
+    MatTooltipModule,
     AppHeader,
     AppFooter,
   ],
@@ -36,8 +49,12 @@ import { CalidadApiService } from '../../services/calidad-api.service';
 })
 export class AccionesCorrectivasComponent implements OnInit {
   private readonly api = inject(CalidadApiService);
+  private readonly route = inject(ActivatedRoute);
   private readonly snack = inject(MatSnackBar);
+  readonly mostrandoTareasPendientes =
+    this.route.snapshot.queryParamMap.get('tareas') === 'pendientes';
   readonly acciones = signal<AccionCorrectiva[]>([]);
+  readonly usuarios = signal<UsuarioResumen[]>([]);
   readonly historial = computed(() =>
     this.acciones()
       .filter((accion) => accion.estado === 'CERRADA')
@@ -69,7 +86,11 @@ export class AccionesCorrectivasComponent implements OnInit {
   readonly mediciones: Record<string, number | null> = {};
   readonly archivos: Record<string, File | null> = {};
   readonly valoresCampos: Record<string, string> = {};
+  readonly asignarTarea: Record<string, boolean> = {};
+  readonly formulariosTarea: Record<string, FormularioTarea> = {};
+  readonly archivosTarea: Record<string, File | null> = {};
   readonly cerrando = signal<string | null>(null);
+  readonly guardandoTarea = signal<string | null>(null);
   readonly accionSeleccionada = signal<AccionCorrectiva | null>(null);
 
   ngOnInit(): void {
@@ -77,17 +98,28 @@ export class AccionesCorrectivasComponent implements OnInit {
   }
   cargar(): void {
     this.cargando.set(true);
-    this.api.listarAcciones(false).subscribe({
-      next: (r) => {
-        const acciones = r.data.filter(
+    forkJoin({
+      acciones: this.api.listarAcciones(false, this.mostrandoTareasPendientes),
+      usuarios: this.api.usuariosActivosTareas(),
+    }).subscribe({
+      next: ({ acciones: respuestaAcciones, usuarios }) => {
+        const acciones = respuestaAcciones.data.filter(
           (accion) => accion.tipoAccion?.codigo === 'SOLICITAR_ACCION_CORRECTIVA',
         );
         for (const accion of acciones) {
           for (const campo of accion.camposAdicionales ?? []) {
             this.valoresCampos[campo.id] = campo.valorTexto ?? '';
           }
+          this.asignarTarea[accion.id] = !!accion.tarea;
+          this.formulariosTarea[accion.id] = {
+            usuarioAsignadoId: accion.tarea?.usuarioAsignadoId ?? '',
+            fechaLimite: accion.tarea?.fechaLimite ?? '',
+            descripcion: accion.tarea?.descripcion ?? '',
+            documentacion: accion.tarea?.documentacion ?? '',
+          };
         }
         this.acciones.set(acciones);
+        this.usuarios.set(usuarios.data);
       },
       error: () => {
         this.cargando.set(false);
@@ -192,6 +224,119 @@ export class AccionesCorrectivasComponent implements OnInit {
       regla.operadorLogico === 'OR' ? resultados.some(Boolean) : resultados.every(Boolean);
     return regla.resultado === 'NO_CUMPLE' ? !activa : activa;
   }
+  formularioTarea(accion: AccionCorrectiva): FormularioTarea {
+    return (this.formulariosTarea[accion.id] ??= {
+      usuarioAsignadoId: accion.tarea?.usuarioAsignadoId ?? '',
+      fechaLimite: accion.tarea?.fechaLimite ?? '',
+      descripcion: accion.tarea?.descripcion ?? '',
+      documentacion: accion.tarea?.documentacion ?? '',
+    });
+  }
+  tareaAsignable(accion: AccionCorrectiva): boolean {
+    const formulario = this.formularioTarea(accion);
+    return !!(
+      formulario.usuarioAsignadoId &&
+      formulario.fechaLimite &&
+      formulario.descripcion.trim()
+    );
+  }
+  tareaLista(accion: AccionCorrectiva): boolean {
+    return !this.asignarTarea[accion.id] || accion.tarea?.estado === 'COMPLETADA';
+  }
+  guardarDocumentacionTarea(accion: AccionCorrectiva): void {
+    if (!this.tareaAsignable(accion)) {
+      this.snack.open('Selecciona responsable, fecha límite y describe la tarea.', 'Entendido', {
+        duration: 4500,
+      });
+      return;
+    }
+    const formulario = this.formularioTarea(accion);
+    this.guardandoTarea.set(accion.id);
+    this.api
+      .guardarTareaAccion(accion.id, {
+        usuarioAsignadoId: formulario.usuarioAsignadoId,
+        fechaLimite: formulario.fechaLimite,
+        descripcion: formulario.descripcion.trim(),
+        documentacion: formulario.documentacion.trim() || null,
+      })
+      .subscribe({
+        next: (respuesta) => {
+          this.acciones.update((acciones) =>
+            acciones.map((actual) =>
+              actual.id === accion.id ? { ...actual, tarea: respuesta.data } : actual,
+            ),
+          );
+          this.snack.open(respuesta.message, 'Cerrar', { duration: 3000 });
+        },
+        error: (error: { error?: { message?: string } }) => {
+          this.guardandoTarea.set(null);
+          this.error(error);
+        },
+        complete: () => this.guardandoTarea.set(null),
+      });
+  }
+  seleccionarEvidenciaTarea(id: string, evento: Event): void {
+    this.archivosTarea[id] = (evento.target as HTMLInputElement).files?.[0] ?? null;
+  }
+  adjuntarEvidenciaTarea(accion: AccionCorrectiva): void {
+    const tarea = accion.tarea;
+    const archivo = this.archivosTarea[accion.id];
+    if (!tarea || !archivo) return;
+    this.guardandoTarea.set(accion.id);
+    this.api.subirEvidencia(accion.id, archivo, 'Evidencia de tarea', tarea.id).subscribe({
+      next: (respuesta) => {
+        this.archivosTarea[accion.id] = null;
+        this.acciones.update((acciones) =>
+          acciones.map((actual) =>
+            actual.id === accion.id && actual.tarea
+              ? {
+                  ...actual,
+                  evidencias: [...(actual.evidencias ?? []), respuesta.data],
+                  tarea: {
+                    ...actual.tarea,
+                    evidencias: [...(actual.tarea.evidencias ?? []), respuesta.data],
+                  },
+                }
+              : actual,
+          ),
+        );
+        void Swal.fire({
+          title: 'Evidencia adjunta',
+          text: 'El archivo quedó asociado claramente a la tarea.',
+          icon: 'success',
+          confirmButtonText: 'Aceptar',
+        });
+      },
+      error: (error: { error?: { message?: string } }) => {
+        this.guardandoTarea.set(null);
+        this.error(error);
+      },
+      complete: () => this.guardandoTarea.set(null),
+    });
+  }
+  completarTarea(accion: AccionCorrectiva): void {
+    this.guardandoTarea.set(accion.id);
+    this.api.completarTareaAccion(accion.id).subscribe({
+      next: (respuesta) => {
+        this.acciones.update((acciones) =>
+          acciones.map((actual) =>
+            actual.id === accion.id ? { ...actual, tarea: respuesta.data } : actual,
+          ),
+        );
+        void Swal.fire({
+          title: 'Tarea completada',
+          text: 'La documentación y la evidencia quedaron listas para enviar a aprobación.',
+          icon: 'success',
+          confirmButtonText: 'Aceptar',
+        });
+      },
+      error: (error: { error?: { message?: string } }) => {
+        this.guardandoTarea.set(null);
+        this.error(error);
+      },
+      complete: () => this.guardandoTarea.set(null),
+    });
+  }
   puedeEnviar(accion: AccionCorrectiva): boolean {
     const observacionOk =
       !accion.requisitos?.requiereObservacion ||
@@ -202,7 +347,13 @@ export class AccionesCorrectivasComponent implements OnInit {
       this.tieneMedicion(accion) ||
       this.resultadoMedicion(accion) === true;
     const evidenciaOk = !accion.requisitos?.requiereEvidencia || !!accion.evidencias?.length;
-    return observacionOk && medicionOk && evidenciaOk && this.camposObligatoriosOk(accion);
+    return (
+      observacionOk &&
+      medicionOk &&
+      evidenciaOk &&
+      this.camposObligatoriosOk(accion) &&
+      this.tareaLista(accion)
+    );
   }
   seleccionar(id: string, evento: Event): void {
     this.archivos[id] = (evento.target as HTMLInputElement).files?.[0] ?? null;
@@ -231,6 +382,14 @@ export class AccionesCorrectivasComponent implements OnInit {
     });
   }
   enviarAprobacion(accion: AccionCorrectiva): void {
+    if (!this.tareaLista(accion)) {
+      this.snack.open(
+        'La tarea debe estar documentada, tener evidencia y quedar completada antes de enviar.',
+        'Entendido',
+        { duration: 5000 },
+      );
+      return;
+    }
     if (!this.puedeEnviar(accion)) {
       this.snack.open(
         'Completa los campos obligatorios y adjunta la evidencia requerida.',
