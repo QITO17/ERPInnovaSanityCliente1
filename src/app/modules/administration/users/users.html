@@ -39,7 +39,7 @@
         <div class="toolbar">
 
             <button class="border color-white p-2 rounded mb-2 " mat-flat-button color="primary"
-                (click)="createUser()">
+                [disabled]="!session.hasPermission('Usuarios.Crear')" (click)="createUser()">
 
                 <mat-icon>person_add</mat-icon>
 

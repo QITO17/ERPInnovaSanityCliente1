@@ -1,3 +1,4 @@
+import { CargosService, Cargo } from '../../../../maestros/pages/cargos/cargos.service';
 import { Component, inject, signal } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -38,14 +39,19 @@ export class EditUserDialog {
 
   roles = signal<any[]>([]);
 
-  form = this.fb.nonNullable.group({
+  readonly cargos = signal<Cargo[]>([]);
+  private readonly cargosService = inject(CargosService);
+  readonly form = this.fb.nonNullable.group({
 
     nombre: ['', Validators.required],
+    usuario: ['', [Validators.required, Validators.pattern(/^[a-z0-9._-]{3,100}$/)]],
+    cargoId: this.fb.control<string | null>(null),
 
     correo: ['', [Validators.required, Validators.email]],
 
     rolId: ['', Validators.required],
 
+    password: ['', [Validators.minLength(8), Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).+$/)]],
     estado: [true]
 
   });
@@ -55,6 +61,8 @@ export class EditUserDialog {
     this.form.patchValue({
 
       nombre: this.user.nombre,
+      usuario: this.user.usuario,
+      cargoId: this.user.cargoId ?? null,
 
       correo: this.user.correo,
 
@@ -64,6 +72,7 @@ export class EditUserDialog {
 
     });
 
+    this.cargosService.getAll().subscribe({ next: r => this.cargos.set(r.data.filter(c => c.estado || c.id === this.user.cargoId)) });
     this.loadRoles();
 
   }
@@ -84,12 +93,14 @@ export class EditUserDialog {
 
   update() {
 
+    this.form.controls.usuario.setValue(this.form.controls.usuario.value.trim().toLowerCase());
     if (this.form.invalid) return;
 
     this.usersService
-      .update(this.user.id, this.form.getRawValue())
+      .update(this.user.id, { ...this.form.getRawValue(), password: this.form.controls.password.value || undefined })
       .subscribe({
 
+        error: err => { Swal.fire({icon: 'error', title: 'Error', text: err.error?.message ?? 'No fue posible actualizar el usuario.'}); },
         next: () => {
 
           this.dialogRef.close(true);

@@ -1,3 +1,4 @@
+import { CargosService, Cargo } from '../../../../maestros/pages/cargos/cargos.service';
 import { Component, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -52,9 +53,13 @@ export class UserFormComponent {
     data: []
   });
 
+  readonly cargos = signal<Cargo[]>([]);
+  private readonly cargosService = inject(CargosService);
   readonly form = this.fb.nonNullable.group({
 
     nombre: ['', Validators.required],
+    usuario: ['', [Validators.required, Validators.pattern(/^[a-z0-9._-]{3,100}$/)]],
+    cargoId: this.fb.control<string | null>(null),
 
     correo: ['', [Validators.required, Validators.email]],
 
@@ -68,11 +73,12 @@ export class UserFormComponent {
 
   ngOnInit(): void {
 
+    this.cargosService.getAll().subscribe({ next: r => this.cargos.set(r.data.filter(c => c.estado)) });
     this.loadRoles();
 
     this.form.controls.password.addValidators([
       Validators.required,
-      Validators.minLength(6)
+      Validators.minLength(8), Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).+$/)
     ]);
 
   }
@@ -94,6 +100,7 @@ export class UserFormComponent {
 
   submit() {
 
+    this.form.controls.usuario.setValue(this.form.controls.usuario.value.trim().toLowerCase());
     if (this.form.invalid) {
 
       this.form.markAllAsTouched();
@@ -123,7 +130,8 @@ export class UserFormComponent {
 
         },
 
-        error: () => {
+        error: (err) => {
+          Swal.fire({icon: 'error', title: 'Error', text: err.error?.message ?? 'No fue posible guardar el usuario.'});
 
           this.loading.set(false);
 

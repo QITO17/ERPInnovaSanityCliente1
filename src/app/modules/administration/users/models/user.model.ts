@@ -7,6 +7,9 @@ export interface User {
 
   nombre: string;
 
+  usuario: string;
+  cargoId?: string | null;
+  cargo?: { id: string; nombre: string; estado: boolean; descripcion?: string | null } | null;
   correo: string;
 
   estado: boolean;
@@ -25,6 +28,8 @@ export interface CreateUser {
 
   nombre: string;
 
+  usuario: string;
+  cargoId?: string | null;
   correo: string;
 
   password: string;
@@ -37,6 +42,9 @@ export interface UpdateUser {
 
   nombre?: string;
 
+  usuario?: string;
+  cargoId?: string | null;
+  estado?: boolean;
   correo?: string;
 
   password?: string;

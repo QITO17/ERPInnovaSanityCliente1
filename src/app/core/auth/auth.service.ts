@@ -29,11 +29,10 @@ export class AuthService {
     credentials: LoginRequest
   ): Observable<ApiResponse<LoginResponse>> {
 
-    console.log('AuthService: login called with credentials:', credentials);
     return this.http
       .post<ApiResponse<LoginResponse>>(
          `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.LOGIN}`,
-        credentials
+        { usuario: credentials.usuario.trim().toLowerCase(), password: credentials.password }
       )
       .pipe(
         tap(response => {
@@ -70,9 +69,9 @@ export class AuthService {
       );
   }
 
-  getProfile(): Observable<ApiResponse<LoginResponse>> {
+  getProfile(): Observable<ApiResponse<Omit<LoginResponse, 'token' | 'refreshToken'>>> {
 
-    return this.http.get<ApiResponse<LoginResponse>>(
+    return this.http.get<ApiResponse<Omit<LoginResponse, 'token' | 'refreshToken'>>>(
       `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.PROFILE}`
     ).pipe(
       tap(response => this.session.setSession({

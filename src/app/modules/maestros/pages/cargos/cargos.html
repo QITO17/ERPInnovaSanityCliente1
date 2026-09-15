@@ -1,0 +1,80 @@
+<app-header />
+<main class="report-page">
+  <h1>Cargos</h1>
+  <p>Puestos laborales. El rol determina los permisos; el cargo no concede acceso.</p>
+  <div class="toolbar">
+    <mat-form-field appearance="outline"
+      ><mat-label>Buscar cargo</mat-label
+      ><input matInput [ngModel]="buscando()" (ngModelChange)="buscando.set($event)"
+    /></mat-form-field>
+    @if (session.hasPermission('Cargos.Crear')) {
+      <button mat-flat-button (click)="editar(null)">Crear cargo</button>
+    }
+  </div>
+  @if (error()) {
+    <p role="alert" class="error">{{ error() }}</p>
+  }
+  @if (loading()) {
+    <p role="status">Cargando cargos?</p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Descripci?n</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of visibles(); track c.id) {
+            <tr>
+              <td>{{ c.nombre }}</td>
+              <td>{{ c.descripcion }}</td>
+              <td>{{ c.estado ? 'Activo' : 'Inactivo' }}</td>
+              <td>
+                @if (session.hasPermission('Cargos.Editar')) {
+                  <button mat-button (click)="editar(c)">Editar</button>
+                  @if (c.estado) {
+                    <button mat-button (click)="inactivar(c)">Inactivar</button>
+                  }
+                }
+                @if (session.hasPermission('Cargos.Eliminar')) {
+                  <button mat-button (click)="eliminar(c)">Eliminar</button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4">Sin resultados.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  @if (abierto()) {
+    <section class="editor">
+      <h2>{{ seleccionado() ? 'Editar' : 'Crear' }} cargo</h2>
+      <form [formGroup]="form" (ngSubmit)="guardar()">
+        <div class="filters">
+          <mat-form-field appearance="outline"
+            ><mat-label>Nombre</mat-label><input matInput formControlName="nombre" /><mat-error
+              >El nombre debe tener entre 2 y 100 caracteres.</mat-error
+            ></mat-form-field
+          ><mat-form-field appearance="outline"
+            ><mat-label>Descripci?n</mat-label
+            ><textarea matInput formControlName="descripcion"></textarea
+            ><mat-error>M?ximo 255 caracteres.</mat-error></mat-form-field
+          ><label><input type="checkbox" formControlName="estado" /> Activo</label>
+        </div>
+        <button mat-flat-button [disabled]="saving()" type="submit">Guardar</button
+        ><button mat-button type="button" [disabled]="saving()" (click)="abierto.set(false)">
+          Cancelar
+        </button>
+      </form>
+    </section>
+  }
+</main>
+<app-footer />

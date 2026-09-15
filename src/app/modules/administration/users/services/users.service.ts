@@ -1,3 +1,4 @@
+import { API_CONFIG } from '../../../../core/config/api.config';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
@@ -14,7 +15,7 @@ export class UsersService {
 
   private readonly http = inject(HttpClient);
 
-  private readonly API = 'http://localhost:3000/api/usuarios';
+  private readonly API = `${API_CONFIG.BASE_URL}/usuarios`;
 
   getAll():Observable<ApiResponse<User[]>>{
 
@@ -29,8 +30,6 @@ export class UsersService {
   }
 
   create(body:CreateUser){
-
-        console.log('Creating user with data:', body);
       return this.http.post<ApiResponse<User>>(this.API,body);
 
   }

@@ -47,7 +47,9 @@
 
                 <!-- Nombre -->
 
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="outline"><mat-label>Usuario</mat-label><input matInput formControlName="usuario" autocomplete="username" (blur)="form.controls.usuario.setValue(form.controls.usuario.value.trim().toLowerCase())"><mat-error>Use 3?100 caracteres: a-z, n?meros, punto, guion o guion bajo.</mat-error></mat-form-field>
+<mat-form-field appearance="outline"><mat-label>Cargo (puesto laboral)</mat-label><mat-select formControlName="cargoId"><mat-option [value]="null">Sin cargo</mat-option>@for(cargo of cargos(); track cargo.id){<mat-option [value]="cargo.id" [disabled]="!cargo.estado">{{cargo.nombre}}{{cargo.estado ? '' : ' (Inactivo)'}}</mat-option>}</mat-select><mat-hint>El cargo no concede acceso.</mat-hint></mat-form-field>
+<mat-form-field appearance="outline">
 
                     <mat-label>Nombre completo</mat-label>
 
@@ -151,7 +153,7 @@
 
                 <mat-form-field appearance="outline">
 
-                    <mat-label>Rol</mat-label>
+                    <mat-label>Rol (permisos)</mat-label>
 
                     <mat-select formControlName="rolId">
 

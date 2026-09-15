@@ -48,20 +48,21 @@
                     <input
                         type="text"
                         class="form-control"
-                        formControlName="correo"
-                        placeholder="Ingrese su usuario">
+                        formControlName="usuario"
+                        autocomplete="username" placeholder="Ingrese su usuario">
 
-                    @if(correo.invalid && correo.touched){
+                    @if(usuario.invalid && usuario.touched){
 
                         <small class="error">
 
-                            @if(correo.errors?.['required']){
+                            @if(usuario.errors?.['required']){
 
                                 El usuario es obligatorio
 
                             }
 
-                            @if(correo.errors?.['minlength']){
+                            @if(usuario.errors?.['pattern'] || usuario.errors?.['maxlength']){ Usuario: 3?100 caracteres; letras a-z, n?meros, punto, guion o guion bajo. }
+                            @if(usuario.errors?.['minlength']){
 
                                 Debe contener mínimo 3 caracteres
 
@@ -121,7 +122,7 @@
                 </div>
 
                 <button
-                    class="btn-login"
+                    class="btn-login" [disabled]="loading()"
                    
                    >
 

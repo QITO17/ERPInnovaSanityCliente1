@@ -4,7 +4,7 @@
 
     <input
         matInput
-        placeholder="Nombre o correo..."
+        placeholder="Nombre, usuario, cargo o correo..."
         (keyup)="applyFilter($event)">
 
 </mat-form-field>
@@ -55,7 +55,7 @@
 
         </ng-container>
 
-        <!-- Correo -->
+        <ng-container matColumnDef="usuario"><th mat-header-cell *matHeaderCellDef>Usuario</th><td mat-cell *matCellDef="let user">{{user.usuario}}</td></ng-container><ng-container matColumnDef="cargo"><th mat-header-cell *matHeaderCellDef>Cargo</th><td mat-cell *matCellDef="let user">{{user.cargo?.nombre || 'Sin cargo'}} {{user.cargo && !user.cargo.estado ? '(Inactivo)' : ''}}</td></ng-container><!-- Correo -->
 
         <ng-container matColumnDef="correo">
 
@@ -132,7 +132,7 @@
                 <button
                     mat-icon-button
                     color="primary"
-                    (click)="edit.emit(user)">
+                    [disabled]="!session.hasPermission('Usuarios.Editar')" (click)="edit.emit(user)">
 
                     <mat-icon>
 
@@ -145,7 +145,7 @@
                 <button
                     mat-icon-button
                     color="warn"
-                    (click)="delete.emit(user)">
+                    [disabled]="!session.hasPermission('Usuarios.Eliminar')" (click)="delete.emit(user)">
 
                     <mat-icon>
 

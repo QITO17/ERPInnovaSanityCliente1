@@ -1,4 +1,4 @@
 export interface LoginRequest {
-  correo: string;
+  usuario: string;
   password: string;
 }

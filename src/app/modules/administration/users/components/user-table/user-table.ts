@@ -1,3 +1,5 @@
+import { inject } from '@angular/core';
+import { SessionService } from '../../../../../core/auth/session.service';
 import { AfterViewInit, ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
@@ -34,6 +36,7 @@ import { UserStatusChip } from '../user-status-chip/user-status-chip';
 })
 export class UserTableComponent implements AfterViewInit, OnChanges {
 
+  readonly session = inject(SessionService);
   @Input()
   users: User[] = [];
 
@@ -46,7 +49,7 @@ export class UserTableComponent implements AfterViewInit, OnChanges {
   displayedColumns = [
     'avatar',
     'nombre',
-    'correo',
+    'usuario', 'cargo', 'correo',
     'rol',
     'estado',
     'acciones'

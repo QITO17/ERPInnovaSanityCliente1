@@ -20,7 +20,7 @@ export class AppHeader {
 
   logo = 'assets/logos/logo_1.png';
 
-  readonly user = signal<LoginResponse | null>(null);
+  readonly user = signal<Omit<LoginResponse, 'token' | 'refreshToken'> | null>(null);
 
   calidadAbierto = false;
 

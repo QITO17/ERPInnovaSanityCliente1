@@ -1,3 +1,4 @@
+import { SessionService } from '../../../core/auth/session.service';
 import { Component, inject, signal } from '@angular/core';
 import { UserFormComponent } from './components/user-form/user-form';
 import { UserTableComponent } from './components/user-table/user-table';
@@ -20,6 +21,7 @@ import { Router } from '@angular/router';
   styleUrl: './users.css'
 })
 export class Users {
+ readonly session = inject(SessionService);
 
   private readonly usersService = inject(UsersService);
   readonly reload = signal(0);
@@ -50,6 +52,7 @@ export class Users {
   }
 
   editUser(user: User): void {
+    if (!this.session.hasPermission('Usuarios.Editar')) return;
 
     const dialogRef = this.dialog.open(EditUserDialog, {
       width: '850px',
@@ -68,6 +71,7 @@ export class Users {
   }
 
   deleteUser(user: User): void {
+    if (!this.session.hasPermission('Usuarios.Eliminar')) return;
 
     Swal.fire({
       title: '¿Eliminar usuario?',
@@ -115,6 +119,7 @@ export class Users {
   }
 
   createUser(): void {
+    if (!this.session.hasPermission('Usuarios.Crear')) return;
 
     const dialogRef = this.dialog.open(UserFormComponent, {
 

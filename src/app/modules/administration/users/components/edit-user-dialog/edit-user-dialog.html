@@ -7,7 +7,9 @@
 
     <form class="form" [formGroup]="form">
 
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline"><mat-label>Usuario</mat-label><input matInput formControlName="usuario" autocomplete="username" (blur)="form.controls.usuario.setValue(form.controls.usuario.value.trim().toLowerCase())"><mat-error>Use 3?100 caracteres: a-z, n?meros, punto, guion o guion bajo.</mat-error></mat-form-field>
+<mat-form-field appearance="outline"><mat-label>Cargo (puesto laboral)</mat-label><mat-select formControlName="cargoId"><mat-option [value]="null">Sin cargo</mat-option>@for(cargo of cargos(); track cargo.id){<mat-option [value]="cargo.id" [disabled]="!cargo.estado">{{cargo.nombre}}{{cargo.estado ? '' : ' (Inactivo)'}}</mat-option>}</mat-select><mat-hint>El cargo no concede acceso.</mat-hint></mat-form-field>
+<mat-form-field appearance="outline">
             <mat-label>Nombre</mat-label>
 
             <input
@@ -49,7 +51,7 @@
 
         <mat-form-field appearance="outline">
 
-            <mat-label>Rol</mat-label>
+            <mat-label>Rol (permisos)</mat-label>
 
             <mat-select formControlName="rolId">
 
@@ -67,7 +69,7 @@
 
         </mat-form-field>
 
-        <div class="estado">
+        <mat-form-field appearance="outline"><mat-label>Nueva contrase?a (opcional)</mat-label><input matInput type="password" formControlName="password" autocomplete="new-password"><mat-error>M?nimo 8 caracteres, may?scula, min?scula y n?mero.</mat-error><mat-hint>Dejar vac?a para conservarla.</mat-hint></mat-form-field><div class="estado">
 
             <span>Estado del usuario</span> 
 

@@ -1,0 +1,409 @@
+<app-header />
+<main class="report-page">
+  <header>
+    <h1>Inventario</h1>
+    <p>Consulta existencias y gestiona conteos, traslados, kardex e informes.</p>
+  </header>
+  <nav class="tabs" aria-label="Secciones de inventario">
+    @for (
+      tab of [
+        ['existencias', 'Existencias'],
+        ['conteos', 'Conteos físicos'],
+        ['traslados', 'Traslados'],
+        ['kardex', 'Kardex'],
+        ['informes', 'Informes'],
+      ];
+      track tab[0]
+    ) {
+      <button
+        mat-button
+        [attr.aria-selected]="vista() === tab[0]"
+        (click)="cambiarVista($any(tab[0]))"
+      >
+        {{ tab[1] }}
+      </button>
+    }
+  </nav>
+
+  <form class="filters" [formGroup]="filtros" (ngSubmit)="pagina.set(1); consultar()">
+    @if (vista() !== 'kardex' || true) {
+      <mat-form-field appearance="outline"
+        ><mat-label>Bodega</mat-label
+        ><mat-select formControlName="bodegaId"
+          ><mat-option value="">Todas</mat-option>
+          @for (b of catalogos().bodegas; track b.id) {
+            <mat-option [value]="b.id"
+              >{{ b.nombre }}{{ b.estado === false ? ' (Inactiva)' : '' }}</mat-option
+            >
+          }
+        </mat-select></mat-form-field
+      >
+    }
+    @if (vista() === 'existencias' || vista() === 'kardex' || vista() === 'informes') {
+      <mat-form-field appearance="outline"
+        ><mat-label>Producto{{ vista() === 'kardex' ? ' *' : '' }}</mat-label
+        ><mat-select formControlName="productoId"
+          ><mat-option value="">Todos</mat-option>
+          @for (p of catalogos().productos; track p.id) {
+            <mat-option [value]="p.id">{{ p.codigo }} · {{ p.nombre }}</mat-option>
+          }
+        </mat-select></mat-form-field
+      >
+    }
+    @if (vista() === 'existencias' || vista() === 'informes') {
+      <mat-form-field appearance="outline"
+        ><mat-label>Categoría</mat-label
+        ><mat-select formControlName="categoriaProductoId"
+          ><mat-option value="">Todas</mat-option>
+          @for (c of catalogos().categorias; track c.id) {
+            <mat-option [value]="c.id">{{ c.nombre }}</mat-option>
+          }
+        </mat-select></mat-form-field
+      >
+      <mat-form-field appearance="outline"
+        ><mat-label>Código</mat-label><input matInput formControlName="codigo"
+      /></mat-form-field>
+      <mat-form-field appearance="outline"
+        ><mat-label>Tipo MP/PT</mat-label
+        ><mat-select disabled
+          ><mat-option>Pendiente de integración del maestro</mat-option></mat-select
+        ><mat-hint>Pendiente de integración del maestro</mat-hint></mat-form-field
+      >
+    }
+    @if (vista() === 'conteos') {
+      <mat-form-field appearance="outline"
+        ><mat-label>Estado</mat-label
+        ><mat-select formControlName="estado"
+          ><mat-option value="">Todos</mat-option><mat-option value="BORRADOR">Borrador</mat-option
+          ><mat-option value="APLICADO">Aplicado</mat-option
+          ><mat-option value="ANULADO">Anulado</mat-option></mat-select
+        ></mat-form-field
+      >
+    }
+    @if (vista() === 'kardex' || vista() === 'informes') {
+      <mat-form-field appearance="outline"
+        ><mat-label>Desde</mat-label
+        ><input matInput type="date" formControlName="fechaDesde" /></mat-form-field
+      ><mat-form-field appearance="outline"
+        ><mat-label>Hasta</mat-label><input matInput type="date" formControlName="fechaHasta"
+      /></mat-form-field>
+    }
+    @if (vista() === 'informes') {
+      <mat-form-field appearance="outline"
+        ><mat-label>Informe</mat-label
+        ><mat-select [value]="informeTipo()" (valueChange)="informeTipo.set($event)"
+          ><mat-option value="control-estadistico">Control estadístico</mat-option
+          ><mat-option value="movimientos">Movimientos</mat-option></mat-select
+        ></mat-form-field
+      >
+    }
+    <button mat-flat-button type="submit">Consultar</button>
+  </form>
+
+  <div class="toolbar">
+    @if (vista() === 'conteos' && session.hasPermission('Inventario.Contar')) {
+      <button mat-flat-button (click)="nuevoConteo()">Nuevo conteo</button>
+    }
+    @if (vista() === 'traslados' && session.hasPermission('Inventario.Trasladar')) {
+      <button mat-flat-button (click)="nuevoTraslado()">Nuevo traslado</button>
+    }
+    @if (vista() === 'kardex' || vista() === 'informes') {
+      <button mat-stroked-button (click)="exportar('xlsx')">Excel</button
+      ><button mat-stroked-button (click)="exportar('pdf')">PDF</button>
+    }
+  </div>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  @if (loading()) {
+    <p role="status">Cargando…</p>
+  }
+
+  @if (vista() === 'kardex' && datos(); as k) {
+    <section class="summary">
+      <h2>Saldos por bodega y unidad</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Bodega</th>
+              <th>Unidad</th>
+              <th>Inicial</th>
+              <th>Entradas</th>
+              <th>Salidas</th>
+              <th>Final</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of $any(k).saldos; track s.bodegaId + s.unidadMedidaId) {
+              <tr>
+                <td>{{ s.bodega }}</td>
+                <td>{{ s.unidad }}</td>
+                <td>{{ s.saldoInicial===null?'Pendiente de clasificación':mostrar(s.saldoInicial) }}@if(s.movimientosSinSentido){<small>{{s.movimientosSinSentido}} sin clasificar</small>}</td>
+                <td>{{ mostrar(s.entradas) }}</td>
+                <td>{{ mostrar(s.salidas) }}</td>
+                <td>{{ s.saldoFinal===null?'Pendiente de clasificación':mostrar(s.saldoFinal) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+
+  @if (datos(); as page) {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            @if (vista() === 'existencias') {
+              <th>Disponible</th>
+              <th>Código</th>
+              <th>Producto</th>
+              <th>Bodega</th>
+              <th>Unidad</th>
+              <th>Lote / vencimiento</th>
+              <th>Acciones</th>
+            } @else if (vista() === 'conteos') {
+              <th>Fecha</th>
+              <th>Bodega</th>
+              <th>Estado</th>
+              <th>Nota</th>
+              <th>Acciones</th>
+            } @else if (vista() === 'traslados') {
+              <th>Fecha</th>
+              <th>Origen</th>
+              <th>Nota</th>
+              <th>Documentos</th>
+              <th>Acciones</th>
+            } @else if (vista() === 'kardex') {
+              <th>Fecha</th>
+              <th>Documento</th>
+              <th>Bodega</th>
+              <th>Lote</th>
+              <th>Origen / nota</th>
+              <th>Entradas</th>
+              <th>Salidas</th>
+              <th>Saldo</th>
+            } @else {
+              @for (col of informeColumnas(); track col[0]) {
+                <th>{{ col[1] }}</th>
+              }
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of page.filas; track $index) {
+            <tr>
+              @if (vista() === 'existencias') {
+                <td [class.pending]="row.inventarioDisponible === null">
+                  {{ row.inventarioDisponible === null ? 'Pendiente de clasificación' : mostrar(row.inventarioDisponible) }}
+                  @if(row.movimientosSinSentido){<small>{{row.movimientosSinSentido}} movimiento(s) sin clasificar</small>}
+                </td>
+                <td>{{ row.codigo }}</td>
+                <td>
+                  {{ row.nombre }}
+                  @if (!row.productoActivo) {
+                    <small>Inactivo</small>
+                  }
+                </td>
+                <td>
+                  {{ row.bodega }}
+                  @if (!row.bodegaActiva) {
+                    <small>Inactiva</small>
+                  }
+                </td>
+                <td>{{ row.unidad }}</td>
+                <td>
+                  {{ mostrar(row.lote) }}<small>{{ mostrar(row.fechaVencimiento) }}</small>
+                </td>
+                <td>
+                  <button
+                    mat-button
+                    [disabled]="
+                      !row.productoActivo ||
+                      !row.bodegaActiva ||
+                      !session.hasPermission('Inventario.Contar')
+                    "
+                    (click)="precargar(row, 'conteos')"
+                  >
+                    Contar</button
+                  ><button mat-button (click)="precargar(row, 'kardex')">Kardex</button>
+                </td>
+              } @else if (vista() === 'conteos') {
+                <td>{{ row.createdAt | date: 'dd/MM/yyyy HH:mm' : '-0500' }}</td>
+                <td>{{ bodegaNombre(row) }}</td>
+                <td>{{ row.estado }}</td>
+                <td>{{ row.nota || '—' }}</td>
+                <td><button mat-button (click)="abrirConteo(row)">Ver</button></td>
+              } @else if (vista() === 'traslados') {
+                <td>{{ row.createdAt | date: 'dd/MM/yyyy HH:mm' : '-0500' }}</td>
+                <td>{{ bodegaNombre(row) }}</td>
+                <td>{{ row.nota || '—' }}</td>
+                <td>{{ row.documentos?.length ?? 'Ver detalle' }}</td>
+                <td><button mat-button (click)="abrirTraslado(row)">Ver</button></td>
+              } @else if (vista() === 'kardex') {
+                <td>{{ row.fecha | date: 'dd/MM/yyyy HH:mm' : '-0500' }}</td>
+                <td><button class="link-button" (click)="abrirMovimiento(row.movimientoInventarioId)">{{ row.tipoDocumento }} · {{ row.numeroDocumento }}</button></td>
+                <td>{{ row.bodega }}</td>
+                <td>
+                  {{ mostrar(row.lote) }}<small>{{ mostrar(row.fechaVencimiento) }}</small>
+                </td>
+                <td>
+                  <button class="link-button" [disabled]="!row.operacionId" (click)="abrirOrigen(row.origen,row.operacionId)">{{ row.origen }}</button><small>{{ row.nota || '—' }}</small>
+                </td>
+                <td>{{ mostrar(row.entradas) }}</td>
+                <td>{{ mostrar(row.salidas) }}</td>
+                <td>{{ row.saldo===null?'Pendiente de clasificación':mostrar(row.saldo) }}</td>
+              } @else {
+                @for (col of informeColumnas(); track col[0]) {
+                  <td>{{ valorInforme(row,col[0]) }}@if(col[0]==='inventarioDisponible'&&row.movimientosSinSentido){<small>{{row.movimientosSinSentido}} movimiento(s) sin clasificar</small>}</td>
+                }
+              }
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="12">No hay resultados.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <mat-paginator
+      [length]="page.total"
+      [pageIndex]="page.pagina - 1"
+      [pageSize]="page.limite"
+      [pageSizeOptions]="[25, 50, 100, 200]"
+      (page)="paginar($event)"
+    />
+  }
+
+  @if (vista() === 'conteos' && detallesConteo.length) {
+    <section class="editor">
+      <h2>Conteo físico</h2>
+      <form [formGroup]="conteoForm" (ngSubmit)="guardarConteo()">
+        <div class="filters">
+          <mat-form-field appearance="outline"
+            ><mat-label>Bodega</mat-label
+            ><mat-select formControlName="bodegaId" (selectionChange)="detallesConteo.controls.forEach((_,i)=>actualizarSistema(i))">
+              @for (b of activas(catalogos().bodegas); track b.id) {
+                <mat-option [value]="b.id">{{ b.nombre }}</mat-option>
+              }
+            </mat-select></mat-form-field
+          ><mat-form-field appearance="outline"
+            ><mat-label>Nota</mat-label><textarea matInput formControlName="nota"></textarea>
+          </mat-form-field>
+        </div>
+        <div formArrayName="detalles">
+          @for (d of detallesConteo.controls; track $index) {
+            <div class="line" [formGroupName]="$index">
+              <mat-form-field
+                ><mat-label>Producto</mat-label
+                ><mat-select formControlName="productoId" (selectionChange)="actualizarSistema($index)">
+                  @for (p of activas(catalogos().productos); track p.id) {
+                    <mat-option [value]="p.id">{{ p.codigo }} · {{ p.nombre }}</mat-option>
+                  }
+                </mat-select></mat-form-field
+              ><mat-form-field
+                ><mat-label>Cantidad sistema</mat-label
+                ><input matInput formControlName="cantidadSistema" readonly /></mat-form-field
+              ><mat-form-field><mat-label>Unidad</mat-label><input matInput formControlName="unidad" readonly /></mat-form-field
+              ><mat-form-field
+                ><mat-label>Cantidad contada</mat-label
+                ><input matInput inputmode="decimal" formControlName="cantidadContada" /><mat-error
+                  >0 a 12 enteros y máximo 3 decimales.</mat-error
+                ></mat-form-field
+              ><mat-form-field
+                ><mat-label>Lote</mat-label
+                ><input matInput formControlName="lote" (blur)="actualizarSistema($index)" /></mat-form-field
+              ><mat-form-field
+                ><mat-label>Vencimiento</mat-label
+                ><input matInput type="date" formControlName="fechaVencimiento" (change)="actualizarSistema($index)" /></mat-form-field
+              ><div class="adjustment"><strong>Ajuste: {{mostrar(ajusteLinea($index))}}</strong><span [class.positive]="ajusteLinea($index)!>0" [class.negative]="ajusteLinea($index)!<0">{{sentidoAjuste(ajusteLinea($index))}}</span></div
+              ><button mat-button type="button" (click)="quitarConteo($index)">Quitar</button>
+            </div>
+          }
+        </div>
+        <button mat-button type="button" (click)="agregarConteo()">Agregar línea</button
+        ><button mat-flat-button type="submit" [disabled]="saving()||conteoForm.disabled">{{conteoForm.controls.id.value?'Actualizar':'Guardar'}} borrador</button>
+      </form>
+    </section>
+  }
+  @if (vista() === 'traslados' && detallesTraslado.length) {
+    <section class="editor">
+      <h2>Nuevo traslado</h2>
+      <form [formGroup]="trasladoForm" (ngSubmit)="guardarTraslado()">
+        <div class="filters">
+          <mat-form-field
+            ><mat-label>Bodega origen</mat-label
+            ><mat-select formControlName="bodegaId" (selectionChange)="detallesTraslado.controls.forEach((_,i)=>actualizarDisponibleTraslado(i))">
+              @for (b of activas(catalogos().bodegas); track b.id) {
+                <mat-option [value]="b.id">{{ b.nombre }}</mat-option>
+              }
+            </mat-select></mat-form-field
+          ><mat-form-field
+            ><mat-label>Nota</mat-label><textarea matInput formControlName="nota"></textarea>
+          </mat-form-field>
+        </div>
+        <div formArrayName="detalles">
+          @for (d of detallesTraslado.controls; track $index) {
+            <div class="line" [formGroupName]="$index">
+              <mat-form-field
+                ><mat-label>Producto</mat-label
+                ><mat-select formControlName="productoId" (selectionChange)="actualizarDisponibleTraslado($index)">
+                  @for (p of activas(catalogos().productos); track p.id) {
+                    <mat-option [value]="p.id">{{ p.codigo }} · {{ p.nombre }}</mat-option>
+                  }
+                </mat-select></mat-form-field
+              ><mat-form-field
+                ><mat-label>Destino</mat-label
+                ><mat-select formControlName="bodegaDestinoId">
+                  @for (b of activas(catalogos().bodegas); track b.id) {
+                    <mat-option
+                      [value]="b.id"
+                      [disabled]="b.id === trasladoForm.controls.bodegaId.value"
+                      >{{ b.nombre }}</mat-option
+                    >
+                  }
+                </mat-select></mat-form-field
+              ><mat-form-field
+                ><mat-label>Cantidad</mat-label
+                ><input matInput formControlName="cantidad" /><mat-error
+                  >Debe ser positiva, máximo 3 decimales.</mat-error
+                ></mat-form-field
+              ><div class="stock-info"><strong>{{d.value.unidad||'Sin unidad'}}</strong><span>Disponible: {{d.value.disponible===null?'Pendiente de clasificación':d.value.disponible}}</span><span>Total enviado: {{totalEnviado($index)}}</span>@if(duplicadaTraslado($index)){<span class="negative">Línea duplicada</span>}</div
+              ><mat-form-field
+                ><mat-label>Lote</mat-label
+                ><input matInput formControlName="lote" (blur)="actualizarDisponibleTraslado($index)" /></mat-form-field
+              ><mat-form-field
+                ><mat-label>Vencimiento</mat-label
+                ><input matInput type="date" formControlName="fechaVencimiento" (change)="actualizarDisponibleTraslado($index)" /></mat-form-field
+              ><button mat-button type="button" (click)="quitarTraslado($index)">Quitar</button>
+            </div>
+          }
+        </div>
+        <button mat-button type="button" (click)="agregarTraslado()">Agregar destino</button
+        ><button mat-flat-button type="submit" [disabled]="saving()">Ejecutar traslado</button>
+      </form>
+    </section>
+  }
+  @if (seleccionado(); as item) {
+    <section class="editor review">
+      <div class="review-header"><div><h2>Revisión · {{ item.id }}</h2><p><strong>Bodega:</strong> {{bodegaNombre(item)}} · <strong>Nota:</strong> {{item.nota||'Sin nota'}}</p></div><button mat-button (click)="seleccionado.set(null);movimientoSeleccionado.set(null)">Cerrar</button></div>
+      @if($any(item).estado){<p><strong>Estado:</strong> {{$any(item).estado}} · <strong>Creado:</strong> {{$any(item).createdAt|date:'dd/MM/yyyy HH:mm':'-0500'}} · <strong>Actualizado:</strong> {{$any(item).updatedAt|date:'dd/MM/yyyy HH:mm':'-0500'}}</p>}
+      @if($any(item).aplicadoEn){<p><strong>Aplicado:</strong> {{$any(item).aplicadoEn|date:'dd/MM/yyyy HH:mm':'-0500'}} · <strong>Por:</strong> {{$any(item).aplicadoPor}}</p>}
+      <div class="table-wrap"><table><thead><tr><th>Producto</th><th>Unidad</th><th>Lote / vencimiento</th>@if($any(item).estado){<th>Sistema</th><th>Contado</th><th>Ajuste</th><th>Resultado</th>}@else{<th>Destino</th><th>Cantidad</th>}</tr></thead><tbody>
+        @for(d of $any(item).detalles;track $index){<tr><td>{{d.producto?.codigo}} · {{d.producto?.nombre||d.productoId}}</td><td>{{d.unidadMedida?.nombre||unidadProducto(d.productoId)}}</td><td>{{d.lote||'—'}}<small>{{d.fechaVencimiento||'—'}}</small></td>@if($any(item).estado){<td>{{d.cantidadSistema===null?'Pendiente de clasificación':d.cantidadSistema}}</td><td>{{d.cantidadContada}}</td><td>{{d.cantidad}}</td><td>{{sentidoAjuste(d.cantidad===null?null:+d.cantidad)}}</td>}@else{<td>{{bodegaNombre({bodegaId:d.bodegaDestinoId,bodega:d.bodegaDestino})}}</td><td>{{d.cantidad}}</td>}</tr>}
+      </tbody></table></div>
+      <h3>Documentos</h3><div class="document-list">@for(doc of $any(item).documentos||[];track doc.id){<button mat-stroked-button (click)="abrirMovimiento(doc.id)">{{doc.tipoDocumento}} · {{doc.numeroDocumento}}</button>}@empty{<span>Aún no hay documentos.</span>}</div>
+      @if ($any(item).estado === 'BORRADOR') {
+        <p class="help">Revise sistema, cantidad contada, ajuste y nota antes de aplicar. Un ajuste positivo genera EN; uno negativo genera SA.</p>
+        @if(stockConflict()){<p class="error">Las existencias cambiaron. Recargue el borrador, revise las cantidades y guárdelo nuevamente.</p><button mat-stroked-button (click)="recargarConteo()">Recargar y editar</button>}
+        <button mat-flat-button [disabled]="processing()||!session.hasPermission('Inventario.Ajustar')" (click)="aplicar($any(item))">Aplicar conteo</button>
+        <button mat-button [disabled]="processing()||!session.hasPermission('Inventario.Contar')" (click)="anular($any(item))">Anular borrador</button>
+      }
+    </section>
+  }
+  @if(movimientoSeleccionado();as mov){<section class="editor review"><div class="review-header"><h2>{{mov.tipoDocumento}} · {{mov.numeroDocumento}}</h2><button mat-button (click)="movimientoSeleccionado.set(null)">Cerrar documento</button></div><p><strong>Fecha:</strong> {{mov.fecha|date:'dd/MM/yyyy HH:mm':'-0500'}} · <strong>Bodega:</strong> {{bodegaNombre(mov)}}</p><div class="table-wrap"><table><thead><tr><th>Producto</th><th>Unidad</th><th>Cantidad</th><th>Lote</th><th>Vencimiento</th></tr></thead><tbody>@for(d of mov.detalles;track $index){<tr><td>{{d.producto.codigo}} · {{d.producto.nombre}}</td><td>{{d.unidadMedida.nombre}}</td><td>{{d.cantidad}}</td><td>{{d['lote']||'—'}}</td><td>{{d['fechaVencimiento']||'—'}}</td></tr>}</tbody></table></div></section>}
+</main>
+<app-footer />

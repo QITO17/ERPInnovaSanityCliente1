@@ -47,11 +47,11 @@ export class LoginComponent {
 
   readonly form = this.fb.nonNullable.group({
 
-  correo: [
+  usuario: [
       '',
       [
         Validators.required,
-        Validators.minLength(3)
+        Validators.minLength(3), Validators.maxLength(100), Validators.pattern(/^[a-z0-9._-]+$/)
       ]
     ],
 
@@ -65,8 +65,8 @@ export class LoginComponent {
 
   });
 
-  get correo() {
-    return this.form.controls.correo;
+  get usuario() {
+    return this.form.controls.usuario;
   }
 
   get password() {
@@ -83,6 +83,8 @@ export class LoginComponent {
 
   login(): void {
 
+    if (this.loading()) return;
+    this.form.controls.usuario.setValue(this.form.controls.usuario.value.trim().toLowerCase());
     this.errorMessage.set('');
 
     this.form.markAllAsTouched();
@@ -103,9 +105,6 @@ export class LoginComponent {
       .subscribe({
 
         next: response => {
-
-          console.log('LOGIN EXITOSO');
-          console.log(response);
 
           // El AuthService ya guarda el token
 

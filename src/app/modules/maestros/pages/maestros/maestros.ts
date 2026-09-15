@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { SessionService } from '../../../../core/auth/session.service';
+import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -19,6 +20,7 @@ import { AppFooter } from '../../../../layouts/components/app-footer/app-footer'
   styleUrl: './maestros.scss'
 })
 export class Maestros {
+ readonly session = inject(SessionService);
 
   constructor(
     private readonly router: Router

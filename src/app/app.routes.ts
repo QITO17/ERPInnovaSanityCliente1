@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { AuthGuard } from '../core/guards/auth.guard';
+import { AuthGuard } from './core/guards/auth.guard';
 import { AuthLayoutComponent } from '../core/layouts/auth-layout.component';
 import { MainLayoutComponent } from '../core/layouts/main-layout.component';
 import { LoginComponent } from './modules/auth/pages/login/login.component';
@@ -104,7 +104,7 @@ export const routes: Routes = [
           // /administracion/usuarios
 
           {
-            path: 'usuarios',
+            path: 'usuarios', canActivate: [PermissionGuard], data: {permission: 'Usuarios.Ver'},
             loadComponent: () => import('./modules/administration/users/users').then(m => m.Users)
           },
 
@@ -191,6 +191,18 @@ export const routes: Routes = [
           { path: '', pathMatch: 'full', component: Recepciones },
           { path: ':id', component: RecepcionDetalle }
         ]
+      },
+
+      {
+        path: 'cargos', canActivate: [PermissionGuard],
+        loadComponent: () => import('./modules/maestros/pages/cargos/cargos').then(m => m.Cargos),
+        data: { permission: 'Cargos.Ver' }
+      },
+
+      {
+        path: 'inventario', canActivate: [PermissionGuard],
+        loadComponent: () => import('./modules/inventario/inventario').then(m => m.Inventario),
+        data: { permission: 'Inventario.Ver' }
       },
 
       {

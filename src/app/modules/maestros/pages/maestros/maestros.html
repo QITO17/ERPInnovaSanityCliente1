@@ -41,7 +41,7 @@
     </section>
 
 
-    <section class="masters-container">
+    <section class="masters-container">@if(session.hasPermission('Cargos.Ver')){<button class="master-card" (click)="goTo('/cargos')"><div class="card-icon"><mat-icon>badge</mat-icon></div><div class="card-content"><h2>Cargos</h2><p>Administre los puestos laborales.</p></div></button>}
 
         <article class="master-card materia-prima" (click)="goTo('/maestros/materia-prima')">
 
