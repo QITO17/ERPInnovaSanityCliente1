@@ -108,6 +108,40 @@
                   >
                 </div>
 
+                @if (a.contextoProduccion?.ordenProduccionId) {
+                  <section class="production-context">
+                    <div class="production-context-title">
+                      <mat-icon>precision_manufacturing</mat-icon>
+                      <b>CONTEXTO PRODUCCIÓN</b>
+                    </div>
+                    <div class="production-context-data">
+                      @if (a.contextoProduccion?.numeroOt) {
+                        <span><b>OT</b>{{ a.contextoProduccion?.numeroOt }}</span>
+                      }
+                      @if (
+                        a.contextoProduccion?.nombreProducto || a.contextoProduccion?.codigoProducto
+                      ) {
+                        <span>
+                          <b>Producto</b>
+                          {{ a.contextoProduccion?.nombreProducto }}
+                          @if (a.contextoProduccion?.codigoProducto) {
+                            ({{ a.contextoProduccion?.codigoProducto }})
+                          }
+                        </span>
+                      }
+                      @if (a.contextoProduccion?.lote) {
+                        <span><b>Lote</b>{{ a.contextoProduccion?.lote }}</span>
+                      }
+                      @if (a.contextoProduccion?.fechaVencimiento) {
+                        <span>
+                          <b>Vencimiento</b>
+                          {{ a.contextoProduccion?.fechaVencimiento | date: 'dd/MM/yyyy' }}
+                        </span>
+                      }
+                    </div>
+                  </section>
+                }
+
                 <div class="requirements">
                   <b>{{
                     a.estado === 'PENDIENTE_APROBACION'
@@ -609,6 +643,38 @@
           >
         </div>
       </div>
+
+      @if (a.contextoProduccion?.ordenProduccionId) {
+        <section class="production-context production-context-summary">
+          <div class="production-context-title">
+            <mat-icon>precision_manufacturing</mat-icon>
+            <b>CONTEXTO PRODUCCIÓN</b>
+          </div>
+          <div class="production-context-data">
+            @if (a.contextoProduccion?.numeroOt) {
+              <span><b>OT</b>{{ a.contextoProduccion?.numeroOt }}</span>
+            }
+            @if (a.contextoProduccion?.nombreProducto || a.contextoProduccion?.codigoProducto) {
+              <span>
+                <b>Producto</b>
+                {{ a.contextoProduccion?.nombreProducto }}
+                @if (a.contextoProduccion?.codigoProducto) {
+                  ({{ a.contextoProduccion?.codigoProducto }})
+                }
+              </span>
+            }
+            @if (a.contextoProduccion?.lote) {
+              <span><b>Lote</b>{{ a.contextoProduccion?.lote }}</span>
+            }
+            @if (a.contextoProduccion?.fechaVencimiento) {
+              <span>
+                <b>Vencimiento</b>
+                {{ a.contextoProduccion?.fechaVencimiento | date: 'dd/MM/yyyy' }}
+              </span>
+            }
+          </div>
+        </section>
+      }
 
       <section class="summary-grid">
         <span><b>Parámetro / elemento</b>{{ nombreOrigen(a) }}</span>

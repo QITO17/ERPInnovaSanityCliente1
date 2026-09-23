@@ -172,6 +172,12 @@ export interface CampoFormato extends EntidadBase {
   unidadMedida?: UnidadMedida | null;
   opciones?: OpcionCampo[];
   reglas?: ReglaCalidad[];
+  esCalculado?: boolean;
+  campoNumeradorId?: string | null;
+  campoDenominadorId?: string | null;
+  multiplicador?: number | string;
+  campoNumerador?: CampoFormato | null;
+  campoDenominador?: CampoFormato | null;
 }
 
 export interface OpcionCampo extends EntidadBase {
@@ -350,6 +356,13 @@ export interface InspeccionCalidad {
   respuestasChecklist?: RespuestaChecklist[];
   desviaciones?: DesviacionCalidad[];
   vencida?: boolean;
+  ordenProduccionId?: string | null;
+  productoId?: string | null;
+  lote?: string | null;
+  fechaVencimiento?: string | null;
+  ordenProduccion?: { id: string; numero: string; fecha: string } | null;
+  producto?: { id: string; codigo: string; nombre: string; unidadMedida?: UnidadMedida } | null;
+  resultado?: 'CUMPLE' | 'NO_CUMPLE' | null;
 }
 
 export interface DesviacionCalidad {
@@ -425,6 +438,15 @@ export interface AccionCorrectiva {
   puedeCerrar?: boolean;
   camposAdicionales?: CampoAccionInstancia[];
   tarea?: TareaAccionCorrectiva | null;
+  contextoProduccion?: {
+    ordenProduccionId: string | null;
+    numeroOt: string | null;
+    productoId: string | null;
+    codigoProducto: string | null;
+    nombreProducto: string | null;
+    lote: string | null;
+    fechaVencimiento: string | null;
+  };
 }
 
 export interface CampoAccionInstancia {

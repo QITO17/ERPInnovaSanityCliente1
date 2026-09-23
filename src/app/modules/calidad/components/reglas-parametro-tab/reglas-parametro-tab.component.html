@@ -137,6 +137,12 @@
           >
         }
         <mat-checkbox formControlName="estado">Escenario activo</mat-checkbox>
+        @if (errorFormulario()) {
+          <div class="form-error full" role="alert">
+            <mat-icon>error_outline</mat-icon>
+            <span>{{ errorFormulario() }}</span>
+          </div>
+        }
         <div class="buttons full">
           @if (reglaActual(); as r) {
             <button type="button" mat-button (click)="cambiarEstado(r)">

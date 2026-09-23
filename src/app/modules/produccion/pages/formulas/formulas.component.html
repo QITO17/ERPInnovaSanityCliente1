@@ -1,0 +1,268 @@
+<app-header />
+
+<main class="formula-page">
+  <header class="page-heading">
+    <div>
+      <span>PRODUCCIÓN</span>
+      <h1>Fórmulas</h1>
+      <p>Construye visualmente la receta necesaria para fabricar una unidad del PT.</p>
+    </div>
+  </header>
+
+  <section class="pt-selector">
+    <div class="pt-selector-copy">
+      <strong>Producto terminado</strong>
+      <small>Solo se muestran productos activos clasificados como PT.</small>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Buscar producto terminado</mat-label>
+      <input
+        matInput
+        type="text"
+        [formControl]="busquedaProductoTerminado"
+        [matAutocomplete]="productosTerminados"
+        placeholder="Escriba el código o nombre del PT"
+      />
+      <mat-autocomplete
+        #productosTerminados="matAutocomplete"
+        [displayWith]="mostrarProductoTerminado"
+        (optionSelected)="seleccionarProductoTerminado($event.option.value)"
+      >
+        @for (producto of productosTerminadosFiltrados(); track producto.id) {
+          <mat-option class="pt-option-row" [value]="producto">
+            <div class="pt-option">
+              <mat-icon
+                class="pt-formula-status"
+                [class.configured]="producto.tieneFormula"
+                [matTooltip]="
+                  producto.tieneFormula ? 'Fórmula configurada' : 'Sin fórmula configurada'
+                "
+                [attr.aria-label]="
+                  producto.tieneFormula ? 'Fórmula configurada' : 'Sin fórmula configurada'
+                "
+              >
+                {{ producto.tieneFormula ? 'check_circle' : 'radio_button_unchecked' }}
+              </mat-icon>
+              <span class="pt-option-copy">
+                <strong>{{ producto.codigo }}</strong>
+                <small>{{ producto.nombre }}</small>
+              </span>
+            </div>
+          </mat-option>
+        } @empty {
+          <mat-option disabled>No se encontraron productos terminados</mat-option>
+        }
+      </mat-autocomplete>
+      <mat-icon matPrefix>inventory_2</mat-icon>
+    </mat-form-field>
+  </section>
+
+  @if (cargando()) {
+    <div class="loading-state">
+      <mat-spinner diameter="42"></mat-spinner>
+      <span>Cargando parametrización...</span>
+    </div>
+  } @else if (!productoTerminadoId.value) {
+    <section class="empty-page">
+      <mat-icon>science</mat-icon>
+      <h2>Seleccione un producto terminado</h2>
+      <p>Al seleccionarlo podrá consultar o construir su fórmula activa.</p>
+    </section>
+  } @else {
+    <section class="base-help">
+      <mat-icon>info</mat-icon>
+      <span
+        >Indique la cantidad requerida para fabricar <strong>1 unidad</strong> de este producto
+        terminado.</span
+      >
+    </section>
+
+    <div class="formula-workspace">
+      <section class="panel market-panel">
+        <header>
+          <div>
+            <span class="step">1</span>
+            <div>
+              <h2>Materias primas disponibles</h2>
+              <p>Busque y agregue productos o familias cárnicas.</p>
+            </div>
+          </div>
+        </header>
+
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Buscar componente</mat-label>
+          <input
+            matInput
+            type="search"
+            [value]="busqueda()"
+            (input)="busqueda.set($any($event.target).value)"
+            placeholder="Ej. pollo, sal, bolsa..."
+          />
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+
+        <div class="market-groups">
+          @for (grupo of gruposFiltrados(); track grupo.categoriaId ?? grupo.categoria) {
+            <article class="market-group">
+              <h3>{{ grupo.categoria }}</h3>
+              @for (componente of grupo.componentes; track componente.tipo + componente.id) {
+                <div
+                  class="market-item"
+                  [class.unavailable]="!componente.disponible"
+                  [class.added]="estaAgregado(componente)"
+                >
+                  <div class="component-icon">
+                    <mat-icon>
+                      {{ componente.tipo === 'FAMILIA_CARNICA' ? 'account_tree' : 'inventory_2' }}
+                    </mat-icon>
+                  </div>
+                  <div class="component-info">
+                    <strong>{{ componente.nombre }}</strong>
+                    <small>
+                      @if (componente.tipo === 'FAMILIA_CARNICA') {
+                        Familia cárnica
+                      } @else {
+                        {{ componente.codigo }}
+                      }
+                      ·
+                      {{
+                        componente.unidadMedida?.simbolo ||
+                          componente.unidadMedida?.nombre ||
+                          'Sin unidad común'
+                      }}
+                    </small>
+                    @if (componente.mensaje) {
+                      <em>{{ componente.mensaje }}</em>
+                    }
+                    @if (estaAgregado(componente)) {
+                      <span class="associated-badge">
+                        <mat-icon>check_circle</mat-icon>
+                        Incluido en la receta
+                      </span>
+                    }
+                  </div>
+                  <button
+                    mat-icon-button
+                    type="button"
+                    [matTooltip]="
+                      estaAgregado(componente) ? 'Ya está en la receta' : 'Agregar a la receta'
+                    "
+                    [disabled]="!componente.disponible || estaAgregado(componente)"
+                    (click)="agregar(componente)"
+                  >
+                    <mat-icon>{{ estaAgregado(componente) ? 'check' : 'arrow_forward' }}</mat-icon>
+                  </button>
+                </div>
+              }
+            </article>
+          } @empty {
+            <div class="empty-list">
+              <mat-icon>search_off</mat-icon>
+              <span>No hay componentes que coincidan con la búsqueda.</span>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="panel recipe-panel">
+        <header>
+          <div>
+            <span class="step">2</span>
+            <div>
+              <h2>Receta del PT</h2>
+              <p>Puede expresar cada cantidad en una unidad compatible.</p>
+            </div>
+          </div>
+          <span class="component-count">{{ receta().length }} componentes</span>
+        </header>
+
+        <div class="recipe-list">
+          @for (componente of receta(); track componente.tipo + componente.id; let i = $index) {
+            <article class="recipe-item">
+              <div class="recipe-order">{{ i + 1 }}</div>
+              <div class="recipe-name">
+                <strong>{{ componente.nombre }}</strong>
+                <small>
+                  {{
+                    componente.tipo === 'FAMILIA_CARNICA' ? 'Familia cárnica' : componente.codigo
+                  }}
+                </small>
+                <small class="base-unit">
+                  Unidad base:
+                  <strong>
+                    {{ componente.unidadBase?.simbolo || componente.unidadBase?.nombre }}
+                  </strong>
+                </small>
+              </div>
+              <mat-form-field appearance="outline" class="quantity-field">
+                <mat-label>Cantidad</mat-label>
+                <input
+                  matInput
+                  type="number"
+                  min="0.000001"
+                  step="any"
+                  [value]="componente.cantidad"
+                  (input)="actualizarCantidad(i, $any($event.target).value)"
+                />
+              </mat-form-field>
+              <div
+                class="unit-selection"
+                matTooltip="Puedes ingresar la receta en una unidad compatible. El sistema la convertirá automáticamente a la unidad base para inventario y producción."
+              >
+                <mat-form-field appearance="outline">
+                  <mat-label>Unidad</mat-label>
+                  <mat-select
+                    [value]="componente.unidadSeleccionada?.id"
+                    (selectionChange)="actualizarUnidad(i, $event.value)"
+                  >
+                    @for (unidad of componente.unidadesCompatibles; track unidad.id) {
+                      <mat-option [value]="unidad.id">
+                        {{ unidad.simbolo || unidad.nombre }}
+                      </mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              </div>
+              <button
+                mat-icon-button
+                type="button"
+                matTooltip="Quitar de la receta"
+                (click)="quitar(i)"
+              >
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            </article>
+          } @empty {
+            <div class="empty-recipe">
+              <mat-icon>playlist_add</mat-icon>
+              <h3>La receta todavía está vacía</h3>
+              <p>Use las flechas del panel izquierdo para agregar componentes.</p>
+            </div>
+          }
+        </div>
+
+        @if (puedeGuardar) {
+          <footer class="recipe-actions">
+            <button
+              mat-flat-button
+              color="primary"
+              type="button"
+              [disabled]="guardando() || receta().length === 0"
+              (click)="guardar()"
+            >
+              @if (guardando()) {
+                <mat-spinner diameter="20"></mat-spinner>
+              } @else {
+                <mat-icon>save</mat-icon>
+              }
+              Guardar fórmula
+            </button>
+          </footer>
+        }
+      </section>
+    </div>
+  }
+</main>
+
+<app-footer />

@@ -4,7 +4,7 @@
   @if (cargando()) {
     <div class="loading"><mat-spinner /></div>
   } @else if (inspeccion(); as actual) {
-    <button mat-button (click)="router.navigate(['/calidad/inspecciones'])">
+    <button mat-button (click)="volver()">
       <mat-icon>arrow_back</mat-icon>
       Inspecciones
     </button>
@@ -35,6 +35,24 @@
       <div>
         <small>Responsable</small><b>{{ actual.iniciador?.nombre }}</b>
       </div>
+      @if (actual.ordenProduccion) {
+        <div>
+          <small>Orden de producción</small><b>{{ actual.ordenProduccion.numero }}</b>
+        </div>
+        <div>
+          <small>Producto terminado</small>
+          <b>{{ actual.producto?.nombre || 'Inspección general de la OT' }}</b>
+          @if (actual.producto?.codigo) {
+            <span>{{ actual.producto?.codigo }}</span>
+          }
+        </div>
+        <div>
+          <small>Lote</small><b>{{ actual.lote || 'Aún no generado' }}</b>
+        </div>
+        <div>
+          <small>Vencimiento</small><b>{{ actual.fechaVencimiento || 'Aún no definido' }}</b>
+        </div>
+      }
     </section>
 
     <aside [class.warn]="!editable()">
@@ -194,7 +212,17 @@
                 </div>
 
                 <div class="parameter-control">
-                  @if (campo.tipoCampo?.codigo === 'SI_NO') {
+                  @if (campo.esCalculado) {
+                    <div class="calculated-value">
+                      <strong>{{ valorCalculado(campo) ?? 'Pendiente' }}</strong>
+                      <span>%</span>
+                    </div>
+                    <small class="editable-note">
+                      <mat-icon>calculate</mat-icon>
+                      Se calcula automáticamente con {{ campo.campoNumerador?.etiqueta }} ÷
+                      {{ campo.campoDenominador?.etiqueta }} × {{ campo.multiplicador }}.
+                    </small>
+                  } @else if (campo.tipoCampo?.codigo === 'SI_NO') {
                     <select
                       [(ngModel)]="valores[campo.id]"
                       (ngModelChange)="limpiarErrorParametro(campo.id)"

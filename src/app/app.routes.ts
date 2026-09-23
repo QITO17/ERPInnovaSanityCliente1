@@ -22,7 +22,6 @@ import { Bodega } from './modules/maestros/pages/bodegas/bodegas';
 import { CategoriaProductos } from './modules/maestros/pages/categoria-productos/categoria-productos';
 
 export const routes: Routes = [
-
   // =====================================================
   // LOGIN
   // =====================================================
@@ -33,21 +32,18 @@ export const routes: Routes = [
     component: AuthLayoutComponent,
 
     children: [
-
       {
         path: 'login',
-        component: LoginComponent
+        component: LoginComponent,
       },
 
       {
         path: '',
         redirectTo: 'login',
-        pathMatch: 'full'
-      }
-
-    ]
+        pathMatch: 'full',
+      },
+    ],
   },
-
 
   // =====================================================
   // APLICACIÓN PROTEGIDA
@@ -61,7 +57,6 @@ export const routes: Routes = [
     canActivate: [AuthGuard],
 
     children: [
-
       // -------------------------------------------------
       // REDIRECCIÓN PRINCIPAL
       // -------------------------------------------------
@@ -69,9 +64,8 @@ export const routes: Routes = [
       {
         path: '',
         redirectTo: 'administracion',
-        pathMatch: 'full'
+        pathMatch: 'full',
       },
-
 
       // -------------------------------------------------
       // HOME
@@ -79,9 +73,8 @@ export const routes: Routes = [
 
       {
         path: 'home',
-        component: HomeComponent
+        component: HomeComponent,
       },
-
 
       // =================================================
       // ADMINISTRACIÓN
@@ -91,96 +84,103 @@ export const routes: Routes = [
         path: 'administracion',
 
         children: [
-
           // /administracion
 
           {
             path: '',
-            loadComponent: () => import('./modules/administration/dashboard/dashboard')
-              .then(m => m.Dashboard)
+            loadComponent: () =>
+              import('./modules/administration/dashboard/dashboard').then((m) => m.Dashboard),
           },
-
 
           // /administracion/usuarios
 
           {
             path: 'usuarios',
-            loadComponent: () => import('./modules/administration/users/users').then(m => m.Users)
+            loadComponent: () =>
+              import('./modules/administration/users/users').then((m) => m.Users),
           },
-
 
           // /administracion/roles
 
           {
             path: 'roles',
-            loadComponent: () => import('./modules/administration/roles/roles').then(m => m.Roles)
+            loadComponent: () =>
+              import('./modules/administration/roles/roles').then((m) => m.Roles),
           },
-
 
           // /administracion/permisos
 
           {
             path: 'permisos',
-            loadComponent: () => import('./modules/administration/permissions/permissions').then(m => m.Permissions)
+            loadComponent: () =>
+              import('./modules/administration/permissions/permissions').then((m) => m.Permissions),
           },
-
 
           // /administracion/menus
 
           {
             path: 'menus',
-            loadComponent: () => import('./modules/administration/menus/menus').then(m => m.Menus)
+            loadComponent: () =>
+              import('./modules/administration/menus/menus').then((m) => m.Menus),
           },
-
-
-        ]
+        ],
       },
 
       {
         path: 'maestros',
         children: [
-
           {
             path: '',
-            loadComponent: () => import('./modules/maestros/pages/maestros/maestros').then(m => m.Maestros)
+            loadComponent: () =>
+              import('./modules/maestros/pages/maestros/maestros').then((m) => m.Maestros),
           },
 
           {
             path: 'materia-prima',
-            loadComponent: () => import('./modules/maestros/pages/materia-prima/materia-prima').then(m => m.MateriaPrima)
+            loadComponent: () =>
+              import('./modules/maestros/pages/materia-prima/materia-prima').then(
+                (m) => m.MateriaPrima,
+              ),
           },
 
           {
             path: 'proveedores',
-            loadComponent: () => import('./modules/maestros/pages/proveedores/proveedores').then(m => m.Proveedores)
+            loadComponent: () =>
+              import('./modules/maestros/pages/proveedores/proveedores').then((m) => m.Proveedores),
           },
 
           {
             path: 'productos',
-            loadComponent: () => import('./modules/maestros/pages/productos/productos').then(m => m.Productos)
+            loadComponent: () =>
+              import('./modules/maestros/pages/productos/productos').then((m) => m.Productos),
           },
 
           {
             path: 'categoria-productos',
-            component: CategoriaProductos
+            component: CategoriaProductos,
           },
 
           {
             path: 'lugar-area',
-            loadComponent: () => import('./modules/maestros/pages/lugar-area/lugar-area').then(m => m.LugarAreaComponent)
+            loadComponent: () =>
+              import('./modules/maestros/pages/lugar-area/lugar-area').then(
+                (m) => m.LugarAreaComponent,
+              ),
           },
 
           {
             path: 'vehiculos',
-            loadComponent: () => import('./modules/maestros/pages/vehiculos/vehiculos').then(m => m.VehiculosComponent)
+            loadComponent: () =>
+              import('./modules/maestros/pages/vehiculos/vehiculos').then(
+                (m) => m.VehiculosComponent,
+              ),
           },
 
           {
             path: 'bodegas',
-            component: Bodega
+            component: Bodega,
           },
-
-        ]
+        ],
       },
 
       {
@@ -189,8 +189,8 @@ export const routes: Routes = [
         data: { permission: 'Recepcion.Ver' },
         children: [
           { path: '', pathMatch: 'full', component: Recepciones },
-          { path: ':id', component: RecepcionDetalle }
-        ]
+          { path: ':id', component: RecepcionDetalle },
+        ],
       },
 
       {
@@ -201,46 +201,92 @@ export const routes: Routes = [
           { path: '', redirectTo: 'configuracion', pathMatch: 'full' },
           {
             path: 'configuracion',
-            loadComponent: () => import('./modules/calidad/pages/configuracion-calidad/configuracion-calidad.component')
-              .then(m => m.ConfiguracionCalidadComponent)
+            loadComponent: () =>
+              import('./modules/calidad/pages/configuracion-calidad/configuracion-calidad.component').then(
+                (m) => m.ConfiguracionCalidadComponent,
+              ),
           },
           { path: 'maestros', redirectTo: 'configuracion', pathMatch: 'full' },
           {
             path: 'formatos',
-            loadComponent: () => import('./modules/calidad/pages/formatos-calidad/formatos-calidad.component')
-              .then(m => m.FormatosCalidadComponent)
+            loadComponent: () =>
+              import('./modules/calidad/pages/formatos-calidad/formatos-calidad.component').then(
+                (m) => m.FormatosCalidadComponent,
+              ),
           },
           {
             path: 'formatos/:id',
-            loadComponent: () => import('./modules/calidad/pages/formato-detalle/formato-detalle.component')
-              .then(m => m.FormatoDetalleComponent)
+            loadComponent: () =>
+              import('./modules/calidad/pages/formato-detalle/formato-detalle.component').then(
+                (m) => m.FormatoDetalleComponent,
+              ),
           },
           {
             path: 'formatos/:formatoId/versiones/:versionId',
-            loadComponent: () => import('./modules/calidad/pages/version-editor/version-editor.component')
-              .then(m => m.VersionEditorComponent)
+            loadComponent: () =>
+              import('./modules/calidad/pages/version-editor/version-editor.component').then(
+                (m) => m.VersionEditorComponent,
+              ),
           },
           {
             path: 'inspecciones',
-            loadComponent: () => import('./modules/calidad/pages/inspecciones-calidad/inspecciones-calidad.component')
-              .then(m => m.InspeccionesCalidadComponent)
+            loadComponent: () =>
+              import('./modules/calidad/pages/inspecciones-calidad/inspecciones-calidad.component').then(
+                (m) => m.InspeccionesCalidadComponent,
+              ),
           },
           {
             path: 'inspecciones/:id',
-            loadComponent: () => import('./modules/calidad/pages/inspeccion-ejecucion/inspeccion-ejecucion.component')
-              .then(m => m.InspeccionEjecucionComponent)
+            loadComponent: () =>
+              import('./modules/calidad/pages/inspeccion-ejecucion/inspeccion-ejecucion.component').then(
+                (m) => m.InspeccionEjecucionComponent,
+              ),
           },
           {
             path: 'acciones-correctivas',
-            loadComponent: () => import('./modules/calidad/pages/acciones-correctivas/acciones-correctivas.component')
-              .then(m => m.AccionesCorrectivasComponent)
-          }
-        ]
-      }
+            loadComponent: () =>
+              import('./modules/calidad/pages/acciones-correctivas/acciones-correctivas.component').then(
+                (m) => m.AccionesCorrectivasComponent,
+              ),
+          },
+        ],
+      },
 
-    ]
+      {
+        path: 'produccion',
+        children: [
+          { path: '', redirectTo: 'formulas', pathMatch: 'full' },
+          {
+            path: 'formulas',
+            canActivate: [PermissionGuard],
+            data: { permission: 'produccion.ver' },
+            loadComponent: () =>
+              import('./modules/produccion/pages/formulas/formulas.component').then(
+                (m) => m.FormulasProduccionComponent,
+              ),
+          },
+          {
+            path: 'ordenes',
+            canActivate: [PermissionGuard],
+            data: { permission: 'produccion.ver' },
+            loadComponent: () =>
+              import('./modules/produccion/pages/ordenes-produccion/ordenes-produccion.component').then(
+                (m) => m.OrdenesProduccionComponent,
+              ),
+          },
+          {
+            path: 'control',
+            canActivate: [PermissionGuard],
+            data: { permission: 'produccion.control.ver' },
+            loadComponent: () =>
+              import('./modules/produccion/pages/control-produccion/control-produccion.component').then(
+                (m) => m.ControlProduccionComponent,
+              ),
+          },
+        ],
+      },
+    ],
   },
-
 
   // =====================================================
   // RUTA DESCONOCIDA
@@ -248,7 +294,6 @@ export const routes: Routes = [
 
   {
     path: '**',
-    redirectTo: 'auth/login'
-  }
-
+    redirectTo: 'auth/login',
+  },
 ];

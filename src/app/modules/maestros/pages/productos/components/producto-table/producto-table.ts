@@ -77,6 +77,7 @@ export class ProductoTableComponent implements AfterViewInit, OnChanges {
     'categoria',
     'unidadMedida',
     'condicionTermica',
+    'familiaMpCarnica',
     'descripcion',
     'estado',
     'acciones',
@@ -153,5 +154,14 @@ export class ProductoTableComponent implements AfterViewInit, OnChanges {
     const esCarnica =
       categoria?.codigo === 'MP-CAR' || categoria?.nombre?.trim().toUpperCase() === 'MP CÁRNICAS';
     return esCarnica ? 'Pendiente de configurar' : 'No aplica';
+  }
+
+  obtenerFamiliaCarnica(producto: Producto): string {
+    if (producto.familiaMpCarnica?.nombre) return producto.familiaMpCarnica.nombre;
+    const categoria = this.obtenerCategoria(producto);
+    const esMpCarnica =
+      producto.tipoProducto === 'MP' &&
+      (categoria?.codigo === 'MP-CAR' || categoria?.nombre?.trim().toUpperCase() === 'MP CÁRNICAS');
+    return esMpCarnica ? 'Pendiente de configurar' : 'No aplica';
   }
 }

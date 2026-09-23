@@ -102,6 +102,14 @@ export class InspeccionEjecucionComponent implements OnInit {
     this.cargar();
   }
 
+  volver(): void {
+    if (this.route.snapshot.queryParamMap.get('origen') === 'produccion') {
+      void this.router.navigate(['/produccion/control']);
+      return;
+    }
+    void this.router.navigate(['/calidad/inspecciones']);
+  }
+
   cargar(): void {
     this.cargando.set(true);
     this.api.obtenerInspeccion(this.id).subscribe({
@@ -175,6 +183,7 @@ export class InspeccionEjecucionComponent implements OnInit {
     return !this.editable() || (this.seBloqueaAlGuardar(campo) && yaGuardado);
   }
   seBloqueaAlGuardar(campo: CampoFormato): boolean {
+    if (campo.esCalculado) return false;
     return campo.parametro?.bloquearAlGuardarDefault ?? campo.bloquearAlGuardar;
   }
   tipoInput(campo: CampoFormato): string {
@@ -194,6 +203,27 @@ export class InspeccionEjecucionComponent implements OnInit {
   }
   unidad(campo: CampoFormato): string {
     return campo.parametro?.unidadMedida?.simbolo ?? campo.unidadMedida?.simbolo ?? '';
+  }
+  valorCalculado(campo: CampoFormato): number | null {
+    if (!campo.esCalculado) return null;
+    const valorNumerador = this.valores[campo.campoNumeradorId ?? ''];
+    const valorDenominador = this.valores[campo.campoDenominadorId ?? ''];
+    if (
+      valorNumerador === null ||
+      valorNumerador === undefined ||
+      valorNumerador === '' ||
+      valorDenominador === null ||
+      valorDenominador === undefined ||
+      valorDenominador === ''
+    ) {
+      return null;
+    }
+    const numerador = Number(valorNumerador);
+    const denominador = Number(valorDenominador);
+    if (!Number.isFinite(numerador) || !Number.isFinite(denominador) || denominador === 0) {
+      return null;
+    }
+    return Number(((numerador / denominador) * Number(campo.multiplicador ?? 100)).toFixed(6));
   }
   marcarTodosCumple(): void {
     for (const valor of Object.values(this.checklist)) valor.resultado = 'CUMPLE';
@@ -232,7 +262,7 @@ export class InspeccionEjecucionComponent implements OnInit {
     this.checklistInvalidos.update((ids) => ids.filter((item) => item !== id));
   }
   resultadoParametro(campo: CampoFormato): 'CUMPLE' | 'NO_CUMPLE' | null {
-    const valor = this.valores[campo.id];
+    const valor = this.valorEvaluable(campo);
     if (valor === null || valor === undefined || valor === '') return null;
     return this.reglasIncumplidas(campo).length ? 'NO_CUMPLE' : 'CUMPLE';
   }
@@ -257,13 +287,16 @@ export class InspeccionEjecucionComponent implements OnInit {
     this.parametrosInvalidos.update((ids) => ids.filter((item) => item !== id));
   }
   private reglasIncumplidas(campo: CampoFormato) {
-    const valor = this.valores[campo.id];
+    const valor = this.valorEvaluable(campo);
     return (campo.parametro?.reglas ?? []).filter(
       (regla) =>
         regla.estado &&
         regla.resultado === 'NO_CUMPLE' &&
         this.reglaSeActiva(regla.condiciones ?? [], regla.operadorLogico, valor),
     );
+  }
+  private valorEvaluable(campo: CampoFormato): string | number | boolean | null {
+    return campo.esCalculado ? this.valorCalculado(campo) : this.valores[campo.id];
   }
   private reglaSeActiva(
     condiciones: CondicionRegla[],
@@ -327,7 +360,7 @@ export class InspeccionEjecucionComponent implements OnInit {
       .flatMap((seccion) => this.campos(seccion))
       .filter((campo) => {
         if (!this.esObligatorio(campo) || this.bloqueado(campo)) return false;
-        const valor = this.valores[campo.id];
+        const valor = this.valorEvaluable(campo);
         return (
           valor === null || valor === undefined || (typeof valor === 'string' && !valor.trim())
         );
@@ -382,6 +415,7 @@ export class InspeccionEjecucionComponent implements OnInit {
           campoFormatoId: c.id,
           observacion: this.observaciones[c.id] || null,
         };
+        if (c.esCalculado) return base;
         if (tipo === 'NUMERO') base['valorNumero'] = this.valores[c.id];
         else if (tipo === 'SI_NO') base['valorBooleano'] = this.valores[c.id];
         else if (tipo === 'FECHA') base['valorFecha'] = this.valores[c.id];

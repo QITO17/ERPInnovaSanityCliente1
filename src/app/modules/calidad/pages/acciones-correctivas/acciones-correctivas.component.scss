@@ -144,6 +144,46 @@ mat-expansion-panel {
 .trace .wide {
   grid-column: 1/-1;
 }
+.production-context {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid #c9daed;
+  border-radius: 10px;
+  background: #f2f7fd;
+}
+.production-context-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #295985;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.production-context-title mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+.production-context-data {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+}
+.production-context-data span {
+  display: grid;
+  gap: 2px;
+  min-width: 130px;
+}
+.production-context-data b {
+  color: #657284;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+.production-context-summary {
+  margin: 18px 26px 0;
+}
 .requirements {
   display: flex;
   gap: 14px;

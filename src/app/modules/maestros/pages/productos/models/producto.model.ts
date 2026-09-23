@@ -11,6 +11,14 @@ export interface CondicionTermica {
   activo: boolean;
 }
 
+export interface FamiliaMpCarnica {
+  id: string;
+  nombre: string;
+  activo: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export interface CategoriaProducto {
   id: string;
   codigo: string;
@@ -40,6 +48,9 @@ export interface Producto {
   condicionTermicaId?: string | null;
   condicionTermica?: CondicionTermica | null;
 
+  familiaMpCarnicaId?: string | null;
+  familiaMpCarnica?: FamiliaMpCarnica | null;
+
   estado: boolean;
 
   createdAt?: string;
@@ -56,6 +67,7 @@ export interface CreateProducto {
   unidadMedidaId: string;
   unidadMedida?: UnidadMedida;
   condicionTermicaId?: string | null;
+  familiaMpCarnicaId?: string | null;
   estado: boolean;
 }
 
@@ -75,6 +87,7 @@ export interface UpdateProducto {
   categoriaProductoId?: string;
   unidadMedidaId?: string;
   condicionTermicaId?: string | null;
+  familiaMpCarnicaId?: string | null;
 
   unidadMedida?: string;
 

@@ -187,3 +187,41 @@ mat-spinner {
   color: #234f87;
   background: #f4f8fe;
 }
+
+.familia-carnica-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+}
+
+.familia-carnica-block > button {
+  min-height: 56px;
+}
+
+.nueva-familia {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #e1e7ef;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.nueva-familia > button {
+  min-height: 56px;
+}
+
+@media (max-width: 700px) {
+  .familia-carnica-block,
+  .nueva-familia {
+    grid-template-columns: 1fr;
+  }
+
+  .nueva-familia {
+    grid-column: auto;
+  }
+}
