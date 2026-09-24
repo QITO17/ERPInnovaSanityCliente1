@@ -11,10 +11,9 @@ import { SessionService } from '../../../core/auth/session.service';
   standalone: true,
   templateUrl: './app-header.html',
   styleUrl: './app-header.scss',
-  imports: [CommonModule, RouterLink, RouterLinkActive]
+  imports: [CommonModule, RouterLink, RouterLinkActive],
 })
 export class AppHeader {
-
   private readonly authService = inject(AuthService);
   readonly session = inject(SessionService);
 
@@ -24,23 +23,34 @@ export class AppHeader {
 
   calidadAbierto = false;
 
+  produccionAbierto = false;
+
   ngOnInit(): void {
     this.authService.getProfile().subscribe({
       next: (resp) => {
         console.log(resp.data);
         this.user.set(resp.data);
-      }
+      },
     });
   }
 
   logout(): void {
-
-        this.authService.logout();
-
-    }
+    this.authService.logout();
+  }
 
   puedeCalidad(): boolean {
     return this.session.hasPermission('calidad.ver');
   }
 
+  puedeProduccion(): boolean {
+    return this.session.hasAnyPermission(['produccion.ver', 'produccion.control.ver']);
+  }
+
+  puedeConfigurarProduccion(): boolean {
+    return this.session.hasPermission('produccion.ver');
+  }
+
+  puedeControlProduccion(): boolean {
+    return this.session.hasPermission('produccion.control.ver');
+  }
 }

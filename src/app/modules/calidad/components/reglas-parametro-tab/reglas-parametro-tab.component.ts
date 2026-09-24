@@ -59,6 +59,7 @@ export class ReglasParametroTabComponent implements OnInit {
   readonly parametroId = signal<string | null>(null);
   readonly reglaActual = signal<ReglaCalidad | null>(null);
   readonly guardando = signal(false);
+  readonly errorFormulario = signal<string | null>(null);
   readonly parametro = computed(() => this.parametros().find((p) => p.id === this.parametroId()));
   readonly reglas = computed(() =>
     (this.parametro()?.reglas ?? []).sort((a, b) => a.codigo.localeCompare(b.codigo)),
@@ -127,6 +128,7 @@ export class ReglasParametroTabComponent implements OnInit {
     return !!this.dialogData?.parametroId;
   }
   nueva(): void {
+    this.errorFormulario.set(null);
     this.reglaActual.set(null);
     const p = this.parametro();
     this.form.reset({
@@ -143,6 +145,7 @@ export class ReglasParametroTabComponent implements OnInit {
     });
   }
   editar(regla: ReglaCalidad): void {
+    this.errorFormulario.set(null);
     this.reglaActual.set(regla);
     const condicion = regla.condiciones?.find((c) => c.estado) ?? regla.condiciones?.[0];
     this.form.reset({
@@ -163,10 +166,15 @@ export class ReglasParametroTabComponent implements OnInit {
   }
   guardar(): void {
     const parametro = this.parametro();
+    this.errorFormulario.set(null);
     this.form.markAllAsTouched();
-    if (!parametro || this.form.invalid || !this.puedeEditar()) return;
+    if (!parametro || this.form.invalid || !this.puedeEditar()) {
+      this.errorFormulario.set('Revisa los campos obligatorios antes de guardar el escenario.');
+      return;
+    }
     if (this.usaDosValores() && !this.form.controls.valor2.value) {
       this.form.controls.valor2.setErrors({ required: true });
+      this.errorFormulario.set('Completa los dos valores requeridos por la condición.');
       return;
     }
     const actual = this.reglaActual();
@@ -181,7 +189,9 @@ export class ReglasParametroTabComponent implements OnInit {
       nivelSeveridadId: raw.resultado === 'CUMPLE' ? null : raw.nivelSeveridadId,
       mensajeIncumplimiento: raw.mensajeIncumplimiento?.trim() || null,
       operadorLogico: 'AND',
-      estado: actual ? raw.estado! : false,
+      // La regla se mantiene inactiva mientras se guarda su condición. El estado
+      // elegido por el usuario se aplica únicamente al terminar toda la operación.
+      estado: false,
     };
     const reglaRequest = actual
       ? this.api.actualizarRegla<ReglaCalidad>('reglas-calidad', actual.id, reglaBody)
@@ -195,8 +205,8 @@ export class ReglasParametroTabComponent implements OnInit {
             reglaCalidadId: regla.id,
             tipoCondicion: this.esSiNo() ? 'VALOR_EXACTO' : 'RANGO',
             operador: raw.operador!,
-            valor1: raw.valor1!,
-            valor2: this.usaDosValores() ? raw.valor2 : null,
+            valor1: String(raw.valor1),
+            valor2: this.usaDosValores() ? String(raw.valor2) : null,
             orden: 1,
             estado: true,
           };
@@ -230,11 +240,9 @@ export class ReglasParametroTabComponent implements OnInit {
             ...(accionesRequest.length ? accionesRequest : [of(null)]),
           ]).pipe(
             switchMap(() =>
-              actual
-                ? of(null)
-                : this.api.actualizarRegla<ReglaCalidad>('reglas-calidad', regla.id, {
-                    estado: raw.estado!,
-                  }),
+              this.api.actualizarRegla<ReglaCalidad>('reglas-calidad', regla.id, {
+                estado: raw.estado!,
+              }),
             ),
           );
         }),
@@ -246,10 +254,12 @@ export class ReglasParametroTabComponent implements OnInit {
           this.reglaActual.set(null);
           this.cargar(id);
         },
-        error: (e) =>
-          this.snack.open(e.error?.message ?? 'No fue posible guardar la regla.', 'Cerrar', {
-            duration: 4500,
-          }),
+        error: (e) => {
+          this.errorFormulario.set(
+            e.error?.errors?.[0]?.msg ?? e.error?.message ?? 'No fue posible guardar el escenario.',
+          );
+          this.guardando.set(false);
+        },
         complete: () => this.guardando.set(false),
       });
   }
@@ -267,12 +277,26 @@ export class ReglasParametroTabComponent implements OnInit {
     return ayudas[codigo] ?? 'Comportamiento automático de la regla.';
   }
   cambiarEstado(regla: ReglaCalidad): void {
+    this.errorFormulario.set(null);
+    if (!regla.estado && !(regla.condiciones ?? []).some((condicion) => condicion.estado)) {
+      this.errorFormulario.set(
+        'Este escenario todavía no tiene una condición válida. Completa sus datos y usa “Guardar escenario”; el sistema lo activará al final.',
+      );
+      return;
+    }
     const req = regla.estado
       ? this.api.desactivarRegla<ReglaCalidad>('reglas-calidad', regla.id)
       : this.api.actualizarRegla<ReglaCalidad>('reglas-calidad', regla.id, { estado: true });
-    req.subscribe(() => {
-      this.reglaActual.set(null);
-      this.cargar();
+    req.subscribe({
+      next: () => {
+        this.reglaActual.set(null);
+        this.cargar();
+      },
+      error: (e) => {
+        this.errorFormulario.set(
+          e.error?.errors?.[0]?.msg ?? e.error?.message ?? 'No fue posible cambiar el estado.',
+        );
+      },
     });
   }
 }

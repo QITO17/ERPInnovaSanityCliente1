@@ -32,6 +32,7 @@ import {
   UnidadMedida,
   TipoProducto,
   CondicionTermica,
+  FamiliaMpCarnica,
 } from '../../models/producto.model';
 
 @Component({
@@ -75,6 +76,12 @@ export class ProductoFormDialogComponent {
 
   readonly condicionesTermicas = signal<CondicionTermica[]>([]);
 
+  readonly familiasMpCarnicas = signal<FamiliaMpCarnica[]>([]);
+
+  readonly creandoFamilia = signal(false);
+
+  readonly mostrarNuevaFamilia = signal(false);
+
   readonly tiposProducto: ReadonlyArray<{ value: TipoProducto; label: string }> = [
     { value: 'MP', label: 'Materia prima' },
     { value: 'INSUMO', label: 'Insumo' },
@@ -94,6 +101,10 @@ export class ProductoFormDialogComponent {
     unidadMedidaId: ['', Validators.required],
 
     condicionTermicaId: this.fb.control<string | null>(null),
+
+    familiaMpCarnicaId: this.fb.control<string | null>(null),
+
+    nuevaFamiliaNombre: [''],
 
     descripcion: ['', [Validators.maxLength(500)]],
 
@@ -116,9 +127,13 @@ export class ProductoFormDialogComponent {
     this.obtenerCategorias();
     this.obtenerUnidades();
     this.obtenerCondicionesTermicas();
+    this.obtenerFamiliasMpCarnicas();
 
     this.form.controls.categoriaProductoId.valueChanges.subscribe(() => {
-      this.actualizarValidacionCondicionTermica();
+      this.actualizarValidacionesCarnicas();
+    });
+    this.form.controls.tipoProducto.valueChanges.subscribe(() => {
+      this.actualizarValidacionesCarnicas();
     });
     if (!this.producto) {
       return;
@@ -144,12 +159,28 @@ export class ProductoFormDialogComponent {
       condicionTermicaId:
         this.producto.condicionTermicaId ?? this.producto.condicionTermica?.id ?? null,
 
+      familiaMpCarnicaId:
+        this.producto.familiaMpCarnicaId ?? this.producto.familiaMpCarnica?.id ?? null,
+
       descripcion: this.producto.descripcion ?? '',
 
       estado: this.producto.estado,
     });
 
-    this.actualizarValidacionCondicionTermica();
+    this.actualizarValidacionesCarnicas();
+  }
+
+  obtenerFamiliasMpCarnicas(): void {
+    this.service.getFamiliasMpCarnicas().subscribe({
+      next: (response) => this.familiasMpCarnicas.set(response.data),
+      error: (error) => {
+        Swal.fire({
+          title: 'Error',
+          text: error?.error?.message ?? 'No fue posible cargar las familias cárnicas.',
+          icon: 'error',
+        });
+      },
+    });
   }
 
   obtenerCondicionesTermicas(): void {
@@ -170,19 +201,72 @@ export class ProductoFormDialogComponent {
       (item) => item.id === this.form.controls.categoriaProductoId.value,
     );
     return (
-      categoria?.codigo === 'MP-CAR' || categoria?.nombre?.trim().toUpperCase() === 'MP CÁRNICAS'
+      this.form.controls.tipoProducto.value === 'MP' &&
+      (categoria?.codigo === 'MP-CAR' || categoria?.nombre?.trim().toUpperCase() === 'MP CÁRNICAS')
     );
   }
 
-  private actualizarValidacionCondicionTermica(): void {
-    const control = this.form.controls.condicionTermicaId;
+  private actualizarValidacionesCarnicas(): void {
+    const condicion = this.form.controls.condicionTermicaId;
+    const familia = this.form.controls.familiaMpCarnicaId;
     if (this.esCategoriaCarnica()) {
-      control.setValidators([Validators.required]);
+      condicion.setValidators([Validators.required]);
+      familia.setValidators([Validators.required]);
     } else {
-      control.clearValidators();
-      control.setValue(null, { emitEvent: false });
+      condicion.clearValidators();
+      condicion.setValue(null, { emitEvent: false });
+      familia.clearValidators();
+      familia.setValue(null, { emitEvent: false });
+      this.mostrarNuevaFamilia.set(false);
     }
-    control.updateValueAndValidity({ emitEvent: false });
+    condicion.updateValueAndValidity({ emitEvent: false });
+    familia.updateValueAndValidity({ emitEvent: false });
+  }
+
+  alternarNuevaFamilia(): void {
+    this.mostrarNuevaFamilia.update((visible) => !visible);
+    this.form.controls.nuevaFamiliaNombre.setValue('');
+  }
+
+  crearFamilia(): void {
+    const nombre = this.form.controls.nuevaFamiliaNombre.value.trim();
+    if (nombre.length < 2 || nombre.length > 100 || this.creandoFamilia()) {
+      void Swal.fire({
+        title: 'Nombre requerido',
+        text: 'Escribe un nombre de familia entre 2 y 100 caracteres.',
+        icon: 'warning',
+      });
+      return;
+    }
+
+    this.creandoFamilia.set(true);
+    this.service.createFamiliaMpCarnica(nombre).subscribe({
+      next: (response) => {
+        const familias = [...this.familiasMpCarnicas(), response.data].sort((a, b) =>
+          a.nombre.localeCompare(b.nombre),
+        );
+        this.familiasMpCarnicas.set(familias);
+        this.form.controls.familiaMpCarnicaId.setValue(response.data.id);
+        this.form.controls.nuevaFamiliaNombre.setValue('');
+        this.mostrarNuevaFamilia.set(false);
+        this.creandoFamilia.set(false);
+        void Swal.fire({
+          title: 'Familia creada',
+          text: `${response.data.nombre} quedó seleccionada para el producto.`,
+          icon: 'success',
+          timer: 1600,
+          showConfirmButton: false,
+        });
+      },
+      error: (error) => {
+        this.creandoFamilia.set(false);
+        void Swal.fire({
+          title: 'No fue posible crear la familia',
+          text: error?.error?.message ?? 'Verifica el nombre e inténtalo nuevamente.',
+          icon: 'error',
+        });
+      },
+    });
   }
 
   obtenerCategorias(): void {
@@ -194,7 +278,7 @@ export class ProductoFormDialogComponent {
 
         this.categorias.set(categoriasActivas);
 
-        this.actualizarValidacionCondicionTermica();
+        this.actualizarValidacionesCarnicas();
 
         this.loadingCategorias.set(false);
       },
@@ -242,6 +326,8 @@ export class ProductoFormDialogComponent {
       unidadMedidaId: value.unidadMedidaId,
 
       condicionTermicaId: this.esCategoriaCarnica() ? value.condicionTermicaId : null,
+
+      familiaMpCarnicaId: this.esCategoriaCarnica() ? value.familiaMpCarnicaId : null,
 
       estado: value.estado,
     };

@@ -19,3 +19,46 @@ body{
   font-family:Inter,Arial,sans-serif;
  
 }
+/* Diálogo de cantidad y unidad usado por Producción > Fórmulas. */
+.formula-quantity-fields {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+}
+
+.formula-quantity-fields p {
+  margin: 0 0 16px;
+  color: #667085;
+  text-align: center;
+}
+
+.formula-quantity-fields label {
+  margin: 8px 2.5em 4px;
+  color: #344054;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.formula-quantity-fields .swal2-input,
+.formula-quantity-fields .swal2-select {
+  width: auto;
+  margin: 0 2em 8px;
+}
+
+.formula-quantity-fields small {
+  margin: 6px 2.5em 0;
+  color: #667085;
+}
+
+@media (max-width: 520px) {
+  .formula-quantity-fields label,
+  .formula-quantity-fields small {
+    margin-inline: 0.5em;
+  }
+
+  .formula-quantity-fields .swal2-input,
+  .formula-quantity-fields .swal2-select {
+    margin-inline: 0;
+  }
+}

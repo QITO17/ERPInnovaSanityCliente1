@@ -136,6 +136,68 @@
           <mat-error>La condición térmica es obligatoria para una MP cárnica.</mat-error>
         }
       </mat-form-field>
+
+      <div class="familia-carnica-block full">
+        <mat-form-field appearance="outline">
+          <mat-label>Familia cárnica</mat-label>
+
+          <mat-select formControlName="familiaMpCarnicaId">
+            @if (familiasMpCarnicas().length === 0) {
+              <mat-option disabled>No hay familias creadas</mat-option>
+            } @else {
+              @for (familia of familiasMpCarnicas(); track familia.id) {
+                <mat-option [value]="familia.id">
+                  {{ familia.nombre }}
+                </mat-option>
+              }
+            }
+          </mat-select>
+
+          <mat-icon matPrefix>account_tree</mat-icon>
+
+          @if (
+            form.controls.familiaMpCarnicaId.invalid && form.controls.familiaMpCarnicaId.touched
+          ) {
+            <mat-error>La familia cárnica es obligatoria para una MP cárnica.</mat-error>
+          }
+        </mat-form-field>
+
+        <button mat-stroked-button type="button" (click)="alternarNuevaFamilia()">
+          <mat-icon>{{ mostrarNuevaFamilia() ? 'close' : 'add' }}</mat-icon>
+          {{ mostrarNuevaFamilia() ? 'Cancelar' : 'Crear nueva familia' }}
+        </button>
+
+        @if (mostrarNuevaFamilia()) {
+          <div class="nueva-familia">
+            <mat-form-field appearance="outline">
+              <mat-label>Nombre de la nueva familia</mat-label>
+              <input
+                matInput
+                formControlName="nuevaFamiliaNombre"
+                maxlength="100"
+                placeholder="Ej. POLLO"
+                autocomplete="off"
+              />
+              <mat-hint>Se guardará en mayúsculas y quedará seleccionada.</mat-hint>
+            </mat-form-field>
+
+            <button
+              mat-flat-button
+              color="primary"
+              type="button"
+              [disabled]="creandoFamilia()"
+              (click)="crearFamilia()"
+            >
+              @if (creandoFamilia()) {
+                <mat-spinner diameter="18"></mat-spinner>
+              } @else {
+                <mat-icon>save</mat-icon>
+              }
+              Guardar familia
+            </button>
+          </div>
+        }
+      </div>
     }
 
     <!-- ===================================================== -->

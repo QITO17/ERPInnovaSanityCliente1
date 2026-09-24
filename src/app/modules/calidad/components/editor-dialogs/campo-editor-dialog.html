@@ -2,17 +2,70 @@
 
 <mat-dialog-content>
   <form class="dialog-grid fields" [formGroup]="form">
-    <mat-form-field appearance="outline" class="full">
-      <mat-label>Parámetro de calidad</mat-label>
-      <mat-select formControlName="parametroCalidadId">
-        @for (parametro of data.parametros; track parametro.id) {
-          <mat-option [value]="parametro.id">
-            {{ parametro.nombre }} ({{ parametro.codigo }})
-          </mat-option>
-        }
-      </mat-select>
-      <mat-hint>El tipo, unidad, rango, obligatoriedad y escenarios vienen del parámetro.</mat-hint>
-    </mat-form-field>
+    <mat-checkbox formControlName="esCalculado" class="full">
+      Campo calculado (porcentaje)
+    </mat-checkbox>
+
+    @if (!form.controls.esCalculado.value) {
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Parámetro de calidad</mat-label>
+        <mat-select formControlName="parametroCalidadId">
+          @for (parametro of data.parametros; track parametro.id) {
+            <mat-option [value]="parametro.id">
+              {{ parametro.nombre }} ({{ parametro.codigo }})
+            </mat-option>
+          }
+        </mat-select>
+        <mat-hint
+          >El tipo, unidad, rango, obligatoriedad y escenarios vienen del parámetro.</mat-hint
+        >
+      </mat-form-field>
+    } @else {
+      <div class="inherited full">
+        <strong>Porcentaje calculado</strong>
+        <span
+          >El inspector no lo diligencia. Se calcula como numerador ÷ denominador ×
+          multiplicador.</span
+        >
+        <span>
+          Las reglas y acciones correctivas se heredan del parámetro numérico seleccionado.
+        </span>
+      </div>
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Parámetro calculado *</mat-label>
+        <mat-select formControlName="parametroCalidadId">
+          @for (parametro of parametrosNumericos; track parametro.id) {
+            <mat-option [value]="parametro.id">
+              {{ parametro.nombre }} ({{ parametro.codigo }})
+            </mat-option>
+          }
+        </mat-select>
+        <mat-hint>
+          Créalo primero en el maestro de Parámetros y configura allí sus reglas y acciones.
+        </mat-hint>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Multiplicador *</mat-label>
+        <input matInput type="number" formControlName="multiplicador" />
+        <mat-hint>Normalmente 100 para obtener un porcentaje.</mat-hint>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Campo numerador *</mat-label>
+        <mat-select formControlName="campoNumeradorId">
+          @for (campo of camposNumericos; track campo.id) {
+            <mat-option [value]="campo.id">{{ campo.etiqueta }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Campo denominador *</mat-label>
+        <mat-select formControlName="campoDenominadorId">
+          @for (campo of camposNumericos; track campo.id) {
+            <mat-option [value]="campo.id">{{ campo.etiqueta }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
 
     <mat-form-field appearance="outline">
       <mat-label>Etiqueta personalizada (opcional)</mat-label>
@@ -34,7 +87,7 @@
       <input matInput formControlName="textoAyuda" />
     </mat-form-field>
 
-    @if (parametro; as parametro) {
+    @if (!form.controls.esCalculado.value && parametro; as parametro) {
       <div class="inherited full">
         <strong>Configuración del parámetro</strong>
         <span>Tipo: {{ parametro.tipoCampo?.nombre || '—' }}</span>

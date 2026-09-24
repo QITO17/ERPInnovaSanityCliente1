@@ -8,6 +8,7 @@ import {
   CreateProducto,
   UpdateProducto,
   CondicionTermica,
+  FamiliaMpCarnica,
 } from '../models/producto.model';
 
 @Injectable({
@@ -28,6 +29,16 @@ export class ProductosService {
 
   getCondicionesTermicas(): Observable<ApiResponse<CondicionTermica[]>> {
     return this.http.get<ApiResponse<CondicionTermica[]>>(`${this.url}/condiciones-termicas`);
+  }
+
+  getFamiliasMpCarnicas(): Observable<ApiResponse<FamiliaMpCarnica[]>> {
+    return this.http.get<ApiResponse<FamiliaMpCarnica[]>>(`${this.url}/familias-mp-carnicas`);
+  }
+
+  createFamiliaMpCarnica(nombre: string): Observable<ApiResponse<FamiliaMpCarnica>> {
+    return this.http.post<ApiResponse<FamiliaMpCarnica>>(`${this.url}/familias-mp-carnicas`, {
+      nombre,
+    });
   }
 
   create(body: CreateProducto): Observable<ApiResponse<Producto>> {

@@ -37,6 +37,14 @@
         </td>
       </ng-container>
 
+      <ng-container matColumnDef="familiaMpCarnica">
+        <th mat-header-cell *matHeaderCellDef>Familia cárnica</th>
+
+        <td mat-cell *matCellDef="let producto">
+          {{ obtenerFamiliaCarnica(producto) }}
+        </td>
+      </ng-container>
+
       <!-- ================================================= -->
       <!-- NOMBRE -->
       <!-- ================================================= -->

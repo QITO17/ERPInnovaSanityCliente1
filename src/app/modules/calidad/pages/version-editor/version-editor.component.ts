@@ -212,6 +212,7 @@ export class VersionEditorComponent implements OnInit {
       tipos: this.tipos(),
       parametros: this.parametros(),
       unidades: this.unidades(),
+      camposVersion: (this.version()?.secciones ?? []).flatMap((seccion) => seccion.campos ?? []),
     };
     this.dialog
       .open(CampoEditorDialog, { width: '900px', maxWidth: '96vw', disableClose: true, data })
@@ -438,6 +439,9 @@ export class VersionEditorComponent implements OnInit {
     return `${etiquetas[c.operador]} ${valor(c.valor1)}`;
   }
   tipoRespuesta(c: CampoFormato): string {
+    if (c.esCalculado) {
+      return `Porcentaje calculado: ${c.campoNumerador?.etiqueta || 'numerador'} ÷ ${c.campoDenominador?.etiqueta || 'denominador'} × ${c.multiplicador ?? 100}`;
+    }
     const tipo = c.tipoCampo?.codigo;
     return tipo === 'NUMERO'
       ? `Número${c.unidadMedida?.simbolo ? ` en ${c.unidadMedida.simbolo}` : ''}`

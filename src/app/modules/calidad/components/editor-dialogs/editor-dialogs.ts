@@ -108,6 +108,7 @@ export interface CampoDialogData {
   tipos: TipoCampo[];
   parametros: ParametroCalidad[];
   unidades: UnidadMedida[];
+  camposVersion: CampoFormato[];
 }
 @Component({
   selector: 'app-campo-editor-dialog',
@@ -128,15 +129,18 @@ export class CampoEditorDialog {
   readonly data = inject<CampoDialogData>(MAT_DIALOG_DATA);
   private readonly ref = inject(MatDialogRef<CampoEditorDialog>);
   private readonly fb = inject(FormBuilder);
+  private readonly snack = inject(MatSnackBar);
 
   readonly form = this.fb.group({
     etiqueta: [this.data.campo?.etiqueta ?? ''],
     descripcion: [this.data.campo?.descripcion ?? ''],
     textoAyuda: [this.data.campo?.textoAyuda ?? ''],
-    parametroCalidadId: [
-      this.data.campo?.parametroCalidadId ?? (null as string | null),
-      Validators.required,
-    ],
+    parametroCalidadId: [this.data.campo?.parametroCalidadId ?? (null as string | null)],
+    codigo: [this.data.campo?.codigo ?? ''],
+    esCalculado: [this.data.campo?.esCalculado ?? false],
+    campoNumeradorId: [this.data.campo?.campoNumeradorId ?? (null as string | null)],
+    campoDenominadorId: [this.data.campo?.campoDenominadorId ?? (null as string | null)],
+    multiplicador: [Number(this.data.campo?.multiplicador ?? 100), Validators.min(0.000001)],
     orden: [this.data.campo?.orden ?? this.data.orden, [Validators.required, Validators.min(0)]],
     estado: [this.data.campo?.estado ?? true],
   });
@@ -151,19 +155,68 @@ export class CampoEditorDialog {
     return (this.parametro?.reglas ?? []).filter((regla) => regla.estado);
   }
 
+  get camposNumericos(): CampoFormato[] {
+    return this.data.camposVersion.filter(
+      (campo) =>
+        campo.id !== this.data.campo?.id &&
+        campo.estado &&
+        campo.tipoCampo?.codigo === 'NUMERO' &&
+        !campo.esCalculado,
+    );
+  }
+
+  get parametrosNumericos(): ParametroCalidad[] {
+    return this.data.parametros.filter(
+      (parametro) => parametro.estado && parametro.tipoCampo?.codigo === 'NUMERO',
+    );
+  }
+
   guardar(): void {
     this.form.markAllAsTouched();
-    if (this.form.invalid) return;
+    if (this.form.invalid) {
+      this.snack.open('Revisa los campos marcados antes de guardar.', 'Cerrar', {
+        duration: 4000,
+      });
+      return;
+    }
 
     const valor = this.form.getRawValue();
+    if (valor.esCalculado) {
+      if (!valor.parametroCalidadId) {
+        this.snack.open('Selecciona el parámetro numérico que representa el cálculo.', 'Cerrar', {
+          duration: 4000,
+        });
+        return;
+      }
+      if (!valor.campoNumeradorId || !valor.campoDenominadorId) {
+        this.snack.open('Selecciona el numerador y el denominador.', 'Cerrar', {
+          duration: 4000,
+        });
+        return;
+      }
+      if (valor.campoNumeradorId === valor.campoDenominadorId) {
+        this.snack.open('Numerador y denominador deben ser campos diferentes.', 'Cerrar', {
+          duration: 4000,
+        });
+        return;
+      }
+    } else if (!valor.parametroCalidadId) {
+      this.snack.open('Selecciona un parámetro de calidad.', 'Cerrar', { duration: 4000 });
+      return;
+    }
     this.ref.close({
       parametroCalidadId: valor.parametroCalidadId,
+      codigo: undefined,
       etiqueta: valor.etiqueta?.trim() || undefined,
       descripcion: valor.descripcion?.trim() || null,
       textoAyuda: valor.textoAyuda?.trim() || null,
       orden: valor.orden,
       estado: valor.estado,
       seccionFormatoId: this.data.seccionId,
+      esCalculado: valor.esCalculado,
+      campoNumeradorId: valor.esCalculado ? valor.campoNumeradorId : null,
+      campoDenominadorId: valor.esCalculado ? valor.campoDenominadorId : null,
+      multiplicador: valor.esCalculado ? valor.multiplicador : 100,
     });
   }
 }
