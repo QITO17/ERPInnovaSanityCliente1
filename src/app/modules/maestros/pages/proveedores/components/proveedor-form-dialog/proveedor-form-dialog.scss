@@ -67,6 +67,17 @@ mat-form-field {
     width: 100%;
 }
 
+.documentos { padding: 16px 18px; border: 1px solid #e3e3e3; border-radius: 14px; background: #fafafa; }
+.documentos-title { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.documentos-title mat-icon { color: #C53633; }
+.documentos-title div { display: flex; flex-direction: column; gap: 3px; }
+.documentos-title span, .file-field small { color: #777; font-size: 12px; }
+.document-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.file-field { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px dashed #b8b8b8; border-radius: 10px; background: white; }
+.file-field > span { font-weight: 600; color: #333; }
+.file-field a { color: #A62A28; font-size: 13px; }
+.file-error { margin: 12px 0 0; color: #a92323; font-size: 13px; }
+
 .estado-container {
     grid-column: 1 / -1;
 
@@ -164,6 +175,8 @@ mat-spinner {
     .full {
         grid-column: auto;
     }
+
+    .document-grid { grid-template-columns: 1fr; }
 
     .dialog-header {
         padding: 20px 18px 10px;

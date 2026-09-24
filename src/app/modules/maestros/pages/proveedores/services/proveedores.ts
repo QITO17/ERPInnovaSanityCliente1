@@ -16,7 +16,7 @@ export class ProveedoresService {
 
   private readonly http = inject(HttpClient);
 
-  private readonly url = 'https://back-bombones-elprincipe.onrender.com/api/proveedores';
+  private readonly url = 'http://localhost:3000/api/proveedores';
 
   getAll(): Observable<ApiResponse<Proveedor[]>> {
 
@@ -35,7 +35,7 @@ export class ProveedoresService {
   }
 
   create(
-    body: CreateProveedor
+    body: CreateProveedor | FormData
   ): Observable<ApiResponse<Proveedor>> {
 
     return this.http.post<ApiResponse<Proveedor>>(
@@ -47,7 +47,7 @@ export class ProveedoresService {
 
   update(
     id: string,
-    body: UpdateProveedor
+    body: UpdateProveedor | FormData
   ): Observable<ApiResponse<Proveedor>> {
 
     return this.http.put<ApiResponse<Proveedor>>(

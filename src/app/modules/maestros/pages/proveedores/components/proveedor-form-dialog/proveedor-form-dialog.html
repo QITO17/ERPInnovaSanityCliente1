@@ -128,7 +128,7 @@
             class="full">
 
             <mat-label>
-                Razón social
+                Razón social (opcional)
             </mat-label>
 
             <input
@@ -139,19 +139,6 @@
             <mat-icon matPrefix>
                 business
             </mat-icon>
-
-            @if (
-                form.controls.razonSocial.invalid &&
-                form.controls.razonSocial.touched
-            ) {
-
-                <mat-error>
-
-                    La razón social es obligatoria.
-
-                </mat-error>
-
-            }
 
         </mat-form-field>
 
@@ -194,6 +181,24 @@
             <mat-icon matPrefix>
                 phone
             </mat-icon>
+
+        </mat-form-field>
+
+
+        <!-- PERSONA ASOCIADA AL TELEFONO -->
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Persona o cargo asociado</mat-label>
+
+            <input
+                matInput
+                formControlName="nombreContactoTelefono"
+                placeholder="Ej. Juan Pérez - Gerente">
+
+            <mat-icon matPrefix>person</mat-icon>
+
+            <mat-hint>Indica a quién pertenece el teléfono.</mat-hint>
 
         </mat-form-field>
 
@@ -272,6 +277,43 @@
             </mat-icon>
 
         </mat-form-field>
+
+
+        <!-- DOCUMENTOS -->
+
+        <section class="documentos full" aria-labelledby="documentos-proveedor">
+            <div class="documentos-title">
+                <mat-icon>folder_open</mat-icon>
+                <div>
+                    <strong id="documentos-proveedor">Documentos del proveedor</strong>
+                    <span>Opcionales. Formatos PDF, JPG o PNG; máximo 10 MB por archivo.</span>
+                </div>
+            </div>
+
+            <div class="document-grid">
+                <label class="file-field">
+                    <span>Cámara de comercio</span>
+                    <input type="file" accept=".pdf,.jpg,.jpeg,.png" (change)="seleccionarArchivo($event, 'camaraComercio')">
+                    <small>{{ camaraComercio?.name || 'Seleccionar archivo (opcional)' }}</small>
+                    @if (proveedor?.camaraComercio; as documento) {
+                        <a [href]="documento.url" target="_blank" rel="noopener">Ver archivo actual: {{ documento.nombreOriginal }}</a>
+                    }
+                </label>
+
+                <label class="file-field">
+                    <span>RUT</span>
+                    <input type="file" accept=".pdf,.jpg,.jpeg,.png" (change)="seleccionarArchivo($event, 'rut')">
+                    <small>{{ rut?.name || 'Seleccionar archivo (opcional)' }}</small>
+                    @if (proveedor?.rut; as documento) {
+                        <a [href]="documento.url" target="_blank" rel="noopener">Ver archivo actual: {{ documento.nombreOriginal }}</a>
+                    }
+                </label>
+            </div>
+
+            @if (archivoError) {
+                <p class="file-error" role="alert">{{ archivoError }}</p>
+            }
+        </section>
 
 
         <!-- ESTADO -->

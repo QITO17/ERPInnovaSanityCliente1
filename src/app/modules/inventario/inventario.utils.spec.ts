@@ -1,0 +1,19 @@
+import { describe, it, expect } from 'vitest';
+import { decimal, mil, tipoDcto } from './inventario.utils';
+describe('Cantidades y etiquetas de inventario', () => {
+  it('calcula aumentos, disminuciones y cero sin redondeo binario', () => {
+    expect(decimal(mil('0.300')! - mil('0.100')!)).toBe('0.200');
+    expect(decimal(mil('0')! - mil('12.500')!)).toBe('-12.500');
+    expect(decimal(mil('999999999999.999')! - mil('999999999999.998')!)).toBe('0.001');
+    expect(decimal(mil('0')! - mil('0')!)).toBe('0.000');
+    expect(mil(null)).toBeNull();
+  });
+  it('etiqueta los tipos reales sin inferirlos a partir del origen', () => {
+    expect(tipoDcto('AJN')).toBe('AJN — Entrada por ajuste');
+    expect(tipoDcto('AJS')).toBe('AJS — Salida por ajuste');
+    expect(tipoDcto('TRN')).toBe('TRN — Entrada por traslado');
+    expect(tipoDcto('TRS')).toBe('TRS — Salida por traslado');
+    expect(tipoDcto('EN')).toBe('EN — Entrada por recepción');
+    expect(tipoDcto('SA')).toBe('SA');
+  });
+});

@@ -1,3 +1,7 @@
+import { MatDialog } from '@angular/material/dialog';
+import { ProductoOperacionDialog, LineaCapturada } from './producto-operacion.dialog';
+import { ConfiguracionStockDialog } from './configuracion-stock.dialog';
+import { mil, decimal, tipoDcto } from './inventario.utils';
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -25,6 +29,8 @@ import {
   mensajeError,
   mensajeErrorExportacion,
   Movimiento,
+  EstadoStock,
+  ResumenAlertasStock,
 } from './inventario.service';
 
 const CANTIDAD = /^\d{1,12}(\.\d{1,3})?$/;
@@ -48,10 +54,109 @@ const CANTIDAD_POSITIVA =
 })
 export class Inventario {
   private service = inject(InventarioService);
+  private dialog = inject(MatDialog);
+  readonly editorConteo = signal(false);
+  readonly editorTraslado = signal(false);
+  readonly tipoDcto = tipoDcto;
+  puedeGuardarConteo() {
+    return ['Inventario.Ver', 'Inventario.Contar', 'Inventario.Ajustar'].every((permiso) =>
+      this.session.hasPermission(permiso),
+    );
+  }
+  productoNombre(id: string) {
+    const p = this.catalogos().productos.find((p) => p.id === id);
+    return p ? `${p.codigo ?? ''} · ${p.nombre}` : id;
+  }
+  abrirCaptura(tipo: 'conteos' | 'traslados', productoId?: string) {
+    if(!this.session.hasPermission(tipo==='conteos'?'Inventario.Contar':'Inventario.Trasladar'))return;
+    const form = tipo === 'conteos' ? this.conteoForm : this.trasladoForm;
+    const bodegaId = form.controls.bodegaId.value;
+    if (!bodegaId || this.saving() || this.processing() || form.disabled) return;
+    this.dialog.open(ProductoOperacionDialog, {
+      width: '760px',
+      maxWidth: '95vw',
+      data: {
+        tipo,
+        bodegaId,
+        bodegaNombre: this.bodegaNombre({ bodegaId }),
+        catalogos: this.catalogos(),
+        productoId,
+        agregar: (l: LineaCapturada) => this.capturar(tipo, l),
+      },
+    });
+  }
+  capturar(tipo: 'conteos' | 'traslados', l: LineaCapturada): string | null {
+    const arr = tipo === 'conteos' ? this.detallesConteo : this.detallesTraslado;
+    if (arr.length >= 500) return 'Máximo 500 productos.';
+    const ds = arr.getRawValue() as any[];
+    if(!this.catalogos().productos.some(p=>p.id===l.productoId&&p.estado!==false&&p.unidadMedidaId===l.unidadMedidaId))return 'Seleccione un lote en la unidad del producto activo.';
+    if (
+      ds.some(
+        (d) =>
+          d.productoId === l.productoId &&
+          (d.lote || null) === (l.lote || null) &&
+          (d.fechaVencimiento || null) === (l.fechaVencimiento || null) &&
+          (tipo === 'conteos' || d.bodegaDestinoId === l.bodegaDestinoId),
+      )
+    )
+      return 'Esta combinación ya está en la tabla.';
+    if (tipo === 'traslados') {
+      const cantidad = mil(l.cantidad),
+        disponible = mil(l.disponible);
+      const total =
+        ds
+          .filter(
+            (d) =>
+              d.productoId === l.productoId &&
+              (d.lote || null) === (l.lote || null) &&
+              (d.fechaVencimiento || null) === (l.fechaVencimiento || null),
+          )
+          .reduce((a, d) => a + (mil(d.cantidad) ?? 0n), 0n) + (cantidad ?? 0n);
+      if (cantidad === null || cantidad <= 0n) return 'La cantidad debe ser positiva.';
+      if (disponible === null) return 'El disponible está pendiente de clasificación.';
+      if (total > disponible)
+        return 'El total solicitado a todos los destinos excede el disponible.';
+      arr.push(
+        this.fb.group({
+          productoId: l.productoId,
+          lote: l.lote,
+          fechaVencimiento: l.fechaVencimiento,
+          unidad: l.unidad,
+          cantidad: l.cantidad,
+          fechaVencimientoOriginal: l.fechaVencimientoOriginal,
+          disponible: l.disponible,
+          bodegaDestinoId: l.bodegaDestinoId,
+        }),
+      );
+    } else {
+      arr.push(
+        this.fb.group({
+          productoId: l.productoId,
+          lote: l.lote,
+          fechaVencimiento: l.fechaVencimiento,
+          unidad: l.unidad,
+          cantidadContada: [l.cantidad, [Validators.required, Validators.pattern(CANTIDAD)]],
+          cantidadSistema: l.disponible,
+        }),
+      );
+      this.conteoForm.markAsDirty();
+    }
+    return null;
+  }
+  cambiarBodega(tipo: 'conteos' | 'traslados') {
+    (tipo === 'conteos' ? this.detallesConteo : this.detallesTraslado).clear();
+    this.conteoForm.markAsDirty();
+  }
+
   private fb = inject(FormBuilder);
   private destroyRef = inject(DestroyRef);
   readonly session = inject(SessionService);
   private trasladoPendiente: { firma: string; idempotencia: string } | null = null;
+  private conteoPendiente: {
+    firma: string;
+    conteoId: string;
+    body: Record<string, unknown>;
+  } | null = null;
   private consulta?: Subscription;
   private consultaVersion = 0;
   readonly vista = signal<Vista>('existencias');
@@ -70,6 +175,7 @@ export class Inventario {
   readonly stockConflict = signal(false);
   readonly movimientoSeleccionado = signal<Movimiento | null>(null);
   readonly error = signal('');
+  readonly exito = signal('');
   readonly pagina = signal(1);
   readonly limite = signal(50);
   readonly informeTipo = signal<InformeTipo>('control-estadistico');
@@ -80,13 +186,14 @@ export class Inventario {
     categoriaProductoId: [''],
     codigo: [''],
     estado: [''],
+    estadoStock: [''],
     fechaDesde: [this.hoy.slice(0, 8) + '01'],
     fechaHasta: [this.hoy],
   });
   readonly conteoForm = this.fb.group({
     id: [''],
     bodegaId: ['', Validators.required],
-    nota: ['', [Validators.maxLength(2000)]],
+    nota: ['', [Validators.required, Validators.maxLength(2000), Validators.pattern(/[\s\S]*\S[\s\S]*/)]],
     detalles: this.fb.array([]),
   });
   readonly trasladoForm = this.fb.group({
@@ -120,6 +227,7 @@ export class Inventario {
     this.pagina.set(1);
     this.datos.set(null);
     this.seleccionado.set(null);
+    this.exito.set('');
     if (v !== 'kardex' || this.filtros.controls.productoId.value) this.consultar();
   }
   filtrosActuales() {
@@ -130,6 +238,7 @@ export class Inventario {
         productoId: f.productoId,
         categoriaProductoId: f.categoriaProductoId,
         codigo: f.codigo,
+        estadoStock: f.estadoStock,
       };
     if (this.vista() === 'conteos') return { bodegaId: f.bodegaId, estado: f.estado };
     if (this.vista() === 'traslados') return { bodegaId: f.bodegaId };
@@ -149,6 +258,33 @@ export class Inventario {
       /^\d{4}-\d{2}-\d{2}$/.test(f.fechaHasta) &&
       f.fechaDesde <= f.fechaHasta
     );
+  }
+  resumenAlertas(): ResumenAlertasStock | null {
+    if (this.vista() !== 'existencias') return null;
+    const metadata = this.datos()?.metadata as { resumenAlertas?: ResumenAlertasStock } | undefined;
+    return metadata?.resumenAlertas ?? null;
+  }
+  etiquetaEstadoStock(estado: EstadoStock) {
+    const etiquetas: Record<EstadoStock, string> = {
+      AGOTADO: 'Agotado',
+      CRITICO: 'Crítico',
+      BAJO: 'Bajo',
+      NORMAL: 'Normal',
+      SIN_CONFIGURAR: 'Sin configurar',
+      INDETERMINADO: 'Indeterminado',
+    };
+    return etiquetas[estado] ?? estado;
+  }
+  configurarStock(row: Existencia) {
+    this.dialog
+      .open(ConfiguracionStockDialog, { width: '600px', maxWidth: '95vw', data: row })
+      .afterClosed()
+      .subscribe((guardado) => {
+        if (guardado) {
+          this.exito.set('Configuración de stock actualizada.');
+          this.consultar();
+        }
+      });
   }
   consultar() {
     this.consulta?.unsubscribe();
@@ -177,11 +313,17 @@ export class Inventario {
     this.consulta = req
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        finalize(() => { if (version === this.consultaVersion) this.loading.set(false); }),
+        finalize(() => {
+          if (version === this.consultaVersion) this.loading.set(false);
+        }),
       )
       .subscribe({
-        next: (r) => { if (version === this.consultaVersion) this.datos.set(r.data); },
-        error: async (e) => { if (version === this.consultaVersion) this.error.set(await mensajeError(e)); },
+        next: (r) => {
+          if (version === this.consultaVersion) this.datos.set(r.data);
+        },
+        error: async (e) => {
+          if (version === this.consultaVersion) this.error.set(await mensajeError(e));
+        },
       });
   }
   paginar(e: PageEvent) {
@@ -195,15 +337,20 @@ export class Inventario {
     if (v === 'conteos') {
       this.nuevoConteo(false);
       this.conteoForm.patchValue({ bodegaId: row.bodegaId });
-      this.agregarConteo(row);
+      this.abrirCaptura('conteos', row.productoId);
     }
   }
-  nuevoConteo(agregar = true) {
+  nuevoConteo(agregar = false) {
+    if(this.saving()||this.processing())return;
     this.seleccionado.set(null);
+    this.editorConteo.set(true);
+    this.conteoPendiente = null;
+    this.exito.set('');
+    this.stockConflict.set(false);
     this.conteoForm.enable();
     this.conteoForm.reset({ id: '', bodegaId: '', nota: '' });
     this.detallesConteo.clear();
-    if (agregar) this.agregarConteo();
+    this.conteoForm.markAsPristine();
   }
   agregarConteo(e?: Existencia) {
     if (this.detallesConteo.length >= 500) return;
@@ -225,120 +372,240 @@ export class Inventario {
   bodegaNombre(row: { bodegaId?: string; bodega?: unknown }) {
     if (typeof row.bodega === 'string') return row.bodega;
     const relacion = row.bodega as { nombre?: string } | undefined;
-    return relacion?.nombre ?? this.catalogos().bodegas.find((b) => b.id === row.bodegaId)?.nombre ?? 'Bodega no disponible';
+    return (
+      relacion?.nombre ??
+      this.catalogos().bodegas.find((b) => b.id === row.bodegaId)?.nombre ??
+      'Bodega no disponible'
+    );
   }
   ajusteLinea(i: number) {
     const v = this.detallesConteo.at(i).value as any;
-    if (v.cantidadSistema === null || v.cantidadSistema === undefined || v.cantidadContada === '') return null;
-    return Number(v.cantidadContada) - Number(v.cantidadSistema);
+    if (v.cantidadSistema === null || v.cantidadSistema === undefined || v.cantidadContada === '')
+      return null;
+    const contada = mil(v.cantidadContada),
+      sistema = mil(v.cantidadSistema);
+    return contada === null || sistema === null ? null : decimal(contada - sistema);
   }
-  sentidoAjuste(valor: number | null) { return valor === null ? 'Pendiente' : valor > 0 ? 'Generará entrada' : valor < 0 ? 'Generará salida' : 'Sin movimiento'; }
+  sentidoAjuste(valor: number | null) {
+    return valor === null
+      ? 'Pendiente'
+      : valor > 0
+        ? 'Generará entrada'
+        : valor < 0
+          ? 'Generará salida'
+          : 'Sin movimiento';
+  }
   actualizarSistema(i: number) {
-    const linea = this.detallesConteo.at(i); const v:any=linea.value; const bodegaId=this.conteoForm.controls.bodegaId.value;
-    linea.patchValue({unidad:this.unidadProducto(v.productoId),cantidadSistema:null},{emitEvent:false});
-    if(!bodegaId||!v.productoId)return;
-    this.service.existencias({bodegaId,productoId:v.productoId},1,200).subscribe({next:r=>{const fila=r.data.filas.find(x=>(x.lote??null)===(v.lote||null)&&(x.fechaVencimiento??null)===(v.fechaVencimiento||null));linea.patchValue({cantidadSistema:fila?.inventarioDisponible??'0',unidad:fila?.unidad??this.unidadProducto(v.productoId)},{emitEvent:false});},error:async e=>this.error.set(await mensajeError(e))});
-  }
-  cargarFormularioConteo(c: Conteo) {
-    this.detallesConteo.clear();
-    this.conteoForm.patchValue({id:c.id,bodegaId:c.bodegaId,nota:c.nota??''});
-    c.detalles.forEach(d=>this.detallesConteo.push(this.fb.group({productoId:[d.productoId,Validators.required],cantidadSistema:[d.cantidadSistema],cantidadContada:[d.cantidadContada,[Validators.required,Validators.pattern(CANTIDAD)]],unidad:[this.unidadProducto(d.productoId)],lote:[d.lote],fechaVencimiento:[d.fechaVencimiento]})));
-    if(c.estado==='BORRADOR')this.conteoForm.enable();else this.conteoForm.disable();
-    this.conteoForm.controls.bodegaId.disable();
-  }
-  quitarConteo(i: number) {
-    this.detallesConteo.removeAt(i);
-  }
-  claveConteo(d:any){return [d.productoId,d.lote||'',d.fechaVencimiento||''].join('|');}
-  guardarConteo() {
-    this.conteoForm.markAllAsTouched();
-    if (this.conteoForm.invalid || !this.detallesConteo.length || this.saving()) return;
-    const v = this.conteoForm.getRawValue();
-    if(v.detalles.some((d:any,i:number)=>v.detalles.findIndex((x:any)=>this.claveConteo(x)===this.claveConteo(d))!==i)){this.error.set('Hay líneas repetidas para el mismo producto, lote y vencimiento.');return;}
-    const body = {
-      bodegaId: v.bodegaId,
-      nota: v.nota,
-      detalles: v.detalles.map(({ cantidadSistema, unidad, ...d }: any) => d),
-    };
-    this.saving.set(true);
-    const req = v.id ? this.service.editarConteo(v.id, body) : this.service.crearConteo(body);
-    req.pipe(finalize(() => this.saving.set(false))).subscribe({
+    const linea = this.detallesConteo.at(i);
+    const v: any = linea.value;
+    const bodegaId = this.conteoForm.controls.bodegaId.value;
+    linea.patchValue(
+      { unidad: this.unidadProducto(v.productoId), cantidadSistema: null },
+      { emitEvent: false },
+    );
+    if (!bodegaId || !v.productoId) return;
+    this.service.existenciasCompletas(bodegaId, v.productoId).subscribe({
       next: (r) => {
-        this.seleccionado.set(r.data);
-        this.stockConflict.set(false);
-        this.cargarFormularioConteo(r.data);
-        this.consultar();
-      },
-      error: async (e) => {
-        this.stockConflict.set(e.status === 409);
-        this.error.set(
-          e.status === 409
-            ? 'El stock cambió. Recargue existencias, revise o vuelva a contar y guarde de nuevo.'
-            : await mensajeError(e),
+        const fila = r.find(
+          (x) =>
+            (x.lote ?? null) === (v.lote || null) &&
+            (x.fechaVencimiento ?? null) === (v.fechaVencimiento || null),
         );
-      },
-    });
-  }
-  aplicar(c: Conteo) {
-    const nota = (c.nota || '').trim();
-    if (!nota) {
-      this.error.set('La nota es obligatoria al aplicar el conteo.');
-      return;
-    }
-    this.processing.set(true);this.service.aplicarConteo(c.id, nota).pipe(finalize(()=>this.processing.set(false))).subscribe({
-      next: (r) => {
-        this.seleccionado.set(r.data);
-        this.cargarFormularioConteo(r.data);
-        this.consultar();
-      },
-      error: async (e) => {
-        this.stockConflict.set(e.status === 409);
-        this.error.set(
-          e.status === 409
-            ? 'El stock cambió. Recargue existencias y vuelva a revisar el conteo.'
-            : await mensajeError(e),
+        linea.patchValue(
+          {
+            cantidadSistema: fila?.inventarioDisponible ?? null,
+            unidad: fila?.unidad ?? this.unidadProducto(v.productoId),
+          },
+          { emitEvent: false },
         );
-      },
-    });
-  }
-  anular(c: Conteo) {
-    this.processing.set(true);this.service.anularConteo(c.id).pipe(finalize(()=>this.processing.set(false))).subscribe({
-      next: (r) => {
-        this.seleccionado.set(r.data);
-        this.cargarFormularioConteo(r.data);
-        this.consultar();
       },
       error: async (e) => this.error.set(await mensajeError(e)),
     });
   }
+  cargarFormularioConteo(c: Conteo) {
+    this.editorConteo.set(true);
+    this.detallesConteo.clear();
+    this.conteoForm.patchValue({ id: c.id, bodegaId: c.bodegaId, nota: c.nota ?? '' });
+    c.detalles.forEach((d) =>
+      this.detallesConteo.push(
+        this.fb.group({
+          productoId: [d.productoId, Validators.required],
+          cantidadSistema: [d.cantidadSistema],
+          cantidadContada: [d.cantidadContada, [Validators.required, Validators.pattern(CANTIDAD)]],
+          unidad: [this.unidadProducto(d.productoId)],
+          lote: [d.lote],
+          fechaVencimiento: [d.fechaVencimiento],
+        }),
+      ),
+    );
+    if (c.estado === 'BORRADOR') this.conteoForm.enable();
+    else this.conteoForm.disable();
+    this.conteoForm.controls.bodegaId.disable();
+    this.conteoForm.markAsPristine();
+  }
+  quitarConteo(i: number) {
+    this.detallesConteo.removeAt(i);
+    this.conteoForm.markAsDirty();
+  }
+  claveConteo(d: any) {
+    return [d.productoId, d.lote || '', d.fechaVencimiento || ''].join('|');
+  }
+  guardarConteo() {
+    this.conteoForm.markAllAsTouched();
+    if (this.detallesConteo.length > 500) {
+      this.error.set('El conteo admite entre 1 y 500 líneas.');
+      return;
+    }
+    if (
+      this.conteoForm.disabled ||
+      this.processing() ||
+      !this.puedeGuardarConteo() ||
+      this.conteoForm.invalid ||
+      !this.detallesConteo.length ||
+      this.saving()
+    )
+      return;
+    const v = this.conteoForm.getRawValue();
+    if (
+      v.detalles.some(
+        (d: any, i: number) =>
+          v.detalles.findIndex((x: any) => this.claveConteo(x) === this.claveConteo(d)) !== i,
+      )
+    ) {
+      this.error.set('Hay líneas repetidas para el mismo producto, lote y vencimiento.');
+      return;
+    }
+    const contenido = {
+      bodegaId: v.bodegaId,
+      nota: v.nota!.trim(),
+      detalles: v.detalles.map(({ cantidadSistema, unidad, ...d }: any) => ({
+        ...d,
+        ...(cantidadSistema === null || cantidadSistema === undefined || cantidadSistema === ''
+          ? {}
+          : { cantidadSistema }),
+      })),
+    };
+    const conteoId = v.id ?? '';
+    const firma = JSON.stringify({ conteoId, ...contenido });
+    if (!this.conteoPendiente || this.conteoPendiente.firma !== firma) {
+      this.conteoPendiente = {
+        firma,
+        conteoId,
+        body: { idempotencia: crypto.randomUUID(), ...contenido },
+      };
+    }
+    const pendiente = this.conteoPendiente;
+    this.error.set('');
+    this.exito.set('');
+    this.saving.set(true);
+    const req = pendiente.conteoId
+      ? this.service.editarConteo(pendiente.conteoId, pendiente.body)
+      : this.service.crearConteo(pendiente.body);
+    req.pipe(finalize(() => this.saving.set(false))).subscribe({
+      next: (r) => {
+        if (r.data.estado !== 'APLICADO') {
+          this.error.set(r.message || 'El backend no confirmó que el conteo quedara aplicado.');
+          return;
+        }
+        this.conteoPendiente = null;
+        this.seleccionado.set(r.data);
+        this.stockConflict.set(false);
+        this.exito.set(r.message || 'Conteo guardado y aplicado correctamente.');
+        this.conteoForm.reset({ id: '', bodegaId: '', nota: '' });
+        this.detallesConteo.clear();
+        this.editorConteo.set(false);
+        this.consultar();
+        this.service.existencias({ bodegaId: r.data.bodegaId }, 1, this.limite()).subscribe({
+          error: () => undefined,
+        });
+      },
+      error: async (e) => {
+        this.stockConflict.set(e.status === 409);
+        const message = await mensajeError(e);
+        if (e.status === 409) {
+          this.conteoPendiente = null;
+          this.error.set(
+            `${message} Actualice las existencias y verifique el conteo antes de volver a guardar.`,
+          );
+        } else {
+          this.error.set(message);
+        }
+      },
+    });
+  }
   nuevoTraslado() {
+    if(this.saving()||this.processing())return;
+    this.editorTraslado.set(true);
+    this.trasladoPendiente = null;
     this.seleccionado.set(null);
     this.trasladoForm.reset({ bodegaId: '', nota: '' });
     this.detallesTraslado.clear();
-    this.agregarTraslado();
   }
   agregarTraslado() {
-    if(this.detallesTraslado.length>=500)return;
+    if (this.detallesTraslado.length >= 500) return;
     this.detallesTraslado.push(
       this.fb.group({
         productoId: ['', Validators.required],
         bodegaDestinoId: ['', Validators.required],
         cantidad: ['', [Validators.required, Validators.pattern(CANTIDAD_POSITIVA)]],
-        disponible: [null as string|null],
+        disponible: [null as string | null],
         unidad: [''],
         lote: [null as string | null],
         fechaVencimiento: [null as string | null],
       }),
     );
   }
-  actualizarDisponibleTraslado(i:number){const l=this.detallesTraslado.at(i);const v:any=l.value;const b=this.trasladoForm.controls.bodegaId.value;l.patchValue({unidad:this.unidadProducto(v.productoId),disponible:null},{emitEvent:false});if(!b||!v.productoId)return;this.service.existencias({bodegaId:b,productoId:v.productoId},1,200).subscribe({next:r=>{const f=r.data.filas.find(x=>(x.lote??null)===(v.lote||null)&&(x.fechaVencimiento??null)===(v.fechaVencimiento||null));l.patchValue({disponible:f?.inventarioDisponible??'0',unidad:f?.unidad??this.unidadProducto(v.productoId)},{emitEvent:false});}});}
-  claveTraslado(d:any){return [d.productoId,d.bodegaDestinoId,d.lote||'',d.fechaVencimiento||''].join('|');}
-  duplicadaTraslado(i:number){const ds:any[]=this.trasladoForm.getRawValue().detalles as any[];return ds.filter(d=>this.claveTraslado(d)===this.claveTraslado(ds[i])).length>1;}
-  totalEnviado(i:number){const d:any=this.detallesTraslado.at(i).value;return (this.trasladoForm.getRawValue().detalles as any[]).filter(x=>x.productoId===d.productoId&&(x.lote||null)===(d.lote||null)&&(x.fechaVencimiento||null)===(d.fechaVencimiento||null)).reduce((s,x)=>s+Number(x.cantidad||0),0);}
+  actualizarDisponibleTraslado(i: number) {
+    const l = this.detallesTraslado.at(i);
+    const v: any = l.value;
+    const b = this.trasladoForm.controls.bodegaId.value;
+    l.patchValue(
+      { unidad: this.unidadProducto(v.productoId), disponible: null },
+      { emitEvent: false },
+    );
+    if (!b || !v.productoId) return;
+    this.service.existenciasCompletas(b, v.productoId).subscribe({
+      next: (r) => {
+        const f = r.find(
+          (x) =>
+            (x.lote ?? null) === (v.lote || null) &&
+            (x.fechaVencimiento ?? null) === (v.fechaVencimiento || null),
+        );
+        l.patchValue(
+          {
+            disponible: f?.inventarioDisponible ?? null,
+            unidad: f?.unidad ?? this.unidadProducto(v.productoId),
+          },
+          { emitEvent: false },
+        );
+      },
+    });
+  }
+  claveTraslado(d: any) {
+    return [d.productoId, d.bodegaDestinoId, d.lote || '', d.fechaVencimiento || ''].join('|');
+  }
+  duplicadaTraslado(i: number) {
+    const ds: any[] = this.trasladoForm.getRawValue().detalles as any[];
+    return ds.filter((d) => this.claveTraslado(d) === this.claveTraslado(ds[i])).length > 1;
+  }
+  totalEnviado(i: number) {
+    const d: any = this.detallesTraslado.at(i).value;
+    return decimal(
+      (this.trasladoForm.getRawValue().detalles as any[])
+        .filter(
+          (x) =>
+            x.productoId === d.productoId &&
+            (x.lote || null) === (d.lote || null) &&
+            (x.fechaVencimiento || null) === (d.fechaVencimiento || null),
+        )
+        .reduce((s, x) => s + (mil(x.cantidad) ?? 0n), 0n),
+    );
+  }
   quitarTraslado(i: number) {
     this.detallesTraslado.removeAt(i);
   }
   guardarTraslado() {
+    if(!this.session.hasPermission('Inventario.Trasladar'))return;
     this.trasladoForm.markAllAsTouched();
     if (this.trasladoForm.invalid || !this.detallesTraslado.length || this.saving()) return;
     const v: any = this.trasladoForm.getRawValue();
@@ -346,11 +613,28 @@ export class Inventario {
       this.error.set('La bodega de destino debe ser distinta del origen.');
       return;
     }
-    if(v.detalles.some((_:any,i:number)=>this.duplicadaTraslado(i))){this.error.set('Hay líneas duplicadas para el mismo producto, destino, lote y vencimiento.');return;}
+    if (v.detalles.some((_: any, i: number) => this.duplicadaTraslado(i))) {
+      this.error.set('Hay líneas duplicadas para el mismo producto, destino, lote y vencimiento.');
+      return;
+    }
+    if (
+      v.detalles.some(
+        (d: any, i: number) =>
+          mil(d.disponible) === null || mil(this.totalEnviado(i))! > mil(d.disponible)!,
+      )
+    ) {
+      this.error.set('El total solicitado excede las existencias o el disponible está pendiente.');
+      return;
+    }
     const firma = JSON.stringify(v);
     if (!this.trasladoPendiente || this.trasladoPendiente.firma !== firma)
       this.trasladoPendiente = { firma, idempotencia: crypto.randomUUID() };
-    const body = { bodegaId:v.bodegaId,nota:v.nota,idempotencia:this.trasladoPendiente.idempotencia,detalles:v.detalles.map(({disponible,unidad,...d}:any)=>d) };
+    const body = {
+      bodegaId: v.bodegaId,
+      nota: v.nota,
+      idempotencia: this.trasladoPendiente.idempotencia,
+      detalles: v.detalles.map(({ disponible, unidad, fechaVencimientoOriginal, ...d }: any) => d),
+    };
     this.saving.set(true);
     this.service
       .crearTraslado(body)
@@ -359,33 +643,116 @@ export class Inventario {
         next: (r) => {
           this.trasladoPendiente = null;
           this.seleccionado.set(r.data);
-          this.trasladoForm.reset({bodegaId:'',nota:''});this.detallesTraslado.clear();
+          this.trasladoForm.reset({ bodegaId: '', nota: '' });
+          this.detallesTraslado.clear();
+          this.editorTraslado.set(false);
           this.consultar();
         },
         error: async (e) => this.error.set(await mensajeError(e)),
       });
   }
   abrirConteo(c: Conteo) {
+    if(this.saving()||this.processing())return;
+    this.service.conteo(c.id).subscribe({
+      next: (r) => {
+        this.seleccionado.set(r.data);
+        if (r.data.estado === 'BORRADOR' && this.puedeGuardarConteo()) {
+          this.conteoPendiente = null;
+          this.cargarFormularioConteo(r.data);
+        } else {
+          this.editorConteo.set(false);
+        }
+      },
+      error: async (e) => this.error.set(await mensajeError(e)),
+    });
+  }
+  recargarConteo() {
+    const c = this.seleccionado();
+    if (!c || !('estado' in c)) return;
+    this.service.conteo(c.id).subscribe({
+      next: (r) => {
+        this.cargarFormularioConteo(r.data);
+        this.seleccionado.set(r.data);
+        this.conteoForm.markAsDirty();
+        this.detallesConteo.controls.forEach((_, i) => this.actualizarSistema(i));
+        this.stockConflict.set(false);
+        this.conteoPendiente = null;
+        this.error.set('Existencias actualizadas. Verifique el conteo antes de volver a guardar.');
+      },
+      error: async (e) => this.error.set(await mensajeError(e)),
+    });
+  }
+  abrirMovimiento(id: string) {
     this.service
-      .conteo(c.id)
+      .movimiento(id)
       .subscribe({
-        next: (r) => { this.seleccionado.set(r.data); this.cargarFormularioConteo(r.data); },
+        next: (r) => this.movimientoSeleccionado.set(r.data),
         error: async (e) => this.error.set(await mensajeError(e)),
       });
   }
-  recargarConteo(){const c=this.seleccionado();if(!c||!('estado' in c))return;this.service.conteo(c.id).subscribe({next:r=>{this.cargarFormularioConteo(r.data);this.seleccionado.set(null);this.detallesConteo.controls.forEach((_,i)=>this.actualizarSistema(i));this.stockConflict.set(false);this.error.set('Existencias recargadas. Revise las cantidades y guarde nuevamente el borrador.');},error:async e=>this.error.set(await mensajeError(e))});}
-  abrirMovimiento(id:string){this.service.movimiento(id).subscribe({next:r=>this.movimientoSeleccionado.set(r.data),error:async e=>this.error.set(await mensajeError(e))});}
-  abrirOrigen(origen:string,operacionId:string|null){if(!operacionId)return;if(origen==='AJUSTE_CONTEO')this.service.conteo(operacionId).subscribe({next:r=>{this.seleccionado.set(r.data);this.cargarFormularioConteo(r.data);},error:async e=>this.error.set(await mensajeError(e))});if(origen==='TRASLADO')this.service.traslado(operacionId).subscribe({next:r=>this.seleccionado.set(r.data),error:async e=>this.error.set(await mensajeError(e))});}
-  abrirTraslado(t: Traslado) {
-    this.service
-      .traslado(t.id)
-      .subscribe({
-        next: (r) => this.seleccionado.set(r.data),
-        error: async (e) => this.error.set(await mensajeErrorExportacion(e)),
+  abrirOrigen(origen: string, operacionId: string | null) {
+    if (!operacionId) return;
+    if (origen === 'AJUSTE_CONTEO')
+      this.service.conteo(operacionId).subscribe({
+        next: (r) => {
+          this.seleccionado.set(r.data);
+          this.editorConteo.set(false);
+        },
+        error: async (e) => this.error.set(await mensajeError(e)),
       });
+    if (origen === 'TRASLADO')
+      this.service
+        .traslado(operacionId)
+        .subscribe({
+          next: (r) => this.seleccionado.set(r.data),
+          error: async (e) => this.error.set(await mensajeError(e)),
+        });
   }
-  informeColumnas(){return this.informeTipo()==='control-estadistico'?[['codigo','Código'],['nombre','Producto'],['descripcion','Descripción'],['categoria','Categoría'],['clasificacion','Clasificación'],['unidad','Unidad'],['frecuencia','Frecuencia'],['inventarioDisponible','Disponible'],['movimientosSinSentido','Sin clasificar'],['entradas','Entradas'],['salidas','Salidas'],['movimientoNeto','Movimiento neto'],['promedioMensual','Promedio mensual'],['stockSeguridad','Stock seguridad']]:[['fecha','Fecha'],['numeroDocumento','Documento'],['tipoDocumento','Tipo'],['codigo','Código'],['nombre','Producto'],['bodega','Bodega'],['unidad','Unidad'],['lote','Lote'],['origen','Origen'],['entradas','Entradas'],['salidas','Salidas'],['saldo','Saldo']];}
-  valorInforme(row:any,key:string){if(row[key]===null&&(key==='inventarioDisponible'||key==='saldo'))return 'Pendiente de clasificación';return this.mostrar(row[key]);}
+  abrirTraslado(t: Traslado) {
+    this.service.traslado(t.id).subscribe({
+      next: (r) => this.seleccionado.set(r.data),
+      error: async (e) => this.error.set(await mensajeErrorExportacion(e)),
+    });
+  }
+  informeColumnas() {
+    return this.informeTipo() === 'control-estadistico'
+      ? [
+          ['codigo', 'Código'],
+          ['nombre', 'Producto'],
+          ['descripcion', 'Descripción'],
+          ['categoria', 'Categoría'],
+          ['clasificacion', 'Clasificación'],
+          ['unidad', 'Unidad'],
+          ['frecuencia', 'Frecuencia'],
+          ['inventarioDisponible', 'Disponible'],
+          ['movimientosSinSentido', 'Sin clasificar'],
+          ['entradas', 'Entradas'],
+          ['salidas', 'Salidas'],
+          ['movimientoNeto', 'Movimiento neto'],
+          ['promedioMensual', 'Promedio mensual'],
+          ['stockSeguridad', 'Stock seguridad'],
+        ]
+      : [
+          ['fecha', 'Fecha'],
+          ['numeroDocumento', 'Documento'],
+          ['tipoDocumento', 'Tipo dcto.'],
+          ['codigo', 'Código'],
+          ['nombre', 'Producto'],
+          ['bodega', 'Bodega'],
+          ['unidad', 'Unidad'],
+          ['lote', 'Lote'],
+          ['origen', 'Origen'],
+          ['entradas', 'Entradas'],
+          ['salidas', 'Salidas'],
+          ['saldo', 'Saldo'],
+        ];
+  }
+  valorInforme(row: any, key: string) {
+    if (key === 'tipoDocumento') return tipoDcto(row.tipoDocumento);
+    if (row[key] === null && (key === 'inventarioDisponible' || key === 'saldo'))
+      return 'Pendiente de clasificación';
+    return this.mostrar(row[key]);
+  }
   mostrar(v: unknown) {
     return v === null || v === undefined ? '—' : String(v);
   }

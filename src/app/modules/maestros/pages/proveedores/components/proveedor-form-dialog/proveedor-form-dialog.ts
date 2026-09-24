@@ -19,7 +19,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
 import { ProveedoresService } from '../../services/proveedores';
-import { CreateProveedor, Proveedor } from '../../models/proveedor.model';
+import { Proveedor } from '../../models/proveedor.model';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 
 @Component({
@@ -46,13 +46,17 @@ export class ProveedorFormDialogComponent {
   private service = inject(ProveedoresService);
 
   loading = false;
+  camaraComercio: File | null = null;
+  rut: File | null = null;
+  archivoError = '';
 
   form = this.fb.group({
     tipoDocumento: ['', Validators.required],
     numeroDocumento: ['', Validators.required],
-    razonSocial: ['', Validators.required],
+    razonSocial: [''],
     nombreComercial: [''],
     telefono: [''],
+    nombreContactoTelefono: [''],
     email: ['', Validators.email],
     direccion: [''],
     ciudad: [''],
@@ -72,6 +76,33 @@ export class ProveedorFormDialogComponent {
     this.dialogRef.close()
   }
 
+  seleccionarArchivo(event: Event, tipo: 'camaraComercio' | 'rut'): void {
+    const input = event.target as HTMLInputElement;
+    const archivo = input.files?.[0] ?? null;
+    this.archivoError = '';
+    if (!archivo) {
+      this[tipo] = null;
+      return;
+    }
+    const permitidos = ['application/pdf', 'image/jpeg', 'image/png'];
+    if (!permitidos.includes(archivo.type) || archivo.size > 10 * 1024 * 1024) {
+      this.archivoError = 'Los documentos deben ser PDF, JPG o PNG y pesar máximo 10 MB.';
+      input.value = '';
+      this[tipo] = null;
+      return;
+    }
+    this[tipo] = archivo;
+  }
+
+  private crearFormData(): FormData {
+    const data = new FormData();
+    const value = this.form.getRawValue();
+    Object.entries(value).forEach(([key, item]) => data.append(key, String(item ?? '').trim()));
+    if (this.camaraComercio) data.append('camaraComercio', this.camaraComercio);
+    if (this.rut) data.append('rut', this.rut);
+    return data;
+  }
+
   guardar(): void {
 
     if (this.form.invalid) {
@@ -81,17 +112,7 @@ export class ProveedorFormDialogComponent {
 
     this.loading = true;
 
-    const body: CreateProveedor = {
-      tipoDocumento: this.form.value.tipoDocumento!,
-      numeroDocumento: this.form.value.numeroDocumento!,
-      razonSocial: this.form.value.razonSocial!,
-      nombreComercial: this.form.value.nombreComercial ?? '',
-      telefono: this.form.value.telefono ?? '',
-      email: this.form.value.email ?? '',
-      direccion: this.form.value.direccion ?? '',
-      ciudad: this.form.value.ciudad ?? '',
-      estado: this.form.value.estado ?? true
-    };
+    const body = this.crearFormData();
 
     if (this.proveedor) {
 

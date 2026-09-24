@@ -1,22 +1,34 @@
+export interface DocumentoProveedor {
+  id?: string;
+  nombreOriginal: string;
+  url: string;
+  mimeType?: string;
+  tamano?: number;
+}
+
 export interface Proveedor {
   id: string;
   tipoDocumento: string;
   numeroDocumento: string;
-  razonSocial: string;
+  razonSocial?: string;
   nombreComercial?: string;
   telefono?: string;
+  nombreContactoTelefono?: string;
   email?: string;
   direccion?: string;
   ciudad?: string;
   estado: boolean;
+  camaraComercio?: DocumentoProveedor | null;
+  rut?: DocumentoProveedor | null;
 }
 
 export interface CreateProveedor {
   tipoDocumento: string;
   numeroDocumento: string;
-  razonSocial: string;
+  razonSocial?: string;
   nombreComercial?: string;
   telefono?: string;
+  nombreContactoTelefono?: string;
   email?: string;
   direccion?: string;
   ciudad?: string;
@@ -29,6 +41,7 @@ export interface UpdateProveedor {
   razonSocial?: string;
   nombreComercial?: string;
   telefono?: string;
+  nombreContactoTelefono?: string;
   email?: string;
   direccion?: string;
   ciudad?: string;

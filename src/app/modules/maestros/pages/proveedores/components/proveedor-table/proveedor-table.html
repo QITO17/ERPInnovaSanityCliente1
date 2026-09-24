@@ -56,7 +56,7 @@
                         </div>
 
                         <span>
-                            {{ proveedor.razonSocial }}
+                            {{ proveedor.razonSocial || proveedor.nombreComercial || proveedor.numeroDocumento }}
                         </span>
 
                     </div>

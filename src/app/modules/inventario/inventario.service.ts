@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
+import { EMPTY, expand, reduce } from 'rxjs';
 import { API_CONFIG } from '../../core/config/api.config';
 import { ApiResponse } from '../../core/interfaces/api-response.interface';
 import { SKIP_GLOBAL_ERROR_ALERT } from '../../../core/interceptors/error.interceptor';
@@ -28,6 +29,30 @@ export interface Pagina<T> {
   limite: number;
   metadata?: Record<string, unknown>;
 }
+export type EstadoStock =
+  | 'AGOTADO'
+  | 'CRITICO'
+  | 'BAJO'
+  | 'NORMAL'
+  | 'SIN_CONFIGURAR'
+  | 'INDETERMINADO';
+export interface ResumenAlertasStock {
+  agotados: number;
+  criticos: number;
+  bajos: number;
+  normales: number;
+  sinConfigurar: number;
+  indeterminados: number;
+}
+export interface ConfiguracionStock {
+  id?: string;
+  productoId: string;
+  bodegaId: string;
+  stockMinimo: string;
+  puntoReorden: string;
+  stockMaximo: string | null;
+  activo: boolean;
+}
 export interface Existencia {
   productoId: string;
   codigo: string;
@@ -45,6 +70,11 @@ export interface Existencia {
   saldoConocido: string;
   movimientosSinSentido: number;
   inventarioDisponible: string | null;
+  stockMinimo: string | null;
+  puntoReorden: string | null;
+  stockMaximo: string | null;
+  estadoStock: EstadoStock;
+  cantidadSugerida: string | null;
 }
 export interface ConteoDetalle {
   productoId: string;
@@ -54,6 +84,7 @@ export interface ConteoDetalle {
   cantidadSistema: string | null;
   cantidadContada: string;
   cantidad: string;
+  diferencia?: string;
   producto: Catalogo;
 }
 export interface Documento {
@@ -158,6 +189,12 @@ function params(
 
 @Injectable({ providedIn: 'root' })
 export class InventarioService {
+  existenciasCompletas(bodegaId:string,productoId:string) {
+    return this.existencias({bodegaId,productoId},1,200).pipe(
+      expand(r=>r.data.pagina*r.data.limite<r.data.total?this.existencias({bodegaId,productoId},r.data.pagina+1,200):EMPTY),
+      reduce((all:Existencia[],r)=>all.concat(r.data.filas),[]),
+    );
+  }
   private http = inject(HttpClient);
   private url = API_CONFIG.BASE_URL + '/inventario';
   private context() {
@@ -173,6 +210,17 @@ export class InventarioService {
       params: params(f, p, l),
       context: this.context(),
     });
+  }
+  guardarConfiguracionStock(
+    productoId: string,
+    bodegaId: string,
+    body: Omit<ConfiguracionStock, 'id' | 'productoId' | 'bodegaId'>,
+  ) {
+    return this.http.put<ApiResponse<ConfiguracionStock>>(
+      `${this.url}/configuraciones-stock/${productoId}/${bodegaId}`,
+      body,
+      { context: this.context() },
+    );
   }
   conteos(f: Filtros, p: number, l: number) {
     return this.http.get<ApiResponse<Pagina<Conteo>>>(this.url + '/conteos', {
@@ -194,20 +242,6 @@ export class InventarioService {
     return this.http.put<ApiResponse<Conteo>>(this.url + '/conteos/' + id, body, {
       context: this.context(),
     });
-  }
-  aplicarConteo(id: string, nota: string) {
-    return this.http.post<ApiResponse<Conteo>>(
-      this.url + '/conteos/' + id + '/aplicar',
-      { nota },
-      { context: this.context() },
-    );
-  }
-  anularConteo(id: string) {
-    return this.http.post<ApiResponse<Conteo>>(
-      this.url + '/conteos/' + id + '/anular',
-      {},
-      { context: this.context() },
-    );
   }
   traslados(f: Filtros, p: number, l: number) {
     return this.http.get<ApiResponse<Pagina<Traslado>>>(this.url + '/traslados', {

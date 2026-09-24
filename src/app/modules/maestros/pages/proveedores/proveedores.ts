@@ -154,7 +154,7 @@ export class Proveedores implements OnInit {
 
     if (
       !confirm(
-        `¿Desea eliminar el proveedor "${proveedor.razonSocial}"?`
+        `¿Desea eliminar el proveedor "${proveedor.razonSocial || proveedor.nombreComercial || proveedor.numeroDocumento}"?`
       )
     ) {
 

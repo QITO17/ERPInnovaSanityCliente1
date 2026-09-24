@@ -12,7 +12,7 @@ export class RolesService {
 
   private readonly http = inject(HttpClient);
 
-  private readonly url = 'https://back-bombones-elprincipe.onrender.com/api/roles';
+  private readonly url = 'http://localhost:3000/api/roles';
 
   getAll(): Observable<ApiResponse<Role[]>> {
     return this.http.get<ApiResponse<Role[]>>(this.url);
