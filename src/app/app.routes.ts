@@ -95,14 +95,11 @@ export const routes: Routes = [
           // /administracion/usuarios
 
           {
-<<<<<<< HEAD
-            path: 'usuarios', canActivate: [PermissionGuard], data: {permission: 'Usuarios.Ver'},
-            loadComponent: () => import('./modules/administration/users/users').then(m => m.Users)
-=======
             path: 'usuarios',
+            canActivate: [PermissionGuard],
+            data: { permission: 'Usuarios.Ver' },
             loadComponent: () =>
               import('./modules/administration/users/users').then((m) => m.Users),
->>>>>>> origin/olarte
           },
 
           // /administracion/roles
