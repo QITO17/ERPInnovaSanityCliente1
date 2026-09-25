@@ -138,6 +138,7 @@ export class Bodega {
         {
           width: '850px',
           maxWidth: '95vw',
+          maxHeight: '92vh',
           disableClose: true,
           data: null
         }
@@ -173,6 +174,7 @@ export class Bodega {
         {
           width: '850px',
           maxWidth: '95vw',
+          maxHeight: '92vh',
           disableClose: true,
           data: bodega
         }

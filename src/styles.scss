@@ -17,3 +17,8 @@ body{
   font-family:Inter,Arial,sans-serif;
 
 }
+
+/* Los avisos y confirmaciones deben quedar por encima de los diálogos de la aplicación. */
+.swal2-container {
+  z-index: 3000 !important;
+}

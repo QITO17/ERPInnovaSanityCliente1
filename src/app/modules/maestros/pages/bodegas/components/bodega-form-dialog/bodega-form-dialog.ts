@@ -106,12 +106,9 @@ export class BodegaFormDialogComponent {
     //   []
     // ],
 
-    estado: [
-      true,
-      [
-        Validators.required
-      ]
-    ]
+    estado: [true, [Validators.required]],
+
+    esBodegaPtDefault: [false, []]
   });
 
   get editando(): boolean {
@@ -119,6 +116,12 @@ export class BodegaFormDialogComponent {
   }
 
   ngOnInit(): void {
+
+    this.form.controls.estado.valueChanges.subscribe((estado) => {
+      if (!estado) {
+        this.form.controls.esBodegaPtDefault.setValue(false);
+      }
+    });
 
     if (!this.bodega) {
       return;
@@ -131,7 +134,8 @@ export class BodegaFormDialogComponent {
       descripcion: this.bodega.descripcion ?? '',
       direccion: this.bodega.direccion ?? '',
       // responsableId: this.bodega.responsableId ?? '',
-      estado: this.bodega.estado
+      estado: this.bodega.estado,
+      esBodegaPtDefault: this.bodega.esBodegaPtDefault
     });
   }
 
@@ -155,7 +159,8 @@ export class BodegaFormDialogComponent {
       direccion: formValue.direccion.trim(),
       // responsableId:
       //   formValue.responsableId.trim() || null,
-      estado: formValue.estado
+      estado: formValue.estado,
+      esBodegaPtDefault: formValue.esBodegaPtDefault
     };
 
     if (this.editando) {
@@ -167,7 +172,8 @@ export class BodegaFormDialogComponent {
         descripcion: body.descripcion,
         direccion: body.direccion,
         // responsableId: body.responsableId,
-        estado: body.estado
+        estado: body.estado,
+        esBodegaPtDefault: body.esBodegaPtDefault
       };
 
       this.service

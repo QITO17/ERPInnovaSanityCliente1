@@ -7,6 +7,7 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { MatAutocompleteModule, MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -42,6 +43,7 @@ const CANTIDAD_POSITIVA =
     CommonModule,
     ReactiveFormsModule,
     MatButtonModule,
+    MatAutocompleteModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
@@ -190,6 +192,36 @@ export class Inventario {
     fechaDesde: [this.hoy.slice(0, 8) + '01'],
     fechaHasta: [this.hoy],
   });
+  readonly busquedaProductoExistencias = this.fb.nonNullable.control('');
+
+  readonly mostrarProductoAutocomplete = (productoId: string): string => {
+    if (!productoId) return '';
+    const producto = this.catalogos().productos.find((item) => item.id === productoId);
+    return producto ? `${producto.codigo ?? ''} · ${producto.nombre}` : productoId;
+  };
+
+  productosFiltradosExistencias() {
+    const productos = this.catalogos().productos;
+    const valor = this.busquedaProductoExistencias.value.trim();
+    if (!valor || productos.some((producto) => producto.id === valor)) return productos;
+
+    const termino = valor.toLocaleLowerCase();
+    return productos.filter((producto) =>
+      `${producto.codigo ?? ''} ${producto.nombre}`.toLocaleLowerCase().includes(termino),
+    );
+  }
+
+  abrirProductos(trigger: MatAutocompleteTrigger): void {
+    trigger.openPanel();
+  }
+
+  escribirProductoExistencias(): void {
+    this.filtros.controls.productoId.setValue('');
+  }
+
+  seleccionarProductoExistencias(productoId: string): void {
+    this.filtros.controls.productoId.setValue(productoId);
+  }
   readonly conteoForm = this.fb.group({
     id: [''],
     bodegaId: ['', Validators.required],

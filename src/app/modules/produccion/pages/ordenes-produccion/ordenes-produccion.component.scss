@@ -76,7 +76,8 @@
     font-size: 0.82rem;
   }
 
-  > header > span {
+  > header > span,
+  .history-tools > span {
     padding: 5px 10px;
     border-radius: 999px;
     color: #475467;
@@ -84,6 +85,16 @@
     font-size: 0.78rem;
     font-weight: 700;
   }
+}
+
+.history-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.orders-filter {
+  width: 190px;
 }
 
 .orders-strip {
@@ -141,6 +152,11 @@
     &.in-production {
       color: #24558a;
       background: #e5f0ff;
+    }
+
+    &.cancelled {
+      color: #8b2e2a;
+      background: #ffe5e2;
     }
   }
 }
@@ -204,6 +220,11 @@
   &.in-production {
     color: #24558a;
     background: #e5f0ff;
+  }
+
+  &.cancelled {
+    color: #8b2e2a;
+    background: #ffe5e2;
   }
 }
 
@@ -406,6 +427,43 @@
     margin-top: 2px;
     color: #475467;
     font-size: 0.82rem;
+  }
+}
+
+.cancellation-trace {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin-top: 18px;
+  padding: 13px 15px;
+  border: 1px solid #efbbb7;
+  border-radius: 11px;
+  color: #9d2b27;
+  background: #fff4f3;
+
+  > mat-icon {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    font-size: 28px;
+  }
+
+  div {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+  }
+
+  span {
+    margin-top: 2px;
+    color: #667085;
+    font-size: 0.82rem;
+  }
+
+  p {
+    margin: 8px 0 0;
+    color: #475467;
+    white-space: pre-wrap;
   }
 }
 
@@ -687,6 +745,16 @@
   .order-actions {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .orders-history > header,
+  .history-tools {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .orders-filter {
+    width: 100%;
   }
 
   .page-heading button {

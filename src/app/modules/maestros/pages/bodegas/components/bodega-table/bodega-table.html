@@ -212,6 +212,20 @@
         <!-- ESTADO -->
         <!-- ================================================= -->
 
+        <ng-container matColumnDef="destinoPt">
+            <th mat-header-cell *matHeaderCellDef>Destino PT</th>
+            <td mat-cell *matCellDef="let bodega">
+                @if (bodega.esBodegaPtDefault) {
+                    <span class="estado activo">
+                        <mat-icon>inventory_2</mat-icon>
+                        Predeterminada
+                    </span>
+                } @else {
+                    <span>-</span>
+                }
+            </td>
+        </ng-container>
+
         <ng-container matColumnDef="estado">
 
             <th

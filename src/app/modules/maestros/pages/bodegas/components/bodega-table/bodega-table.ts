@@ -114,6 +114,7 @@ export class BodegaTable implements AfterViewInit {
         'tipo',
         'descripcion',
         'direccion',
+        'destinoPt',
         // 'responsableId',
         'estado',
         'acciones'

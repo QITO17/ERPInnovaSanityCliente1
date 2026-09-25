@@ -23,9 +23,21 @@
       <header>
         <div>
           <h2>Órdenes registradas</h2>
-          <p>Consulte borradores y simulaciones guardadas.</p>
+          <p>Consulte las órdenes activas o cambie el filtro para ver las canceladas.</p>
         </div>
-        <span>{{ ordenes().length }} órdenes</span>
+        <div class="history-tools">
+          <mat-form-field appearance="outline" class="orders-filter" subscriptSizing="dynamic">
+            <mat-label>Consultar</mat-label>
+            <mat-select
+              [value]="filtroBandeja()"
+              (selectionChange)="cambiarFiltroBandeja($event.value)"
+            >
+              <mat-option value="ACTIVAS">Órdenes activas</mat-option>
+              <mat-option value="CANCELADA">Órdenes canceladas</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <span>{{ ordenes().length }} órdenes</span>
+        </div>
       </header>
       <div class="orders-strip">
         @for (orden of ordenes(); track orden.id) {
@@ -42,6 +54,7 @@
             <em
               [class.simulated]="orden.estado === 'SIMULADA'"
               [class.in-production]="orden.estado === 'EN_PRODUCCION'"
+              [class.cancelled]="orden.estado === 'CANCELADA'"
             >
               {{ etiquetaEstado(orden.estado) }}
             </em>
@@ -52,388 +65,435 @@
       </div>
     </section>
 
-    <section class="order-card">
-      <header class="order-header">
-        <div>
-          <span class="step">1</span>
+    @if (filtroBandeja() === 'ACTIVAS' || ordenActual()) {
+      <section class="order-card">
+        <header class="order-header">
           <div>
-            <h2>{{ ordenActual()?.numero || 'Nueva orden' }}</h2>
-            <p>
-              @if (ordenActual()) {
-                {{ ordenActual()!.fecha | date: 'dd/MM/yyyy' }} ·
-                {{ ordenActual()!.usuario?.nombre }}
-              } @else {
-                La fecha, el usuario y el consecutivo se asignarán automáticamente.
-              }
-            </p>
-          </div>
-        </div>
-        @if (ordenActual()) {
-          <span
-            class="order-status"
-            [class.simulated]="ordenActual()!.estado === 'SIMULADA'"
-            [class.in-production]="ordenActual()!.estado === 'EN_PRODUCCION'"
-          >
-            {{ etiquetaEstado(ordenActual()!.estado) | uppercase }}
-          </span>
-        }
-      </header>
-
-      <mat-form-field appearance="outline" class="observations-field">
-        <mat-label>Observaciones de la orden</mat-label>
-        <textarea
-          matInput
-          rows="2"
-          maxlength="2000"
-          [formControl]="observaciones"
-          [readonly]="!editable"
-          placeholder="Información opcional para producción"
-        ></textarea>
-      </mat-form-field>
-
-      <div class="order-workspace">
-        <section class="workspace-panel products-panel">
-          <header>
+            <span class="step">1</span>
             <div>
-              <h3>Productos terminados disponibles</h3>
-              <p>Busque los PT que desea fabricar.</p>
-            </div>
-          </header>
-          <mat-form-field appearance="outline" class="search-field">
-            <mat-label>Buscar PT</mat-label>
-            <input
-              matInput
-              type="search"
-              [value]="busquedaPt()"
-              (input)="busquedaPt.set($any($event.target).value)"
-              placeholder="Código o nombre"
-            />
-            <mat-icon matPrefix>search</mat-icon>
-          </mat-form-field>
-          <div class="product-list">
-            @for (producto of productosFiltrados(); track producto.id) {
-              <article class="product-item" [class.added]="estaAgregado(producto.id)">
-                <div class="product-icon">
-                  <mat-icon>inventory_2</mat-icon>
-                </div>
-                <div class="product-copy">
-                  <strong>{{ producto.nombre }}</strong>
-                  <small>
-                    {{ producto.codigo }} ·
-                    {{ producto.unidadMedida.simbolo || producto.unidadMedida.nombre }}
-                  </small>
-                  <span [class.ready]="producto.tieneFormula">
-                    <mat-icon>{{ producto.tieneFormula ? 'check_circle' : 'warning' }}</mat-icon>
-                    {{ producto.tieneFormula ? 'Fórmula configurada' : 'Sin fórmula' }}
-                  </span>
-                </div>
-                <button
-                  mat-icon-button
-                  type="button"
-                  [disabled]="!editable || estaAgregado(producto.id)"
-                  [matTooltip]="
-                    estaAgregado(producto.id) ? 'Ya está en la orden' : 'Agregar a la orden'
-                  "
-                  (click)="agregarProducto(producto)"
-                >
-                  <mat-icon>{{ estaAgregado(producto.id) ? 'check' : 'arrow_forward' }}</mat-icon>
-                </button>
-              </article>
-            } @empty {
-              <div class="empty-list">No hay productos que coincidan con la búsqueda.</div>
-            }
-          </div>
-        </section>
-
-        <section class="workspace-panel cart-panel">
-          <header>
-            <div>
-              <h3>Productos de la orden</h3>
-              <p>Indique las unidades de PT que desea fabricar.</p>
-            </div>
-            <span class="count-badge">{{ detallesEditor().length }} PT</span>
-          </header>
-          <div class="cart-list">
-            @for (detalle of detallesEditor(); track detalle.producto.id; let i = $index) {
-              <article class="cart-item">
-                <div class="cart-order">{{ i + 1 }}</div>
-                <div class="cart-copy">
-                  <strong>{{ detalle.producto.nombre }}</strong>
-                  <small>{{ detalle.producto.codigo }}</small>
-                </div>
-                <mat-form-field appearance="outline" class="quantity-field">
-                  <mat-label>Cantidad</mat-label>
-                  <input
-                    matInput
-                    type="number"
-                    min="0.000001"
-                    step="any"
-                    [readonly]="!editable"
-                    [value]="detalle.cantidad"
-                    (input)="actualizarCantidad(i, $any($event.target).value)"
-                  />
-                  <span matSuffix class="unit-suffix">
-                    {{
-                      detalle.producto.unidadMedida.simbolo ||
-                        detalle.producto.unidadMedida.nombre
-                    }}
-                  </span>
-                </mat-form-field>
-                <button
-                  mat-icon-button
-                  type="button"
-                  matTooltip="Quitar de la orden"
-                  [disabled]="!editable"
-                  (click)="quitarProducto(i)"
-                >
-                  <mat-icon>delete_outline</mat-icon>
-                </button>
-              </article>
-            } @empty {
-              <div class="empty-cart">
-                <mat-icon>add_shopping_cart</mat-icon>
-                <h4>La orden está vacía</h4>
-                <p>Agregue productos desde el panel izquierdo.</p>
-              </div>
-            }
-          </div>
-        </section>
-      </div>
-
-      <footer class="order-actions">
-        @if (ordenActual()?.estado === 'BORRADOR' && puedeSimular) {
-          <button mat-stroked-button color="warn" type="button" (click)="eliminarBorrador()">
-            <mat-icon>delete_outline</mat-icon>
-            Eliminar borrador
-          </button>
-        } @else {
-          <span></span>
-        }
-        <div>
-          @if (editable && puedeGuardarBorrador) {
-            <button
-              mat-stroked-button
-              color="primary"
-              type="button"
-              [disabled]="guardando() || detallesEditor().length === 0"
-              (click)="guardarBorrador()"
-            >
-              <mat-icon>save</mat-icon>
-              Guardar borrador
-            </button>
-          }
-          @if (puedeSimular && ordenActual()?.estado !== 'EN_PRODUCCION') {
-            <button
-              mat-flat-button
-              color="primary"
-              type="button"
-              [disabled]="simulando() || guardando() || detallesEditor().length === 0"
-              (click)="simularMateriasPrimas()"
-            >
-              @if (simulando()) {
-                <mat-spinner diameter="20"></mat-spinner>
-              } @else {
-                <mat-icon>calculate</mat-icon>
-              }
-              {{ ordenActual()?.estado === 'SIMULADA' ? 'Volver a simular' : 'Simular MP' }}
-            </button>
-          }
-          @if (ordenActual()?.estado === 'SIMULADA' && puedeConfirmarSalida) {
-            <button
-              mat-flat-button
-              color="warn"
-              type="button"
-              [disabled]="confirmandoSalida()"
-              (click)="confirmarSalidaMp()"
-            >
-              @if (confirmandoSalida()) {
-                <mat-spinner diameter="20"></mat-spinner>
-              } @else {
-                <mat-icon>output</mat-icon>
-              }
-              Confirmar salida de MP
-            </button>
-          }
-        </div>
-      </footer>
-
-      @if (ordenActual()?.movimientoSalida; as movimiento) {
-        <section class="output-trace">
-          <mat-icon>verified</mat-icon>
-          <div>
-            <strong>Salida de materias primas confirmada</strong>
-            <span>
-              Movimiento {{ movimiento.numeroDocumento }} ·
-              {{ ordenActual()!.fechaSalidaMp | date: 'dd/MM/yyyy HH:mm' }} ·
-              {{ ordenActual()!.usuarioSalidaMp?.nombre }}
-            </span>
-          </div>
-        </section>
-      }
-    </section>
-
-    @if (ordenActual()?.simulacion; as simulacion) {
-      <section class="simulation-section">
-        <header class="simulation-header">
-          <div>
-            <span class="step">2</span>
-            <div>
-              <h2>Simulación de materias primas</h2>
+              <h2>{{ ordenActual()?.numero || 'Nueva orden' }}</h2>
               <p>
-                Sugerencia FEFO generada el
-                {{ simulacion.fechaSimulacion | date: 'dd/MM/yyyy HH:mm' }}. No reserva inventario.
+                @if (ordenActual()) {
+                  {{ ordenActual()!.fecha | date: 'dd/MM/yyyy' }} ·
+                  {{ ordenActual()!.usuario?.nombre }}
+                } @else {
+                  La fecha, el usuario y el consecutivo se asignarán automáticamente.
+                }
               </p>
             </div>
           </div>
+          @if (ordenActual()) {
+            <span
+              class="order-status"
+              [class.simulated]="ordenActual()!.estado === 'SIMULADA'"
+              [class.in-production]="ordenActual()!.estado === 'EN_PRODUCCION'"
+              [class.cancelled]="ordenActual()!.estado === 'CANCELADA'"
+            >
+              {{ etiquetaEstado(ordenActual()!.estado) | uppercase }}
+            </span>
+          }
         </header>
 
-        <div class="summary-grid">
-          <article>
-            <span>PT de la orden</span>
-            <strong>{{ resumenSimulacion().productosTerminados }}</strong>
-          </article>
-          <article>
-            <span>MP requeridas</span>
-            <strong>{{ resumenSimulacion().materiasPrimas }}</strong>
-          </article>
-          <article class="success">
-            <span>MP completas</span>
-            <strong>{{ resumenSimulacion().completas }}</strong>
-          </article>
-          <article class="danger">
-            <span>MP con faltante</span>
-            <strong>{{ resumenSimulacion().conFaltante }}</strong>
-          </article>
-        </div>
+        <mat-form-field appearance="outline" class="observations-field">
+          <mat-label>Observaciones de la orden</mat-label>
+          <textarea
+            matInput
+            rows="2"
+            maxlength="2000"
+            [formControl]="observaciones"
+            [readonly]="!editable"
+            placeholder="Información opcional para producción"
+          ></textarea>
+        </mat-form-field>
 
-        <div class="simulation-list">
-          @for (detalle of simulacion.detalles; track detalle.id) {
-            <article
-              class="material-card"
-              [class.advertencia]="detalle.estado === 'ADVERTENCIA'"
-              [class.critica]="detalle.estado === 'CRITICA'"
-            >
-              <header>
-                <div>
-                  <mat-icon>
-                    {{
-                      detalle.estado === 'OK'
-                        ? 'check_circle'
-                        : detalle.estado === 'CRITICA'
-                          ? 'error'
-                          : 'warning'
-                    }}
-                  </mat-icon>
-                  <div>
-                    <h3>
-                      {{ detalle.producto?.nombre || detalle.familiaMpCarnica?.nombre }}
-                    </h3>
-                    <small>
-                      {{ detalle.producto ? detalle.producto.codigo : 'Familia cárnica' }}
-                    </small>
-                  </div>
-                </div>
-                <span>{{ detalle.estado }}</span>
-              </header>
-
-              <div class="material-metrics">
-                <div>
-                  <span>Requerido</span>
-                  <strong>
-                    {{ formatearCantidad(detalle.cantidadRequerida) }}
-                    {{ detalle.unidadMedida.simbolo }}
-                  </strong>
-                </div>
-                <div>
-                  <span>Disponible</span>
-                  <strong>
-                    {{ formatearCantidad(detalle.cantidadDisponible) }}
-                    {{ detalle.unidadMedida.simbolo }}
-                  </strong>
-                </div>
-                <div>
-                  <span>Faltante</span>
-                  <strong>
-                    {{ formatearCantidad(detalle.cantidadFaltante) }}
-                    {{ detalle.unidadMedida.simbolo }}
-                  </strong>
-                </div>
+        <div class="order-workspace">
+          <section class="workspace-panel products-panel">
+            <header>
+              <div>
+                <h3>Productos terminados disponibles</h3>
+                <p>Busque los PT que desea fabricar.</p>
               </div>
+            </header>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Buscar PT</mat-label>
+              <input
+                matInput
+                type="search"
+                [value]="busquedaPt()"
+                (input)="busquedaPt.set($any($event.target).value)"
+                placeholder="Código o nombre"
+              />
+              <mat-icon matPrefix>search</mat-icon>
+            </mat-form-field>
+            <div class="product-list">
+              @for (producto of productosFiltrados(); track producto.id) {
+                <article class="product-item" [class.added]="estaAgregado(producto.id)">
+                  <div class="product-icon">
+                    <mat-icon>inventory_2</mat-icon>
+                  </div>
+                  <div class="product-copy">
+                    <strong>{{ producto.nombre }}</strong>
+                    <small>
+                      {{ producto.codigo }} ·
+                      {{ producto.unidadMedida.simbolo || producto.unidadMedida.nombre }}
+                    </small>
+                    <span [class.ready]="producto.tieneFormula">
+                      <mat-icon>{{ producto.tieneFormula ? 'check_circle' : 'warning' }}</mat-icon>
+                      {{ producto.tieneFormula ? 'Fórmula configurada' : 'Sin fórmula' }}
+                    </span>
+                  </div>
+                  <button
+                    mat-icon-button
+                    type="button"
+                    [disabled]="!editable || estaAgregado(producto.id)"
+                    [matTooltip]="
+                      estaAgregado(producto.id) ? 'Ya está en la orden' : 'Agregar a la orden'
+                    "
+                    (click)="agregarProducto(producto)"
+                  >
+                    <mat-icon>{{ estaAgregado(producto.id) ? 'check' : 'arrow_forward' }}</mat-icon>
+                  </button>
+                </article>
+              } @empty {
+                <div class="empty-list">No hay productos que coincidan con la búsqueda.</div>
+              }
+            </div>
+          </section>
 
-              @if (detalle.advertencias.length) {
-                <div class="warnings">
-                  @for (advertencia of detalle.advertencias; track advertencia) {
-                    <p><mat-icon>info</mat-icon>{{ advertencia }}</p>
-                  }
+          <section class="workspace-panel cart-panel">
+            <header>
+              <div>
+                <h3>Productos de la orden</h3>
+                <p>Indique las unidades de PT que desea fabricar.</p>
+              </div>
+              <span class="count-badge">{{ detallesEditor().length }} PT</span>
+            </header>
+            <div class="cart-list">
+              @for (detalle of detallesEditor(); track detalle.producto.id; let i = $index) {
+                <article class="cart-item">
+                  <div class="cart-order">{{ i + 1 }}</div>
+                  <div class="cart-copy">
+                    <strong>{{ detalle.producto.nombre }}</strong>
+                    <small>{{ detalle.producto.codigo }}</small>
+                  </div>
+                  <mat-form-field appearance="outline" class="quantity-field">
+                    <mat-label>Cantidad</mat-label>
+                    <input
+                      matInput
+                      type="number"
+                      min="0.000001"
+                      step="any"
+                      [readonly]="!editable"
+                      [value]="detalle.cantidad"
+                      (input)="actualizarCantidad(i, $any($event.target).value)"
+                    />
+                    <span matSuffix class="unit-suffix">
+                      {{
+                        detalle.producto.unidadMedida.simbolo ||
+                          detalle.producto.unidadMedida.nombre
+                      }}
+                    </span>
+                  </mat-form-field>
+                  <button
+                    mat-icon-button
+                    type="button"
+                    matTooltip="Quitar de la orden"
+                    [disabled]="!editable"
+                    (click)="quitarProducto(i)"
+                  >
+                    <mat-icon>delete_outline</mat-icon>
+                  </button>
+                </article>
+              } @empty {
+                <div class="empty-cart">
+                  <mat-icon>add_shopping_cart</mat-icon>
+                  <h4>La orden está vacía</h4>
+                  <p>Agregue productos desde el panel izquierdo.</p>
                 </div>
               }
+            </div>
+          </section>
+        </div>
 
-              <div class="allocations">
-                <h4>Lotes sugeridos</h4>
-                @for (lote of detalle.lotes; track lote.id) {
-                  <div class="allocation-row" [class.manual]="lote.seleccionManual">
-                    <div class="allocation-product">
-                      <strong>{{ lote.producto.nombre }}</strong>
+        <footer class="order-actions">
+          <div class="secondary-actions">
+            @if (ordenActual()?.estado === 'BORRADOR' && puedeSimular) {
+              <button mat-stroked-button color="warn" type="button" (click)="eliminarBorrador()">
+                <mat-icon>delete_outline</mat-icon>
+                Eliminar borrador
+              </button>
+            }
+            @if (
+              ordenActual() &&
+              (ordenActual()!.estado === 'BORRADOR' || ordenActual()!.estado === 'SIMULADA') &&
+              !ordenActual()!.movimientoSalidaId &&
+              puedeCancelar
+            ) {
+              <button
+                mat-stroked-button
+                color="warn"
+                type="button"
+                [disabled]="cancelando()"
+                (click)="cancelarOrden()"
+              >
+                @if (cancelando()) {
+                  <mat-spinner diameter="20"></mat-spinner>
+                } @else {
+                  <mat-icon>cancel</mat-icon>
+                }
+                Cancelar OT
+              </button>
+            }
+          </div>
+          <div>
+            @if (editable && puedeGuardarBorrador) {
+              <button
+                mat-stroked-button
+                color="primary"
+                type="button"
+                [disabled]="guardando() || detallesEditor().length === 0"
+                (click)="guardarBorrador()"
+              >
+                <mat-icon>save</mat-icon>
+                Guardar borrador
+              </button>
+            }
+            @if (
+              puedeSimular &&
+              (!ordenActual() ||
+                ordenActual()?.estado === 'BORRADOR' ||
+                ordenActual()?.estado === 'SIMULADA')
+            ) {
+              <button
+                mat-flat-button
+                color="primary"
+                type="button"
+                [disabled]="simulando() || guardando() || detallesEditor().length === 0"
+                (click)="simularMateriasPrimas()"
+              >
+                @if (simulando()) {
+                  <mat-spinner diameter="20"></mat-spinner>
+                } @else {
+                  <mat-icon>calculate</mat-icon>
+                }
+                {{ ordenActual()?.estado === 'SIMULADA' ? 'Volver a simular' : 'Simular MP' }}
+              </button>
+            }
+            @if (ordenActual()?.estado === 'SIMULADA' && puedeConfirmarSalida) {
+              <button
+                mat-flat-button
+                color="warn"
+                type="button"
+                [disabled]="confirmandoSalida()"
+                (click)="confirmarSalidaMp()"
+              >
+                @if (confirmandoSalida()) {
+                  <mat-spinner diameter="20"></mat-spinner>
+                } @else {
+                  <mat-icon>output</mat-icon>
+                }
+                Confirmar salida de MP
+              </button>
+            }
+          </div>
+        </footer>
+
+        @if (ordenActual()?.movimientoSalida; as movimiento) {
+          <section class="output-trace">
+            <mat-icon>verified</mat-icon>
+            <div>
+              <strong>Salida de materias primas confirmada</strong>
+              <span>
+                Movimiento {{ movimiento.numeroDocumento }} ·
+                {{ ordenActual()!.fechaSalidaMp | date: 'dd/MM/yyyy HH:mm' }} ·
+                {{ ordenActual()!.usuarioSalidaMp?.nombre }}
+              </span>
+            </div>
+          </section>
+        }
+
+        @if (ordenActual()?.estado === 'CANCELADA') {
+          <section class="cancellation-trace">
+            <mat-icon>cancel</mat-icon>
+            <div>
+              <strong>Orden de producción cancelada</strong>
+              <span>
+                {{ ordenActual()!.fechaCancelacion | date: 'dd/MM/yyyy HH:mm' }} ·
+                {{ ordenActual()!.usuarioCancelacion?.nombre || 'Usuario no disponible' }}
+              </span>
+              <p>{{ ordenActual()!.motivoCancelacion }}</p>
+            </div>
+          </section>
+        }
+      </section>
+
+      @if (ordenActual()?.simulacion; as simulacion) {
+        <section class="simulation-section">
+          <header class="simulation-header">
+            <div>
+              <span class="step">2</span>
+              <div>
+                <h2>Simulación de materias primas</h2>
+                <p>
+                  Sugerencia FEFO generada el
+                  {{ simulacion.fechaSimulacion | date: 'dd/MM/yyyy HH:mm' }}. No reserva
+                  inventario.
+                </p>
+              </div>
+            </div>
+          </header>
+
+          <div class="summary-grid">
+            <article>
+              <span>PT de la orden</span>
+              <strong>{{ resumenSimulacion().productosTerminados }}</strong>
+            </article>
+            <article>
+              <span>MP requeridas</span>
+              <strong>{{ resumenSimulacion().materiasPrimas }}</strong>
+            </article>
+            <article class="success">
+              <span>MP completas</span>
+              <strong>{{ resumenSimulacion().completas }}</strong>
+            </article>
+            <article class="danger">
+              <span>MP con faltante</span>
+              <strong>{{ resumenSimulacion().conFaltante }}</strong>
+            </article>
+          </div>
+
+          <div class="simulation-list">
+            @for (detalle of simulacion.detalles; track detalle.id) {
+              <article
+                class="material-card"
+                [class.advertencia]="detalle.estado === 'ADVERTENCIA'"
+                [class.critica]="detalle.estado === 'CRITICA'"
+              >
+                <header>
+                  <div>
+                    <mat-icon>
+                      {{
+                        detalle.estado === 'OK'
+                          ? 'check_circle'
+                          : detalle.estado === 'CRITICA'
+                            ? 'error'
+                            : 'warning'
+                      }}
+                    </mat-icon>
+                    <div>
+                      <h3>
+                        {{ detalle.producto?.nombre || detalle.familiaMpCarnica?.nombre }}
+                      </h3>
                       <small>
-                        {{ lote.producto.condicionTermica?.nombre || 'Sin condición térmica' }}
+                        {{ detalle.producto ? detalle.producto.codigo : 'Familia cárnica' }}
                       </small>
                     </div>
-                    <mat-form-field appearance="outline" class="lot-selector">
-                      <mat-label>Lote y bodega</mat-label>
-                      <mat-select
-                        [value]="claveLote(lote)"
-                        [disabled]="ordenActual()?.estado !== 'SIMULADA'"
-                        (openedChange)="cargarLotesDisponibles(lote, $event)"
-                        (selectionChange)="cambiarLote(lote, $event.value)"
-                      >
-                        <mat-option [value]="claveLote(lote)">
-                          {{ lote.lote || 'Sin lote' }} | disp.
-                          {{ formatearCantidad(lote.saldoDisponible) }} |
-                          {{ lote.fechaVencimiento || 'sin vencimiento' }} |
-                          {{ lote.bodega.nombre }}
-                        </mat-option>
-                        @for (opcion of lotesPorAsignacion()[lote.id] || []; track claveLote(opcion)) {
-                          @if (claveLote(opcion) !== claveLote(lote)) {
-                            <mat-option [value]="claveLote(opcion)">
-                              {{ opcion.lote || 'Sin lote' }} | disp.
-                              {{ formatearCantidad(opcion.saldo) }} |
-                              {{ opcion.fechaVencimiento || 'sin vencimiento' }} |
-                              {{ opcion.bodegaNombre }}
-                            </mat-option>
-                          }
-                        }
-                      </mat-select>
-                    </mat-form-field>
-                    <div class="allocation-quantity">
-                      <span>Cantidad sugerida</span>
-                      <strong>
-                        {{ formatearCantidad(lote.cantidad) }}
-                        {{ detalle.unidadMedida.simbolo }}
-                      </strong>
-                    </div>
-                    @if (lote.seleccionManual) {
-                      <span
-                        class="manual-badge"
-                        matTooltip="Este lote no corresponde a la sugerencia FEFO."
-                      >
-                        <mat-icon>edit</mat-icon>
-                        Manual
-                      </span>
-                    } @else {
-                      <span class="fefo-badge">
-                        <mat-icon>schedule</mat-icon>
-                        FEFO
-                      </span>
+                  </div>
+                  <span>{{ detalle.estado }}</span>
+                </header>
+
+                <div class="material-metrics">
+                  <div>
+                    <span>Requerido</span>
+                    <strong>
+                      {{ formatearCantidad(detalle.cantidadRequerida) }}
+                      {{ detalle.unidadMedida.simbolo }}
+                    </strong>
+                  </div>
+                  <div>
+                    <span>Disponible</span>
+                    <strong>
+                      {{ formatearCantidad(detalle.cantidadDisponible) }}
+                      {{ detalle.unidadMedida.simbolo }}
+                    </strong>
+                  </div>
+                  <div>
+                    <span>Faltante</span>
+                    <strong>
+                      {{ formatearCantidad(detalle.cantidadFaltante) }}
+                      {{ detalle.unidadMedida.simbolo }}
+                    </strong>
+                  </div>
+                </div>
+
+                @if (detalle.advertencias.length) {
+                  <div class="warnings">
+                    @for (advertencia of detalle.advertencias; track advertencia) {
+                      <p><mat-icon>info</mat-icon>{{ advertencia }}</p>
                     }
                   </div>
-                } @empty {
-                  <div class="no-stock">No hay lotes disponibles para asignar.</div>
                 }
-              </div>
-            </article>
-          }
-        </div>
-      </section>
+
+                <div class="allocations">
+                  <h4>Lotes sugeridos</h4>
+                  @for (lote of detalle.lotes; track lote.id) {
+                    <div class="allocation-row" [class.manual]="lote.seleccionManual">
+                      <div class="allocation-product">
+                        <strong>{{ lote.producto.nombre }}</strong>
+                        <small>
+                          {{ lote.producto.condicionTermica?.nombre || 'Sin condición térmica' }}
+                        </small>
+                      </div>
+                      <mat-form-field appearance="outline" class="lot-selector">
+                        <mat-label>Lote y bodega</mat-label>
+                        <mat-select
+                          [value]="claveLote(lote)"
+                          [disabled]="ordenActual()?.estado !== 'SIMULADA'"
+                          (openedChange)="cargarLotesDisponibles(lote, $event)"
+                          (selectionChange)="cambiarLote(lote, $event.value)"
+                        >
+                          <mat-option [value]="claveLote(lote)">
+                            {{ lote.lote || 'Sin lote' }} | disp.
+                            {{ formatearCantidad(lote.saldoDisponible) }} |
+                            {{ lote.fechaVencimiento || 'sin vencimiento' }} |
+                            {{ lote.bodega.nombre }}
+                          </mat-option>
+                          @for (
+                            opcion of lotesPorAsignacion()[lote.id] || [];
+                            track claveLote(opcion)
+                          ) {
+                            @if (claveLote(opcion) !== claveLote(lote)) {
+                              <mat-option [value]="claveLote(opcion)">
+                                {{ opcion.lote || 'Sin lote' }} | disp.
+                                {{ formatearCantidad(opcion.saldo) }} |
+                                {{ opcion.fechaVencimiento || 'sin vencimiento' }} |
+                                {{ opcion.bodegaNombre }}
+                              </mat-option>
+                            }
+                          }
+                        </mat-select>
+                      </mat-form-field>
+                      <div class="allocation-quantity">
+                        <span>Cantidad sugerida</span>
+                        <strong>
+                          {{ formatearCantidad(lote.cantidad) }}
+                          {{ detalle.unidadMedida.simbolo }}
+                        </strong>
+                      </div>
+                      @if (lote.seleccionManual) {
+                        <span
+                          class="manual-badge"
+                          matTooltip="Este lote no corresponde a la sugerencia FEFO."
+                        >
+                          <mat-icon>edit</mat-icon>
+                          Manual
+                        </span>
+                      } @else {
+                        <span class="fefo-badge">
+                          <mat-icon>schedule</mat-icon>
+                          FEFO
+                        </span>
+                      }
+                    </div>
+                  } @empty {
+                    <div class="no-stock">No hay lotes disponibles para asignar.</div>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        </section>
+      }
     }
   }
 </main>

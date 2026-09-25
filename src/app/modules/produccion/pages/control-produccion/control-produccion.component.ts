@@ -20,6 +20,7 @@ import {
   MermaProduccion,
   OrdenControlResumen,
   ContextoCalidadProduccion,
+  PreparacionCierreProduccion,
 } from '../../models/control-produccion.model';
 import { ControlProduccionService } from '../../services/control-produccion.service';
 
@@ -57,6 +58,13 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
   readonly formatoCalidadId = signal('');
   readonly productoCalidadId = signal('');
   readonly modalMerma = signal(false);
+  readonly modalCierre = signal(false);
+  readonly preparandoCierre = signal(false);
+  readonly cerrandoProduccion = signal(false);
+  readonly preparacionCierre = signal<PreparacionCierreProduccion | null>(null);
+  readonly fechasCierre = signal<Record<string, string>>({});
+  readonly bodegaCierreId = signal('');
+  readonly estadoBandeja = signal<'EN_PRODUCCION' | 'FINALIZADA'>('EN_PRODUCCION');
   readonly mermaEditandoId = signal<string | null>(null);
   readonly tipoMerma = signal<'MP' | 'PT'>('MP');
   readonly productoMermaId = signal('');
@@ -176,11 +184,17 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
   });
 
   get puedeEditarProduccion(): boolean {
-    return this.session.hasPermission('produccion.control.editar');
+    return (
+      this.detalle()?.orden.estado === 'EN_PRODUCCION' &&
+      this.session.hasPermission('produccion.control.editar')
+    );
   }
 
   get puedeRegistrarMerma(): boolean {
-    return this.session.hasPermission('produccion.mermas.registrar');
+    return (
+      this.detalle()?.orden.estado === 'EN_PRODUCCION' &&
+      this.session.hasPermission('produccion.mermas.registrar')
+    );
   }
 
   get puedeVerInspecciones(): boolean {
@@ -188,7 +202,31 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
   }
 
   get puedeCrearInspecciones(): boolean {
-    return this.session.hasPermission('inspecciones.crear');
+    return (
+      this.detalle()?.orden.estado === 'EN_PRODUCCION' &&
+      this.session.hasPermission('inspecciones.crear')
+    );
+  }
+
+  get puedeCerrarProduccion(): boolean {
+    return (
+      this.detalle()?.orden.estado === 'EN_PRODUCCION' &&
+      this.session.hasPermission('produccion.cerrar')
+    );
+  }
+
+  get puedeCambiarBodegaDestino(): boolean {
+    return this.session.hasPermission('produccion.cambiar_bodega_destino');
+  }
+
+  get produccionListaParaCerrar(): boolean {
+    const resultados = this.detalle()?.resultados || [];
+    return (
+      resultados.length > 0 &&
+      resultados.every(
+        (resultado) => resultado.registrado && Number(resultado.cantidadProducida) > 0,
+      )
+    );
   }
 
   ngOnInit(): void {
@@ -217,7 +255,7 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
 
   cargarOrdenes(buscar = ''): void {
     this.cargando.set(true);
-    this.api.listar(buscar).subscribe({
+    this.api.listar(buscar, this.estadoBandeja()).subscribe({
       next: (respuesta) => {
         this.ordenes.set(respuesta.data);
         this.cargando.set(false);
@@ -234,7 +272,11 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
     this.api.obtener(id).subscribe({
       next: (respuesta) => {
         this.aplicarDetalle(respuesta.data);
-        if (this.puedeVerInspecciones) this.cargarCalidad(id);
+        if (respuesta.data.orden.estado === 'EN_PRODUCCION' && this.puedeVerInspecciones) {
+          this.cargarCalidad(id);
+        } else {
+          this.calidad.set(null);
+        }
         this.seccion.set('produccion');
         this.cargando.set(false);
       },
@@ -249,6 +291,99 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
     this.detalle.set(null);
     this.cantidades.set({});
     this.calidad.set(null);
+  }
+
+  cambiarEstadoBandeja(estado: 'EN_PRODUCCION' | 'FINALIZADA'): void {
+    this.estadoBandeja.set(estado);
+    this.cargarOrdenes(this.busqueda.value);
+  }
+
+  async abrirCierreProduccion(): Promise<void> {
+    const ordenId = this.detalle()?.orden.id;
+    if (!ordenId || !this.puedeCerrarProduccion || !this.produccionListaParaCerrar) return;
+    this.preparandoCierre.set(true);
+    try {
+      const respuesta = await firstValueFrom(this.api.prepararCierre(ordenId));
+      this.preparacionCierre.set(respuesta.data);
+      this.bodegaCierreId.set(respuesta.data.bodegaDefault.id);
+      this.fechasCierre.set(
+        Object.fromEntries(
+          respuesta.data.resultados.map((resultado) => [
+            resultado.id,
+            resultado.fechaVencimientoFinal || resultado.fechaVencimientoSugerida || '',
+          ]),
+        ),
+      );
+      this.modalCierre.set(true);
+    } catch (error) {
+      this.mostrarError(error, 'No fue posible preparar el cierre de producción');
+    } finally {
+      this.preparandoCierre.set(false);
+    }
+  }
+
+  cerrarModalCierre(): void {
+    if (!this.cerrandoProduccion()) this.modalCierre.set(false);
+  }
+
+  actualizarFechaCierre(resultadoId: string, evento: Event): void {
+    this.fechasCierre.update((fechas) => ({
+      ...fechas,
+      [resultadoId]: (evento.target as HTMLInputElement).value,
+    }));
+  }
+
+  fechaPosteriorSugerida(resultadoId: string, sugerida: string | null): boolean {
+    const final = this.fechasCierre()[resultadoId];
+    return Boolean(final && sugerida && final > sugerida);
+  }
+
+  async confirmarCierreProduccion(): Promise<void> {
+    const detalle = this.detalle();
+    const preparacion = this.preparacionCierre();
+    if (!detalle || !preparacion || !this.bodegaCierreId()) return;
+    if (preparacion.resultados.some((resultado) => !this.fechasCierre()[resultado.id])) {
+      await Swal.fire({
+        icon: 'warning',
+        title: 'Faltan fechas de vencimiento',
+        text: 'Confirma la fecha de vencimiento final de todos los productos terminados.',
+      });
+      return;
+    }
+    const confirmacion = await Swal.fire({
+      icon: 'warning',
+      title: '¿Cerrar la producción?',
+      text: 'Se generará la entrada real de producto terminado y la OT quedará finalizada. Esta acción no se puede repetir.',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, cerrar producción',
+      cancelButtonText: 'Volver',
+      confirmButtonColor: '#247044',
+    });
+    if (!confirmacion.isConfirmed) return;
+
+    this.cerrandoProduccion.set(true);
+    try {
+      const respuesta = await firstValueFrom(
+        this.api.cerrarProduccion(detalle.orden.id, {
+          bodegaId: this.bodegaCierreId(),
+          resultados: preparacion.resultados.map((resultado) => ({
+            resultadoProduccionId: resultado.id,
+            fechaVencimientoFinal: this.fechasCierre()[resultado.id],
+          })),
+        }),
+      );
+      this.aplicarDetalle(respuesta.data);
+      this.modalCierre.set(false);
+      await Swal.fire({
+        icon: 'success',
+        title: 'Producción finalizada',
+        text: `Se generó la entrada ${respuesta.data.orden.movimientoEntrada?.numeroDocumento}.`,
+      });
+    } catch (error) {
+      this.mostrarError(error, 'No fue posible cerrar la producción');
+    } finally {
+      this.cerrandoProduccion.set(false);
+    }
   }
 
   cargarCalidad(ordenId = this.detalle()?.orden.id): void {

@@ -72,13 +72,17 @@ export interface OrdenProduccion {
   id: string;
   numero: string;
   fecha: string;
-  estado: 'BORRADOR' | 'SIMULADA' | 'EN_PRODUCCION';
+  estado: 'BORRADOR' | 'SIMULADA' | 'EN_PRODUCCION' | 'CANCELADA';
   observaciones?: string | null;
   usuario?: { id: string; nombre: string; correo?: string };
   movimientoSalidaId?: string | null;
   fechaSalidaMp?: string | null;
   usuarioSalidaMpId?: string | null;
   usuarioSalidaMp?: { id: string; nombre: string; correo?: string } | null;
+  fechaCancelacion?: string | null;
+  usuarioCancelacionId?: string | null;
+  usuarioCancelacion?: { id: string; nombre: string; correo?: string } | null;
+  motivoCancelacion?: string | null;
   movimientoSalida?: {
     id: string;
     numeroDocumento: string;

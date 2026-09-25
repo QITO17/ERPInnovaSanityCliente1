@@ -56,6 +56,12 @@ export class OrdenesProduccionService {
     );
   }
 
+  cancelar(id: string, motivoCancelacion: string): Observable<ApiResponse<OrdenProduccion>> {
+    return this.http.patch<ApiResponse<OrdenProduccion>>(`${this.url}/${id}/cancelar`, {
+      motivoCancelacion,
+    });
+  }
+
   obtenerSimulacion(id: string): Observable<ApiResponse<SimulacionOrdenProduccion | null>> {
     return this.http.get<ApiResponse<SimulacionOrdenProduccion | null>>(
       `${this.url}/${id}/simulacion`,

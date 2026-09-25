@@ -333,6 +333,26 @@
 
     </div>
 
+    <div class="estado-container">
+        <div class="estado-info">
+            <mat-icon>inventory_2</mat-icon>
+            <div>
+                <strong>Destino predeterminado de PT</strong>
+                <span>
+                    Esta bodega se seleccionará automáticamente al cerrar una orden de producción.
+                    Solo puede existir una predeterminada.
+                </span>
+            </div>
+        </div>
+        <label class="switch">
+            <input
+                type="checkbox"
+                formControlName="esBodegaPtDefault"
+                [disabled]="!form.controls.estado.value">
+            <span class="slider"></span>
+        </label>
+    </div>
+
 
     <!-- ================================================= -->
     <!-- INFORMACIÓN -->

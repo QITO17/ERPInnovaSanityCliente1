@@ -28,8 +28,36 @@
     <section class="inbox-card">
       <div class="inbox-toolbar">
         <div>
-          <h2>Órdenes en producción</h2>
-          <p>Solo aparecen OT con salida de materias primas confirmada.</p>
+          <h2>
+            {{
+              estadoBandeja() === 'EN_PRODUCCION'
+                ? 'Órdenes en producción'
+                : 'Órdenes finalizadas'
+            }}
+          </h2>
+          <p>
+            {{
+              estadoBandeja() === 'EN_PRODUCCION'
+                ? 'Solo aparecen OT con salida de materias primas confirmada.'
+                : 'Consulta el cierre y la entrada de producto terminado generada.'
+            }}
+          </p>
+        </div>
+        <div class="inbox-filters" aria-label="Estado de las órdenes">
+          <button
+            type="button"
+            [class.active]="estadoBandeja() === 'EN_PRODUCCION'"
+            (click)="cambiarEstadoBandeja('EN_PRODUCCION')"
+          >
+            En producción
+          </button>
+          <button
+            type="button"
+            [class.active]="estadoBandeja() === 'FINALIZADA'"
+            (click)="cambiarEstadoBandeja('FINALIZADA')"
+          >
+            Finalizadas
+          </button>
         </div>
         <mat-form-field appearance="outline" class="search-field">
           <mat-label>Buscar por OT o producto</mat-label>
@@ -67,7 +95,11 @@
               <span>{{ totalPlaneado(orden) | number: '1.0-6' }}</span>
               <span>{{ orden.usuario.nombre }}</span>
               <span>{{ orden.fechaSalidaMp | date: 'dd/MM/yyyy HH:mm' }}</span>
-              <span><span class="status-badge">En producción</span></span>
+              <span>
+                <span class="status-badge" [class.finalized]="orden.estado === 'FINALIZADA'">
+                  {{ orden.estado === 'FINALIZADA' ? 'Finalizada' : 'En producción' }}
+                </span>
+              </span>
               <span class="open-action">
                 Ver control
                 <mat-icon>chevron_right</mat-icon>
@@ -84,7 +116,9 @@
       <div class="order-title">
         <div class="order-icon"><mat-icon>precision_manufacturing</mat-icon></div>
         <div>
-          <span class="eyebrow">Orden en ejecución</span>
+          <span class="eyebrow">
+            {{ control.orden.estado === 'FINALIZADA' ? 'Orden finalizada' : 'Orden en ejecución' }}
+          </span>
           <h2>{{ control.orden.numero }}</h2>
           <p>
             {{ control.orden.fecha | date: 'dd/MM/yyyy' }} · Responsable:
@@ -93,11 +127,44 @@
         </div>
       </div>
       <div class="trace-data">
-        <span>Salida MP</span>
-        <strong>{{ control.orden.movimientoSalida.numeroDocumento }}</strong>
-        <small>{{ control.orden.fechaSalidaMp | date: 'dd/MM/yyyy HH:mm' }}</small>
+        @if (control.orden.movimientoEntrada) {
+          <span>Entrada PT</span>
+          <strong>{{ control.orden.movimientoEntrada.numeroDocumento }}</strong>
+          <small>
+            {{ control.orden.fechaFinalizacion | date: 'dd/MM/yyyy HH:mm' }} ·
+            {{ control.orden.movimientoEntrada.bodega.nombre }} ·
+            {{ control.orden.usuarioFinalizacion?.nombre }}
+          </small>
+        } @else {
+          <span>Salida MP</span>
+          <strong>{{ control.orden.movimientoSalida.numeroDocumento }}</strong>
+          <small>{{ control.orden.fechaSalidaMp | date: 'dd/MM/yyyy HH:mm' }}</small>
+        }
       </div>
-      <span class="status-badge large">En producción</span>
+      <div class="header-actions">
+        <span
+          class="status-badge large"
+          [class.finalized]="control.orden.estado === 'FINALIZADA'"
+        >
+          {{ control.orden.estado === 'FINALIZADA' ? 'Finalizada' : 'En producción' }}
+        </span>
+        @if (puedeCerrarProduccion) {
+          <button
+            mat-flat-button
+            color="primary"
+            type="button"
+            [disabled]="preparandoCierre() || !produccionListaParaCerrar"
+            (click)="abrirCierreProduccion()"
+          >
+            @if (preparandoCierre()) {
+              <mat-spinner diameter="20"></mat-spinner>
+            } @else {
+              <mat-icon>task_alt</mat-icon>
+            }
+            Cerrar producción
+          </button>
+        }
+      </div>
     </section>
 
     <section class="indicator-grid">
@@ -142,7 +209,7 @@
         Mermas
         <span class="count-badge">{{ control.mermas.length }}</span>
       </button>
-      @if (puedeVerInspecciones) {
+      @if (puedeVerInspecciones && control.orden.estado === 'EN_PRODUCCION') {
         <button
           type="button"
           [class.active]="seccion() === 'calidad'"
@@ -228,6 +295,22 @@
                   {{ resultado.unidadMedida.simbolo }}
                 </strong>
               </div>
+              @if (control.orden.estado === 'FINALIZADA') {
+                <div class="closed-result-trace">
+                  <span>
+                    <small>Lote PT</small>
+                    <strong>{{ resultado.lotePt }}</strong>
+                  </span>
+                  <span>
+                    <small>Vencimiento</small>
+                    <strong>{{ resultado.fechaVencimientoFinal | date: 'dd/MM/yyyy' }}</strong>
+                  </span>
+                  <span>
+                    <small>Bodega de destino</small>
+                    <strong>{{ resultado.bodegaDestino?.nombre }}</strong>
+                  </span>
+                </div>
+              }
             </article>
           }
         </div>
@@ -624,6 +707,146 @@
           </button>
         </footer>
       </form>
+    </section>
+  </div>
+}
+
+@if (modalCierre() && preparacionCierre(); as cierre) {
+  <div class="modal-backdrop" (mousedown)="cerrarModalCierre()">
+    <section
+      class="loss-dialog close-production-dialog"
+      role="dialog"
+      aria-modal="true"
+      (mousedown)="$event.stopPropagation()"
+    >
+      <header>
+        <div>
+          <span class="eyebrow">{{ cierre.numero }}</span>
+          <h2>Revisión final de producción</h2>
+          <p>Confirma los productos que entrarán al inventario antes de finalizar la OT.</p>
+        </div>
+        <button type="button" class="close-button" (click)="cerrarModalCierre()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </header>
+
+      <div class="close-production-content">
+        <div class="form-help">
+          <mat-icon>inventory_2</mat-icon>
+          <p>
+            La entrada corresponde al producto bueno obtenido. La merma queda como trazabilidad y
+            no se descuenta nuevamente.
+          </p>
+        </div>
+
+        <mat-form-field appearance="outline" class="destination-field">
+          <mat-label>Bodega de destino</mat-label>
+          <mat-select
+            [value]="bodegaCierreId()"
+            [disabled]="!puedeCambiarBodegaDestino"
+            (selectionChange)="bodegaCierreId.set($event.value)"
+          >
+            @for (bodega of cierre.bodegas; track bodega.id) {
+              <mat-option [value]="bodega.id">
+                {{ bodega.codigo }} · {{ bodega.nombre }}
+                @if (bodega.esBodegaPtDefault) {
+                  (Predeterminada PT)
+                }
+              </mat-option>
+            }
+          </mat-select>
+          @if (!puedeCambiarBodegaDestino) {
+            <mat-hint>La bodega predeterminada solo puede cambiarse con permiso.</mat-hint>
+          }
+        </mat-form-field>
+
+        <div class="close-results">
+          @for (resultado of cierre.resultados; track resultado.id) {
+            <article class="close-result-card">
+              <div class="close-product-title">
+                <span class="product-code">{{ resultado.productoTerminado.codigo }}</span>
+                <strong>{{ resultado.productoTerminado.nombre }}</strong>
+                <small>Lote generado: {{ resultado.lotePt }}</small>
+              </div>
+              <div class="close-amounts">
+                <span>
+                  Planeado
+                  <strong>
+                    {{ resultado.cantidadPlaneada | number: '1.0-6' }}
+                    {{ resultado.unidadMedida.simbolo }}
+                  </strong>
+                </span>
+                <span>
+                  Producido bueno
+                  <strong>
+                    {{ resultado.cantidadProducida | number: '1.0-6' }}
+                    {{ resultado.unidadMedida.simbolo }}
+                  </strong>
+                </span>
+                <span>
+                  Merma PT
+                  <strong>
+                    {{ resultado.mermaPt | number: '1.0-6' }}
+                    {{ resultado.unidadMedida.simbolo }}
+                  </strong>
+                </span>
+                <span class="entry-amount">
+                  Entrada inventario
+                  <strong>
+                    {{ resultado.cantidadEntrada | number: '1.0-6' }}
+                    {{ resultado.unidadMedida.simbolo }}
+                  </strong>
+                </span>
+              </div>
+              <div class="expiry-review">
+                <div>
+                  <span>Vencimiento sugerido por MP</span>
+                  <strong>
+                    {{
+                      resultado.fechaVencimientoSugerida
+                        ? (resultado.fechaVencimientoSugerida | date: 'dd/MM/yyyy')
+                        : 'Sin fecha en las MP'
+                    }}
+                  </strong>
+                </div>
+                <label>
+                  <span>Vencimiento final *</span>
+                  <input
+                    type="date"
+                    [value]="fechasCierre()[resultado.id]"
+                    (input)="actualizarFechaCierre(resultado.id, $event)"
+                  />
+                </label>
+              </div>
+              @if (fechaPosteriorSugerida(resultado.id, resultado.fechaVencimientoSugerida)) {
+                <p class="expiry-warning">
+                  <mat-icon>warning_amber</mat-icon>
+                  La fecha seleccionada supera el vencimiento más próximo de las materias primas
+                  utilizadas.
+                </p>
+              }
+            </article>
+          }
+        </div>
+      </div>
+
+      <footer class="close-production-actions">
+        <button mat-stroked-button type="button" (click)="cerrarModalCierre()">Volver</button>
+        <button
+          mat-flat-button
+          color="primary"
+          type="button"
+          [disabled]="cerrandoProduccion()"
+          (click)="confirmarCierreProduccion()"
+        >
+          @if (cerrandoProduccion()) {
+            <mat-spinner diameter="20"></mat-spinner>
+          } @else {
+            <mat-icon>task_alt</mat-icon>
+          }
+          Confirmar cierre y entrada PT
+        </button>
+      </footer>
     </section>
   </div>
 }
