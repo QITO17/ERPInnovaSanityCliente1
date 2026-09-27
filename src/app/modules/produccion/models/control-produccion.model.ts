@@ -28,7 +28,7 @@ export interface OrdenControlResumen {
   id: string;
   numero: string;
   fecha: string;
-  estado: 'EN_PRODUCCION';
+  estado: 'EN_PRODUCCION' | 'FINALIZADA';
   fechaSalidaMp: string;
   usuario: UsuarioControl;
   detalles: DetalleOrdenControlResumen[];
@@ -44,6 +44,19 @@ export interface ResultadoProduccion {
   unidadMedidaId: string;
   unidadMedida: UnidadControl;
   registrado: boolean;
+  lotePt: string | null;
+  fechaVencimientoSugerida: string | null;
+  fechaVencimientoFinal: string | null;
+  bodegaDestinoId: string | null;
+  bodegaDestino: BodegaCierre | null;
+}
+
+export interface BodegaCierre {
+  id: string;
+  codigo: string;
+  nombre: string;
+  estado: boolean;
+  esBodegaPtDefault: boolean;
 }
 
 export interface ConsumoMateriaPrima {
@@ -92,7 +105,7 @@ export interface DetalleControlProduccion {
     id: string;
     numero: string;
     fecha: string;
-    estado: 'EN_PRODUCCION';
+    estado: 'EN_PRODUCCION' | 'FINALIZADA';
     observaciones: string | null;
     responsable: UsuarioControl;
     fechaSalidaMp: string;
@@ -102,11 +115,50 @@ export interface DetalleControlProduccion {
       numeroDocumento: string;
       fecha: string;
     };
+    fechaFinalizacion: string | null;
+    usuarioFinalizacion: UsuarioControl | null;
+    movimientoEntrada: {
+      id: string;
+      numeroDocumento: string;
+      fecha: string;
+      bodega: BodegaCierre;
+      usuario: UsuarioControl;
+    } | null;
   };
   resultados: ResultadoProduccion[];
   consumosMp: ConsumoMateriaPrima[];
   mermas: MermaProduccion[];
   motivos: MotivoMerma[];
+}
+
+export interface PreparacionCierreProduccion {
+  ordenId: string;
+  numero: string;
+  fechaVencimientoSugerida: string | null;
+  bodegaDefault: BodegaCierre;
+  bodegas: BodegaCierre[];
+  resultados: Array<{
+    id: string;
+    productoTerminadoId: string;
+    productoTerminado: ProductoControl;
+    cantidadPlaneada: number;
+    cantidadProducida: number;
+    mermaPt: number;
+    cantidadEntrada: number;
+    unidadMedidaId: string;
+    unidadMedida: UnidadControl;
+    lotePt: string;
+    fechaVencimientoSugerida: string | null;
+    fechaVencimientoFinal: string | null;
+  }>;
+}
+
+export interface CerrarProduccionPayload {
+  bodegaId: string;
+  resultados: Array<{
+    resultadoProduccionId: string;
+    fechaVencimientoFinal: string;
+  }>;
 }
 
 export interface GuardarResultadosPayload {

@@ -1,6 +1,9 @@
 :host {
-  display: block;
-  width: 100%;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: 92vh;
+    overflow: hidden;
 }
 
 /* =========================================================
@@ -8,55 +11,60 @@
    ========================================================= */
 
 .dialog-header {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 24px 28px 20px;
-  border-bottom: 1px solid #eeeeee;
-  background: #ffffff;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 24px 28px 20px;
+    border-bottom: 1px solid #eeeeee;
+    background: #ffffff;
 }
 
 .title-icon {
-  width: 52px;
-  height: 52px;
-  min-width: 52px;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+    width: 52px;
+    height: 52px;
+    min-width: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-  background: linear-gradient(135deg, #fcef51 0%, #f8e936 100%);
+    background: linear-gradient(
+        135deg,
+        #fcef51 0%,
+        #f8e936 100%
+    );
 
-  box-shadow: 0 4px 12px rgba(197, 54, 51, 0.12);
+    box-shadow: 0 4px 12px rgba(197, 54, 51, 0.12);
 }
 
 .title-icon mat-icon {
-  color: #c53633;
-  font-size: 28px;
-  width: 28px;
-  height: 28px;
+    color: #c53633;
+    font-size: 28px;
+    width: 28px;
+    height: 28px;
 }
 
 .title-content {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
 }
 
 .title-content h2 {
-  margin: 0;
-  color: #252525;
-  font-size: 21px;
-  line-height: 1.3;
-  font-weight: 700;
-  letter-spacing: -0.2px;
+    margin: 0;
+    color: #252525;
+    font-size: 21px;
+    line-height: 1.3;
+    font-weight: 700;
+    letter-spacing: -0.2px;
 }
 
 .title-content p {
-  margin: 5px 0 0;
-  color: #777777;
-  font-size: 13.5px;
-  line-height: 1.4;
+    margin: 5px 0 0;
+    color: #777777;
+    font-size: 13.5px;
+    line-height: 1.4;
 }
 
 /* =========================================================
@@ -64,22 +72,25 @@
    ========================================================= */
 
 .form {
-  min-width: 500px;
-  padding: 24px 28px 10px;
+    min-width: 500px;
+    min-height: 0;
+    padding: 24px 28px 10px;
 
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 
-  background: #ffffff;
+    background: #ffffff;
 }
 
 mat-form-field {
-  width: 100%;
+    width: 100%;
 }
 
 mat-form-field mat-label {
-  font-weight: 500;
+    font-weight: 500;
 }
 
 /* =========================================================
@@ -87,8 +98,8 @@ mat-form-field mat-label {
    ========================================================= */
 
 mat-form-field mat-icon[matPrefix] {
-  color: #888888;
-  margin-right: 8px;
+    color: #888888;
+    margin-right: 8px;
 }
 
 /* =========================================================
@@ -96,9 +107,9 @@ mat-form-field mat-icon[matPrefix] {
    ========================================================= */
 
 .form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
 }
 
 /* =========================================================
@@ -106,68 +117,68 @@ mat-form-field mat-icon[matPrefix] {
    ========================================================= */
 
 .estado-container {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 
-  margin-top: 8px;
-  margin-bottom: 8px;
+    margin-top: 8px;
+    margin-bottom: 8px;
 
-  padding: 16px 18px;
+    padding: 16px 18px;
 
-  border: 1px solid #e8e8e8;
-  border-radius: 14px;
+    border: 1px solid #e8e8e8;
+    border-radius: 14px;
 
-  background: #fafafa;
+    background: #fafafa;
 
-  transition:
-    border-color 0.2s ease,
-    background 0.2s ease,
-    box-shadow 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .estado-container:hover {
-  border-color: #dcdcdc;
-  background: #ffffff;
+    border-color: #dcdcdc;
+    background: #ffffff;
 }
 
 .estado-info {
-  display: flex;
-  align-items: center;
-  gap: 13px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
 }
 
 .estado-info > mat-icon {
-  width: 40px;
-  height: 40px;
+    width: 40px;
+    height: 40px;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-  border-radius: 10px;
+    border-radius: 10px;
 
-  background: #fff8c2;
-  color: #c53633;
+    background: #fff8c2;
+    color: #c53633;
 }
 
 .estado-info > div {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
 }
 
 .estado-info strong {
-  color: #2b2b2b;
-  font-size: 14px;
-  font-weight: 700;
+    color: #2b2b2b;
+    font-size: 14px;
+    font-weight: 700;
 }
 
 .estado-info span {
-  max-width: 380px;
-  color: #777777;
-  font-size: 12.5px;
-  line-height: 1.4;
+    max-width: 380px;
+    color: #777777;
+    font-size: 12.5px;
+    line-height: 1.4;
 }
 
 /* =========================================================
@@ -175,60 +186,60 @@ mat-form-field mat-icon[matPrefix] {
    ========================================================= */
 
 .switch {
-  position: relative;
-  width: 48px;
-  height: 26px;
-  flex-shrink: 0;
+    position: relative;
+    width: 48px;
+    height: 26px;
+    flex-shrink: 0;
 }
 
 .switch input {
-  width: 0;
-  height: 0;
-  opacity: 0;
+    width: 0;
+    height: 0;
+    opacity: 0;
 }
 
 .slider {
-  position: absolute;
-  inset: 0;
+    position: absolute;
+    inset: 0;
 
-  cursor: pointer;
+    cursor: pointer;
 
-  background-color: #d6d6d6;
-  border-radius: 30px;
+    background-color: #d6d6d6;
+    border-radius: 30px;
 
-  transition: 0.25s ease;
+    transition: 0.25s ease;
 }
 
 .slider::before {
-  content: '';
+    content: "";
 
-  position: absolute;
+    position: absolute;
 
-  width: 20px;
-  height: 20px;
+    width: 20px;
+    height: 20px;
 
-  left: 3px;
-  top: 3px;
+    left: 3px;
+    top: 3px;
 
-  border-radius: 50%;
+    border-radius: 50%;
 
-  background: #ffffff;
+    background: #ffffff;
 
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
 
-  transition: 0.25s ease;
+    transition: 0.25s ease;
 }
 
 .switch input:checked + .slider {
-  background-color: #c53633;
+    background-color: #c53633;
 }
 
 .switch input:checked + .slider::before {
-  transform: translateX(22px);
+    transform: translateX(22px);
 }
 
 .switch input:focus-visible + .slider {
-  outline: 3px solid rgba(197, 54, 51, 0.18);
+    outline: 3px solid rgba(197, 54, 51, 0.18);
 }
 
 /* =========================================================
@@ -236,33 +247,33 @@ mat-form-field mat-icon[matPrefix] {
    ========================================================= */
 
 .info-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
 
-  margin-top: 4px;
-  margin-bottom: 8px;
+    margin-top: 4px;
+    margin-bottom: 8px;
 
-  padding: 12px 14px;
+    padding: 12px 14px;
 
-  border: 1px solid #eee4a2;
-  border-radius: 10px;
+    border: 1px solid #eee4a2;
+    border-radius: 10px;
 
-  background: #fffde7;
+    background: #fffde7;
 
-  color: #666666;
+    color: #666666;
 
-  font-size: 12.5px;
-  line-height: 1.4;
+    font-size: 12.5px;
+    line-height: 1.4;
 }
 
 .info-box mat-icon {
-  width: 20px;
-  height: 20px;
+    width: 20px;
+    height: 20px;
 
-  color: #c53633;
+    color: #c53633;
 
-  font-size: 20px;
+    font-size: 20px;
 }
 
 /* =========================================================
@@ -270,34 +281,40 @@ mat-form-field mat-icon[matPrefix] {
    ========================================================= */
 
 .actions {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
+    position: sticky;
+    z-index: 3;
+    bottom: -10px;
 
-  gap: 10px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
 
-  margin-top: 10px;
-  padding-top: 18px;
+    gap: 10px;
 
-  border-top: 1px solid #eeeeee;
+    margin-top: 10px;
+    padding: 18px 0 14px;
+
+    border-top: 1px solid #eeeeee;
+    background: #ffffff;
+    box-shadow: 0 -8px 16px rgba(255, 255, 255, 0.92);
 }
 
 .actions button {
-  min-width: 120px;
-  height: 42px;
+    min-width: 120px;
+    height: 42px;
 
-  border-radius: 9px;
+    border-radius: 9px;
 
-  font-size: 13.5px;
-  font-weight: 600;
+    font-size: 13.5px;
+    font-weight: 600;
 
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease;
 }
 
 .actions button:not([disabled]):hover {
-  transform: translateY(-1px);
+    transform: translateY(-1px);
 }
 
 /* =========================================================
@@ -305,13 +322,13 @@ mat-form-field mat-icon[matPrefix] {
    ========================================================= */
 
 .actions button[mat-stroked-button] {
-  color: #555555;
-  border-color: #d5d5d5;
-  background: #ffffff;
+    color: #555555;
+    border-color: #d5d5d5;
+    background: #ffffff;
 }
 
 .actions button[mat-stroked-button]:hover {
-  background: #f8f8f8;
+    background: #f8f8f8;
 }
 
 /* =========================================================
@@ -319,16 +336,18 @@ mat-form-field mat-icon[matPrefix] {
    ========================================================= */
 
 .actions button[mat-flat-button] {
-  background: #c53633;
-  color: #ffffff;
+    background: #c53633;
+    color: #ffffff;
 
-  box-shadow: 0 4px 10px rgba(197, 54, 51, 0.2);
+    box-shadow:
+        0 4px 10px rgba(197, 54, 51, 0.20);
 }
 
 .actions button[mat-flat-button]:hover {
-  background: #ad2f2d;
+    background: #ad2f2d;
 
-  box-shadow: 0 6px 14px rgba(197, 54, 51, 0.28);
+    box-shadow:
+        0 6px 14px rgba(197, 54, 51, 0.28);
 }
 
 /* =========================================================
@@ -336,13 +355,13 @@ mat-form-field mat-icon[matPrefix] {
    ========================================================= */
 
 .actions button mat-icon {
-  margin-right: 6px;
-  vertical-align: middle;
+    margin-right: 6px;
+    vertical-align: middle;
 }
 
 .actions mat-spinner {
-  display: inline-block;
-  margin-right: 7px;
+    display: inline-block;
+    margin-right: 7px;
 }
 
 /* =========================================================
@@ -350,7 +369,7 @@ mat-form-field mat-icon[matPrefix] {
    ========================================================= */
 
 mat-error {
-  font-size: 11.5px;
+    font-size: 11.5px;
 }
 
 /* =========================================================
@@ -358,87 +377,93 @@ mat-error {
    ========================================================= */
 
 @media (max-width: 700px) {
-  .dialog-header {
-    padding: 20px;
-  }
 
-  .form {
-    min-width: auto;
-    padding: 20px;
-  }
+    :host {
+        max-height: calc(100dvh - 20px);
+    }
 
-  .form-row {
-    grid-template-columns: 1fr;
-    gap: 4px;
-  }
+    .dialog-header {
+        padding: 20px;
+    }
 
-  .title-icon {
-    width: 46px;
-    height: 46px;
-    min-width: 46px;
-  }
+    .form {
+        min-width: auto;
+        padding: 20px;
+    }
 
-  .title-icon mat-icon {
-    font-size: 24px;
-    width: 24px;
-    height: 24px;
-  }
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
 
-  .title-content h2 {
-    font-size: 18px;
-  }
+    .title-icon {
+        width: 46px;
+        height: 46px;
+        min-width: 46px;
+    }
 
-  .title-content p {
-    font-size: 12.5px;
-  }
+    .title-icon mat-icon {
+        font-size: 24px;
+        width: 24px;
+        height: 24px;
+    }
 
-  .estado-container {
-    align-items: flex-start;
-    gap: 15px;
-  }
+    .title-content h2 {
+        font-size: 18px;
+    }
 
-  .estado-info span {
-    max-width: 250px;
-  }
+    .title-content p {
+        font-size: 12.5px;
+    }
 
-  .actions {
-    flex-direction: column-reverse;
-    width: 100%;
-  }
+    .estado-container {
+        align-items: flex-start;
+        gap: 15px;
+    }
 
-  .actions button {
-    width: 100%;
-  }
+    .estado-info span {
+        max-width: 250px;
+    }
+
+    .actions {
+        flex-direction: column-reverse;
+        width: 100%;
+    }
+
+    .actions button {
+        width: 100%;
+    }
 }
 
 @media (max-width: 480px) {
-  .dialog-header {
-    gap: 12px;
-    padding: 18px;
-  }
 
-  .form {
-    padding: 18px;
-  }
+    .dialog-header {
+        gap: 12px;
+        padding: 18px;
+    }
 
-  .title-icon {
-    width: 42px;
-    height: 42px;
-    min-width: 42px;
-    border-radius: 12px;
-  }
+    .form {
+        padding: 18px;
+    }
 
-  .title-icon mat-icon {
-    font-size: 22px;
-    width: 22px;
-    height: 22px;
-  }
+    .title-icon {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+        border-radius: 12px;
+    }
 
-  .title-content h2 {
-    font-size: 17px;
-  }
+    .title-icon mat-icon {
+        font-size: 22px;
+        width: 22px;
+        height: 22px;
+    }
 
-  .title-content p {
-    font-size: 12px;
-  }
+    .title-content h2 {
+        font-size: 17px;
+    }
+
+    .title-content p {
+        font-size: 12px;
+    }
 }

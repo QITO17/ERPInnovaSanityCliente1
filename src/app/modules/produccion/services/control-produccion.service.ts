@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { API_CONFIG } from '../../../core/config/api.config';
 import { ApiResponse } from '../../../core/interfaces/api-response.interface';
 import {
+  CerrarProduccionPayload,
   DetalleControlProduccion,
   GuardarMermaPayload,
   GuardarResultadosPayload,
@@ -12,6 +13,7 @@ import {
   OrdenControlResumen,
   ContextoCalidadProduccion,
   InspeccionProduccionResumen,
+  PreparacionCierreProduccion,
 } from '../models/control-produccion.model';
 
 @Injectable({ providedIn: 'root' })
@@ -20,9 +22,13 @@ export class ControlProduccionService {
   private readonly url = `${API_CONFIG.BASE_URL}/produccion/control/ordenes`;
   private readonly calidadUrl = `${API_CONFIG.BASE_URL}/calidad/produccion/ordenes`;
 
-  listar(buscar = ''): Observable<ApiResponse<OrdenControlResumen[]>> {
+  listar(
+    buscar = '',
+    estado: 'EN_PRODUCCION' | 'FINALIZADA' = 'EN_PRODUCCION',
+  ): Observable<ApiResponse<OrdenControlResumen[]>> {
     let params = new HttpParams();
     if (buscar.trim()) params = params.set('buscar', buscar.trim());
+    params = params.set('estado', estado);
     return this.http.get<ApiResponse<OrdenControlResumen[]>>(this.url, { params });
   }
 
@@ -57,6 +63,23 @@ export class ControlProduccionService {
 
   eliminarMerma(id: string, mermaId: string): Observable<ApiResponse<null>> {
     return this.http.delete<ApiResponse<null>>(`${this.url}/${id}/mermas/${mermaId}`);
+  }
+
+  prepararCierre(id: string): Observable<ApiResponse<PreparacionCierreProduccion>> {
+    return this.http.post<ApiResponse<PreparacionCierreProduccion>>(
+      `${this.url}/${id}/cierre/preparar`,
+      {},
+    );
+  }
+
+  cerrarProduccion(
+    id: string,
+    payload: CerrarProduccionPayload,
+  ): Observable<ApiResponse<DetalleControlProduccion>> {
+    return this.http.post<ApiResponse<DetalleControlProduccion>>(
+      `${this.url}/${id}/cerrar`,
+      payload,
+    );
   }
 
   obtenerCalidad(id: string): Observable<ApiResponse<ContextoCalidadProduccion>> {

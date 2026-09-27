@@ -79,6 +79,29 @@ p {
   width: min(390px, 100%);
 }
 
+.inbox-filters {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid #d8d2ca;
+  border-radius: 10px;
+  background: #f7f5f2;
+}
+
+.inbox-filters button {
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  color: #626873;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.inbox-filters button.active {
+  background: #a62a28;
+  color: #fff;
+}
+
 .orders-table {
   margin-top: 20px;
   overflow: hidden;
@@ -177,6 +200,11 @@ small,
   padding: 10px 15px;
 }
 
+.status-badge.finalized {
+  background: #e8edf5;
+  color: #3e5877;
+}
+
 .loading-state,
 .empty-state {
   display: flex;
@@ -232,6 +260,13 @@ small,
   border-right: 1px solid #e5e1dc;
   border-left: 1px solid #e5e1dc;
   text-align: center;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
 }
 
 .indicator-grid {
@@ -367,6 +402,21 @@ small,
   color: #b3322e;
 }
 
+.closed-result-trace {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid #e8e4df;
+}
+
+.closed-result-trace span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
 .loss-summary {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 220px));
@@ -488,6 +538,138 @@ small,
 
 .loss-dialog h2 {
   margin-bottom: 0;
+}
+
+.close-production-dialog {
+  width: min(1040px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+
+.close-production-dialog > header p {
+  margin: 4px 0 0;
+  color: #6b7280;
+}
+
+.close-production-content {
+  padding: 22px 24px;
+}
+
+.destination-field {
+  width: min(520px, 100%);
+}
+
+.close-results {
+  display: grid;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.close-result-card {
+  padding: 18px;
+  border: 1px solid #e5e1dc;
+  border-radius: 14px;
+  background: #faf9f7;
+}
+
+.close-product-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.close-product-title strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.close-product-title small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.close-amounts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.close-amounts span,
+.expiry-review > div,
+.expiry-review label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 9px;
+  color: #747b86;
+  font-size: 0.78rem;
+}
+
+.close-amounts strong,
+.expiry-review strong {
+  color: #28303d;
+  font-size: 0.92rem;
+}
+
+.close-amounts .entry-amount {
+  background: #eaf6ed;
+}
+
+.close-amounts .entry-amount strong {
+  color: #24633c;
+}
+
+.expiry-review {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.expiry-review > div,
+.expiry-review label {
+  border: 1px solid #e1ddd7;
+  background: #fff;
+}
+
+.expiry-review input {
+  min-height: 39px;
+  padding: 0 10px;
+  border: 1px solid #aaa39a;
+  border-radius: 7px;
+  background: #fff;
+  color: #28303d;
+  font: inherit;
+}
+
+.expiry-warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: #fff3d6;
+  color: #815600;
+  font-size: 0.82rem;
+}
+
+.expiry-warning mat-icon {
+  flex: 0 0 auto;
+}
+
+.close-production-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px;
+  border-top: 1px solid #e8e4df;
+  background: #fff;
 }
 
 .loss-dialog form,
@@ -722,6 +904,16 @@ button mat-spinner {
     flex-direction: column;
   }
 
+  .inbox-filters,
+  .header-actions {
+    align-self: stretch;
+  }
+
+  .header-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
   .orders-table,
   .indicator-grid,
   .form-grid,
@@ -789,5 +981,21 @@ button mat-spinner {
 
   .quality-format-status {
     align-items: flex-start;
+  }
+
+
+  .close-amounts,
+  .expiry-review,
+  .closed-result-trace {
+    grid-template-columns: 1fr;
+  }
+
+  .close-product-title {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .close-product-title small {
+    margin-left: 0;
   }
 }

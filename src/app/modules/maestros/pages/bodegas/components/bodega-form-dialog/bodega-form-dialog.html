@@ -1,166 +1,278 @@
 <div class="dialog-header">
-  <div class="title-icon">
-    <mat-icon> warehouse </mat-icon>
-  </div>
 
-  <div class="title-content">
-    <h2>
-      {{ editando ? 'Editar bodega' : 'Nueva bodega' }}
-    </h2>
+    <div class="title-icon">
+        <mat-icon>
+            warehouse
+        </mat-icon>
+    </div>
 
-    <p>
-      {{ editando ? 'Actualiza la información de la bodega.' : 'Registra una nueva bodega.' }}
-    </p>
-  </div>
+    <div class="title-content">
+        <h2>
+            {{ editando
+                ? 'Editar bodega'
+                : 'Nueva bodega'
+            }}
+        </h2>
+
+        <p>
+            {{ editando
+                ? 'Actualiza la información de la bodega.'
+                : 'Registra una nueva bodega.'
+            }}
+        </p>
+    </div>
+
 </div>
 
-<form [formGroup]="form" (ngSubmit)="guardar()" class="form">
-  <!-- ================================================= -->
-  <!-- CÓDIGO -->
-  <!-- ================================================= -->
 
-  <mat-form-field appearance="outline" class="full-width">
-    <mat-label> Código </mat-label>
+<form
+    [formGroup]="form"
+    (ngSubmit)="guardar()"
+    class="form">
 
-    <input
-      matInput
-      type="text"
-      formControlName="codigo"
-      placeholder="Ej. BOD-001"
-      autocomplete="off"
-    />
+    <!-- ================================================= -->
+    <!-- CÓDIGO -->
+    <!-- ================================================= -->
 
-    <mat-icon matPrefix> qr_code </mat-icon>
+    <mat-form-field
+        appearance="outline"
+        class="full-width">
 
-    @if (form.controls.codigo.invalid && form.controls.codigo.touched) {
-      <mat-error>
-        @if (form.controls.codigo.errors?.['required']) {
-          El código es obligatorio.
+        <mat-label>
+            Código
+        </mat-label>
+
+        <input
+            matInput
+            type="text"
+            formControlName="codigo"
+            placeholder="Ej. BOD-001"
+            autocomplete="off">
+
+        <mat-icon matPrefix>
+            qr_code
+        </mat-icon>
+
+        @if (
+            form.controls.codigo.invalid &&
+            form.controls.codigo.touched
+        ) {
+
+            <mat-error>
+
+                @if (
+                    form.controls.codigo.errors?.['required']
+                ) {
+                    El código es obligatorio.
+                }
+
+                @if (
+                    form.controls.codigo.errors?.['minlength']
+                ) {
+                    El código debe tener mínimo 2 caracteres.
+                }
+
+                @if (
+                    form.controls.codigo.errors?.['maxlength']
+                ) {
+                    El código no puede superar los 50 caracteres.
+                }
+
+            </mat-error>
         }
 
-        @if (form.controls.codigo.errors?.['minlength']) {
-          El código debe tener mínimo 2 caracteres.
+    </mat-form-field>
+
+
+    <!-- ================================================= -->
+    <!-- NOMBRE -->
+    <!-- ================================================= -->
+
+    <mat-form-field
+        appearance="outline"
+        class="full-width">
+
+        <mat-label>
+            Nombre
+        </mat-label>
+
+        <input
+            matInput
+            type="text"
+            formControlName="nombre"
+            placeholder="Ej. Bodega Principal"
+            autocomplete="off">
+
+        <mat-icon matPrefix>
+            warehouse
+        </mat-icon>
+
+        @if (
+            form.controls.nombre.invalid &&
+            form.controls.nombre.touched
+        ) {
+
+            <mat-error>
+
+                @if (
+                    form.controls.nombre.errors?.['required']
+                ) {
+                    El nombre es obligatorio.
+                }
+
+                @if (
+                    form.controls.nombre.errors?.['minlength']
+                ) {
+                    El nombre debe tener mínimo 2 caracteres.
+                }
+
+                @if (
+                    form.controls.nombre.errors?.['maxlength']
+                ) {
+                    El nombre no puede superar los 150 caracteres.
+                }
+
+            </mat-error>
         }
 
-        @if (form.controls.codigo.errors?.['maxlength']) {
-          El código no puede superar los 50 caracteres.
-        }
-      </mat-error>
-    }
-  </mat-form-field>
+    </mat-form-field>
 
-  <!-- ================================================= -->
-  <!-- NOMBRE -->
-  <!-- ================================================= -->
 
-  <mat-form-field appearance="outline" class="full-width">
-    <mat-label> Nombre </mat-label>
+    <!-- ================================================= -->
+    <!-- TIPO -->
+    <!-- ================================================= -->
 
-    <input
-      matInput
-      type="text"
-      formControlName="nombre"
-      placeholder="Ej. Bodega Principal"
-      autocomplete="off"
-    />
+    <mat-form-field
+        appearance="outline"
+        class="full-width">
 
-    <mat-icon matPrefix> warehouse </mat-icon>
+        <mat-label>
+            Tipo de bodega
+        </mat-label>
 
-    @if (form.controls.nombre.invalid && form.controls.nombre.touched) {
-      <mat-error>
-        @if (form.controls.nombre.errors?.['required']) {
-          El nombre es obligatorio.
-        }
+        <input
+            matInput
+            type="text"
+            formControlName="tipo"
+            placeholder="Ej. Principal, refrigerada, seca..."
+            autocomplete="off">
 
-        @if (form.controls.nombre.errors?.['minlength']) {
-          El nombre debe tener mínimo 2 caracteres.
-        }
+        <mat-icon matPrefix>
+            category
+        </mat-icon>
 
-        @if (form.controls.nombre.errors?.['maxlength']) {
-          El nombre no puede superar los 150 caracteres.
-        }
-      </mat-error>
-    }
-  </mat-form-field>
+        @if (
+            form.controls.tipo.invalid &&
+            form.controls.tipo.touched
+        ) {
 
-  <!-- ================================================= -->
-  <!-- TIPO -->
-  <!-- ================================================= -->
+            <mat-error>
 
-  <mat-form-field appearance="outline" class="full-width">
-    <mat-label> Tipo de bodega </mat-label>
+                @if (
+                    form.controls.tipo.errors?.['required']
+                ) {
+                    El tipo de bodega es obligatorio.
+                }
 
-    <input
-      matInput
-      type="text"
-      formControlName="tipo"
-      placeholder="Ej. Principal, refrigerada, seca..."
-      autocomplete="off"
-    />
+                @if (
+                    form.controls.tipo.errors?.['minlength']
+                ) {
+                    El tipo debe tener mínimo 2 caracteres.
+                }
 
-    <mat-icon matPrefix> category </mat-icon>
+                @if (
+                    form.controls.tipo.errors?.['maxlength']
+                ) {
+                    El tipo no puede superar los 50 caracteres.
+                }
 
-    @if (form.controls.tipo.invalid && form.controls.tipo.touched) {
-      <mat-error>
-        @if (form.controls.tipo.errors?.['required']) {
-          El tipo de bodega es obligatorio.
+            </mat-error>
         }
 
-        @if (form.controls.tipo.errors?.['minlength']) {
-          El tipo debe tener mínimo 2 caracteres.
+    </mat-form-field>
+
+
+    <!-- ================================================= -->
+    <!-- DESCRIPCIÓN -->
+    <!-- ================================================= -->
+
+    <mat-form-field
+        appearance="outline"
+        class="full-width">
+
+        <mat-label>
+            Descripción
+        </mat-label>
+
+        <textarea
+            matInput
+            formControlName="descripcion"
+            placeholder="Describe la bodega..."
+            rows="3">
+        </textarea>
+
+        <mat-icon matPrefix>
+            description
+        </mat-icon>
+
+        @if (
+            form.controls.descripcion.errors?.['maxlength'] &&
+            form.controls.descripcion.touched
+        ) {
+
+            <mat-error>
+                La descripción no puede superar
+                los 500 caracteres.
+            </mat-error>
+
         }
 
-        @if (form.controls.tipo.errors?.['maxlength']) {
-          El tipo no puede superar los 50 caracteres.
+    </mat-form-field>
+
+
+    <!-- ================================================= -->
+    <!-- DIRECCIÓN -->
+    <!-- ================================================= -->
+
+    <mat-form-field
+        appearance="outline"
+        class="full-width">
+
+        <mat-label>
+            Dirección
+        </mat-label>
+
+        <input
+            matInput
+            type="text"
+            formControlName="direccion"
+            placeholder="Ej. Calle 10 # 20-30"
+            autocomplete="off">
+
+        <mat-icon matPrefix>
+            location_on
+        </mat-icon>
+
+        @if (
+            form.controls.direccion.errors?.['maxlength'] &&
+            form.controls.direccion.touched
+        ) {
+
+            <mat-error>
+                La dirección no puede superar
+                los 250 caracteres.
+            </mat-error>
+
         }
-      </mat-error>
-    }
-  </mat-form-field>
 
-  <!-- ================================================= -->
-  <!-- DESCRIPCIÓN -->
-  <!-- ================================================= -->
+    </mat-form-field>
 
-  <mat-form-field appearance="outline" class="full-width">
-    <mat-label> Descripción </mat-label>
 
-    <textarea matInput formControlName="descripcion" placeholder="Describe la bodega..." rows="3">
-    </textarea>
+    <!-- ================================================= -->
+    <!-- RESPONSABLE -->
+    <!-- ================================================= -->
 
-    <mat-icon matPrefix> description </mat-icon>
-
-    @if (form.controls.descripcion.errors?.['maxlength'] && form.controls.descripcion.touched) {
-      <mat-error> La descripción no puede superar los 500 caracteres. </mat-error>
-    }
-  </mat-form-field>
-
-  <!-- ================================================= -->
-  <!-- DIRECCIÓN -->
-  <!-- ================================================= -->
-
-  <mat-form-field appearance="outline" class="full-width">
-    <mat-label> Dirección </mat-label>
-
-    <input
-      matInput
-      type="text"
-      formControlName="direccion"
-      placeholder="Ej. Calle 10 # 20-30"
-      autocomplete="off"
-    />
-
-    <mat-icon matPrefix> location_on </mat-icon>
-
-    @if (form.controls.direccion.errors?.['maxlength'] && form.controls.direccion.touched) {
-      <mat-error> La dirección no puede superar los 250 caracteres. </mat-error>
-    }
-  </mat-form-field>
-
-  <!-- ================================================= -->
-  <!-- RESPONSABLE -->
-  <!-- ================================================= -->
-
-  <!-- <mat-form-field
+    <!-- <mat-form-field
         appearance="outline"
         class="full-width">
 
@@ -181,59 +293,133 @@
 
     </mat-form-field> -->
 
-  <!-- ================================================= -->
-  <!-- ESTADO -->
-  <!-- ================================================= -->
 
-  <div class="estado-container">
-    <div class="estado-info">
-      <mat-icon> toggle_on </mat-icon>
+    <!-- ================================================= -->
+    <!-- ESTADO -->
+    <!-- ================================================= -->
 
-      <div>
-        <strong> Estado </strong>
+    <div class="estado-container">
 
-        <span> Define si la bodega está disponible para utilizarse en el sistema. </span>
-      </div>
+        <div class="estado-info">
+
+            <mat-icon>
+                toggle_on
+            </mat-icon>
+
+            <div>
+
+                <strong>
+                    Estado
+                </strong>
+
+                <span>
+                    Define si la bodega está disponible
+                    para utilizarse en el sistema.
+                </span>
+
+            </div>
+
+        </div>
+
+        <label class="switch">
+
+            <input
+                type="checkbox"
+                formControlName="estado">
+
+            <span class="slider"></span>
+
+        </label>
+
     </div>
 
-    <label class="switch">
-      <input type="checkbox" formControlName="estado" />
+    <div class="estado-container">
+        <div class="estado-info">
+            <mat-icon>inventory_2</mat-icon>
+            <div>
+                <strong>Destino predeterminado de PT</strong>
+                <span>
+                    Esta bodega se seleccionará automáticamente al cerrar una orden de producción.
+                    Solo puede existir una predeterminada.
+                </span>
+            </div>
+        </div>
+        <label class="switch">
+            <input
+                type="checkbox"
+                formControlName="esBodegaPtDefault"
+                [disabled]="!form.controls.estado.value">
+            <span class="slider"></span>
+        </label>
+    </div>
 
-      <span class="slider"></span>
-    </label>
-  </div>
 
-  <!-- ================================================= -->
-  <!-- INFORMACIÓN -->
-  <!-- ================================================= -->
+    <!-- ================================================= -->
+    <!-- INFORMACIÓN -->
+    <!-- ================================================= -->
 
-  <div class="info-box">
-    <mat-icon> info </mat-icon>
+    <div class="info-box">
 
-    <span> Los campos código, nombre y tipo de bodega son obligatorios. </span>
-  </div>
-
-  <!-- ================================================= -->
-  <!-- ACCIONES -->
-  <!-- ================================================= -->
-
-  <div class="actions">
-    <button mat-stroked-button type="button" [disabled]="loading" (click)="cancelar()">
-      <mat-icon> close </mat-icon>
-
-      Cancelar
-    </button>
-
-    <button mat-flat-button color="primary" type="submit" [disabled]="loading">
-      @if (loading) {
-        <mat-spinner diameter="20"> </mat-spinner>
-      } @else {
         <mat-icon>
-          {{ editando ? 'save' : 'add' }}
+            info
         </mat-icon>
-      }
 
-      {{ editando ? 'Actualizar' : 'Guardar' }}
-    </button>
-  </div>
+        <span>
+            Los campos código, nombre y tipo de bodega
+            son obligatorios.
+        </span>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- ACCIONES -->
+    <!-- ================================================= -->
+
+    <div class="actions">
+
+        <button
+            mat-stroked-button
+            type="button"
+            [disabled]="loading"
+            (click)="cancelar()">
+
+            <mat-icon>
+                close
+            </mat-icon>
+
+            Cancelar
+
+        </button>
+
+
+        <button
+            mat-flat-button
+            color="primary"
+            type="submit"
+            [disabled]="loading">
+
+            @if (loading) {
+
+                <mat-spinner
+                    diameter="20">
+                </mat-spinner>
+
+            } @else {
+
+                <mat-icon>
+                    {{ editando ? 'save' : 'add' }}
+                </mat-icon>
+
+            }
+
+            {{ editando
+                ? 'Actualizar'
+                : 'Guardar'
+            }}
+
+        </button>
+
+    </div>
+
 </form>

@@ -96,6 +96,8 @@ export const routes: Routes = [
 
           {
             path: 'usuarios',
+            canActivate: [PermissionGuard],
+            data: { permission: 'Usuarios.Ver' },
             loadComponent: () =>
               import('./modules/administration/users/users').then((m) => m.Users),
           },

@@ -39,7 +39,35 @@
         </mat-select></mat-form-field
       >
     }
-    @if (vista() === 'existencias' || vista() === 'kardex' || vista() === 'informes') {
+    @if (vista() === 'existencias') {
+      <mat-form-field appearance="outline">
+        <mat-label>Producto</mat-label>
+        <input
+          #productoTrigger="matAutocompleteTrigger"
+          matInput
+          type="text"
+          placeholder="Escriba código o nombre"
+          autocomplete="off"
+          [formControl]="busquedaProductoExistencias"
+          [matAutocomplete]="productosAutocomplete"
+          (focus)="abrirProductos(productoTrigger)"
+          (input)="escribirProductoExistencias()"
+        />
+        <mat-autocomplete
+          #productosAutocomplete="matAutocomplete"
+          [displayWith]="mostrarProductoAutocomplete"
+          (optionSelected)="seleccionarProductoExistencias($event.option.value)"
+        >
+          <mat-option value="">Todos los productos</mat-option>
+          @for (p of productosFiltradosExistencias(); track p.id) {
+            <mat-option [value]="p.id">{{ p.codigo }} · {{ p.nombre }}</mat-option>
+          } @empty {
+            <mat-option disabled>No hay productos que coincidan con la búsqueda</mat-option>
+          }
+        </mat-autocomplete>
+        <mat-hint>Puede escribir para buscar o abrir la lista completa.</mat-hint>
+      </mat-form-field>
+    } @else if (vista() === 'kardex' || vista() === 'informes') {
       <mat-form-field appearance="outline"
         ><mat-label>Producto{{ vista() === 'kardex' ? ' *' : '' }}</mat-label
         ><mat-select formControlName="productoId"

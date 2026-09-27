@@ -7,6 +7,7 @@ export interface Bodega {
   direccion: string;
   responsableId: string | null;
   estado: boolean;
+  esBodegaPtDefault: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -19,6 +20,7 @@ export interface CreateBodega {
   direccion?: string;
   responsableId?: string | null;
   estado?: boolean;
+  esBodegaPtDefault?: boolean;
 }
 
 export interface UpdateBodega {
@@ -29,4 +31,5 @@ export interface UpdateBodega {
   direccion?: string;
   responsableId?: string | null;
   estado?: boolean;
+  esBodegaPtDefault?: boolean;
 }

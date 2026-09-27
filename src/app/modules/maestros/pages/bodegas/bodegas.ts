@@ -1,4 +1,8 @@
-import { Component, inject, signal } from '@angular/core';
+import {
+  Component,
+  inject,
+  signal
+} from '@angular/core';
 
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -13,37 +17,56 @@ import { AppHeader } from '../../../../layouts/components/app-header/app-header'
 
 import { BodegaService } from './services/bodega';
 
-import { BodegaTable as BodegaTableComponent } from './components/bodega-table/bodega-table';
+import {
+  BodegaTable as BodegaTableComponent
+} from './components/bodega-table/bodega-table';
 
-import { BodegaFormDialogComponent } from './components/bodega-form-dialog/bodega-form-dialog';
+import {
+  BodegaFormDialogComponent
+} from './components/bodega-form-dialog/bodega-form-dialog';
 
-import { Bodega as BodegaModelo } from './models/bodega.model';
+import {
+  Bodega as BodegaModelo
+} from './models/bodega.model';
 
 @Component({
   selector: 'app-bodega',
   standalone: true,
 
-  imports: [MatIconModule, MatButtonModule, AppFooter, AppHeader, BodegaTableComponent],
+  imports: [
+    MatIconModule,
+    MatButtonModule,
+    AppFooter,
+    AppHeader,
+    BodegaTableComponent
+  ],
 
   templateUrl: './bodegas.html',
-  styleUrl: './bodegas.scss',
+  styleUrl: './bodegas.scss'
 })
 export class Bodega {
+
   /* =========================================================
      SERVICIOS
      ========================================================= */
 
-  private readonly bodegaService = inject(BodegaService);
+  private readonly bodegaService =
+    inject(BodegaService);
 
-  private readonly dialog = inject(MatDialog);
+  private readonly dialog =
+    inject(MatDialog);
 
-  private readonly router = inject(Router);
+  private readonly router =
+    inject(Router);
+
 
   /* =========================================================
      DATOS
      ========================================================= */
 
-  readonly bodegas = signal<BodegaModelo[]>([]);
+  readonly bodegas =
+    signal<BodegaModelo[]>([]);
+
 
   /* =========================================================
      INICIALIZACIÓN
@@ -53,6 +76,7 @@ export class Bodega {
     this.loadBodegas();
   }
 
+
   /* =========================================================
      VOLVER A MAESTROS
      ========================================================= */
@@ -61,79 +85,130 @@ export class Bodega {
     this.router.navigate(['/maestros']);
   }
 
+
   /* =========================================================
      CARGAR BODEGAS
      ========================================================= */
 
   loadBodegas(): void {
-    this.bodegaService.getAll().subscribe({
-      next: (response) => {
-        this.bodegas.set(response.data);
-      },
 
-      error: (error) => {
-        console.error('Error cargando bodegas:', error);
+    this.bodegaService
+      .getAll()
+      .subscribe({
 
-        Swal.fire({
-          title: 'Error',
-          text: error?.error?.message ?? 'No fue posible cargar las bodegas.',
-          icon: 'error',
-        });
-      },
-    });
+        next: (response) => {
+
+          this.bodegas.set(
+            response.data
+          );
+
+        },
+
+        error: (error) => {
+
+          console.error(
+            'Error cargando bodegas:',
+            error
+          );
+
+          Swal.fire({
+            title: 'Error',
+            text:
+              error?.error?.message ??
+              'No fue posible cargar las bodegas.',
+            icon: 'error'
+          });
+
+        }
+
+      });
+
   }
+
 
   /* =========================================================
      CREAR BODEGA
      ========================================================= */
 
   createBodega(): void {
-    const dialogRef = this.dialog.open(BodegaFormDialogComponent, {
-      width: '850px',
-      maxWidth: '95vw',
-      disableClose: true,
-      data: null,
-    });
 
-    dialogRef.afterClosed().subscribe((saved) => {
-      if (!saved) {
-        return;
-      }
+    const dialogRef =
+      this.dialog.open(
+        BodegaFormDialogComponent,
+        {
+          width: '850px',
+          maxWidth: '95vw',
+          maxHeight: '92vh',
+          disableClose: true,
+          data: null
+        }
+      );
 
-      this.loadBodegas();
-    });
+
+    dialogRef
+      .afterClosed()
+      .subscribe(saved => {
+
+        if (!saved) {
+          return;
+        }
+
+        this.loadBodegas();
+
+      });
+
   }
+
 
   /* =========================================================
      EDITAR BODEGA
      ========================================================= */
 
-  editBodega(bodega: BodegaModelo): void {
-    const dialogRef = this.dialog.open(BodegaFormDialogComponent, {
-      width: '850px',
-      maxWidth: '95vw',
-      disableClose: true,
-      data: bodega,
-    });
+  editBodega(
+    bodega: BodegaModelo
+  ): void {
 
-    dialogRef.afterClosed().subscribe((saved) => {
-      if (!saved) {
-        return;
-      }
+    const dialogRef =
+      this.dialog.open(
+        BodegaFormDialogComponent,
+        {
+          width: '850px',
+          maxWidth: '95vw',
+          maxHeight: '92vh',
+          disableClose: true,
+          data: bodega
+        }
+      );
 
-      this.loadBodegas();
-    });
+
+    dialogRef
+      .afterClosed()
+      .subscribe(saved => {
+
+        if (!saved) {
+          return;
+        }
+
+        this.loadBodegas();
+
+      });
+
   }
+
 
   /* =========================================================
      ELIMINAR BODEGA
      ========================================================= */
 
-  deleteBodega(bodega: BodegaModelo): void {
+  deleteBodega(
+    bodega: BodegaModelo
+  ): void {
+
     Swal.fire({
       title: '¿Eliminar bodega?',
 
-      text: `Se eliminará "${bodega.nombre}".`,
+      text:
+        `Se eliminará "${bodega.nombre}".`,
 
       icon: 'warning',
 
@@ -147,41 +222,61 @@ export class Bodega {
 
       cancelButtonColor: '#6c757d',
 
-      reverseButtons: true,
-    }).then((result) => {
+      reverseButtons: true
+
+    }).then(result => {
+
       if (!result.isConfirmed) {
         return;
       }
 
-      this.bodegaService.delete(bodega.id).subscribe({
-        next: (response) => {
-          Swal.fire({
-            title: 'Eliminada',
 
-            text: response.message,
+      this.bodegaService
+        .delete(bodega.id)
+        .subscribe({
 
-            icon: 'success',
+          next: (response) => {
 
-            timer: 1800,
+            Swal.fire({
+              title: 'Eliminada',
 
-            showConfirmButton: false,
-          });
+              text: response.message,
 
-          this.loadBodegas();
-        },
+              icon: 'success',
 
-        error: (error) => {
-          console.error('Error eliminando bodega:', error);
+              timer: 1800,
 
-          Swal.fire({
-            title: 'Error',
+              showConfirmButton: false
+            });
 
-            text: error?.error?.message ?? 'No fue posible eliminar la bodega.',
+            this.loadBodegas();
 
-            icon: 'error',
-          });
-        },
-      });
+          },
+
+
+          error: (error) => {
+
+            console.error(
+              'Error eliminando bodega:',
+              error
+            );
+
+            Swal.fire({
+              title: 'Error',
+
+              text:
+                error?.error?.message ??
+                'No fue posible eliminar la bodega.',
+
+              icon: 'error'
+            });
+
+          }
+
+        });
+
     });
+
   }
+
 }

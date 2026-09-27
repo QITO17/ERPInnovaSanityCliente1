@@ -1,100 +1,191 @@
 <div class="table-toolbar">
-  <mat-form-field appearance="outline" class="search">
-    <mat-label> Buscar bodega </mat-label>
 
-    <input
-      matInput
-      (keyup)="applyFilter($event)"
-      placeholder="Código, nombre, tipo, dirección..."
-    />
+    <mat-form-field
+        appearance="outline"
+        class="search">
 
-    <mat-icon matPrefix> search </mat-icon>
-  </mat-form-field>
+        <mat-label>
+            Buscar bodega
+        </mat-label>
+
+        <input
+            matInput
+            (keyup)="applyFilter($event)"
+            placeholder="Código, nombre, tipo, dirección...">
+
+        <mat-icon matPrefix>
+            search
+        </mat-icon>
+
+    </mat-form-field>
+
 </div>
 
+
 <div class="table-wrapper">
-  <table mat-table [dataSource]="dataSource" matSort>
-    <!-- ================================================= -->
-    <!-- CÓDIGO -->
-    <!-- ================================================= -->
 
-    <ng-container matColumnDef="codigo">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>Código</th>
+    <table
+        mat-table
+        [dataSource]="dataSource"
+        matSort>
 
-      <td mat-cell *matCellDef="let bodega">
-        <span class="codigo">
-          {{ bodega.codigo }}
-        </span>
-      </td>
-    </ng-container>
+        <!-- ================================================= -->
+        <!-- CÓDIGO -->
+        <!-- ================================================= -->
 
-    <!-- ================================================= -->
-    <!-- NOMBRE -->
-    <!-- ================================================= -->
+        <ng-container matColumnDef="codigo">
 
-    <ng-container matColumnDef="nombre">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>Bodega</th>
+            <th
+                mat-header-cell
+                *matHeaderCellDef
+                mat-sort-header>
 
-      <td mat-cell *matCellDef="let bodega">
-        <div class="name-cell">
-          <div class="icon">
-            <mat-icon> warehouse </mat-icon>
-          </div>
+                Código
 
-          <span>
-            {{ bodega.nombre }}
-          </span>
-        </div>
-      </td>
-    </ng-container>
+            </th>
 
-    <!-- ================================================= -->
-    <!-- TIPO -->
-    <!-- ================================================= -->
+            <td
+                mat-cell
+                *matCellDef="let bodega">
 
-    <ng-container matColumnDef="tipo">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>Tipo</th>
+                <span class="codigo">
+                    {{ bodega.codigo }}
+                </span>
 
-      <td mat-cell *matCellDef="let bodega">
-        <span class="tipo">
-          {{ bodega.tipo || '-' }}
-        </span>
-      </td>
-    </ng-container>
+            </td>
 
-    <!-- ================================================= -->
-    <!-- DESCRIPCIÓN -->
-    <!-- ================================================= -->
+        </ng-container>
 
-    <ng-container matColumnDef="descripcion">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>Descripción</th>
 
-      <td mat-cell *matCellDef="let bodega">
-        <span class="descripcion">
-          {{ bodega.descripcion || '-' }}
-        </span>
-      </td>
-    </ng-container>
+        <!-- ================================================= -->
+        <!-- NOMBRE -->
+        <!-- ================================================= -->
 
-    <!-- ================================================= -->
-    <!-- DIRECCIÓN -->
-    <!-- ================================================= -->
+        <ng-container matColumnDef="nombre">
 
-    <ng-container matColumnDef="direccion">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>Dirección</th>
+            <th
+                mat-header-cell
+                *matHeaderCellDef
+                mat-sort-header>
 
-      <td mat-cell *matCellDef="let bodega">
-        <span class="direccion">
-          {{ bodega.direccion || '-' }}
-        </span>
-      </td>
-    </ng-container>
+                Bodega
 
-    <!-- ================================================= -->
-    <!-- RESPONSABLE -->
-    <!-- ================================================= -->
+            </th>
 
-    <!-- <ng-container matColumnDef="responsableId">
+            <td
+                mat-cell
+                *matCellDef="let bodega">
+
+                <div class="name-cell">
+
+                    <div class="icon">
+
+                        <mat-icon>
+                            warehouse
+                        </mat-icon>
+
+                    </div>
+
+                    <span>
+                        {{ bodega.nombre }}
+                    </span>
+
+                </div>
+
+            </td>
+
+        </ng-container>
+
+
+        <!-- ================================================= -->
+        <!-- TIPO -->
+        <!-- ================================================= -->
+
+        <ng-container matColumnDef="tipo">
+
+            <th
+                mat-header-cell
+                *matHeaderCellDef
+                mat-sort-header>
+
+                Tipo
+
+            </th>
+
+            <td
+                mat-cell
+                *matCellDef="let bodega">
+
+                <span class="tipo">
+                    {{ bodega.tipo || '-' }}
+                </span>
+
+            </td>
+
+        </ng-container>
+
+
+        <!-- ================================================= -->
+        <!-- DESCRIPCIÓN -->
+        <!-- ================================================= -->
+
+        <ng-container matColumnDef="descripcion">
+
+            <th
+                mat-header-cell
+                *matHeaderCellDef
+                mat-sort-header>
+
+                Descripción
+
+            </th>
+
+            <td
+                mat-cell
+                *matCellDef="let bodega">
+
+                <span class="descripcion">
+                    {{ bodega.descripcion || '-' }}
+                </span>
+
+            </td>
+
+        </ng-container>
+
+
+        <!-- ================================================= -->
+        <!-- DIRECCIÓN -->
+        <!-- ================================================= -->
+
+        <ng-container matColumnDef="direccion">
+
+            <th
+                mat-header-cell
+                *matHeaderCellDef
+                mat-sort-header>
+
+                Dirección
+
+            </th>
+
+            <td
+                mat-cell
+                *matCellDef="let bodega">
+
+                <span class="direccion">
+                    {{ bodega.direccion || '-' }}
+                </span>
+
+            </td>
+
+        </ng-container>
+
+
+        <!-- ================================================= -->
+        <!-- RESPONSABLE -->
+        <!-- ================================================= -->
+
+        <!-- <ng-container matColumnDef="responsableId">
 
             <th
                 mat-header-cell
@@ -116,84 +207,163 @@
 
         </ng-container> -->
 
-    <!-- ================================================= -->
-    <!-- ESTADO -->
-    <!-- ================================================= -->
 
-    <ng-container matColumnDef="estado">
-      <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <!-- ================================================= -->
+        <!-- ESTADO -->
+        <!-- ================================================= -->
 
-      <td mat-cell *matCellDef="let bodega">
-        <span class="estado" [class.activo]="bodega.estado" [class.inactivo]="!bodega.estado">
-          <span class="estado-dot"></span>
+        <ng-container matColumnDef="destinoPt">
+            <th mat-header-cell *matHeaderCellDef>Destino PT</th>
+            <td mat-cell *matCellDef="let bodega">
+                @if (bodega.esBodegaPtDefault) {
+                    <span class="estado activo">
+                        <mat-icon>inventory_2</mat-icon>
+                        Predeterminada
+                    </span>
+                } @else {
+                    <span>-</span>
+                }
+            </td>
+        </ng-container>
 
-          {{ bodega.estado ? 'Activo' : 'Inactivo' }}
-        </span>
-      </td>
-    </ng-container>
+        <ng-container matColumnDef="estado">
 
-    <!-- ================================================= -->
-    <!-- ACCIONES -->
-    <!-- ================================================= -->
+            <th
+                mat-header-cell
+                *matHeaderCellDef>
 
-    <ng-container matColumnDef="acciones">
-      <th mat-header-cell *matHeaderCellDef>Acciones</th>
+                Estado
 
-      <td mat-cell *matCellDef="let bodega">
-        <div class="actions">
-          <button
-            mat-icon-button
-            class="edit-button"
-            matTooltip="Editar"
-            type="button"
-            (click)="onEdit(bodega)"
-          >
-            <mat-icon> edit </mat-icon>
-          </button>
+            </th>
 
-          <button
-            mat-icon-button
-            class="delete-button"
-            matTooltip="Eliminar"
-            type="button"
-            (click)="onDelete(bodega)"
-          >
-            <mat-icon> delete </mat-icon>
-          </button>
-        </div>
-      </td>
-    </ng-container>
+            <td
+                mat-cell
+                *matCellDef="let bodega">
 
-    <!-- ================================================= -->
-    <!-- HEADER -->
-    <!-- ================================================= -->
+                <span
+                    class="estado"
+                    [class.activo]="bodega.estado"
+                    [class.inactivo]="!bodega.estado">
 
-    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                    <span class="estado-dot"></span>
 
-    <!-- ================================================= -->
-    <!-- FILAS -->
-    <!-- ================================================= -->
+                    {{ bodega.estado ? 'Activo' : 'Inactivo' }}
 
-    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+                </span>
 
-    <!-- ================================================= -->
-    <!-- SIN DATOS -->
-    <!-- ================================================= -->
+            </td>
 
-    <tr class="mat-row" *matNoDataRow>
-      <td class="no-data" [attr.colspan]="displayedColumns.length">No se encontraron bodegas.</td>
-    </tr>
-  </table>
+        </ng-container>
+
+
+        <!-- ================================================= -->
+        <!-- ACCIONES -->
+        <!-- ================================================= -->
+
+        <ng-container matColumnDef="acciones">
+
+            <th
+                mat-header-cell
+                *matHeaderCellDef>
+
+                Acciones
+
+            </th>
+
+            <td
+                mat-cell
+                *matCellDef="let bodega">
+
+                <div class="actions">
+
+                    <button
+                        mat-icon-button
+                        class="edit-button"
+                        matTooltip="Editar"
+                        type="button"
+                        (click)="onEdit(bodega)">
+
+                        <mat-icon>
+                            edit
+                        </mat-icon>
+
+                    </button>
+
+
+                    <button
+                        mat-icon-button
+                        class="delete-button"
+                        matTooltip="Eliminar"
+                        type="button"
+                        (click)="onDelete(bodega)">
+
+                        <mat-icon>
+                            delete
+                        </mat-icon>
+
+                    </button>
+
+                </div>
+
+            </td>
+
+        </ng-container>
+
+
+        <!-- ================================================= -->
+        <!-- HEADER -->
+        <!-- ================================================= -->
+
+        <tr
+            mat-header-row
+            *matHeaderRowDef="displayedColumns">
+        </tr>
+
+
+        <!-- ================================================= -->
+        <!-- FILAS -->
+        <!-- ================================================= -->
+
+        <tr
+            mat-row
+            *matRowDef="
+                let row;
+                columns: displayedColumns;
+            ">
+        </tr>
+
+
+        <!-- ================================================= -->
+        <!-- SIN DATOS -->
+        <!-- ================================================= -->
+
+        <tr
+            class="mat-row"
+            *matNoDataRow>
+
+            <td
+                class="no-data"
+                [attr.colspan]="displayedColumns.length">
+
+                No se encontraron bodegas.
+
+            </td>
+
+        </tr>
+
+    </table>
+
 </div>
+
 
 <!-- ========================================================= -->
 <!-- PAGINADOR -->
 <!-- ========================================================= -->
 
 <mat-paginator
-  [pageSize]="10"
-  [pageSizeOptions]="[5, 10, 25]"
-  showFirstLastButtons
-  aria-label="Paginación de bodegas"
->
+    [pageSize]="10"
+    [pageSizeOptions]="[5, 10, 25]"
+    showFirstLastButtons
+    aria-label="Paginación de bodegas">
+
 </mat-paginator>

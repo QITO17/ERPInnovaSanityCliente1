@@ -51,11 +51,13 @@ export class OrdenesProduccionComponent implements OnInit {
   readonly guardando = signal(false);
   readonly simulando = signal(false);
   readonly confirmandoSalida = signal(false);
+  readonly cancelando = signal(false);
   readonly productosTerminados = signal<ProductoTerminadoOrden[]>([]);
   readonly ordenes = signal<OrdenProduccion[]>([]);
   readonly ordenActual = signal<OrdenProduccion | null>(null);
   readonly detallesEditor = signal<DetalleEditorOrden[]>([]);
   readonly busquedaPt = signal('');
+  readonly filtroBandeja = signal<'ACTIVAS' | 'CANCELADA'>('ACTIVAS');
   readonly lotesPorAsignacion = signal<Record<string, LoteDisponible[]>>({});
   readonly observaciones = new FormControl<string>('', { nonNullable: true });
 
@@ -94,6 +96,10 @@ export class OrdenesProduccionComponent implements OnInit {
     return this.session.hasPermission('produccion.confirmar_salida_mp');
   }
 
+  get puedeCancelar(): boolean {
+    return this.session.hasPermission('produccion.orden.cancelar');
+  }
+
   ngOnInit(): void {
     this.cargarInicial();
   }
@@ -114,10 +120,32 @@ export class OrdenesProduccionComponent implements OnInit {
   }
 
   nuevaOrden(): void {
+    if (this.filtroBandeja() === 'CANCELADA') {
+      this.cambiarFiltroBandeja('ACTIVAS');
+    }
     this.ordenActual.set(null);
     this.detallesEditor.set([]);
     this.observaciones.setValue('');
     this.lotesPorAsignacion.set({});
+  }
+
+  cambiarFiltroBandeja(filtro: 'ACTIVAS' | 'CANCELADA'): void {
+    this.filtroBandeja.set(filtro);
+    this.ordenActual.set(null);
+    this.detallesEditor.set([]);
+    this.observaciones.setValue('');
+    this.lotesPorAsignacion.set({});
+    this.cargando.set(true);
+    this.api.listar(filtro === 'CANCELADA' ? 'CANCELADA' : undefined).subscribe({
+      next: (response) => {
+        this.ordenes.set(response.data);
+        this.cargando.set(false);
+      },
+      error: (error) => {
+        this.cargando.set(false);
+        this.mostrarError(error, 'No fue posible filtrar las órdenes de producción');
+      },
+    });
   }
 
   abrirOrden(id: string): void {
@@ -248,6 +276,7 @@ export class OrdenesProduccionComponent implements OnInit {
   async simularMateriasPrimas(): Promise<void> {
     if (!this.puedeSimular || this.simulando()) return;
     let orden = this.ordenActual();
+    if (orden && !['BORRADOR', 'SIMULADA'].includes(orden.estado)) return;
     if (!orden || orden.estado === 'BORRADOR') {
       orden = await this.guardarBorrador(false);
     }
@@ -336,6 +365,54 @@ export class OrdenesProduccionComponent implements OnInit {
     }
   }
 
+  async cancelarOrden(): Promise<void> {
+    const orden = this.ordenActual();
+    if (
+      !orden ||
+      !['BORRADOR', 'SIMULADA'].includes(orden.estado) ||
+      orden.movimientoSalidaId ||
+      !this.puedeCancelar ||
+      this.cancelando()
+    ) {
+      return;
+    }
+
+    const confirmacion = await Swal.fire({
+      title: 'Cancelar OT',
+      text: 'Esta OT quedará cancelada y no podrá continuar al proceso de producción.',
+      icon: 'warning',
+      input: 'textarea',
+      inputLabel: 'Motivo de cancelación',
+      inputPlaceholder: 'Explique por qué se cancela esta orden',
+      inputAttributes: { maxlength: '2000' },
+      showCancelButton: true,
+      confirmButtonText: 'Confirmar cancelación',
+      cancelButtonText: 'Volver',
+      confirmButtonColor: '#c53633',
+      inputValidator: (valor) =>
+        !valor?.trim() ? 'El motivo de cancelación es obligatorio.' : undefined,
+    });
+    if (!confirmacion.isConfirmed) return;
+
+    this.cancelando.set(true);
+    try {
+      const response = await firstValueFrom(
+        this.api.cancelar(orden.id, String(confirmacion.value).trim()),
+      );
+      this.aplicarOrden(response.data);
+      await this.refrescarLista();
+      void Swal.fire({
+        title: 'OT cancelada',
+        text: response.message,
+        icon: 'success',
+      });
+    } catch (error) {
+      this.mostrarError(error, 'No fue posible cancelar la OT');
+    } finally {
+      this.cancelando.set(false);
+    }
+  }
+
   cargarLotesDisponibles(lote: LoteSimulacion, abierto: boolean): void {
     const orden = this.ordenActual();
     if (!abierto || !orden || this.lotesPorAsignacion()[lote.id]) return;
@@ -391,11 +468,14 @@ export class OrdenesProduccionComponent implements OnInit {
 
   etiquetaEstado(estado: OrdenProduccion['estado']): string {
     if (estado === 'EN_PRODUCCION') return 'En producción';
+    if (estado === 'CANCELADA') return 'Cancelada';
     return estado === 'SIMULADA' ? 'Simulada' : 'Borrador';
   }
 
   private async refrescarLista(): Promise<void> {
-    const response = await firstValueFrom(this.api.listar());
+    const response = await firstValueFrom(
+      this.api.listar(this.filtroBandeja() === 'CANCELADA' ? 'CANCELADA' : undefined),
+    );
     this.ordenes.set(response.data);
   }
 
@@ -405,6 +485,21 @@ export class OrdenesProduccionComponent implements OnInit {
       title: titulo,
       text: respuesta?.error?.message ?? 'Inténtalo nuevamente.',
       icon: 'error',
+      didOpen: (popup) => {
+        const tituloDialogo = popup.querySelector<HTMLElement>('.swal2-title');
+        const mensajeDialogo = popup.querySelector<HTMLElement>('.swal2-html-container');
+
+        if (tituloDialogo) {
+          tituloDialogo.style.padding = '0 1rem';
+          tituloDialogo.style.lineHeight = '1.25';
+          tituloDialogo.style.overflowWrap = 'anywhere';
+        }
+        if (mensajeDialogo) {
+          mensajeDialogo.style.lineHeight = '1.45';
+          mensajeDialogo.style.overflowWrap = 'anywhere';
+          mensajeDialogo.style.whiteSpace = 'normal';
+        }
+      },
     });
   }
 }
