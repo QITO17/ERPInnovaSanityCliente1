@@ -10,30 +10,21 @@ import { AppFooter } from '../../../../layouts/components/app-footer/app-footer'
 @Component({
   selector: 'app-maestros',
   standalone: true,
-  imports: [
-    MatIconModule,
-    MatButtonModule,
-    AppHeader,
-    AppFooter
-  ],
+  imports: [MatIconModule, MatButtonModule, AppHeader, AppFooter],
   templateUrl: './maestros.html',
-  styleUrl: './maestros.scss'
+  styleUrl: './maestros.scss',
 })
 export class Maestros {
- readonly session = inject(SessionService);
+  readonly session = inject(SessionService);
 
-  constructor(
-    private readonly router: Router
-  ) { }
-
+  constructor(private readonly router: Router) {}
 
   volverAdministracion(): void {
     this.router.navigate(['/administracion']);
   }
 
   goTo(route: string): void {
-    console.log('voy a ', route)
+    console.log('voy a ', route);
     this.router.navigate([route]);
   }
-
 }

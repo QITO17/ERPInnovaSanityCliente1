@@ -5,48 +5,28 @@ import {
   Input,
   Output,
   ViewChild,
-  inject
+  inject,
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
 
-import {
-  MatTableDataSource,
-  MatTableModule
-} from '@angular/material/table';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 
-import {
-  MatPaginator,
-  MatPaginatorModule
-} from '@angular/material/paginator';
+import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 
-import {
-  MatSort,
-  MatSortModule
-} from '@angular/material/sort';
+import { MatSort, MatSortModule } from '@angular/material/sort';
 
-import {
-  MatFormFieldModule
-} from '@angular/material/form-field';
+import { MatFormFieldModule } from '@angular/material/form-field';
 
-import {
-  MatInputModule
-} from '@angular/material/input';
+import { MatInputModule } from '@angular/material/input';
 
-import {
-  MatIconModule
-} from '@angular/material/icon';
+import { MatIconModule } from '@angular/material/icon';
 
-import {
-  MatButtonModule
-} from '@angular/material/button';
+import { MatButtonModule } from '@angular/material/button';
 
-import {
-  CategoriaProducto
-} from '../../models/categoria-producto.model';
+import { CategoriaProducto } from '../../models/categoria-producto.model';
 
 import { SessionService } from '../../../../../../core/auth/session.service';
-
 
 @Component({
   selector: 'app-categoria-producto-table',
@@ -64,11 +44,10 @@ import { SessionService } from '../../../../../../core/auth/session.service';
     MatFormFieldModule,
     MatInputModule,
     MatIconModule,
-    MatButtonModule
-  ]
+    MatButtonModule,
+  ],
 })
 export class CategoriaProductoTable implements AfterViewInit {
-
   private readonly session = inject(SessionService);
 
   /*
@@ -79,27 +58,18 @@ export class CategoriaProductoTable implements AfterViewInit {
 
   private _categorias: CategoriaProducto[] = [];
 
-
   @Input()
   set categorias(value: CategoriaProducto[]) {
-
     this._categorias = value ?? [];
 
     if (this.dataSource) {
-
       this.dataSource.data = this._categorias;
-
     }
-
   }
-
 
   get categorias(): CategoriaProducto[] {
-
     return this._categorias;
-
   }
-
 
   /*
    * ============================================================
@@ -113,10 +83,8 @@ export class CategoriaProductoTable implements AfterViewInit {
   @Output()
   edit = new EventEmitter<CategoriaProducto>();
 
-
   @Output()
   delete = new EventEmitter<CategoriaProducto>();
-
 
   /*
    * ============================================================
@@ -132,27 +100,13 @@ export class CategoriaProductoTable implements AfterViewInit {
     return this.session.hasPermission('CategoriaProducto.Eliminar');
   }
 
-
   /*
    * ============================================================
    * COLUMNAS
    * ============================================================
    */
 
-  displayedColumns: string[] = [
-
-    'codigo',
-
-    'nombre',
-
-    'clasificacionMp',
-
-    'estado',
-
-    'acciones'
-
-  ];
-
+  displayedColumns: string[] = ['codigo', 'nombre', 'clasificacionMp', 'estado', 'acciones'];
 
   /*
    * ============================================================
@@ -161,7 +115,6 @@ export class CategoriaProductoTable implements AfterViewInit {
    */
 
   dataSource = new MatTableDataSource<CategoriaProducto>([]);
-
 
   /*
    * ============================================================
@@ -172,7 +125,6 @@ export class CategoriaProductoTable implements AfterViewInit {
   @ViewChild(MatPaginator)
   paginator!: MatPaginator;
 
-
   /*
    * ============================================================
    * ORDENAMIENTO
@@ -182,7 +134,6 @@ export class CategoriaProductoTable implements AfterViewInit {
   @ViewChild(MatSort)
   sort!: MatSort;
 
-
   /*
    * ============================================================
    * INICIALIZACIÓN
@@ -190,13 +141,10 @@ export class CategoriaProductoTable implements AfterViewInit {
    */
 
   ngAfterViewInit(): void {
-
     this.dataSource.paginator = this.paginator;
 
     this.dataSource.sort = this.sort;
-
   }
-
 
   /*
    * ============================================================
@@ -205,25 +153,14 @@ export class CategoriaProductoTable implements AfterViewInit {
    */
 
   applyFilter(event: Event): void {
-
-    const value = (
-      event.target as HTMLInputElement
-    ).value
-      .trim()
-      .toLowerCase();
-
+    const value = (event.target as HTMLInputElement).value.trim().toLowerCase();
 
     this.dataSource.filter = value;
 
-
     if (this.dataSource.paginator) {
-
       this.dataSource.paginator.firstPage();
-
     }
-
   }
-
 
   /*
    * ============================================================
@@ -231,10 +168,7 @@ export class CategoriaProductoTable implements AfterViewInit {
    * ============================================================
    */
 
-  getClasificacionMpLabel(
-    clasificacion: string | null | undefined
-  ): string {
-
+  getClasificacionMpLabel(clasificacion: string | null | undefined): string {
     if (!clasificacion) {
       return 'No aplica';
     }
@@ -247,31 +181,21 @@ export class CategoriaProductoTable implements AfterViewInit {
       default:
         return 'No aplica';
     }
-
   }
 
   getEstadoLabel(estado: boolean): string {
-
     return estado ? 'Activo' : 'Inactivo';
-
   }
 
   onView(categoria: CategoriaProducto): void {
-
     this.view.emit(categoria);
-
   }
 
   onEdit(categoria: CategoriaProducto): void {
-
     this.edit.emit(categoria);
-
   }
 
   onDelete(categoria: CategoriaProducto): void {
-
     this.delete.emit(categoria);
-
   }
-
 }

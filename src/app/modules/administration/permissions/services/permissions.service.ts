@@ -4,42 +4,30 @@ import { ApiResponse } from '../../../../core/interfaces/api-response.interface'
 import { Permission, CreatePermission, UpdatePermission } from '../models/permission.model';
 
 @Injectable({
-  providedIn:'root'
+  providedIn: 'root',
 })
-export class PermissionsService{
+export class PermissionsService {
+  private readonly http = inject(HttpClient);
 
-  private readonly http=inject(HttpClient);
+  private readonly API = 'http://localhost:3000/api/permisos';
 
-  private readonly API='http://localhost:3000/api/permisos';
-
-  getAll(){
-
+  getAll() {
     return this.http.get<ApiResponse<Permission[]>>(this.API);
-
   }
 
-  getById(id:string){
-
+  getById(id: string) {
     return this.http.get<ApiResponse<Permission>>(`${this.API}/${id}`);
-
   }
 
-  create(body:CreatePermission){
-
-    return this.http.post<ApiResponse<Permission>>(this.API,body);
-
+  create(body: CreatePermission) {
+    return this.http.post<ApiResponse<Permission>>(this.API, body);
   }
 
-  update(id:string,body:UpdatePermission){
-
-    return this.http.put<ApiResponse<Permission>>(`${this.API}/${id}`,body);
-
+  update(id: string, body: UpdatePermission) {
+    return this.http.put<ApiResponse<Permission>>(`${this.API}/${id}`, body);
   }
 
-  delete(id:string){
-
+  delete(id: string) {
     return this.http.delete<ApiResponse<void>>(`${this.API}/${id}`);
-
   }
-
 }

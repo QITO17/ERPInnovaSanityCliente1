@@ -59,15 +59,14 @@
 /* Responsive */
 
 @media (max-width: 768px) {
-
   .permissions-container {
     padding: 16px;
   }
 
   .page-header {
-        flex-direction: column;
-        align-items: flex-start;
-    }
+    flex-direction: column;
+    align-items: flex-start;
+  }
 
   .permissions-header {
     flex-direction: column;
@@ -80,8 +79,7 @@
   .permissions-header button {
     width: 100%;
   }
-
-} 
+}
 .btn-nuevo-permiso {
   height: 44px;
 
@@ -92,8 +90,8 @@
   justify-content: center;
   gap: 8px;
 
-  background-color: #C53633 !important;
-  color: #FFFFFF !important;
+  background-color: #c53633 !important;
+  color: #ffffff !important;
 
   border: none;
   border-radius: 8px;

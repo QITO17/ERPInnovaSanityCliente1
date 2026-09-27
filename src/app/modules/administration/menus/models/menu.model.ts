@@ -1,5 +1,4 @@
 export interface Menu {
-
   id: string;
 
   nombre: string;
@@ -13,11 +12,9 @@ export interface Menu {
   createdAt?: Date;
 
   updatedAt?: Date;
-
 }
 
 export interface CreateMenu {
-
   nombre: string;
 
   ruta: string;
@@ -25,5 +22,4 @@ export interface CreateMenu {
   icono: string;
 
   orden: number;
-
 }

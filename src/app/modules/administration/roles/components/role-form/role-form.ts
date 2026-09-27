@@ -7,6 +7,4 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styleUrl: './role-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RoleForm {
-
-}
+export class RoleForm {}

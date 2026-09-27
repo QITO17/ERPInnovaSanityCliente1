@@ -1,17 +1,15 @@
-.overlay{
+.overlay {
+  position: absolute;
 
-    position:absolute;
+  inset: 0;
 
-    inset:0;
+  display: flex;
 
-    display:flex;
+  justify-content: center;
 
-    justify-content:center;
+  align-items: center;
 
-    align-items:center;
+  background: rgba(255, 255, 255, 0.75);
 
-    background:rgba(255,255,255,.75);
-
-    z-index:999;
-
+  z-index: 999;
 }

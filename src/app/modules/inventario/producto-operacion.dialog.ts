@@ -72,8 +72,8 @@ export interface LineaCapturada {
                 {{ o.fechaVencimiento || 'Sin vencimiento' }}
                 @if (data.tipo === 'traslados' && esRecomendado(o)) {
                   · Recomendado FEFO
-                }</mat-option
-              >
+                }
+              </mat-option>
             }</mat-autocomplete
           ><mat-hint>
             @if (data.tipo === 'traslados' && recomendado(); as lote) {
@@ -222,8 +222,7 @@ export class ProductoOperacionDialog {
                   const lotes = existencias
                     .filter(
                       (e) =>
-                        this.data.tipo === 'conteos' ||
-                        (mil(e.inventarioDisponible) ?? 0n) > 0n,
+                        this.data.tipo === 'conteos' || (mil(e.inventarioDisponible) ?? 0n) > 0n,
                     )
                     .map((existencia) => ({
                       lote: existencia.lote,
@@ -233,7 +232,7 @@ export class ProductoOperacionDialog {
                     }))
                     .sort((a, b) => this.ordenarFefo(a, b));
                   const unicos = Array.from(new Map(lotes.map((o) => [this.clave(o), o])).values());
-                  this.recomendado.set(this.data.tipo === 'traslados' ? unicos[0] ?? null : null);
+                  this.recomendado.set(this.data.tipo === 'traslados' ? (unicos[0] ?? null) : null);
                   const filtro = typeof texto === 'string' ? texto.toLowerCase() : '';
                   return unicos.filter((o) =>
                     `${o.lote || 'Sin lote'} ${o.fechaVencimiento || ''}`

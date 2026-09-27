@@ -6,45 +6,26 @@ import {
   OnChanges,
   Output,
   SimpleChanges,
-  ViewChild
+  ViewChild,
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
 
-import {
-  MatTableDataSource,
-  MatTableModule
-} from '@angular/material/table';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 
-import {
-  MatPaginator,
-  MatPaginatorModule
-} from '@angular/material/paginator';
+import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 
-import {
-  MatSort,
-  MatSortModule
-} from '@angular/material/sort';
+import { MatSort, MatSortModule } from '@angular/material/sort';
 
-import {
-  MatFormFieldModule
-} from '@angular/material/form-field';
+import { MatFormFieldModule } from '@angular/material/form-field';
 
-import {
-  MatInputModule
-} from '@angular/material/input';
+import { MatInputModule } from '@angular/material/input';
 
-import {
-  MatIconModule
-} from '@angular/material/icon';
+import { MatIconModule } from '@angular/material/icon';
 
-import {
-  MatButtonModule
-} from '@angular/material/button';
+import { MatButtonModule } from '@angular/material/button';
 
-import {
-  MatTooltipModule
-} from '@angular/material/tooltip';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { Vehiculo } from '../../models/vehiculo.model';
 
@@ -66,12 +47,10 @@ import { Vehiculo } from '../../models/vehiculo.model';
     MatInputModule,
     MatIconModule,
     MatButtonModule,
-    MatTooltipModule
-  ]
+    MatTooltipModule,
+  ],
 })
-export class VehiculoTable
-  implements AfterViewInit, OnChanges {
-
+export class VehiculoTable implements AfterViewInit, OnChanges {
   @Input()
   vehiculos: Vehiculo[] = [];
 
@@ -88,11 +67,10 @@ export class VehiculoTable
     'marca',
     'capacidadKg',
     'estado',
-    'acciones'
+    'acciones',
   ];
 
-  dataSource =
-    new MatTableDataSource<Vehiculo>([]);
+  dataSource = new MatTableDataSource<Vehiculo>([]);
 
   @ViewChild(MatPaginator)
   paginator!: MatPaginator;
@@ -101,54 +79,32 @@ export class VehiculoTable
   sort!: MatSort;
 
   ngOnChanges(changes: SimpleChanges): void {
-
     if (changes['vehiculos']) {
-
-      this.dataSource.data =
-        this.vehiculos;
-
+      this.dataSource.data = this.vehiculos;
     }
-
   }
 
   ngAfterViewInit(): void {
+    this.dataSource.paginator = this.paginator;
 
-    this.dataSource.paginator =
-      this.paginator;
-
-    this.dataSource.sort =
-      this.sort;
-
+    this.dataSource.sort = this.sort;
   }
 
   applyFilter(event: Event): void {
-
-    const value =
-      (event.target as HTMLInputElement)
-        .value
-        .trim()
-        .toLowerCase();
+    const value = (event.target as HTMLInputElement).value.trim().toLowerCase();
 
     this.dataSource.filter = value;
 
     if (this.dataSource.paginator) {
-
       this.dataSource.paginator.firstPage();
-
     }
-
   }
 
   onEdit(vehiculo: Vehiculo): void {
-
     this.edit.emit(vehiculo);
-
   }
 
   onDelete(vehiculo: Vehiculo): void {
-
     this.delete.emit(vehiculo);
-
   }
-
 }

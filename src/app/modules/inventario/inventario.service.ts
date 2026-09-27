@@ -30,12 +30,7 @@ export interface Pagina<T> {
   metadata?: Record<string, unknown>;
 }
 export type EstadoStock =
-  | 'AGOTADO'
-  | 'CRITICO'
-  | 'BAJO'
-  | 'NORMAL'
-  | 'SIN_CONFIGURAR'
-  | 'INDETERMINADO';
+  'AGOTADO' | 'CRITICO' | 'BAJO' | 'NORMAL' | 'SIN_CONFIGURAR' | 'INDETERMINADO';
 export interface ResumenAlertasStock {
   agotados: number;
   criticos: number;
@@ -189,10 +184,14 @@ function params(
 
 @Injectable({ providedIn: 'root' })
 export class InventarioService {
-  existenciasCompletas(bodegaId:string,productoId:string) {
-    return this.existencias({bodegaId,productoId},1,200).pipe(
-      expand(r=>r.data.pagina*r.data.limite<r.data.total?this.existencias({bodegaId,productoId},r.data.pagina+1,200):EMPTY),
-      reduce((all:Existencia[],r)=>all.concat(r.data.filas),[]),
+  existenciasCompletas(bodegaId: string, productoId: string) {
+    return this.existencias({ bodegaId, productoId }, 1, 200).pipe(
+      expand((r) =>
+        r.data.pagina * r.data.limite < r.data.total
+          ? this.existencias({ bodegaId, productoId }, r.data.pagina + 1, 200)
+          : EMPTY,
+      ),
+      reduce((all: Existencia[], r) => all.concat(r.data.filas), []),
     );
   }
   private http = inject(HttpClient);

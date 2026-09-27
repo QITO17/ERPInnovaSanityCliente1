@@ -14,14 +14,11 @@ import { AppFooter } from '../../../layouts/components/app-footer/app-footer';
   styleUrl: './dashboard.css',
 })
 export class Dashboard {
-
   private readonly router = inject(Router);
 
-   modules: ModuleCard[] = modulesCards2;
-  
+  modules: ModuleCard[] = modulesCards2;
 
   open(module: AdminModule) {
     this.router.navigate([module.route]);
   }
-
 }

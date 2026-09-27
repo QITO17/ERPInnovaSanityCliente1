@@ -7,7 +7,7 @@ import {
   ViewChild,
   OnChanges,
   SimpleChanges,
-  inject
+  inject,
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
@@ -38,11 +38,10 @@ import { MenuFormDialogComponent } from '../menu-form-dialog/menu-form-dialog';
     MatInputModule,
     MatFormFieldModule,
     MatButtonModule,
-    MatIconModule
-  ]
+    MatIconModule,
+  ],
 })
 export class MenuTableComponent implements AfterViewInit, OnChanges {
-
   @Input() menus: Menu[] = [];
 
   @Output() edit = new EventEmitter<Menu>();
@@ -51,13 +50,7 @@ export class MenuTableComponent implements AfterViewInit, OnChanges {
 
   private readonly dialog = inject(MatDialog);
 
-  displayedColumns = [
-    'icono',
-    'nombre',
-    'ruta',
-    'orden',
-    'acciones'
-  ];
+  displayedColumns = ['icono', 'nombre', 'ruta', 'orden', 'acciones'];
 
   dataSource = new MatTableDataSource<Menu>();
 
@@ -66,53 +59,37 @@ export class MenuTableComponent implements AfterViewInit, OnChanges {
   @ViewChild(MatSort) sort!: MatSort;
 
   ngOnChanges(changes: SimpleChanges): void {
-
     if (changes['menus']) {
-
       this.dataSource.data = this.menus;
-
     }
-
   }
 
   ngAfterViewInit(): void {
-
     this.dataSource.paginator = this.paginator;
 
     this.dataSource.sort = this.sort;
-
   }
 
   applyFilter(event: Event): void {
-
     const value = (event.target as HTMLInputElement).value;
 
     this.dataSource.filter = value.trim().toLowerCase();
 
     if (this.dataSource.paginator) {
-
       this.dataSource.paginator.firstPage();
-
     }
-
   }
 
   openDialog(): void {
-
-    this.dialog.open(MenuFormDialogComponent, {
-
-      width: '550px'
-
-    }).afterClosed().subscribe(result => {
-
-      if (result) {
-
-        location.reload();
-
-      }
-
-    });
-
+    this.dialog
+      .open(MenuFormDialogComponent, {
+        width: '550px',
+      })
+      .afterClosed()
+      .subscribe((result) => {
+        if (result) {
+          location.reload();
+        }
+      });
   }
-
 }

@@ -6,45 +6,26 @@ import {
   OnChanges,
   Output,
   SimpleChanges,
-  ViewChild
+  ViewChild,
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
 
-import {
-  MatTableDataSource,
-  MatTableModule
-} from '@angular/material/table';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 
-import {
-  MatPaginator,
-  MatPaginatorModule
-} from '@angular/material/paginator';
+import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 
-import {
-  MatSort,
-  MatSortModule
-} from '@angular/material/sort';
+import { MatSort, MatSortModule } from '@angular/material/sort';
 
-import {
-  MatFormFieldModule
-} from '@angular/material/form-field';
+import { MatFormFieldModule } from '@angular/material/form-field';
 
-import {
-  MatInputModule
-} from '@angular/material/input';
+import { MatInputModule } from '@angular/material/input';
 
-import {
-  MatIconModule
-} from '@angular/material/icon';
+import { MatIconModule } from '@angular/material/icon';
 
-import {
-  MatButtonModule
-} from '@angular/material/button';
+import { MatButtonModule } from '@angular/material/button';
 
-import {
-  MatTooltipModule
-} from '@angular/material/tooltip';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { LugarArea } from '../../models/lugar-area.model';
 
@@ -66,12 +47,10 @@ import { LugarArea } from '../../models/lugar-area.model';
     MatInputModule,
     MatIconModule,
     MatButtonModule,
-    MatTooltipModule
-  ]
+    MatTooltipModule,
+  ],
 })
-export class LugarAreaTable
-  implements AfterViewInit, OnChanges {
-
+export class LugarAreaTable implements AfterViewInit, OnChanges {
   @Input()
   lugares: LugarArea[] = [];
 
@@ -81,16 +60,9 @@ export class LugarAreaTable
   @Output()
   delete = new EventEmitter<LugarArea>();
 
-  displayedColumns = [
-    'codigo',
-    'nombre',
-    'descripcion',
-    'estado',
-    'acciones'
-  ];
+  displayedColumns = ['codigo', 'nombre', 'descripcion', 'estado', 'acciones'];
 
-  dataSource =
-    new MatTableDataSource<LugarArea>([]);
+  dataSource = new MatTableDataSource<LugarArea>([]);
 
   @ViewChild(MatPaginator)
   paginator!: MatPaginator;
@@ -99,51 +71,30 @@ export class LugarAreaTable
   sort!: MatSort;
 
   ngOnChanges(changes: SimpleChanges): void {
-
     if (changes['lugares']) {
-
-      this.dataSource.data =
-        this.lugares;
-
+      this.dataSource.data = this.lugares;
     }
-
   }
 
   ngAfterViewInit(): void {
+    this.dataSource.paginator = this.paginator;
 
-    this.dataSource.paginator =
-      this.paginator;
-
-    this.dataSource.sort =
-      this.sort;
-
+    this.dataSource.sort = this.sort;
   }
 
   applyFilter(event: Event): void {
+    const value = (event.target as HTMLInputElement).value.trim().toLowerCase();
 
-    const value =
-      (event.target as HTMLInputElement)
-        .value
-        .trim()
-        .toLowerCase();
-
-    this.dataSource.filter =
-      value;
+    this.dataSource.filter = value;
 
     this.paginator.firstPage();
-
   }
 
   onEdit(lugar: LugarArea): void {
-
     this.edit.emit(lugar);
-
   }
 
   onDelete(lugar: LugarArea): void {
-
     this.delete.emit(lugar);
-
   }
-
 }

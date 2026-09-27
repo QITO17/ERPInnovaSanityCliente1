@@ -8,9 +8,8 @@ describe('MateriaPrimaFormDialog', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MateriaPrimaFormDialog]
-    })
-    .compileComponents();
+      imports: [MateriaPrimaFormDialog],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(MateriaPrimaFormDialog);
     component = fixture.componentInstance;

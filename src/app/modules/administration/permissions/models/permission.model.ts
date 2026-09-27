@@ -1,5 +1,4 @@
 export interface Permission {
-
   id: string;
 
   nombre: string;
@@ -11,25 +10,20 @@ export interface Permission {
   createdAt?: Date;
 
   updatedAt?: Date;
-
 }
 
-export interface CreatePermission{
+export interface CreatePermission {
+  nombre: string;
 
-  nombre:string;
+  descripcion: string;
 
-  descripcion:string;
-
-  modulo:string;
-
+  modulo: string;
 }
 
-export interface UpdatePermission{
+export interface UpdatePermission {
+  nombre: string;
 
-  nombre:string;
+  descripcion: string;
 
-  descripcion:string;
-
-  modulo:string;
-
+  modulo: string;
 }

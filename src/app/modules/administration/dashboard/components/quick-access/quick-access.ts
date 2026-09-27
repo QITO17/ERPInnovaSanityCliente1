@@ -7,6 +7,4 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styleUrl: './quick-access.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class QuickAccess {
-
-}
+export class QuickAccess {}

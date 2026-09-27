@@ -8,9 +8,8 @@ describe('PermissionTable', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PermissionTableComponent]
-    })
-    .compileComponents();
+      imports: [PermissionTableComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(PermissionTableComponent);
     component = fixture.componentInstance;

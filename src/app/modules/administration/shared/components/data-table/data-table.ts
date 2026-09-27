@@ -7,6 +7,4 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styleUrl: './data-table.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DataTable {
-
-}
+export class DataTable {}

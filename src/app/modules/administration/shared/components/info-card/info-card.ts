@@ -7,6 +7,4 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styleUrl: './info-card.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InfoCard {
-
-}
+export class InfoCard {}

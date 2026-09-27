@@ -1,54 +1,27 @@
-import {
-  Component,
-  OnInit,
-  inject,
-  signal
-} from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 
-import {
-  MatDialog
-} from '@angular/material/dialog';
+import { MatDialog } from '@angular/material/dialog';
 
-import {
-  MatSnackBar
-} from '@angular/material/snack-bar';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
-import {
-  MatButtonModule
-} from '@angular/material/button';
+import { MatButtonModule } from '@angular/material/button';
 
-import {
-  MatIconModule
-} from '@angular/material/icon';
+import { MatIconModule } from '@angular/material/icon';
 
 import Swal from 'sweetalert2';
 
-import {
-  ProductosService
-} from './services/productos';
+import { ProductosService } from './services/productos';
 
-import {
-  CategoriaProducto,
-  Producto,
-  UnidadMedida
-} from './models/producto.model';
+import { CategoriaProducto, Producto, UnidadMedida } from './models/producto.model';
 import { CategoriasProductosService } from './services/categorias-productos';
 
-import {
-  ProductoTableComponent
-} from './components/producto-table/producto-table';
+import { ProductoTableComponent } from './components/producto-table/producto-table';
 
-import {
-  ProductoFormDialogComponent
-} from './components/producto-form-dialog/producto-form-dialog';
+import { ProductoFormDialogComponent } from './components/producto-form-dialog/producto-form-dialog';
 
-import {
-  AppHeader
-} from '../../../../layouts/components/app-header/app-header';
+import { AppHeader } from '../../../../layouts/components/app-header/app-header';
 
-import {
-  AppFooter
-} from '../../../../layouts/components/app-footer/app-footer';
+import { AppFooter } from '../../../../layouts/components/app-footer/app-footer';
 import { Router } from '@angular/router';
 
 @Component({
@@ -56,41 +29,27 @@ import { Router } from '@angular/router';
 
   standalone: true,
 
-  imports: [
-    ProductoTableComponent,
-    AppHeader,
-    AppFooter,
-    MatIconModule,
-    MatButtonModule
-  ],
+  imports: [ProductoTableComponent, AppHeader, AppFooter, MatIconModule, MatButtonModule],
 
   templateUrl: './productos.html',
 
-  styleUrl: './productos.scss'
+  styleUrl: './productos.scss',
 })
 export class Productos implements OnInit {
+  private readonly productosService = inject(ProductosService);
 
-  private readonly productosService =
-    inject(ProductosService);
+  private readonly catalogosService = inject(CategoriasProductosService);
 
-  private readonly catalogosService =
-    inject(CategoriasProductosService);
+  private readonly dialog = inject(MatDialog);
 
-  private readonly dialog =
-    inject(MatDialog);
+  private readonly snackBar = inject(MatSnackBar);
 
-  private readonly snackBar =
-    inject(MatSnackBar);
-
-
-  readonly productos =
-    signal<Producto[]>([]);
+  readonly productos = signal<Producto[]>([]);
 
   readonly categorias = signal<CategoriaProducto[]>([]);
 
   readonly unidadesMedida = signal<UnidadMedida[]>([]);
 
-    
   loading = false;
 
   private readonly router = inject(Router);
@@ -100,134 +59,78 @@ export class Productos implements OnInit {
   }
 
   ngOnInit(): void {
-
     this.obtenerProductos();
     this.obtenerCatalogos();
-
   }
 
   private obtenerCatalogos(): void {
     this.catalogosService.getAll().subscribe({
-      next: response => this.categorias.set(response.data ?? []),
-      error: error => console.error('Error cargando categorías de productos:', error)
+      next: (response) => this.categorias.set(response.data ?? []),
+      error: (error) => console.error('Error cargando categorías de productos:', error),
     });
 
     this.catalogosService.getAllUnidades().subscribe({
-      next: response => this.unidadesMedida.set(response.data ?? []),
-      error: error => console.error('Error cargando unidades de medida:', error)
+      next: (response) => this.unidadesMedida.set(response.data ?? []),
+      error: (error) => console.error('Error cargando unidades de medida:', error),
     });
   }
 
-
   obtenerProductos(): void {
-
     this.loading = true;
 
-    this.productosService
-      .getAll()
-      .subscribe({
+    this.productosService.getAll().subscribe({
+      next: (response) => {
+        this.productos.set(response.data);
 
-        next: response => {
+        this.loading = false;
+      },
 
-          this.productos.set(
-            response.data
-          );
+      error: (error) => {
+        console.error('Error cargando productos:', error);
 
-          this.loading = false;
+        this.loading = false;
 
-        },
-
-        error: error => {
-
-          console.error(
-            'Error cargando productos:',
-            error
-          );
-
-          this.loading = false;
-
-          this.snackBar.open(
-            'Error cargando productos',
-            'Cerrar',
-            {
-              duration: 3000
-            }
-          );
-
-        }
-
-      });
-
+        this.snackBar.open('Error cargando productos', 'Cerrar', {
+          duration: 3000,
+        });
+      },
+    });
   }
-
 
   nuevoProducto(): void {
+    const dialogRef = this.dialog.open(ProductoFormDialogComponent, {
+      width: '850px',
+      maxWidth: '95vw',
+      disableClose: true,
+    });
 
-    const dialogRef =
-      this.dialog.open(
-        ProductoFormDialogComponent,
-        {
-          width: '850px',
-          maxWidth: '95vw',
-          disableClose: true
-        }
-      );
-
-    dialogRef
-      .afterClosed()
-      .subscribe(result => {
-
-        if (result) {
-
-          this.obtenerProductos();
-
-        }
-
-      });
-
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result) {
+        this.obtenerProductos();
+      }
+    });
   }
 
+  editarProducto(producto: Producto): void {
+    const dialogRef = this.dialog.open(ProductoFormDialogComponent, {
+      width: '850px',
+      maxWidth: '95vw',
+      disableClose: true,
+      data: producto,
+    });
 
-  editarProducto(
-    producto: Producto
-  ): void {
-
-    const dialogRef =
-      this.dialog.open(
-        ProductoFormDialogComponent,
-        {
-          width: '850px',
-          maxWidth: '95vw',
-          disableClose: true,
-          data: producto
-        }
-      );
-
-    dialogRef
-      .afterClosed()
-      .subscribe(result => {
-
-        if (result) {
-
-          this.obtenerProductos();
-
-        }
-
-      });
-
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result) {
+        this.obtenerProductos();
+      }
+    });
   }
 
-
-  eliminarProducto(
-    producto: Producto
-  ): void {
-
+  eliminarProducto(producto: Producto): void {
     Swal.fire({
-
       title: '¿Eliminar producto?',
 
-      text:
-        `Se eliminará "${producto.nombre}".`,
+      text: `Se eliminará "${producto.nombre}".`,
 
       icon: 'warning',
 
@@ -241,60 +144,39 @@ export class Productos implements OnInit {
 
       cancelButtonColor: '#6c757d',
 
-      reverseButtons: true
-
-    }).then(result => {
-
+      reverseButtons: true,
+    }).then((result) => {
       if (!result.isConfirmed) {
-
         return;
-
       }
 
-      this.productosService
-        .delete(producto.id)
-        .subscribe({
+      this.productosService.delete(producto.id).subscribe({
+        next: (response) => {
+          Swal.fire({
+            title: 'Eliminado',
 
-          next: response => {
+            text: response.message,
 
-            Swal.fire({
+            icon: 'success',
 
-              title: 'Eliminado',
+            timer: 1800,
 
-              text: response.message,
+            showConfirmButton: false,
+          });
 
-              icon: 'success',
+          this.obtenerProductos();
+        },
 
-              timer: 1800,
+        error: (error) => {
+          Swal.fire({
+            title: 'Error',
 
-              showConfirmButton: false
+            text: error?.error?.message ?? 'No fue posible eliminar el producto.',
 
-            });
-
-            this.obtenerProductos();
-
-          },
-
-          error: error => {
-
-            Swal.fire({
-
-              title: 'Error',
-
-              text:
-                error?.error?.message ??
-                'No fue posible eliminar el producto.',
-
-              icon: 'error'
-
-            });
-
-          }
-
-        });
-
+            icon: 'error',
+          });
+        },
+      });
     });
-
   }
-
 }

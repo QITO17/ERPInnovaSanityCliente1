@@ -6,62 +6,35 @@ import { ApiResponse } from '../../../../../core/interfaces/api-response.interfa
 import {
   MateriaPrima,
   CreateMateriaPrima,
-  UpdateMateriaPrima
+  UpdateMateriaPrima,
 } from '../models/materia-prima.model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class MateriaPrimaService {
-
   private readonly http = inject(HttpClient);
 
   private readonly url = 'http://localhost:3000/api/materias-primas';
 
   getAll(): Observable<ApiResponse<MateriaPrima[]>> {
-
     return this.http.get<ApiResponse<MateriaPrima[]>>(this.url);
-
   }
 
   getById(id: string): Observable<ApiResponse<MateriaPrima>> {
-
-    return this.http.get<ApiResponse<MateriaPrima>>(
-      `${this.url}/${id}`
-    );
-
+    return this.http.get<ApiResponse<MateriaPrima>>(`${this.url}/${id}`);
   }
 
-  create(
-    body: CreateMateriaPrima
-  ): Observable<ApiResponse<MateriaPrima>> {
-
-    console.log('Coy a crearlo ', body)
-    return this.http.post<ApiResponse<MateriaPrima>>(
-      this.url,
-      body
-    );
-
+  create(body: CreateMateriaPrima): Observable<ApiResponse<MateriaPrima>> {
+    console.log('Coy a crearlo ', body);
+    return this.http.post<ApiResponse<MateriaPrima>>(this.url, body);
   }
 
-  update(
-    id: string,
-    body: UpdateMateriaPrima
-  ): Observable<ApiResponse<MateriaPrima>> {
-
-    return this.http.put<ApiResponse<MateriaPrima>>(
-      `${this.url}/${id}`,
-      body
-    );
-
+  update(id: string, body: UpdateMateriaPrima): Observable<ApiResponse<MateriaPrima>> {
+    return this.http.put<ApiResponse<MateriaPrima>>(`${this.url}/${id}`, body);
   }
 
   delete(id: string): Observable<ApiResponse<void>> {
-
-    return this.http.delete<ApiResponse<void>>(
-      `${this.url}/${id}`
-    );
-
+    return this.http.delete<ApiResponse<void>>(`${this.url}/${id}`);
   }
-
 }

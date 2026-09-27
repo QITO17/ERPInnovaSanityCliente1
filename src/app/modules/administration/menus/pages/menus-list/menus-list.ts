@@ -7,6 +7,4 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styleUrl: './menus-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MenusList {
-
-}
+export class MenusList {}

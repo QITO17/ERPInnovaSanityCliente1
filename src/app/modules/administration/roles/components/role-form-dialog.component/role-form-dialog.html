@@ -1,577 +1,330 @@
 <div class="dialog-container">
+  <!-- ================================================= -->
+  <!-- HEADER DEL DIÁLOGO -->
+  <!-- ================================================= -->
 
-    <!-- ================================================= -->
-    <!-- HEADER DEL DIÁLOGO -->
-    <!-- ================================================= -->
+  <header class="dialog-header">
+    <div class="dialog-header-icon">
+      <mat-icon color="primary"> security </mat-icon>
+    </div>
 
-    <header class="dialog-header">
+    <div class="dialog-header-content">
+      <h2 class="dialog-title">
+        {{ role ? 'Editar Rol' : 'Nuevo Rol' }}
+      </h2>
 
-        <div class="dialog-header-icon">
+      <p class="dialog-subtitle">
+        {{
+          role
+            ? 'Modifica la información y los permisos del rol.'
+            : 'Crea un nuevo rol y asigna sus permisos.'
+        }}
+      </p>
+    </div>
+  </header>
 
-            <mat-icon color="primary">
-                security
-            </mat-icon>
+  <!-- ================================================= -->
+  <!-- CONTENIDO -->
+  <!-- ================================================= -->
 
+  <main class="dialog-content">
+    <!-- ============================================= -->
+    <!-- INFORMACIÓN DEL ROL -->
+    <!-- ============================================= -->
+
+    <section class="role-information">
+      <div class="section-title-container">
+        <div class="section-title-content">
+          <mat-icon class="section-title-icon"> badge </mat-icon>
+
+          <div class="section-title-text">
+            <h3 class="section-title">Información del rol</h3>
+
+            <p class="section-description">Define los datos básicos del rol.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================= -->
+      <!-- FORMULARIO -->
+      <!-- ========================================= -->
+
+      <form [formGroup]="form" class="role-form">
+        <!-- ===================================== -->
+        <!-- NOMBRE -->
+        <!-- ===================================== -->
+
+        <div class="form-field-container">
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label> Nombre </mat-label>
+
+            <input
+              matInput
+              formControlName="nombre"
+              placeholder="Ej: Empleado"
+              autocomplete="off"
+            />
+
+            @if (form.controls.nombre.touched && form.controls.nombre.hasError('required')) {
+              <mat-error> El nombre es obligatorio. </mat-error>
+            }
+
+            @if (form.controls.nombre.touched && form.controls.nombre.hasError('minlength')) {
+              <mat-error> El nombre debe tener al menos 3 caracteres. </mat-error>
+            }
+          </mat-form-field>
         </div>
 
-        <div class="dialog-header-content">
+        <!-- ===================================== -->
+        <!-- DESCRIPCIÓN -->
+        <!-- ===================================== -->
 
-            <h2 class="dialog-title">
-                {{ role ? 'Editar Rol' : 'Nuevo Rol' }}
-            </h2>
+        <div class="form-field-container">
+          <mat-form-field appearance="outline" class="form-field description-field">
+            <mat-label> Descripción </mat-label>
 
-            <p class="dialog-subtitle">
+            <textarea
+              matInput
+              rows="4"
+              formControlName="descripcion"
+              placeholder="Descripción del rol"
+            >
+            </textarea>
 
-                {{ role
-                    ? 'Modifica la información y los permisos del rol.'
-                    : 'Crea un nuevo rol y asigna sus permisos.'
-                }}
+            @if (
+              form.controls.descripcion.touched && form.controls.descripcion.hasError('required')
+            ) {
+              <mat-error> La descripción es obligatoria. </mat-error>
+            }
+          </mat-form-field>
+        </div>
 
+        <!-- ===================================== -->
+        <!-- ESTADO -->
+        <!-- ===================================== -->
+
+        <div class="status-container">
+          <div class="status-content">
+            <div class="status-icon-container">
+              <mat-icon class="status-icon"> toggle_on </mat-icon>
+            </div>
+
+            <div class="status-text">
+              <span class="status-title"> Estado del rol </span>
+
+              <span class="status-description"> Determina si este rol puede ser utilizado. </span>
+            </div>
+          </div>
+
+          <mat-slide-toggle class="status-toggle" formControlName="estado">
+            Rol activo
+          </mat-slide-toggle>
+        </div>
+      </form>
+    </section>
+
+    <!-- ================================================= -->
+    <!-- SEPARADOR -->
+    <!-- ================================================= -->
+
+    <mat-divider class="section-divider"></mat-divider>
+
+    <!-- ================================================= -->
+    <!-- PERMISOS -->
+    <!-- ================================================= -->
+
+    <section class="permissions-section">
+      <!-- ============================================= -->
+      <!-- CABECERA DE PERMISOS -->
+      <!-- ============================================= -->
+
+      <div class="permissions-section-header">
+        <div class="permissions-header-content">
+          <div class="permissions-header-icon">
+            <mat-icon color="primary"> verified_user </mat-icon>
+          </div>
+
+          <div class="permissions-header-text">
+            <h3 class="permissions-title">Permisos</h3>
+
+            <p class="permissions-description">
+              Define las acciones que podrá realizar este rol dentro del sistema.
             </p>
-
+          </div>
         </div>
 
-    </header>
-
-
-    <!-- ================================================= -->
-    <!-- CONTENIDO -->
-    <!-- ================================================= -->
-
-    <main class="dialog-content">
-
-
-        <!-- ============================================= -->
-        <!-- INFORMACIÓN DEL ROL -->
-        <!-- ============================================= -->
-
-        <section class="role-information">
-
-            <div class="section-title-container">
-
-                <div class="section-title-content">
-
-                    <mat-icon class="section-title-icon">
-                        badge
-                    </mat-icon>
-
-                    <div class="section-title-text">
-
-                        <h3 class="section-title">
-                            Información del rol
-                        </h3>
-
-                        <p class="section-description">
-                            Define los datos básicos del rol.
-                        </p>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <!-- ========================================= -->
-            <!-- FORMULARIO -->
-            <!-- ========================================= -->
-
-            <form
-                [formGroup]="form"
-                class="role-form">
-
-
-                <!-- ===================================== -->
-                <!-- NOMBRE -->
-                <!-- ===================================== -->
-
-                <div class="form-field-container">
-
-                    <mat-form-field
-                        appearance="outline"
-                        class="form-field">
-
-                        <mat-label>
-                            Nombre
-                        </mat-label>
-
-                        <input
-                            matInput
-                            formControlName="nombre"
-                            placeholder="Ej: Empleado"
-                            autocomplete="off"
-                        >
-
-                        @if (
-                            form.controls.nombre.touched &&
-                            form.controls.nombre.hasError('required')
-                        ) {
-
-                            <mat-error>
-                                El nombre es obligatorio.
-                            </mat-error>
-
-                        }
-
-                        @if (
-                            form.controls.nombre.touched &&
-                            form.controls.nombre.hasError('minlength')
-                        ) {
-
-                            <mat-error>
-                                El nombre debe tener al menos
-                                3 caracteres.
-                            </mat-error>
-
-                        }
-
-                    </mat-form-field>
-
-                </div>
-
-
-                <!-- ===================================== -->
-                <!-- DESCRIPCIÓN -->
-                <!-- ===================================== -->
-
-                <div class="form-field-container">
-
-                    <mat-form-field
-                        appearance="outline"
-                        class="form-field description-field">
-
-                        <mat-label>
-                            Descripción
-                        </mat-label>
-
-                        <textarea
-                            matInput
-                            rows="4"
-                            formControlName="descripcion"
-                            placeholder="Descripción del rol">
-                        </textarea>
-
-                        @if (
-                            form.controls.descripcion.touched &&
-                            form.controls.descripcion.hasError('required')
-                        ) {
-
-                            <mat-error>
-                                La descripción es obligatoria.
-                            </mat-error>
-
-                        }
-
-                    </mat-form-field>
-
-                </div>
-
-
-                <!-- ===================================== -->
-                <!-- ESTADO -->
-                <!-- ===================================== -->
-
-                <div class="status-container">
-
-                    <div class="status-content">
-
-                        <div class="status-icon-container">
-
-                            <mat-icon class="status-icon">
-                                toggle_on
-                            </mat-icon>
-
-                        </div>
-
-                        <div class="status-text">
-
-                            <span class="status-title">
-                                Estado del rol
-                            </span>
-
-                            <span class="status-description">
-                                Determina si este rol puede ser utilizado.
-                            </span>
-
-                        </div>
-
-                    </div>
-
-
-                    <mat-slide-toggle
-                        class="status-toggle"
-                        formControlName="estado">
-
-                        Rol activo
-
-                    </mat-slide-toggle>
-
-                </div>
-
-            </form>
-
-        </section>
-
-
-        <!-- ================================================= -->
-        <!-- SEPARADOR -->
-        <!-- ================================================= -->
-
-        <mat-divider class="section-divider"></mat-divider>
-
-
-        <!-- ================================================= -->
-        <!-- PERMISOS -->
-        <!-- ================================================= -->
-
-        <section class="permissions-section">
-
-
-            <!-- ============================================= -->
-            <!-- CABECERA DE PERMISOS -->
-            <!-- ============================================= -->
-
-            <div class="permissions-section-header">
-
-                <div class="permissions-header-content">
-
-                    <div class="permissions-header-icon">
-
-                        <mat-icon color="primary">
-                            verified_user
-                        </mat-icon>
-
-                    </div>
-
-                    <div class="permissions-header-text">
-
-                        <h3 class="permissions-title">
-                            Permisos
-                        </h3>
-
-                        <p class="permissions-description">
-                            Define las acciones que podrá realizar
-                            este rol dentro del sistema.
-                        </p>
-
-                    </div>
-
-                </div>
-
-
-                <!-- ========================================= -->
-                <!-- CONTADOR -->
-                <!-- ========================================= -->
-
-                <div class="permissions-counter">
-
-                    <span class="counter-number">
-                        {{ selectedPermissionIds.size }}
+        <!-- ========================================= -->
+        <!-- CONTADOR -->
+        <!-- ========================================= -->
+
+        <div class="permissions-counter">
+          <span class="counter-number">
+            {{ selectedPermissionIds.size }}
+          </span>
+
+          <span class="counter-label"> seleccionados </span>
+        </div>
+      </div>
+
+      <!-- ================================================= -->
+      <!-- CARGANDO PERMISOS -->
+      <!-- ================================================= -->
+
+      @if (loadingPermissions) {
+        <div class="loading-state">
+          <div class="loading-spinner">
+            <mat-spinner diameter="32"> </mat-spinner>
+          </div>
+
+          <div class="loading-text">Cargando permisos...</div>
+        </div>
+      }
+
+      <!-- ================================================= -->
+      <!-- PERMISOS -->
+      <!-- ================================================= -->
+
+      @if (!loadingPermissions && permissions.length) {
+        <div class="permission-modules">
+          @for (modulo of permissionModules; track modulo) {
+            <article class="permission-module">
+              <!-- ================================= -->
+              <!-- CABECERA DEL MÓDULO -->
+              <!-- ================================= -->
+
+              <div class="module-header">
+                <div class="module-title-container">
+                  <div class="module-icon-container">
+                    <mat-icon class="module-icon"> security </mat-icon>
+                  </div>
+
+                  <div class="module-title-content">
+                    <h4 class="module-title">
+                      {{ modulo }}
+                    </h4>
+
+                    <span class="module-count">
+                      {{ getPermissionsByModule(modulo).length }}
+
+                      permisos
                     </span>
-
-                    <span class="counter-label">
-                        seleccionados
-                    </span>
-
+                  </div>
                 </div>
 
-            </div>
+                <!-- ================================= -->
+                <!-- SELECCIONAR TODOS -->
+                <!-- ================================= -->
 
-
-            <!-- ================================================= -->
-            <!-- CARGANDO PERMISOS -->
-            <!-- ================================================= -->
-
-            @if (loadingPermissions) {
-
-                <div class="loading-state">
-
-                    <div class="loading-spinner">
-
-                        <mat-spinner
-                            diameter="32">
-                        </mat-spinner>
-
-                    </div>
-
-                    <div class="loading-text">
-                        Cargando permisos...
-                    </div>
-
+                <div class="module-select-all">
+                  <mat-checkbox
+                    class="select-all-checkbox"
+                    [checked]="areAllModulePermissionsSelected(modulo)"
+                    (change)="selectAllModulePermissions(modulo, $event.checked)"
+                  >
+                    Seleccionar todos
+                  </mat-checkbox>
                 </div>
-
-            }
-
-
-            <!-- ================================================= -->
-            <!-- PERMISOS -->
-            <!-- ================================================= -->
-
-            @if (
-                !loadingPermissions &&
-                permissions.length
-            ) {
-
-                <div class="permission-modules">
-
-                    @for (
-                        modulo of permissionModules;
-                        track modulo
-                    ) {
-
-                        <article class="permission-module">
-
-
-                            <!-- ================================= -->
-                            <!-- CABECERA DEL MÓDULO -->
-                            <!-- ================================= -->
-
-                            <div class="module-header">
-
-                                <div class="module-title-container">
-
-                                    <div class="module-icon-container">
-
-                                        <mat-icon class="module-icon">
-                                            security
-                                        </mat-icon>
-
-                                    </div>
-
-                                    <div class="module-title-content">
-
-                                        <h4 class="module-title">
-                                            {{ modulo }}
-                                        </h4>
-
-                                        <span class="module-count">
-
-                                            {{
-                                                getPermissionsByModule(modulo).length
-                                            }}
-
-                                            permisos
-
-                                        </span>
-
-                                    </div>
-
-                                </div>
-
-
-                                <!-- ================================= -->
-                                <!-- SELECCIONAR TODOS -->
-                                <!-- ================================= -->
-
-                                <div class="module-select-all">
-
-                                    <mat-checkbox
-                                        class="select-all-checkbox"
-                                        [checked]="
-                                            areAllModulePermissionsSelected(
-                                                modulo
-                                            )
-                                        "
-                                        (change)="
-                                            selectAllModulePermissions(
-                                                modulo,
-                                                $event.checked
-                                            )
-                                        ">
-
-                                        Seleccionar todos
-
-                                    </mat-checkbox>
-
-                                </div>
-
-                            </div>
-
-
-                            <!-- ================================= -->
-                            <!-- PERMISOS DEL MÓDULO -->
-                            <!-- ================================= -->
-
-                            <div class="permissions-grid">
-
-                                @for (
-                                    permission of getPermissionsByModule(modulo);
-                                    track permission.id
-                                ) {
-
-                                    <div class="permission-item">
-
-                                        <mat-checkbox
-                                            class="permission-checkbox"
-                                            [checked]="
-                                                isPermissionSelected(
-                                                    permission.id
-                                                )
-                                            "
-                                            (change)="
-                                                togglePermission(
-                                                    permission.id,
-                                                    $event.checked
-                                                )
-                                            ">
-
-
-                                            <!-- ========================= -->
-                                            <!-- CONTENIDO DEL PERMISO -->
-                                            <!-- ========================= -->
-
-                                            <div class="permission-content">
-
-                                                <span class="permission-name">
-                                                    {{ permission.nombre }}
-                                                </span>
-
-
-                                                @if (
-                                                    permission.codigo
-                                                ) {
-
-                                                    <span
-                                                        class="permission-code">
-
-                                                        {{
-                                                            permission.codigo
-                                                        }}
-
-                                                    </span>
-
-                                                }
-
-
-                                                @if (
-                                                    permission.descripcion
-                                                ) {
-
-                                                    <span
-                                                        class="permission-description">
-
-                                                        {{
-                                                            permission.descripcion
-                                                        }}
-
-                                                    </span>
-
-                                                }
-
-                                            </div>
-
-                                        </mat-checkbox>
-
-                                    </div>
-
-                                }
-
-                            </div>
-
-                        </article>
-
-                    }
-
-                </div>
-
-            }
-
-
-            <!-- ================================================= -->
-            <!-- SIN PERMISOS -->
-            <!-- ================================================= -->
-
-            @if (
-                !loadingPermissions &&
-                !permissions.length
-            ) {
-
-                <div class="empty-state">
-
-                    <div class="empty-icon-container">
-
-                        <mat-icon class="empty-icon">
-                            lock_open
-                        </mat-icon>
-
-                    </div>
-
-                    <div class="empty-content">
-
-                        <h4 class="empty-title">
-                            No hay permisos disponibles
-                        </h4>
-
-                        <p class="empty-description">
-                            No existen permisos configurados
-                            para asignar a este rol.
-                        </p>
-
-                    </div>
-
-                </div>
-
-            }
-
-        </section>
-
-    </main>
-
-
-    <!-- ================================================= -->
-    <!-- FOOTER / ACCIONES -->
-    <!-- ================================================= -->
-
-    <footer class="dialog-actions">
-
-        <button
-            class="cancel-button"
-            mat-stroked-button
-            color="warn"
-            type="button"
-            [disabled]="saving"
-            (click)="close()">
-
-            <mat-icon>
-                close
-            </mat-icon>
-
-            <span>
-                Cancelar
-            </span>
-
-        </button>
-
-
-        <button
-            class="save-button"
-            mat-flat-button
-            color="primary"
-            type="button"
-            [disabled]="saving"
-            (click)="save()">
-
-            @if (saving) {
-
-                <mat-spinner
-                    class="button-spinner"
-                    diameter="20">
-                </mat-spinner>
-
-            } @else {
-
-                <mat-icon>
-                    save
-                </mat-icon>
-
-            }
-
-            <span>
-                {{ role ? 'Actualizar' : 'Guardar' }}
-            </span>
-
-        </button>
-
-    </footer>
-
+              </div>
+
+              <!-- ================================= -->
+              <!-- PERMISOS DEL MÓDULO -->
+              <!-- ================================= -->
+
+              <div class="permissions-grid">
+                @for (permission of getPermissionsByModule(modulo); track permission.id) {
+                  <div class="permission-item">
+                    <mat-checkbox
+                      class="permission-checkbox"
+                      [checked]="isPermissionSelected(permission.id)"
+                      (change)="togglePermission(permission.id, $event.checked)"
+                    >
+                      <!-- ========================= -->
+                      <!-- CONTENIDO DEL PERMISO -->
+                      <!-- ========================= -->
+
+                      <div class="permission-content">
+                        <span class="permission-name">
+                          {{ permission.nombre }}
+                        </span>
+
+                        @if (permission.codigo) {
+                          <span class="permission-code">
+                            {{ permission.codigo }}
+                          </span>
+                        }
+
+                        @if (permission.descripcion) {
+                          <span class="permission-description">
+                            {{ permission.descripcion }}
+                          </span>
+                        }
+                      </div>
+                    </mat-checkbox>
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      }
+
+      <!-- ================================================= -->
+      <!-- SIN PERMISOS -->
+      <!-- ================================================= -->
+
+      @if (!loadingPermissions && !permissions.length) {
+        <div class="empty-state">
+          <div class="empty-icon-container">
+            <mat-icon class="empty-icon"> lock_open </mat-icon>
+          </div>
+
+          <div class="empty-content">
+            <h4 class="empty-title">No hay permisos disponibles</h4>
+
+            <p class="empty-description">
+              No existen permisos configurados para asignar a este rol.
+            </p>
+          </div>
+        </div>
+      }
+    </section>
+  </main>
+
+  <!-- ================================================= -->
+  <!-- FOOTER / ACCIONES -->
+  <!-- ================================================= -->
+
+  <footer class="dialog-actions">
+    <button
+      class="cancel-button"
+      mat-stroked-button
+      color="warn"
+      type="button"
+      [disabled]="saving"
+      (click)="close()"
+    >
+      <mat-icon> close </mat-icon>
+
+      <span> Cancelar </span>
+    </button>
+
+    <button
+      class="save-button"
+      mat-flat-button
+      color="primary"
+      type="button"
+      [disabled]="saving"
+      (click)="save()"
+    >
+      @if (saving) {
+        <mat-spinner class="button-spinner" diameter="20"> </mat-spinner>
+      } @else {
+        <mat-icon> save </mat-icon>
+      }
+
+      <span>
+        {{ role ? 'Actualizar' : 'Guardar' }}
+      </span>
+    </button>
+  </footer>
 </div>

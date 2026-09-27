@@ -1,112 +1,69 @@
 <footer class="footer">
+  <div class="footer-top">
+    <!-- Logo -->
 
-    <div class="footer-top">
+    <div class="footer-column company">
+      <img [src]="logo" alt="Logo" />
 
-        <!-- Logo -->
+      <h3>Productos de Pollo El Príncipe</h3>
 
-        <div class="footer-column company">
-
-            <img
-                [src]="logo"
-                alt="Logo">
-
-            <h3>
-
-                Productos de Pollo El Príncipe
-
-            </h3>
-
-            <p>
-
-                Sistema ERP para la gestión integral de los procesos
-                administrativos, logísticos y operativos.
-
-            </p>
-
-        </div>
-
-        <!-- Navegación -->
-
-        <div class="footer-column">
-
-            <h4>
-
-                Navegación
-
-            </h4>
-
-            <a href="#">Inicio</a>
-
-            <a href="#">Administración</a>
-
-            <a href="#">Inventario</a>
-
-            <a href="#">Producción</a>
-
-            <a href="#">Reportes</a>
-
-        </div>
-
-        <!-- Contacto -->
-
-        <div class="footer-column">
-
-            <h4>
-
-                Contacto
-
-            </h4>
-
-            <span>📞 +57 (604) 000 0000</span>
-
-            <span>✉ sistemas@elprincipe.com</span>
-
-            <span>📍 Medellín - Colombia</span>
-
-        </div>
-
-        <!-- Redes -->
-
-        <div class="footer-column">
-
-            <h4>
-
-                Síguenos
-
-            </h4>
-
-            <div class="social">
-
-                <button>f</button>
-
-                <button>in</button>
-
-                <button>▶</button>
-
-                <button>📷</button>
-
-            </div>
-
-        </div>
-
+      <p>
+        Sistema ERP para la gestión integral de los procesos administrativos, logísticos y
+        operativos.
+      </p>
     </div>
 
-    <div class="footer-bottom">
+    <!-- Navegación -->
 
-        <span>
+    <div class="footer-column">
+      <h4>Navegación</h4>
 
-            © {{year}}
-            Productos de Pollo El Príncipe.
-            Todos los derechos reservados.
+      <a href="#">Inicio</a>
 
-        </span>
+      <a href="#">Administración</a>
 
-        <span>
+      <a href="#">Inventario</a>
 
-            ERP Corporativo · Versión {{version}}
+      <a href="#">Producción</a>
 
-        </span>
-
+      <a href="#">Reportes</a>
     </div>
 
+    <!-- Contacto -->
+
+    <div class="footer-column">
+      <h4>Contacto</h4>
+
+      <span>📞 +57 (604) 000 0000</span>
+
+      <span>✉ sistemas@elprincipe.com</span>
+
+      <span>📍 Medellín - Colombia</span>
+    </div>
+
+    <!-- Redes -->
+
+    <div class="footer-column">
+      <h4>Síguenos</h4>
+
+      <div class="social">
+        <button>f</button>
+
+        <button>in</button>
+
+        <button>▶</button>
+
+        <button>📷</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span>
+      © {{ year }}
+      Productos de Pollo El Príncipe. Todos los derechos reservados.
+    </span>
+
+    <span> ERP Corporativo · Versión {{ version }} </span>
+  </div>
 </footer>

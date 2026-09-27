@@ -6,7 +6,7 @@ import {
   ViewChild,
   AfterViewInit,
   OnChanges,
-  SimpleChanges
+  SimpleChanges,
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
@@ -36,23 +36,17 @@ import { MatChipsModule } from '@angular/material/chips';
     MatButtonModule,
     MatInputModule,
     MatFormFieldModule,
-    MatChipsModule
-  ]
+    MatChipsModule,
+  ],
 })
 export class RoleTable implements AfterViewInit, OnChanges {
-
   @Input() roles: Role[] = [];
 
   @Output() edit = new EventEmitter<Role>();
 
   @Output() delete = new EventEmitter<Role>();
 
-  displayedColumns = [
-    'nombre',
-    'descripcion',
-    'estado',
-    'acciones'
-  ];
+  displayedColumns = ['nombre', 'descripcion', 'estado', 'acciones'];
 
   dataSource = new MatTableDataSource<Role>();
 
@@ -63,29 +57,20 @@ export class RoleTable implements AfterViewInit, OnChanges {
   sort!: MatSort;
 
   ngOnChanges(changes: SimpleChanges): void {
-
     if (changes['roles']) {
-
       this.dataSource.data = this.roles;
-
     }
-
   }
 
   ngAfterViewInit(): void {
-
     this.dataSource.paginator = this.paginator;
 
     this.dataSource.sort = this.sort;
-
   }
 
   applyFilter(event: Event): void {
-
     const value = (event.target as HTMLInputElement).value;
 
     this.dataSource.filter = value.trim().toLowerCase();
-
   }
-
 }

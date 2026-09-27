@@ -7,6 +7,4 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styleUrl: './statistics-card.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class StatisticsCard {
-
-}
+export class StatisticsCard {}

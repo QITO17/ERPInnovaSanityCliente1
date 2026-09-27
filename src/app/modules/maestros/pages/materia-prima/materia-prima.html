@@ -1,85 +1,47 @@
 <app-header></app-header>
 
-
 <main class="page-container">
+  <section class="page-header">
+    <div class="title-container">
+      <div class="title-icon">
+        <mat-icon> inventory </mat-icon>
+      </div>
 
-    <section class="page-header">
+      <div>
+        <h1>Materias primas</h1>
 
-        <div class="title-container">
+        <p>Administración de las Materias primas del sistema.</p>
+      </div>
+    </div>
+    <button mat-stroked-button type="button" (click)="volverAdministracion()">
+      <mat-icon> arrow_back </mat-icon>
 
-            <div class="title-icon">
+      Volver a los Maestros
+    </button>
+  </section>
 
-                <mat-icon>
-                    inventory
-                </mat-icon>
+  <section class="content-card">
+    <div class="toolbar">
+      <div>
+        <h2>Materias primas</h2>
 
-            </div>
+        <span> Gestiona las materias primas disponibles. </span>
+      </div>
 
-            <div>
+      <button mat-flat-button color="primary" type="button" (click)="createMateriaPrima()">
+        <mat-icon> add </mat-icon>
 
-                <h1>
-                    Materias primas
+        Nueva Materia Prima
+      </button>
+    </div>
 
-                </h1>
-
-                <p>
-                    Administración de las Materias primas del sistema.
-                </p>
-
-            </div>
-
-             
-
-        </div>
-        <button mat-stroked-button type="button" (click)="volverAdministracion()">
-
-            <mat-icon>
-                arrow_back
-            </mat-icon>
-
-            Volver a los Maestros
-
-        </button>
-    </section>
-
-
-    <section class="content-card">
-
-        <div class="toolbar">
-
-            <div>
-
-                <h2>
-                    Materias primas
-                </h2>
-
-                <span>
-                    Gestiona las materias primas disponibles.
-                </span>
-
-            </div>
-
-
-            <button mat-flat-button color="primary" type="button" (click)="createMateriaPrima()">
-
-                <mat-icon>
-                    add
-                </mat-icon>
-
-                Nueva Materia Prima
-
-            </button>
-
-        </div>
-
-
-        <app-materia-prima-table [materiasPrimas]="materiasPrimas()" (edit)="editMateriaPrima($event)"
-            (delete)="deleteMateriaPrima($event)">
-        </app-materia-prima-table>
-
-    </section>
-
+    <app-materia-prima-table
+      [materiasPrimas]="materiasPrimas()"
+      (edit)="editMateriaPrima($event)"
+      (delete)="deleteMateriaPrima($event)"
+    >
+    </app-materia-prima-table>
+  </section>
 </main>
-
 
 <app-footer></app-footer>

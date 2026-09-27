@@ -4,60 +4,33 @@ import { Observable } from 'rxjs';
 
 import { ApiResponse } from '../../../../../core/interfaces/api-response.interface';
 
-import {
-  Bodega,
-  CreateBodega,
-  UpdateBodega
-} from '../models/bodega.model';
+import { Bodega, CreateBodega, UpdateBodega } from '../models/bodega.model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class BodegaService {
-
   private readonly http = inject(HttpClient);
 
-  private readonly url =
-    'http://localhost:3000/api/bodegas';
+  private readonly url = 'http://localhost:3000/api/bodegas';
 
   getAll(): Observable<ApiResponse<Bodega[]>> {
-    return this.http.get<ApiResponse<Bodega[]>>(
-      this.url
-    );
+    return this.http.get<ApiResponse<Bodega[]>>(this.url);
   }
 
-  getById(
-    id: string
-  ): Observable<ApiResponse<Bodega>> {
-    return this.http.get<ApiResponse<Bodega>>(
-      `${this.url}/${id}`
-    );
+  getById(id: string): Observable<ApiResponse<Bodega>> {
+    return this.http.get<ApiResponse<Bodega>>(`${this.url}/${id}`);
   }
 
-  create(
-    body: CreateBodega
-  ): Observable<ApiResponse<Bodega>> {
-    return this.http.post<ApiResponse<Bodega>>(
-      this.url,
-      body
-    );
+  create(body: CreateBodega): Observable<ApiResponse<Bodega>> {
+    return this.http.post<ApiResponse<Bodega>>(this.url, body);
   }
 
-  update(
-    id: string,
-    body: UpdateBodega
-  ): Observable<ApiResponse<Bodega>> {
-    return this.http.put<ApiResponse<Bodega>>(
-      `${this.url}/${id}`,
-      body
-    );
+  update(id: string, body: UpdateBodega): Observable<ApiResponse<Bodega>> {
+    return this.http.put<ApiResponse<Bodega>>(`${this.url}/${id}`, body);
   }
 
-  delete(
-    id: string
-  ): Observable<ApiResponse<void>> {
-    return this.http.delete<ApiResponse<void>>(
-      `${this.url}/${id}`
-    );
+  delete(id: string): Observable<ApiResponse<void>> {
+    return this.http.delete<ApiResponse<void>>(`${this.url}/${id}`);
   }
 }

@@ -1,4 +1,12 @@
-import { AfterViewInit, Component, Input, Output, EventEmitter, ViewChild, SimpleChanges } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  ViewChild,
+  SimpleChanges,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
@@ -8,7 +16,6 @@ import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { Proveedor } from '../../models/proveedor.model';
-
 
 @Component({
   selector: 'app-proveedor-table',
@@ -23,11 +30,10 @@ import { Proveedor } from '../../models/proveedor.model';
     MatFormFieldModule,
     MatInputModule,
     MatIconModule,
-    MatButtonModule
-  ]
+    MatButtonModule,
+  ],
 })
 export class ProveedorTableComponent implements AfterViewInit {
-
   @Input()
   proveedores: Proveedor[] = [];
 
@@ -39,11 +45,10 @@ export class ProveedorTableComponent implements AfterViewInit {
 
   @Input()
   loading = false;
+  @Input() puedeEditar = false;
+  @Input() puedeEliminar = false;
 
-  displayedColumns = [
-    'razonSocial',
-    'acciones'
-  ];
+  displayedColumns = ['razonSocial', 'acciones'];
 
   dataSource = new MatTableDataSource<Proveedor>();
 
@@ -53,7 +58,7 @@ export class ProveedorTableComponent implements AfterViewInit {
   @ViewChild(MatSort)
   sort!: MatSort;
 
-   ngOnChanges(changes: SimpleChanges): void {
+  ngOnChanges(changes: SimpleChanges): void {
     if (changes['proveedores']) {
       this.dataSource.data = this.proveedores;
     }
@@ -65,19 +70,13 @@ export class ProveedorTableComponent implements AfterViewInit {
   }
 
   applyFilter(event: Event): void {
-
-    const value = (
-      event.target as HTMLInputElement
-    ).value
-      .trim()
-      .toLowerCase();
+    const value = (event.target as HTMLInputElement).value.trim().toLowerCase();
 
     this.dataSource.filter = value;
 
     if (this.dataSource.paginator) {
       this.dataSource.paginator.firstPage();
     }
-
   }
 
   onEdit(proveedor: Proveedor): void {

@@ -1,93 +1,52 @@
 <app-header></app-header>
 
 <main class="proveedores-page">
+  <section class="page-header">
+    <div class="title-container">
+      <div class="title-icon">
+        <mat-icon> business </mat-icon>
+      </div>
 
-    <section class="page-header">
+      <div>
+        <h1>Proveedores</h1>
 
-        <div class="title-container">
+        <p>Administración de los proveedores del sistema.</p>
+      </div>
+    </div>
 
-            <div class="title-icon">
+    <button mat-stroked-button type="button" (click)="volverAdministracion()">
+      <mat-icon> arrow_back </mat-icon>
 
-                <mat-icon>
-                    business
-                </mat-icon>
+      Volver a los Maestros
+    </button>
+  </section>
 
-            </div>
+  <section class="content-card">
+    <div class="toolbar">
+      <div>
+        <h2>Proveedores</h2>
 
-            <div>
+        <span> Consulta y administra los proveedores registrados. </span>
+      </div>
 
-                <h1>
-                    Proveedores
-                </h1>
+      @if (session.hasPermission('Proveedores.Crear')) {
+        <button mat-flat-button color="primary" (click)="nuevoProveedor()">
+          <mat-icon> add </mat-icon>
 
-                <p>
-                    Administración de los proveedores del sistema.
-                </p>
-
-            </div>
-
-        </div>
-
-         <button
-            mat-stroked-button
-            type="button"
-            (click)="volverAdministracion()">
-
-            <mat-icon>
-                arrow_back
-            </mat-icon>
-
-            Volver a los Maestros
-
+          Nuevo proveedor
         </button>
+      }
+    </div>
 
-    </section>
-
-
-    <section class="content-card">
-
-        <div class="toolbar">
-
-            <div>
-
-                <h2>
-                    Proveedores
-                </h2>
-
-                <span>
-                    Consulta y administra los proveedores registrados.
-                </span>
-
-            </div>
-
-            <button
-                mat-flat-button
-                color="primary"
-                (click)="nuevoProveedor()">
-
-                <mat-icon>
-                    add
-                </mat-icon>
-
-                Nuevo proveedor
-
-            </button>
-
-        </div>
-
-
-        <app-proveedor-table
-
-            [proveedores]="proveedores()"
-
-            (edit)="editarProveedor($event)"
-
-            (delete)="eliminarProveedor($event)">
-
-        </app-proveedor-table>
-
-    </section>
-
+    <app-proveedor-table
+      [proveedores]="proveedores()"
+      [puedeEditar]="session.hasPermission('Proveedores.Editar')"
+      [puedeEliminar]="session.hasPermission('Proveedores.Eliminar')"
+      (edit)="editarProveedor($event)"
+      (delete)="eliminarProveedor($event)"
+    >
+    </app-proveedor-table>
+  </section>
 </main>
 
 <app-footer></app-footer>

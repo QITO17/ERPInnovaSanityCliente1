@@ -1,15 +1,15 @@
 :host {
-    --primary: #C53633;
-    --primary-dark: #A62A28;
-    --secondary: #FCEF51;
+  --primary: #c53633;
+  --primary-dark: #a62a28;
+  --secondary: #fcef51;
 
-    --text: #222;
-    --muted: #777;
+  --text: #222;
+  --muted: #777;
 
-    --border: #e5e5e5;
-    --background: #f7f7f7;
+  --border: #e5e5e5;
+  --background: #f7f7f7;
 
-    display: block;
+  display: block;
 }
 
 /* =========================================
@@ -17,12 +17,11 @@
 ========================================= */
 
 .vehiculos-page {
+  min-height: calc(100vh - 150px);
 
-    min-height: calc(100vh - 150px);
+  padding: 30px 40px;
 
-    padding: 30px 40px;
-
-    background: var(--background);
+  background: var(--background);
 }
 
 /* =========================================
@@ -30,65 +29,58 @@
 ========================================= */
 
 .page-header {
-
-    margin-bottom: 25px;
+  margin-bottom: 25px;
 }
 
 .title-container {
+  display: flex;
 
-    display: flex;
+  align-items: center;
 
-    align-items: center;
-
-    gap: 16px;
+  gap: 16px;
 }
 
 .title-icon {
+  width: 58px;
+  height: 58px;
 
-    width: 58px;
-    height: 58px;
+  display: flex;
 
-    display: flex;
+  align-items: center;
+  justify-content: center;
 
-    align-items: center;
-    justify-content: center;
+  border-radius: 15px;
 
-    border-radius: 15px;
+  background: var(--primary);
 
-    background: var(--primary);
+  color: #fff;
 
-    color: #fff;
-
-    box-shadow:
-        0 8px 20px rgba(197, 54, 51, .20);
+  box-shadow: 0 8px 20px rgba(197, 54, 51, 0.2);
 }
 
 .title-icon mat-icon {
+  width: 30px;
+  height: 30px;
 
-    width: 30px;
-    height: 30px;
-
-    font-size: 30px;
+  font-size: 30px;
 }
 
 .page-header h1 {
+  margin: 0;
 
-    margin: 0;
+  font-size: 30px;
 
-    font-size: 30px;
+  font-weight: 700;
 
-    font-weight: 700;
-
-    color: var(--text);
+  color: var(--text);
 }
 
 .page-header p {
+  margin: 6px 0 0;
 
-    margin: 6px 0 0;
+  font-size: 15px;
 
-    font-size: 15px;
-
-    color: var(--muted);
+  color: var(--muted);
 }
 
 /* =========================================
@@ -96,17 +88,15 @@
 ========================================= */
 
 .content-card {
+  background: #fff;
 
-    background: #fff;
+  border: 1px solid var(--border);
 
-    border: 1px solid var(--border);
+  border-radius: 18px;
 
-    border-radius: 18px;
+  overflow: hidden;
 
-    overflow: hidden;
-
-    box-shadow:
-        0 8px 25px rgba(0, 0, 0, .06);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
 }
 
 /* =========================================
@@ -114,56 +104,51 @@
 ========================================= */
 
 .toolbar {
+  display: flex;
 
-    display: flex;
+  justify-content: space-between;
 
-    justify-content: space-between;
+  align-items: center;
 
-    align-items: center;
+  gap: 20px;
 
-    gap: 20px;
+  padding: 20px 25px;
 
-    padding: 20px 25px;
-
-    border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
 }
 
 .toolbar h2 {
+  margin: 0;
 
-    margin: 0;
+  font-size: 20px;
 
-    font-size: 20px;
+  font-weight: 700;
 
-    font-weight: 700;
-
-    color: var(--text);
+  color: var(--text);
 }
 
 .toolbar span {
+  display: block;
 
-    display: block;
+  margin-top: 4px;
 
-    margin-top: 4px;
+  color: var(--muted);
 
-    color: var(--muted);
-
-    font-size: 14px;
+  font-size: 14px;
 }
 
 .toolbar button {
+  height: 44px;
 
-    height: 44px;
+  padding: 0 20px;
 
-    padding: 0 20px;
+  border-radius: 10px;
 
-    border-radius: 10px;
-
-    font-weight: 600;
+  font-weight: 600;
 }
 
 .toolbar button mat-icon {
-
-    margin-right: 6px;
+  margin-right: 6px;
 }
 
 /* =========================================
@@ -171,79 +156,64 @@
 ========================================= */
 
 @media (max-width: 768px) {
+  .vehiculos-page {
+    padding: 20px 15px;
+  }
 
-    .vehiculos-page {
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 
-        padding: 20px 15px;
-    }
+  .toolbar {
+    flex-direction: column;
 
-    .page-header {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-    
-    .toolbar {
+    align-items: stretch;
+  }
 
-        flex-direction: column;
+  .toolbar button {
+    width: 100%;
+  }
 
-        align-items: stretch;
-    }
-
-    .toolbar button {
-
-        width: 100%;
-    }
-
-    .page-header h1 {
-
-        font-size: 24px;
-    }
-
+  .page-header h1 {
+    font-size: 24px;
+  }
 }
 .page-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
 }
 
-
 @media (max-width: 480px) {
+  .vehiculos-page {
+    padding: 15px 10px;
+  }
 
-    .vehiculos-page {
+  .title-container {
+    gap: 12px;
+  }
 
-        padding: 15px 10px;
-    }
+  .title-icon {
+    width: 46px;
+    height: 46px;
 
-    .title-container {
+    border-radius: 12px;
+  }
 
-        gap: 12px;
-    }
+  .title-icon mat-icon {
+    width: 25px;
+    height: 25px;
 
-    .title-icon {
+    font-size: 25px;
+  }
 
-        width: 46px;
-        height: 46px;
+  .page-header h1 {
+    font-size: 22px;
+  }
 
-        border-radius: 12px;
-    }
-
-    .title-icon mat-icon {
-
-        width: 25px;
-        height: 25px;
-
-        font-size: 25px;
-    }
-
-    .page-header h1 {
-
-        font-size: 22px;
-    }
-
-    .page-header p {
-
-        font-size: 13px;
-    }
-
+  .page-header p {
+    font-size: 13px;
+  }
 }

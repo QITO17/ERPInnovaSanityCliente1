@@ -1,14 +1,13 @@
-import { HttpClient } from "@angular/common/http";
-import { inject, Injectable } from "@angular/core";
-import { Menu } from "../../../../core/models/menu.model";
-import { ApiResponse } from "../../../../core/interfaces/api-response.interface";
-import { CreateMenu } from "../models/menu.model";
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Menu } from '../../../../core/models/menu.model';
+import { ApiResponse } from '../../../../core/interfaces/api-response.interface';
+import { CreateMenu } from '../models/menu.model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class MenusService {
-
   private readonly http = inject(HttpClient);
 
   private readonly url = 'http://localhost:3000/api/menus';
@@ -22,16 +21,10 @@ export class MenusService {
   }
 
   update(id: string, body: any) {
-    return this.http.put<ApiResponse<Menu>>(
-      `${this.url}/${id}`,
-      body
-    );
+    return this.http.put<ApiResponse<Menu>>(`${this.url}/${id}`, body);
   }
 
   delete(id: string) {
-    return this.http.delete<ApiResponse<void>>(
-      `${this.url}/${id}`
-    );
+    return this.http.delete<ApiResponse<void>>(`${this.url}/${id}`);
   }
-
 }

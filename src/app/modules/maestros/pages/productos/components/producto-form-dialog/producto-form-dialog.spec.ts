@@ -8,9 +8,8 @@ describe('ProductoFormDialog', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ProductoFormDialog]
-    })
-    .compileComponents();
+      imports: [ProductoFormDialog],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(ProductoFormDialog);
     component = fixture.componentInstance;

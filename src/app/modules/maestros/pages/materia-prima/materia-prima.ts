@@ -1,8 +1,4 @@
-import {
-  Component,
-  inject,
-  signal
-} from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -15,53 +11,33 @@ import { AppHeader } from '../../../../layouts/components/app-header/app-header'
 
 import { MateriaPrimaService } from './services/materia-prima';
 
-import {
-  MateriaPrimaTable as MateriaPrimaTableComponent
-} from './components/materia-prima-table/materia-prima-table';
+import { MateriaPrimaTable as MateriaPrimaTableComponent } from './components/materia-prima-table/materia-prima-table';
 
-import {
-  MateriaPrimaFormDialogComponent
-} from './components/materia-prima-form-dialog/materia-prima-form-dialog';
+import { MateriaPrimaFormDialogComponent } from './components/materia-prima-form-dialog/materia-prima-form-dialog';
 
-import {
-  MateriaPrima as MateriaPrimaModelo
-} from './models/materia-prima.model';
+import { MateriaPrima as MateriaPrimaModelo } from './models/materia-prima.model';
 import { Router } from '@angular/router';
-
 
 @Component({
   selector: 'app-materia-prima',
 
   standalone: true,
 
-  imports: [
-    MatIconModule,
-    MatButtonModule,
-    AppFooter,
-    AppHeader,
-    MateriaPrimaTableComponent
-  ],
+  imports: [MatIconModule, MatButtonModule, AppFooter, AppHeader, MateriaPrimaTableComponent],
 
   templateUrl: './materia-prima.html',
 
-  styleUrl: './materia-prima.scss'
+  styleUrl: './materia-prima.scss',
 })
 export class MateriaPrima {
+  private readonly materiaPrimaService = inject(MateriaPrimaService);
 
-  private readonly materiaPrimaService =
-    inject(MateriaPrimaService);
+  private readonly dialog = inject(MatDialog);
 
-  private readonly dialog =
-    inject(MatDialog);
-
-
-  readonly materiasPrimas =
-    signal<MateriaPrimaModelo[]>([]);
+  readonly materiasPrimas = signal<MateriaPrimaModelo[]>([]);
 
   ngOnInit(): void {
-
     this.loadMateriasPrimas();
-
   }
   private readonly router = inject(Router);
 
@@ -72,122 +48,73 @@ export class MateriaPrima {
    * Cargar materias primas
    */
   loadMateriasPrimas(): void {
+    this.materiaPrimaService.getAll().subscribe({
+      next: (response) => {
+        this.materiasPrimas.set(response.data);
+      },
 
-    this.materiaPrimaService
-      .getAll()
-      .subscribe({
+      error: (error) => {
+        console.error('Error cargando materias primas:', error);
 
-        next: (response) => {
-
-          this.materiasPrimas.set(
-            response.data
-          );
-
-        },
-
-        error: (error) => {
-
-          console.error(
-            'Error cargando materias primas:',
-            error
-          );
-
-          Swal.fire({
-            title: 'Error',
-            text:
-              error?.error?.message ??
-              'No fue posible cargar las materias primas.',
-            icon: 'error'
-          });
-
-        }
-
-      });
-
+        Swal.fire({
+          title: 'Error',
+          text: error?.error?.message ?? 'No fue posible cargar las materias primas.',
+          icon: 'error',
+        });
+      },
+    });
   }
-
 
   /**
    * Crear materia prima
    */
   createMateriaPrima(): void {
+    const dialogRef = this.dialog.open(MateriaPrimaFormDialogComponent, {
+      width: '850px',
+      maxWidth: '95vw',
+      disableClose: true,
 
-    const dialogRef =
-      this.dialog.open(
-        MateriaPrimaFormDialogComponent,
-        {
-          width: '850px',
-          maxWidth: '95vw',
-          disableClose: true,
+      data: null,
+    });
 
-          data: null
-        }
-      );
+    dialogRef.afterClosed().subscribe((saved) => {
+      if (!saved) {
+        return;
+      }
 
-
-    dialogRef
-      .afterClosed()
-      .subscribe(saved => {
-
-        if (!saved) {
-          return;
-        }
-
-        this.loadMateriasPrimas();
-
-      });
-
+      this.loadMateriasPrimas();
+    });
   }
-
 
   /**
    * Editar materia prima
    */
-  editMateriaPrima(
-    materiaPrima: MateriaPrimaModelo
-  ): void {
+  editMateriaPrima(materiaPrima: MateriaPrimaModelo): void {
+    const dialogRef = this.dialog.open(MateriaPrimaFormDialogComponent, {
+      width: '850px',
+      maxWidth: '95vw',
+      disableClose: true,
 
-    const dialogRef =
-      this.dialog.open(
-        MateriaPrimaFormDialogComponent,
-        {
-          width: '850px',
-          maxWidth: '95vw',
-          disableClose: true,
+      data: materiaPrima,
+    });
 
-          data: materiaPrima
-        }
-      );
+    dialogRef.afterClosed().subscribe((saved) => {
+      if (!saved) {
+        return;
+      }
 
-
-    dialogRef
-      .afterClosed()
-      .subscribe(saved => {
-
-        if (!saved) {
-          return;
-        }
-
-        this.loadMateriasPrimas();
-
-      });
-
+      this.loadMateriasPrimas();
+    });
   }
-
 
   /**
    * Eliminar materia prima
    */
-  deleteMateriaPrima(
-    materiaPrima: MateriaPrimaModelo
-  ): void {
-
+  deleteMateriaPrima(materiaPrima: MateriaPrimaModelo): void {
     Swal.fire({
-
       title: '¿Eliminar materia prima?',
 
-      text:
-        `Se eliminará "${materiaPrima.nombre}".`,
+      text: `Se eliminará "${materiaPrima.nombre}".`,
 
       icon: 'warning',
 
@@ -201,67 +128,41 @@ export class MateriaPrima {
 
       cancelButtonColor: '#6c757d',
 
-      reverseButtons: true
-
-    }).then(result => {
-
+      reverseButtons: true,
+    }).then((result) => {
       if (!result.isConfirmed) {
         return;
       }
 
+      this.materiaPrimaService.delete(materiaPrima.id).subscribe({
+        next: (response) => {
+          Swal.fire({
+            title: 'Eliminada',
 
-      this.materiaPrimaService
-        .delete(materiaPrima.id)
-        .subscribe({
+            text: response.message,
 
-          next: (response) => {
+            icon: 'success',
 
-            Swal.fire({
+            timer: 1800,
 
-              title: 'Eliminada',
+            showConfirmButton: false,
+          });
 
-              text: response.message,
+          this.loadMateriasPrimas();
+        },
 
-              icon: 'success',
+        error: (error) => {
+          console.error('Error eliminando materia prima:', error);
 
-              timer: 1800,
+          Swal.fire({
+            title: 'Error',
 
-              showConfirmButton: false
+            text: error?.error?.message ?? 'No fue posible eliminar la materia prima.',
 
-            });
-
-
-            this.loadMateriasPrimas();
-
-          },
-
-
-          error: (error) => {
-
-            console.error(
-              'Error eliminando materia prima:',
-              error
-            );
-
-
-            Swal.fire({
-
-              title: 'Error',
-
-              text:
-                error?.error?.message ??
-                'No fue posible eliminar la materia prima.',
-
-              icon: 'error'
-
-            });
-
-          }
-
-        });
-
+            icon: 'error',
+          });
+        },
+      });
     });
-
   }
-
 }

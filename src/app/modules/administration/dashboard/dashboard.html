@@ -1,51 +1,29 @@
 <app-header></app-header>
 <div class="dashboard-container">
+  <div class="header">
+    <h1>Panel de Administración</h1>
 
-    <div class="header">
+    <p>Selecciona el módulo que deseas administrar.</p>
+  </div>
 
-        <h1>Panel de Administración</h1>
-
-        <p>
-            Selecciona el módulo que deseas administrar.
-        </p>
-
-    </div>
-
-    <div class="modules-grid">
-
-        @for(module of modules; track module.title){
-
-        <div class="module-card" (click)="open(module)">
-
-            <div class="icon" [style.background]="module.color">
-
-                {{module.icon}}
-
-            </div>
-
-            <h2>
-
-                {{module.title}}
-
-            </h2>
-
-            <p>
-
-                {{module.description}}
-
-            </p>
-
-            <button>
-
-                Ingresar →
-
-            </button>
-
+  <div class="modules-grid">
+    @for (module of modules; track module.title) {
+      <div class="module-card" (click)="open(module)">
+        <div class="icon" [style.background]="module.color">
+          {{ module.icon }}
         </div>
 
-        }
+        <h2>
+          {{ module.title }}
+        </h2>
 
-    </div>
+        <p>
+          {{ module.description }}
+        </p>
 
+        <button>Ingresar →</button>
+      </div>
+    }
+  </div>
 </div>
 <app-footer></app-footer>

@@ -1,5 +1,4 @@
 export interface MateriaPrima {
-
   id: string;
 
   codigo: string;
@@ -15,11 +14,9 @@ export interface MateriaPrima {
   createdAt?: string;
 
   updatedAt?: string;
-
 }
 
 export interface CreateMateriaPrima {
-
   codigo: string;
 
   nombre: string;
@@ -29,11 +26,9 @@ export interface CreateMateriaPrima {
   unidadMedida?: string;
 
   estado?: boolean;
-
 }
 
 export interface UpdateMateriaPrima {
-
   codigo?: string;
 
   nombre?: string;
@@ -43,5 +38,4 @@ export interface UpdateMateriaPrima {
   unidadMedida?: string;
 
   estado?: boolean;
-
 }

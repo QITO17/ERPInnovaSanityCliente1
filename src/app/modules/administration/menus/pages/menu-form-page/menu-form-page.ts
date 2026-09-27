@@ -7,6 +7,4 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styleUrl: './menu-form-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MenuFormPage {
-
-}
+export class MenuFormPage {}

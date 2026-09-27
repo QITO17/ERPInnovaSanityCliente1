@@ -1,6 +1,16 @@
 import { inject } from '@angular/core';
 import { SessionService } from '../../../../../core/auth/session.service';
-import { AfterViewInit, ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild, OnChanges, SimpleChanges } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  ViewChild,
+  OnChanges,
+  SimpleChanges,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
@@ -28,14 +38,13 @@ import { UserStatusChip } from '../user-status-chip/user-status-chip';
     MatIconModule,
 
     UserAvatar,
-    UserStatusChip
+    UserStatusChip,
   ],
   templateUrl: './user-table.html',
   styleUrl: './user-table.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserTableComponent implements AfterViewInit, OnChanges {
-
   readonly session = inject(SessionService);
   @Input()
   users: User[] = [];
@@ -49,10 +58,12 @@ export class UserTableComponent implements AfterViewInit, OnChanges {
   displayedColumns = [
     'avatar',
     'nombre',
-    'usuario', 'cargo', 'correo',
+    'usuario',
+    'cargo',
+    'correo',
     'rol',
     'estado',
-    'acciones'
+    'acciones',
   ];
 
   dataSource = new MatTableDataSource<User>();
@@ -64,26 +75,19 @@ export class UserTableComponent implements AfterViewInit, OnChanges {
   sort!: MatSort;
 
   ngOnChanges(changes: SimpleChanges): void {
-
     if (changes['users']) {
       this.dataSource.data = this.users;
     }
-
   }
 
   ngAfterViewInit(): void {
-
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
-
   }
 
   applyFilter(event: Event): void {
-
     const value = (event.target as HTMLInputElement).value;
 
     this.dataSource.filter = value.trim().toLowerCase();
-
   }
-
 }

@@ -4,12 +4,10 @@ import { Observable } from 'rxjs';
 import { ApiResponse } from '../../../../core/interfaces/api-response.interface';
 import { Role, CreateRole, UpdateRole } from '../models/role.model';
 
-
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class RolesService {
-
   private readonly http = inject(HttpClient);
 
   private readonly url = 'http://localhost:3000/api/roles';
@@ -29,5 +27,4 @@ export class RolesService {
   delete(id: string): Observable<ApiResponse<void>> {
     return this.http.delete<ApiResponse<void>>(`${this.url}/${id}`);
   }
-
 }

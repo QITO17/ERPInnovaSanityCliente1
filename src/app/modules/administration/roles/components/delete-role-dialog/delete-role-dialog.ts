@@ -7,6 +7,4 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styleUrl: './delete-role-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DeleteRoleDialog {
-
-}
+export class DeleteRoleDialog {}

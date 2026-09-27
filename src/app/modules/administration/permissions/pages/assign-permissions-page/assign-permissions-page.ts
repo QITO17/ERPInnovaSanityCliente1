@@ -7,6 +7,4 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styleUrl: './assign-permissions-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AssignPermissionsPage {
-
-}
+export class AssignPermissionsPage {}

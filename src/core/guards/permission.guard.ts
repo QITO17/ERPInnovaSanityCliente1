@@ -1,17 +1,10 @@
 import { inject } from '@angular/core';
-import {
-  ActivatedRouteSnapshot,
-  CanActivateFn,
-  Router
-} from '@angular/router';
+import { ActivatedRouteSnapshot, CanActivateFn, Router } from '@angular/router';
 
 import { SessionService } from '../auth/session.service';
 import { AUTH_CONSTANTS } from '../constants/auth.constants';
 
-export const PermissionGuard: CanActivateFn = (
-  route: ActivatedRouteSnapshot
-) => {
-
+export const PermissionGuard: CanActivateFn = (route: ActivatedRouteSnapshot) => {
   console.log('PermissionGuard: route.data', route.data);
   const session = inject(SessionService);
 
@@ -27,8 +20,5 @@ export const PermissionGuard: CanActivateFn = (
     return true;
   }
 
-  return router.createUrlTree([
-    AUTH_CONSTANTS.ACCESS_DENIED_ROUTE
-  ]);
-
+  return router.createUrlTree([AUTH_CONSTANTS.ACCESS_DENIED_ROUTE]);
 };

@@ -1,20 +1,8 @@
-import {
-  Component,
-  inject,
-  signal
-} from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 
-import {
-  MAT_DIALOG_DATA,
-  MatDialogModule,
-  MatDialogRef
-} from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 
-import {
-  FormBuilder,
-  ReactiveFormsModule,
-  Validators
-} from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -30,11 +18,7 @@ import { ProveedoresService } from '../../../proveedores/services/proveedores';
 
 import { CommonModule } from '@angular/common';
 
-import {
-  Vehiculo,
-  CreateVehiculo,
-  UpdateVehiculo
-} from '../../models/vehiculo.model';
+import { Vehiculo, CreateVehiculo, UpdateVehiculo } from '../../models/vehiculo.model';
 
 import { Proveedor } from '../../../proveedores/models/proveedor.model';
 
@@ -52,87 +36,43 @@ import { Proveedor } from '../../../proveedores/models/proveedor.model';
     MatIconModule,
     MatProgressSpinnerModule,
     MatSelectModule,
-    CommonModule
-  ]
+    CommonModule,
+  ],
 })
 export class VehiculoFormDialog {
-
   private readonly fb = inject(FormBuilder);
 
-  private readonly vehiculosService =
-    inject(VehiculosService);
+  private readonly vehiculosService = inject(VehiculosService);
 
-  private readonly proveedoresService =
-    inject(ProveedoresService);
+  private readonly proveedoresService = inject(ProveedoresService);
 
-  private readonly dialogRef =
-    inject(MatDialogRef<VehiculoFormDialog>);
+  private readonly dialogRef = inject(MatDialogRef<VehiculoFormDialog>);
 
-  readonly vehiculo =
-    inject<Vehiculo | null>(MAT_DIALOG_DATA);
+  readonly vehiculo = inject<Vehiculo | null>(MAT_DIALOG_DATA);
 
   loading = false;
 
   // CAMBIO: ahora es un signal
-  readonly proveedores =
-    signal<Proveedor[]>([]);
+  readonly proveedores = signal<Proveedor[]>([]);
 
   readonly form = this.fb.nonNullable.group({
+    codigo: ['', [Validators.required, Validators.maxLength(50)]],
 
-    codigo: [
-      '',
-      [
-        Validators.required,
-        Validators.maxLength(50)
-      ]
-    ],
+    placa: ['', [Validators.required, Validators.maxLength(20)]],
 
-    placa: [
-      '',
-      [
-        Validators.required,
-        Validators.maxLength(20)
-      ]
-    ],
+    tipoVehiculo: ['', [Validators.required, Validators.maxLength(50)]],
 
-    tipoVehiculo: [
-      '',
-      [
-        Validators.required,
-        Validators.maxLength(50)
-      ]
-    ],
+    marca: ['', [Validators.maxLength(80)]],
 
-    marca: [
-      '',
-      [
-        Validators.maxLength(80)
-      ]
-    ],
-
-    modelo: [
-      '',
-      [
-        Validators.maxLength(80)
-      ]
-    ],
+    modelo: ['', [Validators.maxLength(80)]],
 
     capacidadKg: [0],
 
-    proveedorId: [
-      '',
-      Validators.required
-    ],
+    proveedorId: ['', Validators.required],
 
-    descripcion: [
-      '',
-      [
-        Validators.maxLength(500)
-      ]
-    ],
+    descripcion: ['', [Validators.maxLength(500)]],
 
-    estado: [true]
-
+    estado: [true],
   });
 
   get editando(): boolean {
@@ -144,11 +84,8 @@ export class VehiculoFormDialog {
   }
 
   cargarProveedores(): void {
-
     this.proveedoresService.getAll().subscribe({
-
-      next: response => {
-
+      next: (response) => {
         // CAMBIO: usamos .set()
         this.proveedores.set(response.data);
 
@@ -157,7 +94,6 @@ export class VehiculoFormDialog {
         }
 
         this.form.patchValue({
-
           codigo: this.vehiculo.codigo,
           placa: this.vehiculo.placa,
           tipoVehiculo: this.vehiculo.tipoVehiculo,
@@ -166,27 +102,17 @@ export class VehiculoFormDialog {
           capacidadKg: this.vehiculo.capacidadKg ?? 0,
           proveedorId: this.vehiculo.proveedorId,
           descripcion: this.vehiculo.descripcion ?? '',
-          estado: this.vehiculo.estado
-
+          estado: this.vehiculo.estado,
         });
-
       },
 
-      error: error => {
-
-        console.error(
-          'Error cargando proveedores:',
-          error
-        );
-
-      }
-
+      error: (error) => {
+        console.error('Error cargando proveedores:', error);
+      },
     });
-
   }
 
   guardar(): void {
-
     this.form.markAllAsTouched();
 
     if (this.form.invalid) {
@@ -198,56 +124,35 @@ export class VehiculoFormDialog {
     const value = this.form.getRawValue();
 
     const body: CreateVehiculo = {
-
       codigo: value.codigo.trim(),
 
-      placa: value.placa
-        .trim()
-        .toUpperCase(),
+      placa: value.placa.trim().toUpperCase(),
 
-      tipoVehiculo:
-        value.tipoVehiculo.trim(),
+      tipoVehiculo: value.tipoVehiculo.trim(),
 
-      marca:
-        value.marca.trim(),
+      marca: value.marca.trim(),
 
-      modelo:
-        value.modelo.trim(),
+      modelo: value.modelo.trim(),
 
-      capacidadKg:
-        Number(value.capacidadKg),
+      capacidadKg: Number(value.capacidadKg),
 
-      proveedorId:
-        value.proveedorId,
+      proveedorId: value.proveedorId,
 
-      descripcion:
-        value.descripcion.trim(),
+      descripcion: value.descripcion.trim(),
 
-      estado:
-        value.estado
-
+      estado: value.estado,
     };
 
     const request = this.editando
-
-      ? this.vehiculosService.update(
-          this.vehiculo!.id,
-          body as UpdateVehiculo
-        )
-
+      ? this.vehiculosService.update(this.vehiculo!.id, body as UpdateVehiculo)
       : this.vehiculosService.create(body);
 
     request.subscribe({
-
-      next: response => {
-
+      next: (response) => {
         this.loading = false;
 
         Swal.fire({
-
-          title: this.editando
-            ? 'Vehículo actualizado'
-            : 'Vehículo creado',
+          title: this.editando ? 'Vehículo actualizado' : 'Vehículo creado',
 
           text: response.message,
 
@@ -255,44 +160,31 @@ export class VehiculoFormDialog {
 
           timer: 1800,
 
-          showConfirmButton: false
-
+          showConfirmButton: false,
         });
 
         this.dialogRef.close(true);
-
       },
 
-      error: error => {
-
+      error: (error) => {
         this.loading = false;
 
         Swal.fire({
-
           title: 'Error',
 
-          text:
-            error?.error?.message ??
-            'No fue posible guardar el vehículo.',
+          text: error?.error?.message ?? 'No fue posible guardar el vehículo.',
 
-          icon: 'error'
-
+          icon: 'error',
         });
-
-      }
-
+      },
     });
-
   }
 
   cancelar(): void {
-
     if (this.loading) {
       return;
     }
 
     this.dialogRef.close(false);
-
   }
-
 }

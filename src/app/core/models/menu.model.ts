@@ -6,7 +6,6 @@ export interface Menu {
   orden: number;
 }
 
-
 export interface CreateMenu {
   nombre: string;
   ruta: string;

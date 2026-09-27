@@ -116,11 +116,21 @@ td small {
   color: inherit;
   cursor: pointer;
 }
-.stock-card strong { font-size: 24px; }
-.stock-card.agotado { border-left-color: #991b1b; }
-.stock-card.critico { border-left-color: #dc2626; }
-.stock-card.bajo { border-left-color: #d97706; }
-.stock-card.normal { border-left-color: #15803d; }
+.stock-card strong {
+  font-size: 24px;
+}
+.stock-card.agotado {
+  border-left-color: #991b1b;
+}
+.stock-card.critico {
+  border-left-color: #dc2626;
+}
+.stock-card.bajo {
+  border-left-color: #d97706;
+}
+.stock-card.normal {
+  border-left-color: #15803d;
+}
 .stock-status {
   display: inline-block;
   padding: 4px 8px;
@@ -129,11 +139,26 @@ td small {
   font-size: 12px;
   font-weight: 700;
 }
-.stock-status[data-status='AGOTADO'] { background: #fee2e2; color: #7f1d1d; }
-.stock-status[data-status='CRITICO'] { background: #fee2e2; color: #b91c1c; }
-.stock-status[data-status='BAJO'] { background: #fef3c7; color: #92400e; }
-.stock-status[data-status='NORMAL'] { background: #dcfce7; color: #166534; }
-.stock-status[data-status='INDETERMINADO'] { background: #fef3c7; color: #854d0e; }
+.stock-status[data-status='AGOTADO'] {
+  background: #fee2e2;
+  color: #7f1d1d;
+}
+.stock-status[data-status='CRITICO'] {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.stock-status[data-status='BAJO'] {
+  background: #fef3c7;
+  color: #92400e;
+}
+.stock-status[data-status='NORMAL'] {
+  background: #dcfce7;
+  color: #166534;
+}
+.stock-status[data-status='INDETERMINADO'] {
+  background: #fef3c7;
+  color: #854d0e;
+}
 .review-header,
 .document-list {
   display: flex;
@@ -164,7 +189,9 @@ button[aria-selected='true'] {
   .line {
     grid-template-columns: 1fr 1fr;
   }
-  .stock-summary { grid-template-columns: repeat(2, 1fr); }
+  .stock-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 @media (max-width: 600px) {
   .report-page {

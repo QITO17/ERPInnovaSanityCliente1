@@ -1,234 +1,103 @@
 <div class="table-container">
-
-    <div class="table-toolbar">
-
-        <mat-form-field
-            appearance="outline"
-            class="search">
-
-            <mat-label>
-                Buscar lugar
-            </mat-label>
-
-            <input
-                matInput
-                (keyup)="applyFilter($event)"
-                placeholder="Código, nombre...">
-
-            <mat-icon matPrefix>
-                search
-            </mat-icon>
-
-        </mat-form-field>
-
-    </div>
-
-    <div class="table-wrapper">
-
-        <table
-            mat-table
-            [dataSource]="dataSource"
-            matSort>
-
-            <!-- Código -->
-
-            <ng-container matColumnDef="codigo">
-
-                <th
-                    mat-header-cell
-                    *matHeaderCellDef
-                    mat-sort-header>
-
-                    Código
-
-                </th>
-
-                <td
-                    mat-cell
-                    *matCellDef="let lugar">
-
-                    <span class="codigo">
-
-                        {{ lugar.codigo }}
-
-                    </span>
-
-                </td>
-
-            </ng-container>
-
-            <!-- Nombre -->
-
-            <ng-container matColumnDef="nombre">
-
-                <th
-                    mat-header-cell
-                    *matHeaderCellDef
-                    mat-sort-header>
-
-                    Lugar / Área
-
-                </th>
-
-                <td
-                    mat-cell
-                    *matCellDef="let lugar">
-
-                    <div class="name-cell">
-
-                        <div class="icon">
-
-                            <mat-icon>
-
-                                location_on
-
-                            </mat-icon>
-
-                        </div>
-
-                        <span>
-
-                            {{ lugar.nombre }}
-
-                        </span>
-
-                    </div>
-
-                </td>
-
-            </ng-container>
-
-            <!-- Descripción -->
-
-            <ng-container matColumnDef="descripcion">
-
-                <th
-                    mat-header-cell
-                    *matHeaderCellDef
-                    mat-sort-header>
-
-                    Descripción
-
-                </th>
-
-                <td
-                    mat-cell
-                    *matCellDef="let lugar">
-
-                    {{ lugar.descripcion || '-' }}
-
-                </td>
-
-            </ng-container>
-
-            <!-- Estado -->
-
-            <ng-container matColumnDef="estado">
-
-                <th
-                    mat-header-cell
-                    *matHeaderCellDef>
-
-                    Estado
-
-                </th>
-
-                <td
-                    mat-cell
-                    *matCellDef="let lugar">
-
-                    <span
-                        class="estado"
-                        [class.activo]="lugar.estado"
-                        [class.inactivo]="!lugar.estado">
-
-                        <span class="estado-dot"></span>
-
-                        {{ lugar.estado ? 'Activo' : 'Inactivo' }}
-
-                    </span>
-
-                </td>
-
-            </ng-container>
-
-            <!-- Acciones -->
-
-            <ng-container matColumnDef="acciones">
-
-                <th
-                    mat-header-cell
-                    *matHeaderCellDef>
-
-                    Acciones
-
-                </th>
-
-                <td
-                    mat-cell
-                    *matCellDef="let lugar">
-
-                    <div class="actions">
-
-                        <button
-                            mat-icon-button
-                            class="edit-button"
-                            matTooltip="Editar"
-                            (click)="onEdit(lugar)">
-
-                            <mat-icon>edit</mat-icon>
-
-                        </button>
-
-                        <button
-                            mat-icon-button
-                            class="delete-button"
-                            matTooltip="Eliminar"
-                            (click)="onDelete(lugar)">
-
-                            <mat-icon>delete</mat-icon>
-
-                        </button>
-
-                    </div>
-
-                </td>
-
-            </ng-container>
-
-            <tr
-                mat-header-row
-                *matHeaderRowDef="displayedColumns">
-            </tr>
-
-            <tr
-                mat-row
-                *matRowDef="let row; columns: displayedColumns">
-            </tr>
-
-            <tr
-                class="mat-row"
-                *matNoDataRow>
-
-                <td
-                    class="no-data"
-                    [attr.colspan]="displayedColumns.length">
-
-                    No se encontraron lugares.
-
-                </td>
-
-            </tr>
-
-        </table>
-
-    </div>
-
-    <mat-paginator
-        [pageSize]="10"
-        [pageSizeOptions]="[5,10,25]"
-        showFirstLastButtons>
-
-    </mat-paginator>
-
-</div> 
+  <div class="table-toolbar">
+    <mat-form-field appearance="outline" class="search">
+      <mat-label> Buscar lugar </mat-label>
+
+      <input matInput (keyup)="applyFilter($event)" placeholder="Código, nombre..." />
+
+      <mat-icon matPrefix> search </mat-icon>
+    </mat-form-field>
+  </div>
+
+  <div class="table-wrapper">
+    <table mat-table [dataSource]="dataSource" matSort>
+      <!-- Código -->
+
+      <ng-container matColumnDef="codigo">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Código</th>
+
+        <td mat-cell *matCellDef="let lugar">
+          <span class="codigo">
+            {{ lugar.codigo }}
+          </span>
+        </td>
+      </ng-container>
+
+      <!-- Nombre -->
+
+      <ng-container matColumnDef="nombre">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Lugar / Área</th>
+
+        <td mat-cell *matCellDef="let lugar">
+          <div class="name-cell">
+            <div class="icon">
+              <mat-icon> location_on </mat-icon>
+            </div>
+
+            <span>
+              {{ lugar.nombre }}
+            </span>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Descripción -->
+
+      <ng-container matColumnDef="descripcion">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Descripción</th>
+
+        <td mat-cell *matCellDef="let lugar">
+          {{ lugar.descripcion || '-' }}
+        </td>
+      </ng-container>
+
+      <!-- Estado -->
+
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+
+        <td mat-cell *matCellDef="let lugar">
+          <span class="estado" [class.activo]="lugar.estado" [class.inactivo]="!lugar.estado">
+            <span class="estado-dot"></span>
+
+            {{ lugar.estado ? 'Activo' : 'Inactivo' }}
+          </span>
+        </td>
+      </ng-container>
+
+      <!-- Acciones -->
+
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef>Acciones</th>
+
+        <td mat-cell *matCellDef="let lugar">
+          <div class="actions">
+            <button mat-icon-button class="edit-button" matTooltip="Editar" (click)="onEdit(lugar)">
+              <mat-icon>edit</mat-icon>
+            </button>
+
+            <button
+              mat-icon-button
+              class="delete-button"
+              matTooltip="Eliminar"
+              (click)="onDelete(lugar)"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+      <tr class="mat-row" *matNoDataRow>
+        <td class="no-data" [attr.colspan]="displayedColumns.length">No se encontraron lugares.</td>
+      </tr>
+    </table>
+  </div>
+
+  <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25]" showFirstLastButtons>
+  </mat-paginator>
+</div>

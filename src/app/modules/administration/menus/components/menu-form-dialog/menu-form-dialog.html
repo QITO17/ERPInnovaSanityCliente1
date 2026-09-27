@@ -1,92 +1,43 @@
 <h2 mat-dialog-title>
+  <mat-icon color="primary"> menu </mat-icon>
 
-    <mat-icon color="primary">
-
-        menu
-
-    </mat-icon>
-
-    Nuevo Menú
-
+  Nuevo Menú
 </h2>
 
 <mat-dialog-content>
+  <form [formGroup]="form" class="form">
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre</mat-label>
 
-    <form
-        [formGroup]="form"
-        class="form">
+      <input matInput formControlName="nombre" />
+    </mat-form-field>
 
-        <mat-form-field appearance="outline">
+    <mat-form-field appearance="outline">
+      <mat-label>Ruta</mat-label>
 
-            <mat-label>Nombre</mat-label>
+      <input matInput placeholder="/usuarios" formControlName="ruta" />
+    </mat-form-field>
 
-            <input
-                matInput
-                formControlName="nombre">
+    <mat-form-field appearance="outline">
+      <mat-label>Icono Material</mat-label>
 
-        </mat-form-field>
+      <input matInput placeholder="people" formControlName="icono" />
+    </mat-form-field>
 
-        <mat-form-field appearance="outline">
+    <mat-form-field appearance="outline">
+      <mat-label>Orden</mat-label>
 
-            <mat-label>Ruta</mat-label>
-
-            <input
-                matInput
-                placeholder="/usuarios"
-                formControlName="ruta">
-
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-
-            <mat-label>Icono Material</mat-label>
-
-            <input
-                matInput
-                placeholder="people"
-                formControlName="icono">
-
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-
-            <mat-label>Orden</mat-label>
-
-            <input
-                matInput
-                type="number"
-                formControlName="orden">
-
-        </mat-form-field>
-
-    </form>
-
+      <input matInput type="number" formControlName="orden" />
+    </mat-form-field>
+  </form>
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
+  <button mat-stroked-button color="warn" (click)="close()">Cancelar</button>
 
-    <button
-        mat-stroked-button
-        color="warn"
-        (click)="close()">
+  <button mat-flat-button color="primary" (click)="save()">
+    <mat-icon> save </mat-icon>
 
-        Cancelar
-
-    </button>
-
-    <button
-        mat-flat-button
-        color="primary"
-        (click)="save()">
-
-        <mat-icon>
-
-            save
-
-        </mat-icon>
-
-        Guardar
-
-    </button>
-
+    Guardar
+  </button>
 </mat-dialog-actions>

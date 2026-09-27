@@ -9,7 +9,9 @@
         <p>Registro y control de recepciones de materia prima y foráneos.</p>
       </div>
     </div>
-    <button mat-stroked-button type="button" (click)="volver()"><mat-icon>arrow_back</mat-icon>Volver</button>
+    <button mat-stroked-button type="button" (click)="volver()">
+      <mat-icon>arrow_back</mat-icon>Volver
+    </button>
   </section>
 
   <section class="content-card">
@@ -19,11 +21,16 @@
         <span>Consulta el estado y continúa el proceso desde el detalle.</span>
       </div>
       @if (puedeCrear) {
-        <button mat-flat-button type="button" (click)="nuevaRecepcion()"><mat-icon>add</mat-icon>Nueva recepción</button>
+        <button mat-flat-button type="button" (click)="nuevaRecepcion()">
+          <mat-icon>add</mat-icon>Nueva recepción
+        </button>
       }
     </div>
 
-    <app-recepcion-table [recepciones]="recepciones()" (open)="abrirRecepcion($event)"></app-recepcion-table>
+    <app-recepcion-table
+      [recepciones]="recepciones()"
+      (open)="abrirRecepcion($event)"
+    ></app-recepcion-table>
   </section>
 </main>
 

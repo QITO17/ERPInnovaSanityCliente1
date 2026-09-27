@@ -1,8 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  Input
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
 
@@ -12,10 +8,9 @@ import { CommonModule } from '@angular/common';
   imports: [CommonModule],
   templateUrl: './card.html',
   styleUrl: './card.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Card {
-
   @Input()
   padding = true;
 
@@ -24,5 +19,4 @@ export class Card {
 
   @Input()
   border = true;
-
 }

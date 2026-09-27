@@ -14,10 +14,9 @@ describe('PermissionFormDialog', () => {
       providers: [
         provideHttpClient(),
         { provide: MAT_DIALOG_DATA, useValue: null },
-        { provide: MatDialogRef, useValue: { close: () => undefined } }
-      ]
-    })
-    .compileComponents();
+        { provide: MatDialogRef, useValue: { close: () => undefined } },
+      ],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(PermissionFormDialogComponent);
     component = fixture.componentInstance;

@@ -7,16 +7,17 @@ table {
   width: 100%;
 }
 
-td, th {
+td,
+th {
   width: 25%;
 }
 
 button[mat-flat-button] {
-    min-width: 180px;
+  min-width: 180px;
 }
 
 button[mat-stroked-button] {
-    min-width: 120px;
+  min-width: 120px;
 }
 
 /* Fondo blanco para todas las filas */

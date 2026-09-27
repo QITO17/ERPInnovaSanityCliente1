@@ -174,8 +174,7 @@
                   />
                   <span matSuffix class="unit-suffix">
                     {{
-                      detalle.producto.unidadMedida.simbolo ||
-                        detalle.producto.unidadMedida.nombre
+                      detalle.producto.unidadMedida.simbolo || detalle.producto.unidadMedida.nombre
                     }}
                   </span>
                 </mat-form-field>
@@ -392,7 +391,10 @@
                           {{ lote.fechaVencimiento || 'sin vencimiento' }} |
                           {{ lote.bodega.nombre }}
                         </mat-option>
-                        @for (opcion of lotesPorAsignacion()[lote.id] || []; track claveLote(opcion)) {
+                        @for (
+                          opcion of lotesPorAsignacion()[lote.id] || [];
+                          track claveLote(opcion)
+                        ) {
                           @if (claveLote(opcion) !== claveLote(lote)) {
                             <mat-option [value]="claveLote(opcion)">
                               {{ opcion.lote || 'Sin lote' }} | disp.

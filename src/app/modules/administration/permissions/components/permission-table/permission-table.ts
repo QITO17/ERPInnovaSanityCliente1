@@ -6,7 +6,7 @@ import {
   Output,
   ViewChild,
   OnChanges,
-  SimpleChanges
+  SimpleChanges,
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
@@ -17,7 +17,7 @@ import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon'; 
+import { MatIconModule } from '@angular/material/icon';
 import { Permission } from '../../models/permission.model';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 
@@ -35,23 +35,16 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
     MatFormFieldModule,
     MatButtonModule,
     MatIconModule,
- 
-]
+  ],
 })
 export class PermissionTableComponent implements AfterViewInit, OnChanges {
-
   @Input() permissions: Permission[] = [];
 
   @Output() edit = new EventEmitter<Permission>();
 
   @Output() delete = new EventEmitter<Permission>();
 
-  displayedColumns: string[] = [
-    'nombre',
-    'descripcion',
-    'modulo',
-    'acciones'
-  ];
+  displayedColumns: string[] = ['nombre', 'descripcion', 'modulo', 'acciones'];
 
   dataSource = new MatTableDataSource<Permission>();
 
@@ -62,35 +55,24 @@ export class PermissionTableComponent implements AfterViewInit, OnChanges {
   sort!: MatSort;
 
   ngOnChanges(changes: SimpleChanges): void {
-
     if (changes['permissions']) {
-
       this.dataSource.data = this.permissions;
-
     }
-
   }
 
   ngAfterViewInit(): void {
-
     this.dataSource.paginator = this.paginator;
 
     this.dataSource.sort = this.sort;
-
   }
 
   applyFilter(event: Event): void {
-
     const value = (event.target as HTMLInputElement).value;
 
     this.dataSource.filter = value.trim().toLowerCase();
 
     if (this.dataSource.paginator) {
-
       this.dataSource.paginator.firstPage();
-
     }
-
   }
-
 }

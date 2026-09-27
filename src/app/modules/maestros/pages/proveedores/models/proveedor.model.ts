@@ -10,7 +10,7 @@ export interface Proveedor {
   id: string;
   tipoDocumento: string;
   numeroDocumento: string;
-  razonSocial?: string;
+  razonSocial?: string | null;
   nombreComercial?: string;
   telefono?: string;
   nombreContactoTelefono?: string;
@@ -25,7 +25,7 @@ export interface Proveedor {
 export interface CreateProveedor {
   tipoDocumento: string;
   numeroDocumento: string;
-  razonSocial?: string;
+  razonSocial?: string | null;
   nombreComercial?: string;
   telefono?: string;
   nombreContactoTelefono?: string;
@@ -38,7 +38,7 @@ export interface CreateProveedor {
 export interface UpdateProveedor {
   tipoDocumento?: string;
   numeroDocumento?: string;
-  razonSocial?: string;
+  razonSocial?: string | null;
   nombreComercial?: string;
   telefono?: string;
   nombreContactoTelefono?: string;

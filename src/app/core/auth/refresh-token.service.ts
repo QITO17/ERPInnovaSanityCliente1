@@ -1,81 +1,51 @@
 import { Injectable, inject } from '@angular/core';
 
-import {
-    BehaviorSubject,
-    Observable,
-    filter,
-    finalize,
-    map,
-    switchMap,
-    take,
-    tap
-} from 'rxjs';
+import { BehaviorSubject, Observable, filter, finalize, map, switchMap, take, tap } from 'rxjs';
 
 import { AuthService } from './auth.service';
 import { TokenStorageService } from './token-storage.service';
 
 @Injectable({
-    providedIn: 'root'
+  providedIn: 'root',
 })
 export class RefreshTokenService {
+  private readonly authService = inject(AuthService);
 
-    private readonly authService = inject(AuthService);
+  private readonly tokenStorage = inject(TokenStorageService);
 
-    private readonly tokenStorage = inject(TokenStorageService);
+  private refreshing = false;
 
-    private refreshing = false;
+  private readonly refreshSubject = new BehaviorSubject<string | null>(null);
 
-    private readonly refreshSubject =
-        new BehaviorSubject<string | null>(null);
+  refresh(): Observable<string> {
+    if (!this.refreshing) {
+      this.refreshing = true;
 
-    refresh(): Observable<string> {
+      this.refreshSubject.next(null);
 
-        if (!this.refreshing) {
+      return this.authService.refreshToken().pipe(
+        tap((response) => {
+          this.tokenStorage.setToken(response.data.token);
 
-            this.refreshing = true;
+          this.tokenStorage.setRefreshToken(response.data.refreshToken);
 
-            this.refreshSubject.next(null);
+          this.refreshSubject.next(response.data.token);
+        }),
 
-            return this.authService.refreshToken().pipe(
+        map((response) => response.data.token),
 
-                tap(response => {
-
-                    this.tokenStorage.setToken(
-                        response.data.token
-                    );
-
-                    this.tokenStorage.setRefreshToken(
-                        response.data.refreshToken
-                    );
-
-                    this.refreshSubject.next(
-                        response.data.token
-                    );
-
-                }),
-
-                map(response => response.data.token),
-
-                finalize(() => {
-
-                    this.refreshing = false;
-
-                })
-
-            );
-
-        }
-
-        return this.refreshSubject.pipe(
-
-            filter(token => token !== null),
-
-            take(1),
-
-            map(token => token!)
-
-        );
-
+        finalize(() => {
+          this.refreshing = false;
+        }),
+      );
     }
 
+    return this.refreshSubject.pipe(
+      filter((token) => token !== null),
+
+      take(1),
+
+      map((token) => token!),
+    );
+  }
 }

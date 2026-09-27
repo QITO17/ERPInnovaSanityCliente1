@@ -49,8 +49,8 @@ interface RoleDialogData {
     MatIconModule,
     MatInputModule,
     MatProgressSpinnerModule,
-    MatSlideToggleModule
-  ]
+    MatSlideToggleModule,
+  ],
 })
 export class RoleFormDialogComponent {
   private readonly fb = inject(FormBuilder);
@@ -64,7 +64,7 @@ export class RoleFormDialogComponent {
   readonly form = this.fb.nonNullable.group({
     nombre: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
     descripcion: ['', [Validators.required, Validators.maxLength(500)]],
-    estado: [true]
+    estado: [true],
   });
 
   permissions: Permission[] = [];
@@ -84,7 +84,7 @@ export class RoleFormDialogComponent {
       this.form.patchValue({
         nombre: this.role.nombre,
         descripcion: this.role.descripcion,
-        estado: this.role.estado
+        estado: this.role.estado,
       });
     }
 
@@ -109,14 +109,14 @@ export class RoleFormDialogComponent {
         Swal.fire({
           icon: 'error',
           title: 'Error',
-          text: error.error?.message || 'No fue posible cargar los permisos.'
+          text: error.error?.message || 'No fue posible cargar los permisos.',
         });
       },
       complete: () => {
         this.loadingPermissions = false;
         this.cdr.detectChanges();
-        console.log('termine')
-      }
+        console.log('termine');
+      },
     });
   }
 
@@ -161,7 +161,7 @@ export class RoleFormDialogComponent {
   }
 
   getPermissionsByModule(modulo: string): Permission[] {
-    return this.permissions.filter(permission => {
+    return this.permissions.filter((permission) => {
       const codigo = permission.codigo?.trim();
 
       if (!codigo) return modulo === 'General';
@@ -193,9 +193,7 @@ export class RoleFormDialogComponent {
 
     if (!modulePermissions.length) return false;
 
-    return modulePermissions.every(permission =>
-      this.selectedPermissionIds.has(permission.id)
-    );
+    return modulePermissions.every((permission) => this.selectedPermissionIds.has(permission.id));
   }
 
   selectAllModulePermissions(modulo: string, checked: boolean): void {
@@ -223,7 +221,7 @@ export class RoleFormDialogComponent {
     const body = {
       nombre: formValue.nombre.trim(),
       descripcion: formValue.descripcion.trim(),
-      permisos: Array.from(this.selectedPermissionIds)
+      permisos: Array.from(this.selectedPermissionIds),
     };
 
     if (!this.role) {
@@ -233,14 +231,14 @@ export class RoleFormDialogComponent {
             icon: 'success',
             title: 'Rol creado',
             text: response.message || 'El rol fue creado correctamente.',
-            confirmButtonText: 'Aceptar'
+            confirmButtonText: 'Aceptar',
           }).then(() => {
             this.dialogRef.close(response.data);
           });
         },
         error: () => {
           this.saving = false;
-        }
+        },
       });
 
       return;
@@ -253,14 +251,14 @@ export class RoleFormDialogComponent {
           icon: 'success',
           title: 'Rol actualizado',
           text: response.message || 'El rol fue actualizado correctamente.',
-          confirmButtonText: 'Aceptar'
+          confirmButtonText: 'Aceptar',
         }).then(() => {
           this.dialogRef.close(response.data);
         });
       },
       error: () => {
         this.saving = false;
-      }
+      },
     });
   }
 

@@ -1,21 +1,17 @@
-.chip{
+.chip {
+  padding: 6px 14px;
 
-    padding:6px 14px;
+  border-radius: 30px;
 
-    border-radius:30px;
+  background: #ffcdd2;
 
-    background:#ffcdd2;
+  color: #b71c1c;
 
-    color:#b71c1c;
-
-    font-size:13px;
-
+  font-size: 13px;
 }
 
-.active{
+.active {
+  background: #dcedc8;
 
-    background:#dcedc8;
-
-    color:#2e7d32;
-
+  color: #2e7d32;
 }

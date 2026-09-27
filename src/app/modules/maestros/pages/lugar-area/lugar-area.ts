@@ -1,25 +1,12 @@
-import {
-  Component,
-  OnInit,
-  inject,
-  signal
-} from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 
-import {
-  MatDialog
-} from '@angular/material/dialog';
+import { MatDialog } from '@angular/material/dialog';
 
-import {
-  MatSnackBar
-} from '@angular/material/snack-bar';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
-import {
-  MatButtonModule
-} from '@angular/material/button';
+import { MatButtonModule } from '@angular/material/button';
 
-import {
-  MatIconModule
-} from '@angular/material/icon';
+import { MatIconModule } from '@angular/material/icon';
 
 import Swal from 'sweetalert2';
 
@@ -41,38 +28,25 @@ import { Router } from '@angular/router';
 
   standalone: true,
 
-  imports: [
-    LugarAreaTableComponent,
-    AppHeader,
-    AppFooter,
-    MatIconModule,
-    MatButtonModule
-  ],
+  imports: [LugarAreaTableComponent, AppHeader, AppFooter, MatIconModule, MatButtonModule],
 
   templateUrl: './lugar-area.html',
 
-  styleUrl: './lugar-area.scss'
+  styleUrl: './lugar-area.scss',
 })
 export class LugarAreaComponent implements OnInit {
+  private readonly service = inject(LugarAreaService);
 
-  private readonly service =
-    inject(LugarAreaService);
+  private readonly dialog = inject(MatDialog);
 
-  private readonly dialog =
-    inject(MatDialog);
+  private readonly snackBar = inject(MatSnackBar);
 
-  private readonly snackBar =
-    inject(MatSnackBar);
-
-  readonly lugares =
-    signal<LugarArea[]>([]);
+  readonly lugares = signal<LugarArea[]>([]);
 
   loading = false;
 
   ngOnInit(): void {
-
     this.obtenerLugarArea();
-
   }
 
   private readonly router = inject(Router);
@@ -82,98 +56,58 @@ export class LugarAreaComponent implements OnInit {
   }
 
   obtenerLugarArea(): void {
-
     this.loading = true;
 
-    this.service
-      .getAll()
-      .subscribe({
+    this.service.getAll().subscribe({
+      next: (response) => {
+        this.lugares.set(response.data);
 
-        next: response => {
+        this.loading = false;
+      },
 
-          this.lugares.set(response.data);
+      error: (error) => {
+        console.error(error);
 
-          this.loading = false;
+        this.loading = false;
 
-        },
-
-        error: error => {
-
-          console.error(error);
-
-          this.loading = false;
-
-          this.snackBar.open(
-            'Error cargando lugares.',
-            'Cerrar',
-            {
-              duration: 3000
-            }
-          );
-
-        }
-
-      });
-
+        this.snackBar.open('Error cargando lugares.', 'Cerrar', {
+          duration: 3000,
+        });
+      },
+    });
   }
 
   nuevoLugar(): void {
-
-    const dialogRef =
-      this.dialog.open(
-        LugarAreaFormDialogComponent,
-        {
-          width: '800px',
-          maxWidth: '95vw',
-          disableClose: true
-        }
-      );
-
-    dialogRef.afterClosed().subscribe(result => {
-
-      if (result) {
-
-        this.obtenerLugarArea();
-
-      }
-
+    const dialogRef = this.dialog.open(LugarAreaFormDialogComponent, {
+      width: '800px',
+      maxWidth: '95vw',
+      disableClose: true,
     });
 
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result) {
+        this.obtenerLugarArea();
+      }
+    });
   }
 
-  editarLugar(
-    lugar: LugarArea
-  ): void {
-
-    const dialogRef =
-      this.dialog.open(
-        LugarAreaFormDialogComponent,
-        {
-          width: '800px',
-          maxWidth: '95vw',
-          disableClose: true,
-          data: lugar
-        }
-      );
-
-    dialogRef.afterClosed().subscribe(result => {
-
-      if (result) {
-
-        this.obtenerLugarArea();
-
-      }
-
+  editarLugar(lugar: LugarArea): void {
+    const dialogRef = this.dialog.open(LugarAreaFormDialogComponent, {
+      width: '800px',
+      maxWidth: '95vw',
+      disableClose: true,
+      data: lugar,
     });
 
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result) {
+        this.obtenerLugarArea();
+      }
+    });
   }
 
-  eliminarLugar(
-    lugar: LugarArea
-  ): void {
-
+  eliminarLugar(lugar: LugarArea): void {
     Swal.fire({
-
       title: '¿Eliminar registro?',
 
       text: `Se eliminará "${lugar.nombre}".`,
@@ -188,57 +122,39 @@ export class LugarAreaComponent implements OnInit {
 
       confirmButtonColor: '#C53633',
 
-      reverseButtons: true
-
-    }).then(result => {
-
+      reverseButtons: true,
+    }).then((result) => {
       if (!result.isConfirmed) {
-
         return;
-
       }
 
-      this.service.delete(lugar.id)
-        .subscribe({
+      this.service.delete(lugar.id).subscribe({
+        next: (response) => {
+          Swal.fire({
+            icon: 'success',
 
-          next: response => {
+            title: 'Eliminado',
 
-            Swal.fire({
+            text: response.message,
 
-              icon: 'success',
+            timer: 1800,
 
-              title: 'Eliminado',
+            showConfirmButton: false,
+          });
 
-              text: response.message,
+          this.obtenerLugarArea();
+        },
 
-              timer: 1800,
+        error: (error) => {
+          Swal.fire({
+            icon: 'error',
 
-              showConfirmButton: false
+            title: 'Error',
 
-            });
-
-            this.obtenerLugarArea();
-
-          },
-
-          error: error => {
-
-            Swal.fire({
-
-              icon: 'error',
-
-              title: 'Error',
-
-              text: error?.error?.message
-
-            });
-
-          }
-
-        });
-
+            text: error?.error?.message,
+          });
+        },
+      });
     });
-
   }
-
 }

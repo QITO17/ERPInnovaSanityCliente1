@@ -8,9 +8,8 @@ describe('PermissionCard', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PermissionCard]
-    })
-    .compileComponents();
+      imports: [PermissionCard],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(PermissionCard);
     component = fixture.componentInstance;

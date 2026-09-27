@@ -1,0 +1,95 @@
+:host {
+  display: block;
+}
+.dialog-header {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 24px 24px 8px;
+}
+.dialog-header > mat-icon {
+  color: #c53633;
+  font-size: 30px;
+  width: 30px;
+  height: 30px;
+}
+.dialog-header h2 {
+  margin: 0;
+}
+.dialog-header p {
+  margin: 4px 0;
+  color: #777;
+}
+.form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding-top: 12px;
+}
+.full {
+  grid-column: 1/-1;
+}
+.billing {
+  grid-column: 1/-1;
+}
+.documents,
+.status {
+  padding: 16px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  background: #fafafa;
+}
+.documents > small,
+.status small {
+  display: block;
+  color: #777;
+  margin: 4px 0 12px;
+}
+.document-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.document-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px;
+  border: 1px dashed #bbb;
+  border-radius: 9px;
+  background: white;
+}
+.document-grid label span {
+  font-weight: 600;
+}
+.document-grid small {
+  color: #777;
+}
+.document-grid a {
+  color: #a62a28;
+}
+.status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.error {
+  color: #a92323;
+}
+mat-dialog-actions {
+  padding: 16px 24px 24px;
+  gap: 10px;
+}
+mat-spinner {
+  display: inline-block;
+}
+@media (max-width: 700px) {
+  .form,
+  .document-grid {
+    grid-template-columns: 1fr;
+  }
+  .full,
+  .billing {
+    grid-column: auto;
+  }
+}

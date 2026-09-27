@@ -7,6 +7,4 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styleUrl: './activity-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ActivityList {
-
-}
+export class ActivityList {}

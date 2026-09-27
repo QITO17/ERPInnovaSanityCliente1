@@ -1,110 +1,96 @@
 <h2 mat-dialog-title>
-    <mat-icon>edit</mat-icon>
-    Editar Usuario
+  <mat-icon>edit</mat-icon>
+  Editar Usuario
 </h2>
 
 <mat-dialog-content>
+  <form class="form" [formGroup]="form">
+    <mat-form-field appearance="outline"
+      ><mat-label>Usuario</mat-label
+      ><input
+        matInput
+        formControlName="usuario"
+        autocomplete="username"
+        (blur)="form.controls.usuario.setValue(form.controls.usuario.value.trim().toLowerCase())"
+      /><mat-error
+        >Use 3?100 caracteres: a-z, n?meros, punto, guion o guion bajo.</mat-error
+      ></mat-form-field
+    >
+    <mat-form-field appearance="outline"
+      ><mat-label>Cargo (puesto laboral)</mat-label
+      ><mat-select formControlName="cargoId"
+        ><mat-option [value]="null">Sin cargo</mat-option>
+        @for (cargo of cargos(); track cargo.id) {
+          <mat-option [value]="cargo.id" [disabled]="!cargo.estado"
+            >{{ cargo.nombre }}{{ cargo.estado ? '' : ' (Inactivo)' }}</mat-option
+          >
+        }</mat-select
+      ><mat-hint>El cargo no concede acceso.</mat-hint></mat-form-field
+    >
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre</mat-label>
 
-    <form class="form" [formGroup]="form">
+      <input matInput formControlName="nombre" />
 
-        <mat-form-field appearance="outline"><mat-label>Usuario</mat-label><input matInput formControlName="usuario" autocomplete="username" (blur)="form.controls.usuario.setValue(form.controls.usuario.value.trim().toLowerCase())"><mat-error>Use 3?100 caracteres: a-z, n?meros, punto, guion o guion bajo.</mat-error></mat-form-field>
-<mat-form-field appearance="outline"><mat-label>Cargo (puesto laboral)</mat-label><mat-select formControlName="cargoId"><mat-option [value]="null">Sin cargo</mat-option>@for(cargo of cargos(); track cargo.id){<mat-option [value]="cargo.id" [disabled]="!cargo.estado">{{cargo.nombre}}{{cargo.estado ? '' : ' (Inactivo)'}}</mat-option>}</mat-select><mat-hint>El cargo no concede acceso.</mat-hint></mat-form-field>
-<mat-form-field appearance="outline">
-            <mat-label>Nombre</mat-label>
+      <mat-icon matPrefix>person</mat-icon>
 
-            <input
-                matInput
-                formControlName="nombre">
+      @if (form.controls.nombre.invalid && form.controls.nombre.touched) {
+        <mat-error> El nombre es obligatorio. </mat-error>
+      }
+    </mat-form-field>
 
-            <mat-icon matPrefix>person</mat-icon>
+    <mat-form-field appearance="outline">
+      <mat-label>Correo</mat-label>
 
-            @if(form.controls.nombre.invalid && form.controls.nombre.touched){
+      <input matInput type="email" formControlName="correo" />
 
-                <mat-error>
-                    El nombre es obligatorio.
-                </mat-error>
+      <mat-icon matPrefix>mail</mat-icon>
 
-            }
+      @if (form.controls.correo.invalid && form.controls.correo.touched) {
+        <mat-error> Correo inválido. </mat-error>
+      }
+    </mat-form-field>
 
-        </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Rol (permisos)</mat-label>
 
-        <mat-form-field appearance="outline">
+      <mat-select formControlName="rolId">
+        @for (role of roles(); track role.id) {
+          <mat-option [value]="role.id">
+            {{ role.nombre }}
+          </mat-option>
+        }
+      </mat-select>
 
-            <mat-label>Correo</mat-label>
+      <mat-icon matPrefix>badge</mat-icon>
+    </mat-form-field>
 
-            <input
-                matInput
-                type="email"
-                formControlName="correo">
+    <mat-form-field appearance="outline"
+      ><mat-label>Nueva contrase?a (opcional)</mat-label
+      ><input
+        matInput
+        type="password"
+        formControlName="password"
+        autocomplete="new-password"
+      /><mat-error>M?nimo 8 caracteres, may?scula, min?scula y n?mero.</mat-error
+      ><mat-hint>Dejar vac?a para conservarla.</mat-hint></mat-form-field
+    >
+    <div class="estado">
+      <span>Estado del usuario</span>
 
-            <mat-icon matPrefix>mail</mat-icon>
-
-            @if(form.controls.correo.invalid && form.controls.correo.touched){
-
-                <mat-error>
-                    Correo inválido.
-                </mat-error>
-
-            }
-
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-
-            <mat-label>Rol (permisos)</mat-label>
-
-            <mat-select formControlName="rolId">
-
-                @for(role of roles(); track role.id){
-
-                    <mat-option [value]="role.id">
-                        {{role.nombre}}
-                    </mat-option>
-
-                }
-
-            </mat-select>
-
-            <mat-icon matPrefix>badge</mat-icon>
-
-        </mat-form-field>
-
-        <mat-form-field appearance="outline"><mat-label>Nueva contrase?a (opcional)</mat-label><input matInput type="password" formControlName="password" autocomplete="new-password"><mat-error>M?nimo 8 caracteres, may?scula, min?scula y n?mero.</mat-error><mat-hint>Dejar vac?a para conservarla.</mat-hint></mat-form-field><div class="estado">
-
-            <span>Estado del usuario</span> 
-
-            <mat-slide-toggle formControlName="estado">
-
-                {{form.controls.estado.value ? 'Activo' : 'Inactivo'}}
-
-            </mat-slide-toggle>
-
-        </div>
-
-    </form>
-
+      <mat-slide-toggle formControlName="estado">
+        {{ form.controls.estado.value ? 'Activo' : 'Inactivo' }}
+      </mat-slide-toggle>
+    </div>
+  </form>
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
+  <button mat-stroked-button mat-dialog-close>Cancelar</button>
 
-    <button
-        mat-stroked-button
-        mat-dialog-close>
+  <button mat-flat-button color="primary" (click)="update()" [disabled]="form.invalid">
+    <mat-icon>save</mat-icon>
 
-        Cancelar
-
-    </button>
-
-    <button
-        mat-flat-button
-        color="primary"
-        (click)="update()"
-        [disabled]="form.invalid">
-
-        <mat-icon>save</mat-icon>
-
-        Guardar cambios
-
-    </button>
-
+    Guardar cambios
+  </button>
 </mat-dialog-actions>

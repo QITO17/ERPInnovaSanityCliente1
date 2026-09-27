@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  EventEmitter,
-  Output,
-  inject
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Output, inject } from '@angular/core';
 
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RolesService } from '../../../roles/services/roles.service';
@@ -16,10 +10,9 @@ import { Role } from '../../../roles/models/role.model';
   imports: [ReactiveFormsModule],
   templateUrl: './user-filters.html',
   styleUrl: './user-filters.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserFiltersComponent {
-
   private readonly fb = inject(FormBuilder);
   private readonly rolesService = inject(RolesService);
   roles: Role[] = [];
@@ -32,7 +25,7 @@ export class UserFiltersComponent {
     this.rolesService.getAll().subscribe({
       next: (response) => {
         this.roles = response.data;
-      }
+      },
     });
   }
 
@@ -42,6 +35,6 @@ export class UserFiltersComponent {
   form = this.fb.group({
     search: [''],
     role: [''],
-    status: ['']
+    status: [''],
   });
 }

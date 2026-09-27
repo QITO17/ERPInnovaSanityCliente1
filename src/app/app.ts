@@ -6,7 +6,7 @@ import { LoginComponent } from './modules/auth/pages/login/login.component';
   standalone: true,
   imports: [RouterOutlet],
   template: `<router-outlet />`,
-  styleUrl: './app.css'
+  styleUrl: './app.css',
 })
 export class App {
   protected readonly title = signal('Productos de Pollo El Príncipe');

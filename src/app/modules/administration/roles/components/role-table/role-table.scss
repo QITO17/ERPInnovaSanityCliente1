@@ -1,57 +1,41 @@
-.search{
+.search {
+  width: 350px;
 
-    width:350px;
-
-    margin-bottom:20px;
-
+  margin-bottom: 20px;
 }
 
-.table-container{
+.table-container {
+  overflow: auto;
 
-    overflow:auto;
-
-    border-radius:15px;
-
+  border-radius: 15px;
 }
 
-table{
-
-    width:100%;
-
+table {
+  width: 100%;
 }
 
-th{
+th {
+  background: #fafafa;
 
-    background:#fafafa;
-
-    font-weight:700;
-
+  font-weight: 700;
 }
 
-td{
-
-    vertical-align:middle;
-
+td {
+  vertical-align: middle;
 }
 
-.active{
+.active {
+  background: #dff4dd !important;
 
-    background:#dff4dd !important;
-
-    color:#2e7d32 !important;
-
+  color: #2e7d32 !important;
 }
 
-.inactive{
+.inactive {
+  background: #ffdede !important;
 
-    background:#ffdede !important;
-
-    color:#d32f2f !important;
-
+  color: #d32f2f !important;
 }
 
-button{
-
-    margin-right:5px;
-
+button {
+  margin-right: 5px;
 }

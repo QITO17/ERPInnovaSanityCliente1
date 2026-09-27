@@ -1,5 +1,4 @@
 export interface User {
-
   id: string;
 
   username: string;
@@ -15,5 +14,4 @@ export interface User {
   estado: boolean;
 
   fechaCreacion: Date;
-
 }

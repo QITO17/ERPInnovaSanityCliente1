@@ -7,6 +7,4 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styleUrl: './filter-chip.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class FilterChip {
-
-}
+export class FilterChip {}

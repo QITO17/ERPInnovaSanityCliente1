@@ -1,147 +1,96 @@
 <div class="login-container">
+  <!-- Panel Izquierdo -->
+  <div class="brand-panel">
+    <div class="brand-content">
+      <img [src]="logoUrl" alt="Productos de Pollo El Príncipe" />
 
-    <!-- Panel Izquierdo -->
-    <div class="brand-panel">
+      <h1>Bienvenido</h1>
 
-        <div class="brand-content">
+      <p>
+        Sistema de Gestión<br />
+        Productos de Pollo El Príncipe
+      </p>
 
-            <img
-                [src]="logoUrl"
-                alt="Productos de Pollo El Príncipe">
+      <span> Calidad, tradición y confianza. </span>
+    </div>
+  </div>
 
-            <h1>Bienvenido</h1>
+  <!-- Panel Derecho -->
+  <div class="login-panel">
+    <div class="login-card">
+      <h2>Iniciar Sesión</h2>
 
-            <p>
-                Sistema de Gestión<br>
-                Productos de Pollo El Príncipe
-            </p>
+      <p class="subtitle">Ingresa tus credenciales para continuar</p>
 
-            <span>
-                Calidad, tradición y confianza.
-            </span>
+      <form [formGroup]="form" (ngSubmit)="login()">
+        <!-- Usuario -->
 
+        <div class="field">
+          <label>Usuario</label>
+
+          <input
+            type="text"
+            class="form-control"
+            formControlName="usuario"
+            autocomplete="username"
+            placeholder="Ingrese su usuario"
+          />
+
+          @if (usuario.invalid && usuario.touched) {
+            <small class="error">
+              @if (usuario.errors?.['required']) {
+                El usuario es obligatorio
+              }
+
+              @if (usuario.errors?.['pattern'] || usuario.errors?.['maxlength']) {
+                Usuario: 3?100 caracteres; letras a-z, n?meros, punto, guion o guion bajo.
+              }
+              @if (usuario.errors?.['minlength']) {
+                Debe contener mínimo 3 caracteres
+              }
+            </small>
+          }
         </div>
 
-    </div>
+        <!-- Contraseña -->
 
-    <!-- Panel Derecho -->
-    <div class="login-panel">
+        <div class="field">
+          <label>Contraseña</label>
 
-        <div class="login-card">
+          <div class="password-wrapper">
+            <input
+              [type]="hidePassword() ? 'password' : 'text'"
+              class="form-control"
+              formControlName="password"
+              placeholder="Ingrese su contraseña"
+            />
 
-            <h2>Iniciar Sesión</h2>
+            <button type="button" class="toggle-password" (click)="togglePassword()">
+              {{ hidePassword() ? '👁' : '🙈' }}
+            </button>
+          </div>
 
-            <p class="subtitle">
-                Ingresa tus credenciales para continuar
-            </p>
+          @if (password.invalid && password.touched) {
+            <small class="error">
+              @if (password.errors?.['required']) {
+                La contraseña es obligatoria
+              }
 
-            <form
-                [formGroup]="form"
-                (ngSubmit)="login()">
-
-                <!-- Usuario -->
-
-                <div class="field">
-
-                    <label>Usuario</label>
-
-                    <input
-                        type="text"
-                        class="form-control"
-                        formControlName="usuario"
-                        autocomplete="username" placeholder="Ingrese su usuario">
-
-                    @if(usuario.invalid && usuario.touched){
-
-                        <small class="error">
-
-                            @if(usuario.errors?.['required']){
-
-                                El usuario es obligatorio
-
-                            }
-
-                            @if(usuario.errors?.['pattern'] || usuario.errors?.['maxlength']){ Usuario: 3?100 caracteres; letras a-z, n?meros, punto, guion o guion bajo. }
-                            @if(usuario.errors?.['minlength']){
-
-                                Debe contener mínimo 3 caracteres
-
-                            }
-
-                        </small>
-
-                    }
-
-                </div>
-
-                <!-- Contraseña -->
-
-                <div class="field">
-
-                    <label>Contraseña</label>
-
-                    <div class="password-wrapper">
-
-                        <input
-                            [type]="hidePassword() ? 'password':'text'"
-                            class="form-control"
-                            formControlName="password"
-                            placeholder="Ingrese su contraseña">
-
-                        <button
-                            type="button"
-                            class="toggle-password"
-                            (click)="togglePassword()">
-
-                            {{hidePassword() ? '👁' : '🙈'}}
-
-                        </button>
-
-                    </div>
-
-                    @if(password.invalid && password.touched){
-
-                        <small class="error">
-
-                            @if(password.errors?.['required']){
-
-                                La contraseña es obligatoria
-
-                            }
-
-                            @if(password.errors?.['minlength']){
-
-                                Debe contener mínimo 6 caracteres
-
-                            }
-
-                        </small>
-
-                    }
-
-                </div>
-
-                <button
-                    class="btn-login" [disabled]="loading()"
-                   
-                   >
-
-                    @if(loading()){
-
-                        Ingresando...
-
-                    }@else{
-
-                        Iniciar Sesión
-
-                    }
-
-                </button>
-
-            </form>
-
+              @if (password.errors?.['minlength']) {
+                Debe contener mínimo 6 caracteres
+              }
+            </small>
+          }
         </div>
 
+        <button class="btn-login" [disabled]="loading()">
+          @if (loading()) {
+            Ingresando...
+          } @else {
+            Iniciar Sesión
+          }
+        </button>
+      </form>
     </div>
-
+  </div>
 </div>

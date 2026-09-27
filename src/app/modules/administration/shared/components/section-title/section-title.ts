@@ -7,6 +7,4 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styleUrl: './section-title.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SectionTitle {
-
-}
+export class SectionTitle {}

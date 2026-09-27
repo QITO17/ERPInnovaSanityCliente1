@@ -7,6 +7,4 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styleUrl: './clone-role-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CloneRoleDialog {
-
-}
+export class CloneRoleDialog {}

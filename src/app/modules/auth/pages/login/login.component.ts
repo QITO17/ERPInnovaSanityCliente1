@@ -1,18 +1,8 @@
-import {
-  Component,
-  Input,
-  computed,
-  inject,
-  signal
-} from '@angular/core';
+import { Component, Input, computed, inject, signal } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
 
-import {
-  FormBuilder,
-  ReactiveFormsModule,
-  Validators
-} from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -23,15 +13,11 @@ import { LoginRequest } from '../../../../core/interfaces/login-request.interfac
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [
-    CommonModule,
-    ReactiveFormsModule
-  ],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './login.html',
-  styleUrl: './login.scss'
+  styleUrl: './login.scss',
 })
 export class LoginComponent {
-
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
@@ -46,23 +32,17 @@ export class LoginComponent {
   readonly errorMessage = signal('');
 
   readonly form = this.fb.nonNullable.group({
-
-  usuario: [
+    usuario: [
       '',
       [
         Validators.required,
-        Validators.minLength(3), Validators.maxLength(100), Validators.pattern(/^[a-z0-9._-]+$/)
-      ]
+        Validators.minLength(3),
+        Validators.maxLength(100),
+        Validators.pattern(/^[a-z0-9._-]+$/),
+      ],
     ],
 
-  password: [
-      '',
-      [
-        Validators.required,
-        Validators.minLength(4)
-      ]
-    ]
-
+    password: ['', [Validators.required, Validators.minLength(4)]],
   });
 
   get usuario() {
@@ -73,16 +53,13 @@ export class LoginComponent {
     return this.form.controls.password;
   }
 
-  readonly disabledButton = computed(() =>
-    this.form.invalid || this.loading()
-  );
+  readonly disabledButton = computed(() => this.form.invalid || this.loading());
 
   togglePassword(): void {
-    this.hidePassword.update(v => !v);
+    this.hidePassword.update((v) => !v);
   }
 
   login(): void {
-
     if (this.loading()) return;
     this.form.controls.usuario.setValue(this.form.controls.usuario.value.trim().toLowerCase());
     this.errorMessage.set('');
@@ -99,32 +76,19 @@ export class LoginComponent {
 
     this.authService
       .login(credentials)
-      .pipe(
-        finalize(() => this.loading.set(false))
-      )
+      .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-
-        next: response => {
-
+        next: (response) => {
           // El AuthService ya guarda el token
 
           this.router.navigate(['/home']);
-
         },
 
-        error: err => {
-
+        error: (err) => {
           console.error(err);
 
-          this.errorMessage.set(
-            err?.error?.message ??
-            'Usuario o contraseña incorrectos.'
-          );
-
-        }
-
+          this.errorMessage.set(err?.error?.message ?? 'Usuario o contraseña incorrectos.');
+        },
       });
-
   }
-
 }

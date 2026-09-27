@@ -1,305 +1,181 @@
 <app-header></app-header>
 
 <main class="maestros-page">
+  <section class="page-header">
+    <div class="header-content">
+      <div class="icon-wrapper">
+        <mat-icon> inventory_2 </mat-icon>
+      </div>
 
-    <section class="page-header">
+      <div>
+        <h1>Maestros</h1>
 
-        <div class="header-content">
+        <p>Administre la información principal del sistema.</p>
+      </div>
+    </div>
 
-            <div class="icon-wrapper">
+    <button mat-stroked-button type="button" (click)="volverAdministracion()">
+      <mat-icon> arrow_back </mat-icon>
 
-                <mat-icon>
-                    inventory_2
-                </mat-icon>
+      Volver a Administración
+    </button>
+  </section>
 
-            </div>
+  <section class="masters-container">
+    @if (session.hasPermission('Cargos.Ver')) {
+      <button class="master-card" (click)="goTo('/cargos')">
+        <div class="card-icon"><mat-icon>badge</mat-icon></div>
+        <div class="card-content">
+          <h2>Cargos</h2>
+          <p>Administre los puestos laborales.</p>
+        </div>
+      </button>
+    }
 
-            <div>
+    <article class="master-card materia-prima" (click)="goTo('/maestros/materia-prima')">
+      <div class="card-icon">
+        <mat-icon> category </mat-icon>
+      </div>
 
-                <h1>
-                    Maestros
-                </h1>
+      <div class="card-content">
+        <h2>Materia Prima</h2>
 
-                <p>
-                    Administre la información principal del sistema.
-                </p>
+        <p>Administre las materias primas utilizadas en los procesos de producción.</p>
+      </div>
 
-            </div>
+      <div class="card-action">
+        <span> Administrar </span>
 
+        <mat-icon> arrow_forward </mat-icon>
+      </div>
+    </article>
+
+    @if (session.hasPermission('Proveedores.Ver')) {
+      <article class="master-card proveedores" (click)="goTo('/maestros/proveedores')">
+        <div class="card-icon">
+          <mat-icon> local_shipping </mat-icon>
         </div>
 
-        <button mat-stroked-button type="button" (click)="volverAdministracion()">
+        <div class="card-content">
+          <h2>Proveedores</h2>
 
-            <mat-icon>
-                arrow_back
-            </mat-icon>
+          <p>Gestione los proveedores y la información asociada a cada uno.</p>
+        </div>
 
-            Volver a Administración
+        <div class="card-action">
+          <span> Administrar </span>
 
-        </button>
+          <mat-icon> arrow_forward </mat-icon>
+        </div>
+      </article>
+    }
 
-    </section>
+    @if (session.hasPermission('Clientes.Ver')) {
+      <article class="master-card clientes" (click)="goTo('/maestros/clientes')">
+        <div class="card-icon"><mat-icon>groups</mat-icon></div>
 
+        <div class="card-content">
+          <h2>Clientes</h2>
+          <p>Gestione clientes, contactos y datos para facturación electrónica.</p>
+        </div>
 
-    <section class="masters-container">@if(session.hasPermission('Cargos.Ver')){<button class="master-card" (click)="goTo('/cargos')"><div class="card-icon"><mat-icon>badge</mat-icon></div><div class="card-content"><h2>Cargos</h2><p>Administre los puestos laborales.</p></div></button>}
+        <div class="card-action"><span>Administrar</span><mat-icon>arrow_forward</mat-icon></div>
+      </article>
+    }
 
-        <article class="master-card materia-prima" (click)="goTo('/maestros/materia-prima')">
+    <article class="master-card productos" (click)="goTo('/maestros/productos')">
+      <div class="card-icon">
+        <mat-icon> inventory </mat-icon>
+      </div>
 
-            <div class="card-icon">
+      <div class="card-content">
+        <h2>Productos</h2>
 
-                <mat-icon>
-                    category
-                </mat-icon>
+        <p>Administre los productos disponibles dentro del sistema.</p>
+      </div>
 
-            </div>
+      <div class="card-action">
+        <span> Administrar </span>
 
-            <div class="card-content">
+        <mat-icon> arrow_forward </mat-icon>
+      </div>
+    </article>
 
-                <h2>
-                    Materia Prima
-                </h2>
+    <article
+      class="master-card categorias-productos"
+      (click)="goTo('/maestros/categoria-productos')"
+    >
+      <div class="card-icon">
+        <mat-icon> account_tree </mat-icon>
+      </div>
 
-                <p>
-                    Administre las materias primas utilizadas
-                    en los procesos de producción.
-                </p>
+      <div class="card-content">
+        <h2>Categorías de productos</h2>
 
-            </div>
+        <p>Administre las categorías y la clasificación de materias primas de los productos.</p>
+      </div>
 
-            <div class="card-action">
+      <div class="card-action">
+        <span> Administrar </span>
 
-                <span>
-                    Administrar
-                </span>
+        <mat-icon> arrow_forward </mat-icon>
+      </div>
+    </article>
 
-                <mat-icon>
-                    arrow_forward
-                </mat-icon>
+    <article class="master-card lugar-area" (click)="goTo('/maestros/lugar-area')">
+      <div class="card-icon">
+        <mat-icon> location_on </mat-icon>
+      </div>
 
-            </div>
+      <div class="card-content">
+        <h2>Lugares / Áreas</h2>
 
-        </article>
+        <p>Administre los lugares y áreas utilizados dentro del sistema.</p>
+      </div>
 
+      <div class="card-action">
+        <span> Administrar </span>
 
-        <article class="master-card proveedores" (click)="goTo('/maestros/proveedores')">
+        <mat-icon> arrow_forward </mat-icon>
+      </div>
+    </article>
 
-            <div class="card-icon">
+    <article class="master-card vehiculos" (click)="goTo('/maestros/vehiculos')">
+      <div class="card-icon">
+        <mat-icon> local_shipping </mat-icon>
+      </div>
 
-                <mat-icon>
-                    local_shipping
-                </mat-icon>
+      <div class="card-content">
+        <h2>Vehículos</h2>
 
-            </div>
+        <p>Administre los vehículos utilizados en el proceso logístico.</p>
+      </div>
 
-            <div class="card-content">
+      <div class="card-action">
+        <span> Administrar </span>
 
-                <h2>
-                    Proveedores
-                </h2>
+        <mat-icon> arrow_forward </mat-icon>
+      </div>
+    </article>
 
-                <p>
-                    Gestione los proveedores y la información
-                    asociada a cada uno.
-                </p>
+    <article class="master-card bodegas" (click)="goTo('/maestros/bodegas')">
+      <div class="card-icon">
+        <mat-icon> warehouse </mat-icon>
+      </div>
 
-            </div>
+      <div class="card-content">
+        <h2>Bodegas</h2>
 
-            <div class="card-action">
+        <p>Administre las bodegas y los espacios de almacenamiento disponibles en el sistema.</p>
+      </div>
 
-                <span>
-                    Administrar
-                </span>
+      <div class="card-action">
+        <span> Administrar </span>
 
-                <mat-icon>
-                    arrow_forward
-                </mat-icon>
-
-            </div>
-
-        </article>
-
-
-        <article class="master-card productos" (click)="goTo('/maestros/productos')">
-
-            <div class="card-icon">
-
-                <mat-icon>
-                    inventory
-                </mat-icon>
-
-            </div>
-
-            <div class="card-content">
-
-                <h2>
-                    Productos
-                </h2>
-
-                <p>
-                    Administre los productos disponibles
-                    dentro del sistema.
-                </p>
-
-            </div>
-
-            <div class="card-action">
-
-                <span>
-                    Administrar
-                </span>
-
-                <mat-icon>
-                    arrow_forward
-                </mat-icon>
-
-            </div>
-
-        </article>
-
-        <article class="master-card categorias-productos" (click)="goTo('/maestros/categoria-productos')">
-
-            <div class="card-icon">
-
-                <mat-icon>
-                    account_tree
-                </mat-icon>
-
-            </div>
-
-            <div class="card-content">
-
-                <h2>
-                    Categorías de productos
-                </h2>
-
-                <p>
-                    Administre las categorías y la clasificación
-                    de materias primas de los productos.
-                </p>
-
-            </div>
-
-            <div class="card-action">
-
-                <span>
-                    Administrar
-                </span>
-
-                <mat-icon>
-                    arrow_forward
-                </mat-icon>
-
-            </div>
-
-        </article>
-
-        <article class="master-card lugar-area" (click)="goTo('/maestros/lugar-area')">
-
-            <div class="card-icon">
-
-                <mat-icon>
-                    location_on
-                </mat-icon>
-
-            </div>
-
-            <div class="card-content">
-
-                <h2>
-                    Lugares / Áreas
-                </h2>
-
-                <p>
-                    Administre los lugares y áreas utilizados
-                    dentro del sistema.
-                </p>
-
-            </div>
-
-            <div class="card-action">
-
-                <span>
-                    Administrar
-                </span>
-
-                <mat-icon>
-                    arrow_forward
-                </mat-icon>
-
-            </div>
-
-        </article>
-
-        <article class="master-card vehiculos" (click)="goTo('/maestros/vehiculos')">
-
-            <div class="card-icon">
-
-                <mat-icon>
-                    local_shipping
-                </mat-icon>
-
-            </div>
-
-            <div class="card-content">
-
-                <h2>
-                    Vehículos
-                </h2>
-
-                <p>
-                    Administre los vehículos utilizados
-                    en el proceso logístico.
-                </p>
-
-            </div>
-
-            <div class="card-action">
-
-                <span>
-                    Administrar
-                </span>
-
-                <mat-icon>
-                    arrow_forward
-                </mat-icon>
-
-            </div>
-
-        </article>
-
-        <article class="master-card bodegas" (click)="goTo('/maestros/bodegas')">
-
-            <div class="card-icon">
-                <mat-icon>
-                    warehouse
-                </mat-icon>
-            </div>
-
-            <div class="card-content">
-                <h2>
-                    Bodegas
-                </h2>
-
-                <p>
-                    Administre las bodegas y los espacios de
-                    almacenamiento disponibles en el sistema.
-                </p>
-            </div>
-
-            <div class="card-action">
-                <span>
-                    Administrar
-                </span>
-
-                <mat-icon>
-                    arrow_forward
-                </mat-icon>
-            </div>
-
-        </article>
-
-    </section>
-
+        <mat-icon> arrow_forward </mat-icon>
+      </div>
+    </article>
+  </section>
 </main>
 
 <app-footer></app-footer>

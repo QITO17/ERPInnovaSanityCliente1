@@ -95,14 +95,9 @@ export const routes: Routes = [
           // /administracion/usuarios
 
           {
-<<<<<<< HEAD
-            path: 'usuarios', canActivate: [PermissionGuard], data: {permission: 'Usuarios.Ver'},
-            loadComponent: () => import('./modules/administration/users/users').then(m => m.Users)
-=======
             path: 'usuarios',
             loadComponent: () =>
               import('./modules/administration/users/users').then((m) => m.Users),
->>>>>>> origin/olarte
           },
 
           // /administracion/roles
@@ -150,8 +145,18 @@ export const routes: Routes = [
 
           {
             path: 'proveedores',
+            canActivate: [PermissionGuard],
+            data: { permission: 'Proveedores.Ver' },
             loadComponent: () =>
               import('./modules/maestros/pages/proveedores/proveedores').then((m) => m.Proveedores),
+          },
+
+          {
+            path: 'clientes',
+            canActivate: [PermissionGuard],
+            data: { permission: 'Clientes.Ver' },
+            loadComponent: () =>
+              import('./modules/maestros/pages/clientes/clientes').then((m) => m.Clientes),
           },
 
           {
@@ -199,15 +204,17 @@ export const routes: Routes = [
       },
 
       {
-        path: 'cargos', canActivate: [PermissionGuard],
-        loadComponent: () => import('./modules/maestros/pages/cargos/cargos').then(m => m.Cargos),
-        data: { permission: 'Cargos.Ver' }
+        path: 'cargos',
+        canActivate: [PermissionGuard],
+        loadComponent: () => import('./modules/maestros/pages/cargos/cargos').then((m) => m.Cargos),
+        data: { permission: 'Cargos.Ver' },
       },
 
       {
-        path: 'inventario', canActivate: [PermissionGuard],
-        loadComponent: () => import('./modules/inventario/inventario').then(m => m.Inventario),
-        data: { permission: 'Inventario.Ver' }
+        path: 'inventario',
+        canActivate: [PermissionGuard],
+        loadComponent: () => import('./modules/inventario/inventario').then((m) => m.Inventario),
+        data: { permission: 'Inventario.Ver' },
       },
 
       {

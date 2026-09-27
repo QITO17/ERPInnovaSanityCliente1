@@ -1,8 +1,4 @@
-import {
-  Component,
-  inject,
-  signal
-} from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -15,53 +11,36 @@ import { AppHeader } from '../../../../layouts/components/app-header/app-header'
 
 import { CategoriaProductoService } from './services/categoria-producto';
 
-import {
-  CategoriaProductoTable as CategoriaProductoTableComponent
-} from './components/categoria-producto-table/categoria-producto-table';
+import { CategoriaProductoTable as CategoriaProductoTableComponent } from './components/categoria-producto-table/categoria-producto-table';
 
-import {
-  CategoriaProductoFormDialogComponent
-} from './components/categoria-producto-form-dialog/categoria-producto-form-dialog';
+import { CategoriaProductoFormDialogComponent } from './components/categoria-producto-form-dialog/categoria-producto-form-dialog';
 
-import {
-  CategoriaProducto as CategoriaProductoModelo
-} from './models/categoria-producto.model';
+import { CategoriaProducto as CategoriaProductoModelo } from './models/categoria-producto.model';
 
 import { Router } from '@angular/router';
 import { SessionService } from '../../../../core/auth/session.service';
-
 
 @Component({
   selector: 'app-categoria-producto',
 
   standalone: true,
 
-  imports: [
-    MatIconModule,
-    MatButtonModule,
-    AppFooter,
-    AppHeader,
-    CategoriaProductoTableComponent
-  ],
+  imports: [MatIconModule, MatButtonModule, AppFooter, AppHeader, CategoriaProductoTableComponent],
 
   templateUrl: './categoria-productos.html',
 
-  styleUrl: './categoria-productos.scss'
+  styleUrl: './categoria-productos.scss',
 })
 export class CategoriaProductos {
+  private readonly categoriaProductoService = inject(CategoriaProductoService);
 
-  private readonly categoriaProductoService =
-    inject(CategoriaProductoService);
-
-  private readonly dialog =
-    inject(MatDialog);
+  private readonly dialog = inject(MatDialog);
 
   private readonly router = inject(Router);
 
   private readonly session = inject(SessionService);
 
-  readonly categorias =
-    signal<CategoriaProductoModelo[]>([]);
+  readonly categorias = signal<CategoriaProductoModelo[]>([]);
 
   get canCreate(): boolean {
     return this.session.hasPermission('CategoriaProducto.Crear');
@@ -72,103 +51,64 @@ export class CategoriaProductos {
   }
 
   ngOnInit(): void {
-
     if (!this.canView) {
       this.router.navigate(['/home']);
       return;
     }
 
     this.loadCategorias();
-
   }
 
   /**
    * Cargar categorías de productos
    */
   loadCategorias(): void {
+    this.categoriaProductoService.getAll().subscribe({
+      next: (response) => {
+        this.categorias.set(response.data);
+      },
 
-    this.categoriaProductoService
-      .getAll()
-      .subscribe({
+      error: (error) => {
+        console.error('Error cargando categorías:', error);
 
-        next: (response) => {
-
-          this.categorias.set(
-            response.data
-          );
-
-        },
-
-        error: (error) => {
-
-          console.error(
-            'Error cargando categorías:',
-            error
-          );
-
-          Swal.fire({
-            title: 'Error',
-            text:
-              error?.error?.message ??
-              'No fue posible cargar las categorías de productos.',
-            icon: 'error'
-          });
-
-        }
-
-      });
-
+        Swal.fire({
+          title: 'Error',
+          text: error?.error?.message ?? 'No fue posible cargar las categorías de productos.',
+          icon: 'error',
+        });
+      },
+    });
   }
-
 
   /**
    * Crear categoría
    */
   createCategoria(): void {
+    const dialogRef = this.dialog.open(CategoriaProductoFormDialogComponent, {
+      width: '900px',
+      maxWidth: '96vw',
+      maxHeight: '94vh',
+      disableClose: true,
 
-    const dialogRef =
-      this.dialog.open(
-        CategoriaProductoFormDialogComponent,
-        {
-          width: '900px',
-          maxWidth: '96vw',
-          maxHeight: '94vh',
-          disableClose: true,
+      data: null,
+    });
 
-          data: null
-        }
-      );
+    dialogRef.afterClosed().subscribe((saved) => {
+      if (!saved) {
+        return;
+      }
 
-
-    dialogRef
-      .afterClosed()
-      .subscribe(saved => {
-
-        if (!saved) {
-          return;
-        }
-
-        this.loadCategorias();
-
-      });
-
+      this.loadCategorias();
+    });
   }
-
 
   /**
    * Ver detalles de categoría
    */
-  viewCategoria(
-    categoria: CategoriaProductoModelo
-  ): void {
+  viewCategoria(categoria: CategoriaProductoModelo): void {
+    const clasificacionLabel = this.getClasificacionMpLabel(categoria.clasificacionMp);
 
-    const clasificacionLabel = this.getClasificacionMpLabel(
-      categoria.clasificacionMp
-    );
-
-    const estadoLabel = categoria.estado
-      ? 'Activo'
-      : 'Inactivo';
+    const estadoLabel = categoria.estado ? 'Activo' : 'Inactivo';
 
     let htmlContent = `
       <div style="text-align: left; display: flex; flex-direction: column; gap: 12px;">
@@ -192,12 +132,8 @@ export class CategoriaProductos {
     }
 
     const isActivo = estadoLabel === 'Activo';
-    const bgColor = isActivo
-      ? '#d4edda'
-      : '#f8d7da';
-    const textColor = isActivo
-      ? '#155724'
-      : '#721c24';
+    const bgColor = isActivo ? '#d4edda' : '#f8d7da';
+    const textColor = isActivo ? '#155724' : '#721c24';
 
     htmlContent += `
         <div>
@@ -230,7 +166,6 @@ export class CategoriaProductos {
     htmlContent += `</div>`;
 
     Swal.fire({
-
       title: categoria.nombre,
 
       html: htmlContent,
@@ -239,61 +174,39 @@ export class CategoriaProductos {
 
       confirmButtonText: 'Cerrar',
 
-      showConfirmButton: true
-
+      showConfirmButton: true,
     });
-
   }
-
 
   /**
    * Editar categoría
    */
-  editCategoria(
-    categoria: CategoriaProductoModelo
-  ): void {
+  editCategoria(categoria: CategoriaProductoModelo): void {
+    const dialogRef = this.dialog.open(CategoriaProductoFormDialogComponent, {
+      width: '900px',
+      maxWidth: '96vw',
+      maxHeight: '94vh',
+      disableClose: true,
 
-    const dialogRef =
-      this.dialog.open(
-        CategoriaProductoFormDialogComponent,
-        {
-          width: '900px',
-          maxWidth: '96vw',
-          maxHeight: '94vh',
-          disableClose: true,
+      data: categoria,
+    });
 
-          data: categoria
-        }
-      );
+    dialogRef.afterClosed().subscribe((saved) => {
+      if (!saved) {
+        return;
+      }
 
-
-    dialogRef
-      .afterClosed()
-      .subscribe(saved => {
-
-        if (!saved) {
-          return;
-        }
-
-        this.loadCategorias();
-
-      });
-
+      this.loadCategorias();
+    });
   }
-
 
   /**
    * Eliminar categoría
    */
-  deleteCategoria(
-    categoria: CategoriaProductoModelo
-  ): void {
-
-    const deleteMessage =
-      `Se eliminará "${categoria.nombre}".`;
+  deleteCategoria(categoria: CategoriaProductoModelo): void {
+    const deleteMessage = `Se eliminará "${categoria.nombre}".`;
 
     Swal.fire({
-
       title: '¿Eliminar categoría?',
 
       text: deleteMessage,
@@ -310,67 +223,42 @@ export class CategoriaProductos {
 
       cancelButtonColor: '#6c757d',
 
-      reverseButtons: true
-
-    }).then(result => {
-
+      reverseButtons: true,
+    }).then((result) => {
       if (!result.isConfirmed) {
         return;
       }
 
+      this.categoriaProductoService.delete(categoria.id).subscribe({
+        next: (response) => {
+          Swal.fire({
+            title: 'Eliminada',
 
-      this.categoriaProductoService
-        .delete(categoria.id)
-        .subscribe({
+            text: response.message,
 
-          next: (response) => {
+            icon: 'success',
 
-            Swal.fire({
+            timer: 1800,
 
-              title: 'Eliminada',
+            showConfirmButton: false,
+          });
 
-              text: response.message,
+          this.loadCategorias();
+        },
 
-              icon: 'success',
+        error: (error) => {
+          console.error('Error eliminando categoría:', error);
 
-              timer: 1800,
+          Swal.fire({
+            title: 'Error',
 
-              showConfirmButton: false
+            text: error?.error?.message ?? 'No fue posible eliminar la categoría.',
 
-            });
-
-
-            this.loadCategorias();
-
-          },
-
-
-          error: (error) => {
-
-            console.error(
-              'Error eliminando categoría:',
-              error
-            );
-
-
-            Swal.fire({
-
-              title: 'Error',
-
-              text:
-                error?.error?.message ??
-                'No fue posible eliminar la categoría.',
-
-              icon: 'error'
-
-            });
-
-          }
-
-        });
-
+            icon: 'error',
+          });
+        },
+      });
     });
-
   }
 
   /**
@@ -383,10 +271,7 @@ export class CategoriaProductos {
   /**
    * Obtener etiqueta de clasificación MP
    */
-  private getClasificacionMpLabel(
-    clasificacion: string | null | undefined
-  ): string {
-
+  private getClasificacionMpLabel(clasificacion: string | null | undefined): string {
     if (!clasificacion) {
       return 'No aplica';
     }
@@ -399,8 +284,5 @@ export class CategoriaProductos {
       default:
         return 'No aplica';
     }
-
   }
-
 }
-

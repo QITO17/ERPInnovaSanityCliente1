@@ -18,10 +18,10 @@ import { Router } from '@angular/router';
   standalone: true,
   imports: [UserTableComponent, MatIcon, MatButtonModule, AppHeader, AppFooter],
   templateUrl: './users.html',
-  styleUrl: './users.css'
+  styleUrl: './users.css',
 })
 export class Users {
- readonly session = inject(SessionService);
+  readonly session = inject(SessionService);
 
   private readonly usersService = inject(UsersService);
   readonly reload = signal(0);
@@ -35,7 +35,7 @@ export class Users {
     this.router.navigate(['/maestros']);
   }
   onUserSaved() {
-    this.reload.update(v => v + 1);
+    this.reload.update((v) => v + 1);
   }
 
   ngOnInit() {
@@ -47,7 +47,7 @@ export class Users {
       next: (response) => {
         console.log(response.data);
         this.users.set(response.data);
-      }
+      },
     });
   }
 
@@ -58,14 +58,13 @@ export class Users {
       width: '850px',
       maxWidth: '90vw',
       disableClose: true,
-      data: user
-    });;
+      data: user,
+    });
 
-    dialogRef.afterClosed().subscribe(result => {
+    dialogRef.afterClosed().subscribe((result) => {
       console.log(`Dialog result: ${result}`);
       this.loadUsers();
     });
-
 
     this.selectedUser.set(user);
   }
@@ -82,63 +81,48 @@ export class Users {
       cancelButtonText: 'Cancelar',
       confirmButtonColor: '#d33',
       cancelButtonColor: '#6c757d',
-      reverseButtons: true
+      reverseButtons: true,
     }).then((result) => {
-
       if (!result.isConfirmed) {
         return;
       }
 
       this.usersService.delete(user.id).subscribe({
         next: (response) => {
-
           Swal.fire({
             title: 'Eliminado',
             text: response.message,
             icon: 'success',
             timer: 1800,
-            showConfirmButton: false
+            showConfirmButton: false,
           });
 
           this.loadUsers();
-
         },
         error: (error) => {
-
           Swal.fire({
             title: 'Error',
             text: error.error?.message ?? 'No fue posible eliminar el usuario.',
-            icon: 'error'
+            icon: 'error',
           });
-
-        }
+        },
       });
-
     });
-
   }
 
   createUser(): void {
     if (!this.session.hasPermission('Usuarios.Crear')) return;
 
     const dialogRef = this.dialog.open(UserFormComponent, {
-
       width: '850px',
 
-      disableClose: true
-
+      disableClose: true,
     });
 
-    dialogRef.afterClosed().subscribe(saved => {
-
+    dialogRef.afterClosed().subscribe((saved) => {
       if (saved) {
-
         this.loadUsers();
-
       }
-
     });
-
   }
-
 }

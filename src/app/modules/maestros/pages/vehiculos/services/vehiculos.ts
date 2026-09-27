@@ -6,68 +6,34 @@ import { Observable } from 'rxjs';
 
 import { API_CONFIG } from '../../../../../../core/config/api.config';
 
-import {
-  Vehiculo,
-  CreateVehiculo,
-  UpdateVehiculo
-} from '../models/vehiculo.model';
+import { Vehiculo, CreateVehiculo, UpdateVehiculo } from '../models/vehiculo.model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class VehiculosService {
-
   private readonly http = inject(HttpClient);
-  private readonly   environment = API_CONFIG.BASE_URL
+  private readonly environment = API_CONFIG.BASE_URL;
 
-  private readonly api =
-    `${this.environment}/vehiculos`;
+  private readonly api = `${this.environment}/vehiculos`;
 
   getAll(): Observable<any> {
-
     return this.http.get(this.api);
-
   }
 
   getById(id: string): Observable<any> {
-
-    return this.http.get(
-      `${this.api}/${id}`
-    );
-
+    return this.http.get(`${this.api}/${id}`);
   }
 
-  create(
-    body: CreateVehiculo
-  ): Observable<any> {
-
-    return this.http.post(
-      this.api,
-      body
-    );
-
+  create(body: CreateVehiculo): Observable<any> {
+    return this.http.post(this.api, body);
   }
 
-  update(
-    id: string,
-    body: UpdateVehiculo
-  ): Observable<any> {
-
-    return this.http.put(
-      `${this.api}/${id}`,
-      body
-    );
-
+  update(id: string, body: UpdateVehiculo): Observable<any> {
+    return this.http.put(`${this.api}/${id}`, body);
   }
 
-  delete(
-    id: string
-  ): Observable<any> {
-
-    return this.http.delete(
-      `${this.api}/${id}`
-    );
-
+  delete(id: string): Observable<any> {
+    return this.http.delete(`${this.api}/${id}`);
   }
-
 }

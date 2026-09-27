@@ -7,6 +7,4 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styleUrl: './role-permissions.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RolePermissions {
-
-}
+export class RolePermissions {}

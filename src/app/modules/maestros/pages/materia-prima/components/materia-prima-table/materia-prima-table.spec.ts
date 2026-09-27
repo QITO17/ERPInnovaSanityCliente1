@@ -8,9 +8,8 @@ describe('MateriaPrimaTable', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MateriaPrimaTable]
-    })
-    .compileComponents();
+      imports: [MateriaPrimaTable],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(MateriaPrimaTable);
     component = fixture.componentInstance;

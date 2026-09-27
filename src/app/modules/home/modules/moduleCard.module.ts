@@ -28,7 +28,8 @@ export const modulesCards: ModuleCard[] = [
     title: 'Inventario',
     description: 'Control de existencias',
     icon: '≡',
-    route: '/inventario', permission: 'Inventario.Ver',
+    route: '/inventario',
+    permission: 'Inventario.Ver',
     color: '#2980b9',
   },
   {

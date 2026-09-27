@@ -1,321 +1,171 @@
 <div class="dialog-header">
+  <div class="title-icon">
+    <mat-icon> category </mat-icon>
+  </div>
 
-    <div class="title-icon">
+  <div class="title-content">
+    <h2>
+      {{ editando ? 'Editar categoría' : 'Nueva categoría' }}
+    </h2>
 
-        <mat-icon>
-            category
-        </mat-icon>
-
-    </div>
-
-    <div class="title-content">
-
-        <h2>
-
-            {{ editando
-                ? 'Editar categoría'
-                : 'Nueva categoría'
-            }}
-
-        </h2>
-
-        <p>
-
-            {{ editando
-                ? 'Actualiza la información de la categoría.'
-                : 'Registra una nueva categoría de productos.'
-            }}
-
-        </p>
-
-    </div>
-
+    <p>
+      {{
+        editando
+          ? 'Actualiza la información de la categoría.'
+          : 'Registra una nueva categoría de productos.'
+      }}
+    </p>
+  </div>
 </div>
 
-
-<form
-    [formGroup]="form"
-    (ngSubmit)="guardar()"
-    class="form">
-
-    <div class="fields-grid">
-
-
+<form [formGroup]="form" (ngSubmit)="guardar()" class="form">
+  <div class="fields-grid">
     <!-- CODIGO -->
 
-    <mat-form-field
-        appearance="outline"
-        class="full-width">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label> Código </mat-label>
 
-        <mat-label>
-            Código
-        </mat-label>
+      <input
+        matInput
+        type="text"
+        formControlName="codigo"
+        placeholder="Ej. CAT-001"
+        autocomplete="off"
+      />
 
-        <input
-            matInput
-            type="text"
-            formControlName="codigo"
-            placeholder="Ej. CAT-001"
-            autocomplete="off">
+      <mat-icon matPrefix> qr_code </mat-icon>
 
-        <mat-icon matPrefix>
-            qr_code
-        </mat-icon>
+      @if (form.controls.codigo.invalid && form.controls.codigo.touched) {
+        <mat-error>
+          @if (form.controls.codigo.errors?.['required']) {
+            El código es obligatorio.
+          }
 
-        @if (
-            form.controls.codigo.invalid &&
-            form.controls.codigo.touched
-        ) {
-
-            <mat-error>
-
-                @if (
-                    form.controls.codigo.errors?.['required']
-                ) {
-
-                    El código es obligatorio.
-
-                }
-
-                @if (
-                    form.controls.codigo.errors?.['maxlength']
-                ) {
-
-                    El código no puede superar los 50 caracteres.
-
-                }
-
-            </mat-error>
-
-        }
-
+          @if (form.controls.codigo.errors?.['maxlength']) {
+            El código no puede superar los 50 caracteres.
+          }
+        </mat-error>
+      }
     </mat-form-field>
-
 
     <!-- NOMBRE -->
 
-    <mat-form-field
-        appearance="outline"
-        class="full-width">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label> Nombre </mat-label>
 
-        <mat-label>
-            Nombre
-        </mat-label>
+      <input
+        matInput
+        type="text"
+        formControlName="nombre"
+        placeholder="Ej. Producto terminado"
+        autocomplete="off"
+      />
 
-        <input
-            matInput
-            type="text"
-            formControlName="nombre"
-            placeholder="Ej. Producto terminado"
-            autocomplete="off">
+      <mat-icon matPrefix> category </mat-icon>
 
-        <mat-icon matPrefix>
-            category
-        </mat-icon>
+      @if (form.controls.nombre.invalid && form.controls.nombre.touched) {
+        <mat-error>
+          @if (form.controls.nombre.errors?.['required']) {
+            El nombre es obligatorio.
+          }
 
-        @if (
-            form.controls.nombre.invalid &&
-            form.controls.nombre.touched
-        ) {
+          @if (form.controls.nombre.errors?.['minlength']) {
+            El nombre debe tener mínimo 2 caracteres.
+          }
 
-            <mat-error>
-
-                @if (
-                    form.controls.nombre.errors?.['required']
-                ) {
-
-                    El nombre es obligatorio.
-
-                }
-
-                @if (
-                    form.controls.nombre.errors?.['minlength']
-                ) {
-
-                    El nombre debe tener mínimo 2 caracteres.
-
-                }
-
-                @if (
-                    form.controls.nombre.errors?.['maxlength']
-                ) {
-
-                    El nombre no puede superar los 150 caracteres.
-
-                }
-
-            </mat-error>
-
-        }
-
+          @if (form.controls.nombre.errors?.['maxlength']) {
+            El nombre no puede superar los 150 caracteres.
+          }
+        </mat-error>
+      }
     </mat-form-field>
-
 
     <!-- DESCRIPCIÓN -->
 
-    <mat-form-field
-        appearance="outline"
-        class="full-width span-2">
+    <mat-form-field appearance="outline" class="full-width span-2">
+      <mat-label> Descripción </mat-label>
 
-        <mat-label>
-            Descripción
-        </mat-label>
+      <textarea
+        matInput
+        formControlName="descripcion"
+        placeholder="Describe la categoría de productos..."
+        rows="3"
+      >
+      </textarea>
 
-        <textarea
-            matInput
-            formControlName="descripcion"
-            placeholder="Describe la categoría de productos..."
-            rows="3">
-        </textarea>
+      <mat-icon matPrefix> description </mat-icon>
 
-        <mat-icon matPrefix>
-            description
-        </mat-icon>
-
-        @if (
-            form.controls.descripcion.errors?.['maxlength'] &&
-            form.controls.descripcion.touched
-        ) {
-
-            <mat-error>
-
-                La descripción no puede superar los
-                500 caracteres.
-
-            </mat-error>
-
-        }
-
+      @if (form.controls.descripcion.errors?.['maxlength'] && form.controls.descripcion.touched) {
+        <mat-error> La descripción no puede superar los 500 caracteres. </mat-error>
+      }
     </mat-form-field>
-
 
     <!-- CLASIFICACIÓN MP -->
 
-    <mat-form-field
-        appearance="outline"
-        class="full-width span-2">
+    <mat-form-field appearance="outline" class="full-width span-2">
+      <mat-label> Clasificación de materia prima </mat-label>
 
-        <mat-label>
-            Clasificación de materia prima
-        </mat-label>
+      <mat-select formControlName="clasificacionMp">
+        @for (opcion of clasificacionesMp; track opcion.value) {
+          <mat-option [value]="opcion.value">
+            {{ opcion.label }}
+          </mat-option>
+        }
+      </mat-select>
 
-        <mat-select
-            formControlName="clasificacionMp">
-
-            @for (opcion of clasificacionesMp; track opcion.value) {
-
-                <mat-option [value]="opcion.value">
-
-                    {{ opcion.label }}
-
-                </mat-option>
-
-            }
-
-        </mat-select>
-
-        <mat-icon matPrefix>
-            storage
-        </mat-icon>
-
+      <mat-icon matPrefix> storage </mat-icon>
     </mat-form-field>
+  </div>
 
+  <!-- ESTADO -->
+
+  <div class="estado-container">
+    <div class="estado-info">
+      <mat-icon> toggle_on </mat-icon>
+
+      <div>
+        <strong> Estado </strong>
+
+        <span> Define si la categoría está disponible para utilizarse en el sistema. </span>
+      </div>
     </div>
 
+    <label class="switch">
+      <input type="checkbox" formControlName="estado" />
 
-    <!-- ESTADO -->
+      <span class="slider"></span>
+    </label>
+  </div>
 
-    <div class="estado-container">
+  <!-- INFORMACION -->
 
-        <div class="estado-info">
+  <div class="info-box">
+    <mat-icon> info </mat-icon>
 
-            <mat-icon>
+    <span> Los campos código y nombre son obligatorios. </span>
+  </div>
 
-                toggle_on
+  <!-- ACCIONES -->
 
-            </mat-icon>
-
-            <div>
-
-                <strong>
-                    Estado
-                </strong>
-
-                <span>
-
-                    Define si la categoría está disponible
-                    para utilizarse en el sistema.
-
-                </span>
-
-            </div>
-
-        </div>
-
-        <label class="switch">
-
-            <input
-                type="checkbox"
-                formControlName="estado">
-
-            <span class="slider"></span>
-
-        </label>
-
-    </div>
-
-
-    <!-- INFORMACION -->
-
-    <div class="info-box">
-
-        <mat-icon>
-            info
+  <div class="actions">
+    <button type="submit" mat-raised-button color="primary" [disabled]="loading" class="btn-submit">
+      @if (loading) {
+        <mat-icon class="spinner">
+          <mat-spinner diameter="20"></mat-spinner>
         </mat-icon>
+      }
 
-        <span>
+      {{ editando ? 'Actualizar' : 'Crear' }}
+    </button>
 
-            Los campos código y nombre son obligatorios.
-
-        </span>
-
-    </div>
-
-
-    <!-- ACCIONES -->
-
-    <div class="actions">
-
-        <button
-            type="submit"
-            mat-raised-button
-            color="primary"
-            [disabled]="loading"
-            class="btn-submit">
-
-            @if (loading) {
-
-                <mat-icon class="spinner">
-                    <mat-spinner diameter="20"></mat-spinner>
-                </mat-icon>
-
-            }
-
-            {{ editando ? 'Actualizar' : 'Crear' }}
-
-        </button>
-
-        <button
-            type="button"
-            mat-stroked-button
-            (click)="cerrar()"
-            [disabled]="loading"
-            class="btn-cancel">
-
-            Cancelar
-
-        </button>
-
-    </div>
-
+    <button
+      type="button"
+      mat-stroked-button
+      (click)="cerrar()"
+      [disabled]="loading"
+      class="btn-cancel"
+    >
+      Cancelar
+    </button>
+  </div>
 </form>

@@ -1,87 +1,48 @@
 <app-header></app-header>
 
 <main class="bodegas-page">
+  <section class="page-header">
+    <div class="title-container">
+      <div class="title-icon">
+        <mat-icon> warehouse </mat-icon>
+      </div>
 
-    <section class="page-header">
+      <div>
+        <h1>Bodegas</h1>
 
-        <div class="title-container">
+        <p>Administración de las bodegas del sistema.</p>
+      </div>
+    </div>
 
-            <div class="title-icon">
-                <mat-icon>
-                    warehouse
-                </mat-icon>
-            </div>
+    <button mat-stroked-button type="button" (click)="volverAdministracion()">
+      <mat-icon> arrow_back </mat-icon>
 
-            <div>
-                <h1>
-                    Bodegas
-                </h1>
+      Volver a los Maestros
+    </button>
+  </section>
 
-                <p>
-                    Administración de las bodegas del sistema.
-                </p>
-            </div>
+  <section class="content-card">
+    <div class="toolbar">
+      <div>
+        <h2>Bodegas</h2>
 
-        </div>
+        <span> Gestiona las bodegas disponibles en el sistema. </span>
+      </div>
 
-        <button
-            mat-stroked-button
-            type="button"
-            (click)="volverAdministracion()">
+      <button mat-flat-button color="primary" type="button" (click)="createBodega()">
+        <mat-icon> add </mat-icon>
 
-            <mat-icon>
-                arrow_back
-            </mat-icon>
+        Nueva Bodega
+      </button>
+    </div>
 
-            Volver a los Maestros
-
-        </button>
-
-    </section>
-
-
-    <section class="content-card">
-
-        <div class="toolbar">
-
-            <div>
-
-                <h2>
-                    Bodegas
-                </h2>
-
-                <span>
-                    Gestiona las bodegas disponibles en el sistema.
-                </span>
-
-            </div>
-
-
-            <button
-                mat-flat-button
-                color="primary"
-                type="button"
-                (click)="createBodega()">
-
-                <mat-icon>
-                    add
-                </mat-icon>
-
-                Nueva Bodega
-
-            </button>
-
-        </div>
-
-
-        <app-bodega-table
-            [bodegas]="bodegas()"
-            (edit)="editBodega($event)"
-            (delete)="deleteBodega($event)">
-        </app-bodega-table>
-
-    </section>
-
+    <app-bodega-table
+      [bodegas]="bodegas()"
+      (edit)="editBodega($event)"
+      (delete)="deleteBodega($event)"
+    >
+    </app-bodega-table>
+  </section>
 </main>
 
 <app-footer></app-footer>

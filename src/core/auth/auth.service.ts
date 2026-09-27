@@ -16,15 +16,14 @@ import { TokenStorageService } from './token-storage.service';
 import { SessionService } from './session.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthService {
-
   private readonly http = inject(HttpClient);
   private readonly tokenStorage = inject(TokenStorageService);
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);
-  
+
   // login(
   //   credentials: LoginRequest
   // ): Observable<ApiResponse<LoginResponse>> {
@@ -52,17 +51,10 @@ export class AuthService {
   // }
 
   login(credentials: LoginRequest): Observable<ApiResponse<LoginResponse>> {
+    console.log('ANTES DEL HTTP');
 
-  console.log('ANTES DEL HTTP');
-
-  return this.http
-    .post<ApiResponse<LoginResponse>>(
-      API_CONFIG.AUTH.LOGIN,
-      credentials
-    )
-    .pipe(
-      tap(response => {
-
+    return this.http.post<ApiResponse<LoginResponse>>(API_CONFIG.AUTH.LOGIN, credentials).pipe(
+      tap((response) => {
         console.log('RESPUESTA DEL LOGIN');
         console.log(response);
 
@@ -73,40 +65,27 @@ export class AuthService {
 
         this.tokenStorage.setToken(data.token);
 
-        console.log(
-          'TOKEN EN STORAGE:',
-          this.tokenStorage.getToken()
-        );
+        console.log('TOKEN EN STORAGE:', this.tokenStorage.getToken());
 
         this.tokenStorage.setRefreshToken(data.refreshToken);
-
-      })
+      }),
     );
-}
+  }
 
   refreshToken(): Observable<ApiResponse<RefreshResponse>> {
-
     const body: RefreshRequest = {
-      refreshToken: this.tokenStorage.getRefreshToken() ?? ''
+      refreshToken: this.tokenStorage.getRefreshToken() ?? '',
     };
 
-    return this.http
-      .post<ApiResponse<RefreshResponse>>(
-        API_CONFIG.AUTH.REFRESH,
-        body
-      )
-      .pipe(
-        tap(response => {
-          this.tokenStorage.setToken(response.data.token);
-        })
-      );
+    return this.http.post<ApiResponse<RefreshResponse>>(API_CONFIG.AUTH.REFRESH, body).pipe(
+      tap((response) => {
+        this.tokenStorage.setToken(response.data.token);
+      }),
+    );
   }
 
   getProfile(): Observable<ApiResponse<LoginResponse>> {
-
-    return this.http.get<ApiResponse<LoginResponse>>(
-      API_CONFIG.AUTH.PROFILE
-    );
+    return this.http.get<ApiResponse<LoginResponse>>(API_CONFIG.AUTH.PROFILE);
   }
 
   logout(): void {

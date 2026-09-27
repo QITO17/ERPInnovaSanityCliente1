@@ -5,7 +5,6 @@ import { JwtService } from '../auth/jwt.service';
 import { AUTH_CONSTANTS } from '../constants/auth.constants';
 
 export const AuthGuard: CanActivateFn = () => {
-
   const jwtService = inject(JwtService);
   const router = inject(Router);
 
@@ -13,8 +12,5 @@ export const AuthGuard: CanActivateFn = () => {
     return true;
   }
 
-  return router.createUrlTree([
-    AUTH_CONSTANTS.LOGIN_ROUTE,
-  ]);
-
+  return router.createUrlTree([AUTH_CONSTANTS.LOGIN_ROUTE]);
 };

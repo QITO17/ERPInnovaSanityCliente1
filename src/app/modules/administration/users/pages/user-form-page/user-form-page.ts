@@ -7,6 +7,4 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styleUrl: './user-form-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class UserFormPage {
-
-}
+export class UserFormPage {}

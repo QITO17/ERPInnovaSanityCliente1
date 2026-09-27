@@ -10,7 +10,9 @@ export function decimal(valor: bigint): string {
   return `${valor < 0n ? '-' : ''}${n / 1000n}.${String(n % 1000n).padStart(3, '0')}`;
 }
 export function tipoDcto(tipo: unknown): string {
-  const codigo = String(tipo ?? '').trim().toUpperCase();
+  const codigo = String(tipo ?? '')
+    .trim()
+    .toUpperCase();
   const etiquetas: Record<string, string> = {
     AJN: 'AJN — Entrada por ajuste',
     AJS: 'AJS — Salida por ajuste',

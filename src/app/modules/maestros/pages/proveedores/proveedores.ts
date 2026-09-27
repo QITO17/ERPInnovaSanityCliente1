@@ -10,85 +10,53 @@ import { ProveedorFormDialogComponent } from './components/proveedor-form-dialog
 import { AppHeader } from '../../../../layouts/components/app-header/app-header';
 import { AppFooter } from '../../../../layouts/components/app-footer/app-footer';
 import { Router } from '@angular/router';
-
+import { SessionService } from '../../../../core/auth/session.service';
 
 @Component({
   selector: 'app-proveedores',
 
   standalone: true,
 
-  imports: [
-    ProveedorTableComponent,
-    
-    AppFooter,
-    AppHeader,
-    MatIconModule,
-    MatButtonModule
-  ],
+  imports: [ProveedorTableComponent, AppFooter, AppHeader, MatIconModule, MatButtonModule],
 
   templateUrl: './proveedores.html',
 
-  styleUrl: './proveedores.css'
+  styleUrl: './proveedores.css',
 })
 export class Proveedores implements OnInit {
+  private readonly proveedoresService = inject(ProveedoresService);
 
-  private readonly proveedoresService =
-    inject(ProveedoresService);
+  private readonly dialog = inject(MatDialog);
 
-  private readonly dialog =
-    inject(MatDialog);
+  private readonly snackBar = inject(MatSnackBar);
+  readonly session = inject(SessionService);
 
-  private readonly snackBar =
-    inject(MatSnackBar);
-
-
-  readonly proveedores =
-    signal<Proveedor[]>([]);
+  readonly proveedores = signal<Proveedor[]>([]);
 
   loading = false;
 
-
   ngOnInit(): void {
-
     this.obtenerProveedores();
-
   }
 
-
   obtenerProveedores(): void {
-
     this.loading = true;
 
-    this.proveedoresService
-      .getAll()
-      .subscribe({
+    this.proveedoresService.getAll().subscribe({
+      next: (response) => {
+        this.proveedores.set(response.data);
 
-        next: (response) => {
+        this.loading = false;
+      },
 
-          this.proveedores.set(
-            response.data
-          );
+      error: (error) => {
+        this.loading = false;
 
-          this.loading = false;
-
-        },
-
-        error: () => {
-
-          this.loading = false;
-
-          this.snackBar.open(
-            'Error cargando proveedores',
-            'Cerrar',
-            {
-              duration: 3000
-            }
-          );
-
-        }
-
-      });
-
+        this.snackBar.open(error?.error?.message ?? 'Error cargando proveedores', 'Cerrar', {
+          duration: 3000,
+        });
+      },
+    });
   }
 
   private readonly router = inject(Router);
@@ -98,102 +66,63 @@ export class Proveedores implements OnInit {
   }
 
   nuevoProveedor(): void {
+    if (!this.session.hasPermission('Proveedores.Crear')) return;
 
-    const dialogRef = this.dialog.open(
-      ProveedorFormDialogComponent,
-      {
-        width: '900px',
-        maxWidth: '95vw',
-        disableClose: true
-      }
-    );
-
-    dialogRef.afterClosed().subscribe(result => {
-
-      if (result) {
-
-        this.obtenerProveedores();
-
-      }
-
+    const dialogRef = this.dialog.open(ProveedorFormDialogComponent, {
+      width: '900px',
+      maxWidth: '95vw',
+      disableClose: true,
     });
 
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result) {
+        this.obtenerProveedores();
+      }
+    });
   }
 
+  editarProveedor(proveedor: Proveedor): void {
+    if (!this.session.hasPermission('Proveedores.Editar')) return;
 
-  editarProveedor(
-    proveedor: Proveedor
-  ): void {
-
-    const dialogRef = this.dialog.open(
-      ProveedorFormDialogComponent,
-      {
-        width: '900px',
-        maxWidth: '95vw',
-        disableClose: true,
-        data: proveedor
-      }
-    );
-
-    dialogRef.afterClosed().subscribe(result => {
-
-      if (result) {
-
-        this.obtenerProveedores();
-
-      }
-
+    const dialogRef = this.dialog.open(ProveedorFormDialogComponent, {
+      width: '900px',
+      maxWidth: '95vw',
+      disableClose: true,
+      data: proveedor,
     });
 
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result) {
+        this.obtenerProveedores();
+      }
+    });
   }
 
-
-  eliminarProveedor(
-    proveedor: Proveedor
-  ): void {
+  eliminarProveedor(proveedor: Proveedor): void {
+    if (!this.session.hasPermission('Proveedores.Eliminar')) return;
 
     if (
       !confirm(
-        `¿Desea eliminar el proveedor "${proveedor.razonSocial || proveedor.nombreComercial || proveedor.numeroDocumento}"?`
+        `¿Desea eliminar el proveedor "${proveedor.razonSocial || proveedor.nombreComercial || proveedor.numeroDocumento}"?`,
       )
     ) {
-
       return;
-
     }
 
-    this.proveedoresService
-      .delete(proveedor.id)
-      .subscribe({
+    this.proveedoresService.delete(proveedor.id).subscribe({
+      next: () => {
+        this.snackBar.open('Proveedor eliminado correctamente', 'Cerrar', {
+          duration: 3000,
+        });
 
-        next: () => {
+        this.obtenerProveedores();
+      },
 
-          this.snackBar.open(
-            'Proveedor eliminado correctamente',
-            'Cerrar',
-            {
-              duration: 3000
-            }
-          );
-
-          this.obtenerProveedores();
-
-        },
-
-        error: () => {
-
-          this.snackBar.open(
-            'Error al eliminar el proveedor',
-            'Cerrar',
-            {
-              duration: 3000
-            }
-          );
-
-        }
-
-      });
-
+      error: (error) => {
+        this.snackBar.open(error?.error?.message ?? 'Error al eliminar el proveedor', 'Cerrar', {
+          duration: 3000,
+        });
+      },
+    });
   }
-
 }

@@ -1,16 +1,8 @@
 import { Component, inject, OnInit } from '@angular/core';
 
-import {
-  MAT_DIALOG_DATA,
-  MatDialogModule,
-  MatDialogRef
-} from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 
-import {
-  FormBuilder,
-  ReactiveFormsModule,
-  Validators
-} from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -23,11 +15,7 @@ import Swal from 'sweetalert2';
 
 import { LugarAreaService } from '../../services/lugar-area';
 
-import {
-  LugarArea,
-  CreateLugarArea,
-  UpdateLugarArea
-} from '../../models/lugar-area.model';
+import { LugarArea, CreateLugarArea, UpdateLugarArea } from '../../models/lugar-area.model';
 
 @Component({
   selector: 'app-lugar-area-form-dialog',
@@ -40,68 +28,32 @@ import {
     MatButtonModule,
     MatIconModule,
     MatProgressSpinnerModule,
-    MatSelectModule
+    MatSelectModule,
   ],
   templateUrl: './lugar-area-form-dialog.html',
-  styleUrl: './lugar-area-form-dialog.scss'
+  styleUrl: './lugar-area-form-dialog.scss',
 })
 export class LugarAreaFormDialog implements OnInit {
-
   private readonly fb = inject(FormBuilder);
 
-  private readonly dialogRef =
-    inject(MatDialogRef<LugarAreaFormDialog>);
+  private readonly dialogRef = inject(MatDialogRef<LugarAreaFormDialog>);
 
-  private readonly service =
-    inject(LugarAreaService);
+  private readonly service = inject(LugarAreaService);
 
-  readonly lugar =
-    inject<LugarArea | null>(MAT_DIALOG_DATA);
+  readonly lugar = inject<LugarArea | null>(MAT_DIALOG_DATA);
 
   loading = false;
 
   readonly form = this.fb.nonNullable.group({
+    codigo: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
 
-    codigo: [
-      '',
-      [
-        Validators.required,
-        Validators.minLength(2),
-        Validators.maxLength(50)
-      ]
-    ],
+    nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(150)]],
 
-    nombre: [
-      '',
-      [
-        Validators.required,
-        Validators.minLength(2),
-        Validators.maxLength(150)
-      ]
-    ],
+    tipo: ['', [Validators.required, Validators.maxLength(50)]],
 
-    tipo: [
-      '',
-      [
-        Validators.required,
-        Validators.maxLength(50)
-      ]
-    ],
+    descripcion: ['', [Validators.maxLength(500)]],
 
-    descripcion: [
-      '',
-      [
-        Validators.maxLength(500)
-      ]
-    ],
-
-    estado: [
-      true,
-      [
-        Validators.required
-      ]
-    ]
-
+    estado: [true, [Validators.required]],
   });
 
   get editando(): boolean {
@@ -109,13 +61,11 @@ export class LugarAreaFormDialog implements OnInit {
   }
 
   ngOnInit(): void {
-
     if (!this.lugar) {
       return;
     }
 
     this.form.patchValue({
-
       codigo: this.lugar.codigo,
 
       nombre: this.lugar.nombre,
@@ -124,8 +74,7 @@ export class LugarAreaFormDialog implements OnInit {
 
       descripcion: this.lugar.descripcion ?? '',
 
-      estado: this.lugar.estado
-
+      estado: this.lugar.estado,
     });
   }
 
@@ -145,26 +94,20 @@ export class LugarAreaFormDialog implements OnInit {
       nombre: value.nombre.trim(),
       tipo: value.tipo.trim(),
       descripcion: value.descripcion.trim(),
-      estado: value.estado
+      estado: value.estado,
     };
 
     const request = this.editando
-      ? this.service.update(
-        this.lugar!.id,
-        body as UpdateLugarArea
-      )
+      ? this.service.update(this.lugar!.id, body as UpdateLugarArea)
       : this.service.create(body);
 
     request.subscribe({
-      next: response => {
-
+      next: (response) => {
         queueMicrotask(() => {
           this.loading = false;
 
           Swal.fire({
-            title: this.editando
-              ? 'Lugar actualizado'
-              : 'Lugar creado',
+            title: this.editando ? 'Lugar actualizado' : 'Lugar creado',
 
             text: response.message,
 
@@ -172,36 +115,30 @@ export class LugarAreaFormDialog implements OnInit {
 
             timer: 1800,
 
-            showConfirmButton: false
+            showConfirmButton: false,
           });
 
           this.dialogRef.close(true);
         });
-
       },
 
-      error: error => {
-
+      error: (error) => {
         queueMicrotask(() => {
           this.loading = false;
 
           Swal.fire({
             title: 'Error',
 
-            text:
-              error?.error?.message ??
-              'No fue posible guardar el lugar.',
+            text: error?.error?.message ?? 'No fue posible guardar el lugar.',
 
-            icon: 'error'
+            icon: 'error',
           });
         });
-
-      }
+      },
     });
   }
 
   cancelar(): void {
-
     if (this.loading) {
       return;
     }

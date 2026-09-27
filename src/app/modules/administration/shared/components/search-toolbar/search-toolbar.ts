@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  EventEmitter,
-  Input,
-  Output
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -14,18 +8,12 @@ import { MatButtonModule } from '@angular/material/button';
 @Component({
   selector: 'app-search-toolbar',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    MatButtonModule,
-    MatIconModule
-  ],
+  imports: [CommonModule, FormsModule, MatButtonModule, MatIconModule],
   templateUrl: './search-toolbar.html',
   styleUrl: './search-toolbar.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SearchToolbar {
-
   @Input()
   placeholder = 'Buscar...';
 
@@ -48,5 +36,4 @@ export class SearchToolbar {
   refresh = new EventEmitter<void>();
 
   value = '';
-
 }

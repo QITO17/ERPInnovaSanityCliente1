@@ -7,6 +7,4 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styleUrl: './role-information.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RoleInformation {
-
-}
+export class RoleInformation {}

@@ -7,6 +7,4 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styleUrl: './role-users.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RoleUsers {
-
-}
+export class RoleUsers {}

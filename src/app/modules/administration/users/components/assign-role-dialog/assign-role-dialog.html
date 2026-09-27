@@ -1,35 +1,15 @@
-<h2>
-
-    Asignar Rol
-
-</h2>
+<h2>Asignar Rol</h2>
 
 <select [(ngModel)]="selected">
-
-    @for(role of roles;track role){
-
+  @for (role of roles; track role) {
     <option>
-
-        {{role}}
-
+      {{ role }}
     </option>
-
-    }
-
+  }
 </select>
 
 <div class="actions">
+  <button>Cancelar</button>
 
-    <button>
-
-        Cancelar
-
-    </button>
-
-    <button (click)="assign.emit(selected)">
-
-        Guardar
-
-    </button>
-
+  <button (click)="assign.emit(selected)">Guardar</button>
 </div>

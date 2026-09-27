@@ -1,5 +1,4 @@
 export interface Role {
-
   id: string;
 
   nombre: string;
@@ -11,5 +10,4 @@ export interface Role {
   createdAt: string;
 
   updatedAt: string;
-
 }

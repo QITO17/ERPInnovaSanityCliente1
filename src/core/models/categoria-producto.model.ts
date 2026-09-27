@@ -1,6 +1,4 @@
-export type ClasificacionMp =
-  | 'PERECEDERA'
-  | 'NO_PERECEDERA';
+export type ClasificacionMp = 'PERECEDERA' | 'NO_PERECEDERA';
 
 export interface CategoriaProducto {
   id: string;
@@ -21,5 +19,4 @@ export interface CrearCategoriaProductoDto {
   estado?: boolean;
 }
 
-export type ActualizarCategoriaProductoDto =
-  Partial<CrearCategoriaProductoDto>;
+export type ActualizarCategoriaProductoDto = Partial<CrearCategoriaProductoDto>;

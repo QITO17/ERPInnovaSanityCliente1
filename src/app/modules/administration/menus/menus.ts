@@ -16,16 +16,11 @@ import { MenusService } from './services/menus.service';
 @Component({
   selector: 'app-menus',
   standalone: true,
-  imports: [
-    AppHeader,
-    AppFooter,
-    MenuTableComponent
-  ],
+  imports: [AppHeader, AppFooter, MenuTableComponent],
   templateUrl: './menus.html',
-  styleUrl: './menus.css'
+  styleUrl: './menus.css',
 })
 export class Menus implements OnInit {
-
   private readonly service = inject(MenusService);
 
   private readonly dialog = inject(MatDialog);
@@ -33,67 +28,43 @@ export class Menus implements OnInit {
   menus: Menu[] = [];
 
   ngOnInit(): void {
-
     this.loadMenus();
-
   }
 
   loadMenus(): void {
-
     this.service.getAll().subscribe({
-
       next: (resp) => {
-
         this.menus = resp.data;
-
-      }
-
+      },
     });
-
   }
 
   create(): void {
-
     this.dialog
       .open(MenuFormDialogComponent)
       .afterClosed()
-      .subscribe(saved => {
-
+      .subscribe((saved) => {
         if (saved) {
-
           this.loadMenus();
-
         }
-
       });
-
   }
 
   edit(menu: Menu): void {
-
     this.dialog
       .open(MenuFormDialogComponent, {
-
-        data: menu
-
+        data: menu,
       })
       .afterClosed()
-      .subscribe(saved => {
-
+      .subscribe((saved) => {
         if (saved) {
-
           this.loadMenus();
-
         }
-
       });
-
   }
 
   delete(menu: Menu): void {
-
     Swal.fire({
-
       title: '¿Eliminar menú?',
 
       text: menu.nombre,
@@ -106,22 +77,15 @@ export class Menus implements OnInit {
 
       cancelButtonText: 'Cancelar',
 
-      confirmButtonColor: '#d33'
-
-    }).then(result => {
-
+      confirmButtonColor: '#d33',
+    }).then((result) => {
       if (!result.isConfirmed) {
-
         return;
-
       }
 
       this.service.delete(menu.id).subscribe({
-
         next: (resp) => {
-
           Swal.fire({
-
             icon: 'success',
 
             title: 'Correcto',
@@ -130,18 +94,12 @@ export class Menus implements OnInit {
 
             timer: 1800,
 
-            showConfirmButton: false
-
+            showConfirmButton: false,
           });
 
           this.loadMenus();
-
-        }
-
+        },
       });
-
     });
-
   }
-
 }

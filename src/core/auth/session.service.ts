@@ -34,7 +34,6 @@ export class SessionService {
 
   readonly roleName = computed(() => this._role()?.nombre ?? '');
 
-
   setUser(user: User): void {
     this._user.set(user);
   }
@@ -51,33 +50,24 @@ export class SessionService {
     this._menus.set(menus);
   }
 
-  setSession(data: {
-    usuario: User;
-    rol: Role;
-    permisos: Permission[];
-    menus: Menu[];
-  }): void {
+  setSession(data: { usuario: User; rol: Role; permisos: Permission[]; menus: Menu[] }): void {
     this._user.set(data.usuario);
     this._role.set(data.rol);
     this._permissions.set(data.permisos);
     this._menus.set(data.menus);
   }
 
-
   hasPermission(permission: string): boolean {
     return this._permissions().some((x) => x.nombre === permission);
   }
 
   hasAnyPermission(permissions: string[]): boolean {
-    return permissions.some((permission) =>
-      this.hasPermission(permission),
-    );
+    return permissions.some((permission) => this.hasPermission(permission));
   }
 
   hasRole(roleName: string): boolean {
     return this._role()?.nombre === roleName;
   }
-
 
   clear(): void {
     this._user.set(null);

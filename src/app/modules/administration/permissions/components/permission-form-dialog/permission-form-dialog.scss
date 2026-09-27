@@ -1,46 +1,35 @@
-.form{
+.form {
+  display: flex;
 
-    display:flex;
+  flex-direction: column;
 
-    flex-direction:column;
+  gap: 18px;
 
-    gap:18px;
-
-    margin-top:15px;
-
+  margin-top: 15px;
 }
 
-mat-form-field{
-
-    width:100%;
-
+mat-form-field {
+  width: 100%;
 }
 
-mat-dialog-content{
+mat-dialog-content {
+  min-width: 500px;
 
-    min-width:500px;
-
-    padding-top:10px;
-
+  padding-top: 10px;
 }
 
-mat-dialog-title{
+mat-dialog-title {
+  display: flex;
 
-    display:flex;
+  align-items: center;
 
-    align-items:center;
+  gap: 10px;
 
-    gap:10px;
+  color: #c53633;
 
-    color:#C53633;
-
-    font-weight:700;
-
+  font-weight: 700;
 }
 
-mat-dialog-actions{
-
-    padding:20px 24px;
-
-} 
-
+mat-dialog-actions {
+  padding: 20px 24px;
+}

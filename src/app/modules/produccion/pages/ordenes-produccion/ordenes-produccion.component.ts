@@ -189,9 +189,7 @@ export class OrdenesProduccionComponent implements OnInit {
 
   quitarProducto(indice: number): void {
     if (!this.editable) return;
-    this.detallesEditor.update((detalles) =>
-      detalles.filter((_, posicion) => posicion !== indice),
-    );
+    this.detallesEditor.update((detalles) => detalles.filter((_, posicion) => posicion !== indice));
   }
 
   private payload(): GuardarOrdenPayload | null {

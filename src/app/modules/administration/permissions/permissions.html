@@ -1,33 +1,25 @@
 <app-header></app-header>
 
 <div class="permissions-container">
-
-    <div class="permissions-header">
-
-        <div>
-            <h1>Permisos</h1>
-            <p>Administración de permisos del sistema</p>
-        </div>
-
-        <button class="btn-nuevo-permiso"
-            mat-flat-button
-            color="primary"
-            (click)="createPermission()">
-
-            <mat-icon>add</mat-icon>
-
-            Nuevo Permiso
-
-        </button>
-
+  <div class="permissions-header">
+    <div>
+      <h1>Permisos</h1>
+      <p>Administración de permisos del sistema</p>
     </div>
 
-    <app-permission-table
-        [permissions]="permissions()"
-        (edit)="editPermission($event)"
-        (delete)="deletePermission($event)">
-    </app-permission-table>
+    <button class="btn-nuevo-permiso" mat-flat-button color="primary" (click)="createPermission()">
+      <mat-icon>add</mat-icon>
 
+      Nuevo Permiso
+    </button>
+  </div>
+
+  <app-permission-table
+    [permissions]="permissions()"
+    (edit)="editPermission($event)"
+    (delete)="deletePermission($event)"
+  >
+  </app-permission-table>
 </div>
 
 <app-footer></app-footer>

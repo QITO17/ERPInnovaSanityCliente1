@@ -1,233 +1,187 @@
-:host{
+:host {
+  --primary: #c53633;
 
-    --primary:#C53633;
+  --primary-dark: #a62a28;
 
-    --primary-dark:#a62a28;
+  --secondary: #fcef51;
 
-    --secondary:#FCEF51;
+  --white: #fff;
 
-    --white:#fff;
+  --text: #222;
 
-    --text:#222;
+  --gray: #666;
 
-    --gray:#666;
-
-    display:block;
-
+  display: block;
 }
 
-.footer{
+.footer {
+  background: #fff;
 
-    background:#fff;
+  border-top: 5px solid var(--primary);
 
-    border-top:5px solid var(--primary);
+  margin-top: 70px;
 
-    margin-top:70px;
-
-    box-shadow:0 -8px 25px rgba(0,0,0,.05);
-
+  box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.05);
 }
 
-.footer-top{
+.footer-top {
+  max-width: 1400px;
 
-    max-width:1400px;
+  margin: auto;
 
-    margin:auto;
+  padding: 50px 40px;
 
-    padding:50px 40px;
+  display: grid;
 
-    display:grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
 
-    grid-template-columns:2fr 1fr 1fr 1fr;
-
-    gap:45px;
-
+  gap: 45px;
 }
 
-.company img{
+.company img {
+  width: 90px;
 
-    width:90px;
-
-    margin-bottom:20px;
-
+  margin-bottom: 20px;
 }
 
-.company h3{
+.company h3 {
+  margin: 0;
 
-    margin:0;
+  color: var(--primary);
 
-    color:var(--primary);
-
-    font-size:24px;
-
+  font-size: 24px;
 }
 
-.company p{
+.company p {
+  margin-top: 15px;
 
-    margin-top:15px;
+  color: #666;
 
-    color:#666;
-
-    line-height:1.8;
-
+  line-height: 1.8;
 }
 
-.footer-column{
+.footer-column {
+  display: flex;
 
-    display:flex;
-
-    flex-direction:column;
-
+  flex-direction: column;
 }
 
-.footer-column h4{
+.footer-column h4 {
+  margin-bottom: 18px;
 
-    margin-bottom:18px;
+  color: var(--primary);
 
-    color:var(--primary);
-
-    font-size:18px;
-
+  font-size: 18px;
 }
 
-.footer-column a{
+.footer-column a {
+  color: #555;
 
-    color:#555;
+  text-decoration: none;
 
-    text-decoration:none;
+  margin-bottom: 12px;
 
-    margin-bottom:12px;
-
-    transition:.25s;
-
+  transition: 0.25s;
 }
 
-.footer-column a:hover{
+.footer-column a:hover {
+  color: var(--primary);
 
-    color:var(--primary);
-
-    padding-left:8px;
-
+  padding-left: 8px;
 }
 
-.footer-column span{
+.footer-column span {
+  margin-bottom: 12px;
 
-    margin-bottom:12px;
-
-    color:#666;
-
+  color: #666;
 }
 
-.social{
+.social {
+  display: flex;
 
-    display:flex;
+  gap: 12px;
 
-    gap:12px;
-
-    margin-top:10px;
-
+  margin-top: 10px;
 }
 
-.social button{
+.social button {
+  width: 42px;
 
-    width:42px;
+  height: 42px;
 
-    height:42px;
+  border: none;
 
-    border:none;
+  border-radius: 50%;
 
-    border-radius:50%;
+  background: #f3f3f3;
 
-    background:#f3f3f3;
+  cursor: pointer;
 
-    cursor:pointer;
+  transition: 0.3s;
 
-    transition:.3s;
+  font-size: 17px;
 
-    font-size:17px;
-
-    font-weight:bold;
-
+  font-weight: bold;
 }
 
-.social button:hover{
+.social button:hover {
+  background: var(--primary);
 
-    background:var(--primary);
+  color: white;
 
-    color:white;
-
-    transform:translateY(-5px);
-
+  transform: translateY(-5px);
 }
 
-.footer-bottom{
+.footer-bottom {
+  background: var(--primary);
 
-    background:var(--primary);
+  color: white;
 
-    color:white;
+  padding: 18px 40px;
 
-    padding:18px 40px;
+  display: flex;
 
-    display:flex;
+  justify-content: space-between;
 
-    justify-content:space-between;
+  align-items: center;
 
-    align-items:center;
+  flex-wrap: wrap;
 
-    flex-wrap:wrap;
+  gap: 15px;
 
-    gap:15px;
-
-    font-size:14px;
-
+  font-size: 14px;
 }
 
-.footer-bottom span:last-child{
+.footer-bottom span:last-child {
+  color: var(--secondary);
 
-    color:var(--secondary);
-
-    font-weight:600;
-
+  font-weight: 600;
 }
 
-@media(max-width:1000px){
-
-    .footer-top{
-
-        grid-template-columns:1fr 1fr;
-
-    }
-
+@media (max-width: 1000px) {
+  .footer-top {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
-@media(max-width:700px){
+@media (max-width: 700px) {
+  .footer-top {
+    grid-template-columns: 1fr;
 
-    .footer-top{
+    text-align: center;
+  }
 
-        grid-template-columns:1fr;
+  .company {
+    align-items: center;
+  }
 
-        text-align:center;
+  .social {
+    justify-content: center;
+  }
 
-    }
+  .footer-bottom {
+    flex-direction: column;
 
-    .company{
-
-        align-items:center;
-
-    }
-
-    .social{
-
-        justify-content:center;
-
-    }
-
-    .footer-bottom{
-
-        flex-direction:column;
-
-        text-align:center;
-
-    }
-
+    text-align: center;
+  }
 }

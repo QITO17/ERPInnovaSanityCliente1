@@ -1,31 +1,11 @@
 <div class="dialog">
+  <h2>Eliminar usuario</h2>
 
-    <h2>
+  <p>¿Está seguro de eliminar este usuario?</p>
 
-        Eliminar usuario
+  <div class="buttons">
+    <button (click)="cancel.emit()">Cancelar</button>
 
-    </h2>
-
-    <p>
-
-        ¿Está seguro de eliminar este usuario?
-
-    </p>
-
-    <div class="buttons">
-
-        <button (click)="cancel.emit()">
-
-            Cancelar
-
-        </button>
-
-        <button class="delete" (click)="confirm.emit()">
-
-            Eliminar
-
-        </button>
-
-    </div>
-
+    <button class="delete" (click)="confirm.emit()">Eliminar</button>
+  </div>
 </div>

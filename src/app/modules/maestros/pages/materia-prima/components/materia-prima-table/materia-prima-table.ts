@@ -1,49 +1,22 @@
-import {
-  AfterViewInit,
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  ViewChild
-} from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
 
-import {
-  MatTableDataSource,
-  MatTableModule
-} from '@angular/material/table';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 
-import {
-  MatPaginator,
-  MatPaginatorModule
-} from '@angular/material/paginator';
+import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 
-import {
-  MatSort,
-  MatSortModule
-} from '@angular/material/sort';
+import { MatSort, MatSortModule } from '@angular/material/sort';
 
-import {
-  MatFormFieldModule
-} from '@angular/material/form-field';
+import { MatFormFieldModule } from '@angular/material/form-field';
 
-import {
-  MatInputModule
-} from '@angular/material/input';
+import { MatInputModule } from '@angular/material/input';
 
-import {
-  MatIconModule
-} from '@angular/material/icon';
+import { MatIconModule } from '@angular/material/icon';
 
-import {
-  MatButtonModule
-} from '@angular/material/button';
+import { MatButtonModule } from '@angular/material/button';
 
-import {
-  MateriaPrima
-} from '../../models/materia-prima.model';
-
+import { MateriaPrima } from '../../models/materia-prima.model';
 
 @Component({
   selector: 'app-materia-prima-table',
@@ -61,11 +34,10 @@ import {
     MatFormFieldModule,
     MatInputModule,
     MatIconModule,
-    MatButtonModule
-  ]
+    MatButtonModule,
+  ],
 })
 export class MateriaPrimaTable implements AfterViewInit {
-
   /*
    * ============================================================
    * DATOS
@@ -74,27 +46,18 @@ export class MateriaPrimaTable implements AfterViewInit {
 
   private _materiasPrimas: MateriaPrima[] = [];
 
-
   @Input()
   set materiasPrimas(value: MateriaPrima[]) {
-
     this._materiasPrimas = value ?? [];
 
     if (this.dataSource) {
-
       this.dataSource.data = this._materiasPrimas;
-
     }
-
   }
-
 
   get materiasPrimas(): MateriaPrima[] {
-
     return this._materiasPrimas;
-
   }
-
 
   /*
    * ============================================================
@@ -105,10 +68,8 @@ export class MateriaPrimaTable implements AfterViewInit {
   @Output()
   edit = new EventEmitter<MateriaPrima>();
 
-
   @Output()
   delete = new EventEmitter<MateriaPrima>();
-
 
   /*
    * ============================================================
@@ -117,7 +78,6 @@ export class MateriaPrimaTable implements AfterViewInit {
    */
 
   displayedColumns: string[] = [
-
     'codigo',
 
     'nombre',
@@ -128,10 +88,8 @@ export class MateriaPrimaTable implements AfterViewInit {
 
     'estado',
 
-    'acciones'
-
+    'acciones',
   ];
-
 
   /*
    * ============================================================
@@ -140,7 +98,6 @@ export class MateriaPrimaTable implements AfterViewInit {
    */
 
   dataSource = new MatTableDataSource<MateriaPrima>([]);
-
 
   /*
    * ============================================================
@@ -151,7 +108,6 @@ export class MateriaPrimaTable implements AfterViewInit {
   @ViewChild(MatPaginator)
   paginator!: MatPaginator;
 
-
   /*
    * ============================================================
    * ORDENAMIENTO
@@ -161,7 +117,6 @@ export class MateriaPrimaTable implements AfterViewInit {
   @ViewChild(MatSort)
   sort!: MatSort;
 
-
   /*
    * ============================================================
    * INICIALIZACIÓN
@@ -169,13 +124,10 @@ export class MateriaPrimaTable implements AfterViewInit {
    */
 
   ngAfterViewInit(): void {
-
     this.dataSource.paginator = this.paginator;
 
     this.dataSource.sort = this.sort;
-
   }
-
 
   /*
    * ============================================================
@@ -184,25 +136,14 @@ export class MateriaPrimaTable implements AfterViewInit {
    */
 
   applyFilter(event: Event): void {
-
-    const value = (
-      event.target as HTMLInputElement
-    ).value
-      .trim()
-      .toLowerCase();
-
+    const value = (event.target as HTMLInputElement).value.trim().toLowerCase();
 
     this.dataSource.filter = value;
 
-
     if (this.dataSource.paginator) {
-
       this.dataSource.paginator.firstPage();
-
     }
-
   }
-
 
   /*
    * ============================================================
@@ -211,11 +152,8 @@ export class MateriaPrimaTable implements AfterViewInit {
    */
 
   onEdit(materiaPrima: MateriaPrima): void {
-
     this.edit.emit(materiaPrima);
-
   }
-
 
   /*
    * ============================================================
@@ -224,9 +162,6 @@ export class MateriaPrimaTable implements AfterViewInit {
    */
 
   onDelete(materiaPrima: MateriaPrima): void {
-
     this.delete.emit(materiaPrima);
-
   }
-
 }

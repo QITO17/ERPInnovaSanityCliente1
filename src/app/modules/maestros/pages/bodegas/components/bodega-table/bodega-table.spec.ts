@@ -8,9 +8,8 @@ describe('BodegaTable', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [BodegaTable]
-    })
-    .compileComponents();
+      imports: [BodegaTable],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(BodegaTable);
     component = fixture.componentInstance;

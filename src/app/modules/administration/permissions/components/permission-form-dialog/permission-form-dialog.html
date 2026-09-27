@@ -1,92 +1,43 @@
 <h2 mat-dialog-title>
+  <mat-icon color="primary"> security </mat-icon>
 
-    <mat-icon color="primary">
-
-        security
-
-    </mat-icon>
-
-    {{ permission ? 'Editar Permiso' : 'Nuevo Permiso' }}
-
+  {{ permission ? 'Editar Permiso' : 'Nuevo Permiso' }}
 </h2>
 
 <mat-dialog-content>
+  <form [formGroup]="form" class="form">
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre</mat-label>
 
-    <form
-        [formGroup]="form"
-        class="form">
+      <input matInput formControlName="nombre" />
+    </mat-form-field>
 
-        <mat-form-field appearance="outline">
+    <mat-form-field appearance="outline">
+      <mat-label>Descripción</mat-label>
 
-            <mat-label>Nombre</mat-label>
+      <textarea matInput rows="3" formControlName="descripcion"> </textarea>
+    </mat-form-field>
 
-            <input
-                matInput
-                formControlName="nombre">
+    <mat-form-field appearance="outline">
+      <mat-label>Módulo</mat-label>
 
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-
-            <mat-label>Descripción</mat-label>
-
-            <textarea
-                matInput
-                rows="3"
-                formControlName="descripcion">
-
-            </textarea>
-
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-
-            <mat-label>Módulo</mat-label>
-
-            <mat-select formControlName="modulo">
-
-                @for(module of modules; track module){
-
-                    <mat-option [value]="module">
-
-                        {{module}}
-
-                    </mat-option>
-
-                }
-
-            </mat-select>
-
-        </mat-form-field>
-
-    </form>
-
+      <mat-select formControlName="modulo">
+        @for (module of modules; track module) {
+          <mat-option [value]="module">
+            {{ module }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </form>
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
+  <button mat-stroked-button color="warn" (click)="close()">Cancelar</button>
 
-    <button
-        mat-stroked-button
-        color="warn"
-        (click)="close()">
+  <button mat-flat-button color="primary" (click)="save()">
+    <mat-icon> save </mat-icon>
 
-        Cancelar
-
-    </button>
-
-    <button
-        mat-flat-button
-        color="primary"
-        (click)="save()">
-
-        <mat-icon>
-
-            save
-
-        </mat-icon>
-
-        Guardar
-
-    </button>
-
+    Guardar
+  </button>
 </mat-dialog-actions>

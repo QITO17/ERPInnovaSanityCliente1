@@ -1,26 +1,17 @@
-import { Component, Inject, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {
-  FormBuilder,
-  ReactiveFormsModule,
-  Validators
-} from '@angular/forms';
-
-import {
-  MAT_DIALOG_DATA,
-  MatDialogModule,
-  MatDialogRef
-} from '@angular/material/dialog';
-
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
+import { Component, Inject, inject } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ProveedoresService } from '../../services/proveedores';
 import { Proveedor } from '../../models/proveedor.model';
-import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import {
+  DocumentoTercero,
+  TerceroCamposComponent,
+  descargarArchivo,
+} from '../../../terceros/tercero-campos.component';
 
 @Component({
   selector: 'app-proveedor-form-dialog',
@@ -31,26 +22,20 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
     CommonModule,
     ReactiveFormsModule,
     MatDialogModule,
-    MatFormFieldModule,
-    MatInputModule,
     MatButtonModule,
-    MatSlideToggleModule,
-    MatSelectModule,
     MatIconModule,
-    MatProgressSpinner
-  ]
+    MatProgressSpinnerModule,
+    TerceroCamposComponent,
+  ],
 })
 export class ProveedorFormDialogComponent {
-
-  private fb = inject(FormBuilder);
-  private service = inject(ProveedoresService);
-
+  private readonly fb = inject(FormBuilder);
+  private readonly service = inject(ProveedoresService);
   loading = false;
+  error = '';
   camaraComercio: File | null = null;
   rut: File | null = null;
-  archivoError = '';
-
-  form = this.fb.group({
+  readonly form = this.fb.group({
     tipoDocumento: ['', Validators.required],
     numeroDocumento: ['', Validators.required],
     razonSocial: [''],
@@ -60,82 +45,54 @@ export class ProveedorFormDialogComponent {
     email: ['', Validators.email],
     direccion: [''],
     ciudad: [''],
-    estado: [true]
+    estado: [true],
   });
-
   constructor(
     private dialogRef: MatDialogRef<ProveedorFormDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) public proveedor: Proveedor | null
+    @Inject(MAT_DIALOG_DATA) public proveedor: Proveedor | null,
   ) {
-    if (proveedor) {
-      this.form.patchValue(proveedor);
-    }
+    if (proveedor) this.form.patchValue(proveedor);
   }
-
-  cancelar(){
-    this.dialogRef.close()
+  asignarArchivo(e: { tipo: 'camaraComercio' | 'rut'; archivo: File | null }) {
+    this[e.tipo] = e.archivo;
   }
-
-  seleccionarArchivo(event: Event, tipo: 'camaraComercio' | 'rut'): void {
-    const input = event.target as HTMLInputElement;
-    const archivo = input.files?.[0] ?? null;
-    this.archivoError = '';
-    if (!archivo) {
-      this[tipo] = null;
-      return;
-    }
-    const permitidos = ['application/pdf', 'image/jpeg', 'image/png'];
-    if (!permitidos.includes(archivo.type) || archivo.size > 10 * 1024 * 1024) {
-      this.archivoError = 'Los documentos deben ser PDF, JPG o PNG y pesar máximo 10 MB.';
-      input.value = '';
-      this[tipo] = null;
-      return;
-    }
-    this[tipo] = archivo;
+  descargar(doc: DocumentoTercero) {
+    this.service
+      .descargarDocumento(doc.url)
+      .subscribe({
+        next: (blob) => descargarArchivo(blob, doc.nombreOriginal),
+        error: (e) => (this.error = e?.error?.message ?? 'No fue posible descargar el documento.'),
+      });
   }
-
-  private crearFormData(): FormData {
-    const data = new FormData();
-    const value = this.form.getRawValue();
-    Object.entries(value).forEach(([key, item]) => data.append(key, String(item ?? '').trim()));
-    if (this.camaraComercio) data.append('camaraComercio', this.camaraComercio);
-    if (this.rut) data.append('rut', this.rut);
-    return data;
-  }
-
-  guardar(): void {
-
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-
+  guardar() {
+    this.form.markAllAsTouched();
+    if (this.form.invalid || this.loading) return;
     this.loading = true;
-
-    const body = this.crearFormData();
-
-    if (this.proveedor) {
-
-      this.service.update(this.proveedor.id, body)
-        .subscribe({
-          next: () => this.dialogRef.close(true),
-          error: () => this.loading = false
-        });
-
-    } else {
-
-      this.service.create(body)
-        .subscribe({
-          next: () => this.dialogRef.close(true),
-          error: () => this.loading = false
-        });
-
+    this.error = '';
+    const value = this.form.getRawValue();
+    let body: Record<string, unknown> | FormData = {
+      ...value,
+      razonSocial: value.razonSocial?.trim() || null,
+    };
+    if (this.camaraComercio || this.rut) {
+      const data = new FormData();
+      Object.entries(body).forEach(([k, v]) => data.append(k, v === null ? '' : String(v).trim()));
+      if (this.camaraComercio) data.append('camaraComercio', this.camaraComercio);
+      if (this.rut) data.append('rut', this.rut);
+      body = data;
     }
-
+    const request = this.proveedor
+      ? this.service.update(this.proveedor.id, body)
+      : this.service.create(body);
+    request.subscribe({
+      next: () => this.dialogRef.close(true),
+      error: (e) => {
+        this.loading = false;
+        this.error = e?.error?.message ?? 'No fue posible guardar el proveedor.';
+      },
+    });
   }
-
-  cerrar(): void {
-    this.dialogRef.close(false);
+  cancelar() {
+    this.dialogRef.close();
   }
-
 }

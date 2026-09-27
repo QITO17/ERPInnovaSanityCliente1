@@ -1,170 +1,85 @@
 <div class="table-container">
+  <div class="toolbar mb-3">
+    <button mat-flat-button color="primary" (click)="openDialog()">
+      <mat-icon>add</mat-icon>
 
-    <div class="toolbar mb-3">
+      Nuevo menú
+    </button>
+  </div>
 
-        <button
-            mat-flat-button
-            color="primary"
-            (click)="openDialog()">
+  <mat-form-field appearance="outline">
+    <mat-label>Buscar menú</mat-label>
 
-            <mat-icon>add</mat-icon>
+    <input matInput placeholder="Nombre o ruta..." (keyup)="applyFilter($event)" />
 
-            Nuevo menú
+    <mat-icon matSuffix> search </mat-icon>
+  </mat-form-field>
 
+  <table mat-table [dataSource]="dataSource" matSort>
+    <!-- Icono -->
+
+    <ng-container matColumnDef="icono">
+      <th mat-header-cell *matHeaderCellDef>Icono</th>
+
+      <td mat-cell *matCellDef="let menu">
+        <mat-icon>{{ menu.icono }}</mat-icon>
+      </td>
+    </ng-container>
+
+    <!-- Nombre -->
+
+    <ng-container matColumnDef="nombre">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Nombre</th>
+
+      <td mat-cell *matCellDef="let menu">
+        {{ menu.nombre }}
+      </td>
+    </ng-container>
+
+    <!-- Ruta -->
+
+    <ng-container matColumnDef="ruta">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Ruta</th>
+
+      <td mat-cell *matCellDef="let menu">
+        {{ menu.ruta }}
+      </td>
+    </ng-container>
+
+    <!-- Orden -->
+
+    <ng-container matColumnDef="orden">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Orden</th>
+
+      <td mat-cell *matCellDef="let menu">
+        {{ menu.orden }}
+      </td>
+    </ng-container>
+
+    <!-- Acciones -->
+
+    <ng-container matColumnDef="acciones">
+      <th mat-header-cell *matHeaderCellDef>Acciones</th>
+
+      <td mat-cell *matCellDef="let menu">
+        <button mat-icon-button color="primary" (click)="edit.emit(menu)">
+          <mat-icon>edit</mat-icon>
         </button>
 
-    </div>
+        <button mat-icon-button color="warn" (click)="delete.emit(menu)">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </td>
+    </ng-container>
 
-    <mat-form-field appearance="outline">
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
 
-        <mat-label>Buscar menú</mat-label>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
 
-        <input
-            matInput
-            placeholder="Nombre o ruta..."
-            (keyup)="applyFilter($event)">
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell" colspan="5">No existen menús.</td>
+    </tr>
+  </table>
 
-        <mat-icon matSuffix>
-
-            search
-
-        </mat-icon>
-
-    </mat-form-field>
-
-    <table
-        mat-table
-        [dataSource]="dataSource"
-        matSort>
-
-        <!-- Icono -->
-
-        <ng-container matColumnDef="icono">
-
-            <th mat-header-cell *matHeaderCellDef>
-
-                Icono
-
-            </th>
-
-            <td mat-cell *matCellDef="let menu">
-
-                <mat-icon>{{ menu.icono }}</mat-icon>
-
-            </td>
-
-        </ng-container>
-
-        <!-- Nombre -->
-
-        <ng-container matColumnDef="nombre">
-
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>
-
-                Nombre
-
-            </th>
-
-            <td mat-cell *matCellDef="let menu">
-
-                {{ menu.nombre }}
-
-            </td>
-
-        </ng-container>
-
-        <!-- Ruta -->
-
-        <ng-container matColumnDef="ruta">
-
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>
-
-                Ruta
-
-            </th>
-
-            <td mat-cell *matCellDef="let menu">
-
-                {{ menu.ruta }}
-
-            </td>
-
-        </ng-container>
-
-        <!-- Orden -->
-
-        <ng-container matColumnDef="orden">
-
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>
-
-                Orden
-
-            </th>
-
-            <td mat-cell *matCellDef="let menu">
-
-                {{ menu.orden }}
-
-            </td>
-
-        </ng-container>
-
-        <!-- Acciones -->
-
-        <ng-container matColumnDef="acciones">
-
-            <th mat-header-cell *matHeaderCellDef>
-
-                Acciones
-
-            </th>
-
-            <td mat-cell *matCellDef="let menu">
-
-                <button
-                    mat-icon-button
-                    color="primary"
-                    (click)="edit.emit(menu)">
-
-                    <mat-icon>edit</mat-icon>
-
-                </button>
-
-                <button
-                    mat-icon-button
-                    color="warn"
-                    (click)="delete.emit(menu)">
-
-                    <mat-icon>delete</mat-icon>
-
-                </button>
-
-            </td>
-
-        </ng-container>
-
-        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-
-        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-
-        <tr class="mat-row" *matNoDataRow>
-
-            <td
-                class="mat-cell"
-                colspan="5">
-
-                No existen menús.
-
-            </td>
-
-        </tr>
-
-    </table>
-
-    <mat-paginator
-        [pageSizeOptions]="[5,10,20,50]"
-        showFirstLastButtons>
-
-    </mat-paginator>
-
+  <mat-paginator [pageSizeOptions]="[5, 10, 20, 50]" showFirstLastButtons> </mat-paginator>
 </div>

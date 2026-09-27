@@ -8,9 +8,8 @@ describe('BodegaFormDialog', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [BodegaFormDialog]
-    })
-    .compileComponents();
+      imports: [BodegaFormDialog],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(BodegaFormDialog);
     component = fixture.componentInstance;

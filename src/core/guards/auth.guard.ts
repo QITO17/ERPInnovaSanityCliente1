@@ -20,7 +20,6 @@ import { AUTH_CONSTANTS } from '../constants/auth.constants';
 // };
 
 export const AuthGuard: CanActivateFn = () => {
-
   console.log('====================');
   console.log('ENTRÓ AL AUTH GUARD');
 
@@ -37,7 +36,5 @@ export const AuthGuard: CanActivateFn = () => {
 
   console.log('❌ Redirigiendo al login');
 
-  return router.createUrlTree([
-    AUTH_CONSTANTS.LOGIN_ROUTE,
-  ]);
+  return router.createUrlTree([AUTH_CONSTANTS.LOGIN_ROUTE]);
 };

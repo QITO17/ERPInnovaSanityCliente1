@@ -1,160 +1,158 @@
 :host {
-    --primary: #C53633;
-    --primary-dark: #A62A28;
-    --secondary: #FCEF51;
-    --text: #222;
-    --muted: #777;
-    --border: #e5e5e5;
-    --background: #f7f7f7;
+  --primary: #c53633;
+  --primary-dark: #a62a28;
+  --secondary: #fcef51;
+  --text: #222;
+  --muted: #777;
+  --border: #e5e5e5;
+  --background: #f7f7f7;
 
-    display: block;
+  display: block;
 }
 
 .proveedores-page {
-    min-height: calc(100vh - 150px);
+  min-height: calc(100vh - 150px);
 
-    padding: 30px 40px;
+  padding: 30px 40px;
 
-    background: var(--background);
+  background: var(--background);
 }
 
 .page-header {
-    margin-bottom: 25px;
+  margin-bottom: 25px;
 }
 
 .page-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
 }
 
 .title-container {
-    display: flex;
-    align-items: center;
+  display: flex;
+  align-items: center;
 
-    gap: 16px;
+  gap: 16px;
 }
 
 .title-icon {
-    width: 58px;
-    height: 58px;
+  width: 58px;
+  height: 58px;
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
-    border-radius: 15px;
+  border-radius: 15px;
 
-    background: var(--primary);
+  background: var(--primary);
 
-    color: white;
+  color: white;
 
-    box-shadow: 0 8px 20px rgba(197, 54, 51, .20);
+  box-shadow: 0 8px 20px rgba(197, 54, 51, 0.2);
 }
 
 .title-icon mat-icon {
-    font-size: 30px;
+  font-size: 30px;
 
-    width: 30px;
-    height: 30px;
+  width: 30px;
+  height: 30px;
 }
 
 h1 {
-    margin: 0;
+  margin: 0;
 
-    font-size: 30px;
+  font-size: 30px;
 
-    font-weight: 700;
+  font-weight: 700;
 
-    color: var(--text);
+  color: var(--text);
 }
 
 .page-header p {
-    margin: 5px 0 0;
+  margin: 5px 0 0;
 
-    color: var(--muted);
+  color: var(--muted);
 
-    font-size: 15px;
+  font-size: 15px;
 }
 
 .content-card {
-    background: #ffffff;
+  background: #ffffff;
 
-    border: 1px solid var(--border);
+  border: 1px solid var(--border);
 
-    border-radius: 18px;
+  border-radius: 18px;
 
-    overflow: hidden;
+  overflow: hidden;
 
-    box-shadow: 0 8px 25px rgba(0, 0, 0, .06);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
 }
 
 .toolbar {
-    display: flex;
+  display: flex;
 
-    align-items: center;
-    justify-content: space-between;
+  align-items: center;
+  justify-content: space-between;
 
-    gap: 20px;
+  gap: 20px;
 
-    padding: 20px 25px;
+  padding: 20px 25px;
 
-    border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
 }
 
 .toolbar h2 {
-    margin: 0;
+  margin: 0;
 
-    font-size: 20px;
+  font-size: 20px;
 
-    font-weight: 700;
+  font-weight: 700;
 
-    color: var(--text);
+  color: var(--text);
 }
 
 .toolbar span {
-    display: block;
+  display: block;
 
-    margin-top: 4px;
+  margin-top: 4px;
 
-    font-size: 14px;
+  font-size: 14px;
 
-    color: var(--muted);
+  color: var(--muted);
 }
 
 .toolbar button {
-    height: 44px;
+  height: 44px;
 
-    padding: 0 20px;
+  padding: 0 20px;
 
-    border-radius: 10px;
+  border-radius: 10px;
 
-    font-weight: 600;
+  font-weight: 600;
 }
 
 @media (max-width: 768px) {
+  .proveedores-page {
+    padding: 20px 15px;
+  }
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 
-    .proveedores-page {
-        padding: 20px 15px;
-    }
-    .page-header {
-        flex-direction: column;
-        align-items: flex-start;
-    }
+  .toolbar {
+    align-items: stretch;
 
-    .toolbar {
-        align-items: stretch;
+    flex-direction: column;
+  }
 
-        flex-direction: column;
-    }
+  .toolbar button {
+    width: 100%;
+  }
 
-    .toolbar button {
-        width: 100%;
-    }
-
-    h1 {
-        font-size: 24px;
-    }
-
+  h1 {
+    font-size: 24px;
+  }
 }

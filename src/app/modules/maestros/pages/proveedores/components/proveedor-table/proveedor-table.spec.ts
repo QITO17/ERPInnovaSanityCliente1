@@ -8,9 +8,8 @@ describe('ProveedorTable', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ProveedorTable]
-    })
-    .compileComponents();
+      imports: [ProveedorTable],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(ProveedorTable);
     component = fixture.componentInstance;

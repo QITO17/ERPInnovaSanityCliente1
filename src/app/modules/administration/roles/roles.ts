@@ -21,16 +21,9 @@ import { Router } from '@angular/router';
   standalone: true,
   templateUrl: './roles.html',
   styleUrl: './roles.css',
-  imports: [
-    AppHeader,
-    AppFooter,
-    RoleTable,
-    MatButtonModule,
-    MatIconModule
-  ]
+  imports: [AppHeader, AppFooter, RoleTable, MatButtonModule, MatIconModule],
 })
 export class Roles {
-
   private readonly rolesService = inject(RolesService);
 
   private readonly dialog = inject(MatDialog);
@@ -38,9 +31,7 @@ export class Roles {
   roles = signal<Role[]>([]);
 
   ngOnInit(): void {
-
     this.loadRoles();
-
   }
 
   private readonly router = inject(Router);
@@ -50,17 +41,12 @@ export class Roles {
   }
 
   loadRoles(): void {
-
     this.rolesService.getAll().subscribe({
-
-      next: response => {
-
+      next: (response) => {
         this.roles.set(response.data);
         this.cdr.detectChanges();
-      }
-
+      },
     });
-
   }
 
   createRole(): void {
@@ -70,10 +56,10 @@ export class Roles {
       height: '90vh',
       maxHeight: '95vh',
       disableClose: true,
-      panelClass: 'role-dialog'
+      panelClass: 'role-dialog',
     });
 
-    dialogRef.afterClosed().subscribe(saved => {
+    dialogRef.afterClosed().subscribe((saved) => {
       if (saved) {
         this.loadRoles();
       }
@@ -88,10 +74,10 @@ export class Roles {
       maxHeight: '95vh',
       disableClose: true,
       panelClass: 'role-dialog',
-      data: { role }
+      data: { role },
     });
 
-    dialogRef.afterClosed().subscribe(saved => {
+    dialogRef.afterClosed().subscribe((saved) => {
       if (saved) {
         this.loadRoles();
       }
@@ -99,9 +85,7 @@ export class Roles {
   }
 
   deleteRole(role: Role): void {
-
     Swal.fire({
-
       title: '¿Eliminar rol?',
 
       text: `${role.nombre}`,
@@ -114,22 +98,15 @@ export class Roles {
 
       cancelButtonText: 'Cancelar',
 
-      confirmButtonColor: '#C53633'
-
-    }).then(result => {
-
+      confirmButtonColor: '#C53633',
+    }).then((result) => {
       if (!result.isConfirmed) {
-
         return;
-
       }
 
       this.rolesService.delete(role.id).subscribe({
-
-        next: resp => {
-
+        next: (resp) => {
           Swal.fire({
-
             icon: 'success',
 
             title: 'Rol eliminado',
@@ -138,18 +115,12 @@ export class Roles {
 
             timer: 1800,
 
-            showConfirmButton: false
-
+            showConfirmButton: false,
           });
 
           this.loadRoles();
-
-        }
-
+        },
       });
-
     });
-
   }
-
 }

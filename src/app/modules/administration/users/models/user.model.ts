@@ -1,8 +1,6 @@
-import { Role } from "../../../../core/models/role.model";
-
+import { Role } from '../../../../core/models/role.model';
 
 export interface User {
-
   id: string;
 
   nombre: string;
@@ -21,11 +19,9 @@ export interface User {
   updatedAt: string;
 
   rol: Role;
-
 }
 
 export interface CreateUser {
-
   nombre: string;
 
   usuario: string;
@@ -35,11 +31,9 @@ export interface CreateUser {
   password: string;
 
   rolId: string;
-
 }
 
 export interface UpdateUser {
-
   nombre?: string;
 
   usuario?: string;
@@ -50,5 +44,4 @@ export interface UpdateUser {
   password?: string;
 
   rolId?: string;
-
 }

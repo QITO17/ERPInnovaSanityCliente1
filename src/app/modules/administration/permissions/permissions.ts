@@ -22,58 +22,41 @@ export class Permissions {
   private readonly dialog = inject(MatDialog);
   selectedPermission = signal<Permission | null>(null);
 
-
   ngOnInit() {
     this.loadPermissions();
   }
 
   loadPermissions() {
-
     this.permissionsService.getAll().subscribe({
-
-      next: resp => {
-
+      next: (resp) => {
         console.log(resp.data);
         this.permissions.set(resp.data);
-
-      }
-
+      },
     });
-
   }
 
   editPermission(permission: Permission): void {
-
     const dialogRef = this.dialog.open(PermissionFormDialogComponent, {
-
       width: '700px',
 
       maxWidth: '90vw',
 
       disableClose: true,
 
-      data: permission
-
+      data: permission,
     });
 
-    dialogRef.afterClosed().subscribe(saved => {
-
+    dialogRef.afterClosed().subscribe((saved) => {
       if (saved) {
-
         this.loadPermissions();
-
       }
-
     });
 
     this.selectedPermission.set(permission);
-
   }
 
   deletePermission(permission: Permission): void {
-
     Swal.fire({
-
       title: '¿Eliminar permiso?',
 
       text: `Se eliminará el permiso "${permission.nombre}".`,
@@ -90,22 +73,15 @@ export class Permissions {
 
       cancelButtonColor: '#6c757d',
 
-      reverseButtons: true
-
-    }).then(result => {
-
+      reverseButtons: true,
+    }).then((result) => {
       if (!result.isConfirmed) {
-
         return;
-
       }
 
       this.permissionsService.delete(permission.id).subscribe({
-
         next: (response) => {
-
           Swal.fire({
-
             title: 'Eliminado',
 
             text: response.message,
@@ -114,55 +90,36 @@ export class Permissions {
 
             timer: 1800,
 
-            showConfirmButton: false
-
+            showConfirmButton: false,
           });
 
           this.loadPermissions();
-
         },
 
         error: (error) => {
-
           Swal.fire({
-
             title: 'Error',
 
             text: error.error?.message ?? 'No fue posible eliminar el permiso.',
 
-            icon: 'error'
-
+            icon: 'error',
           });
-
-        }
-
+        },
       });
-
     });
-
   }
 
   createPermission(): void {
+    const dialogRef = this.dialog.open(PermissionFormDialogComponent, {
+      width: '700px',
 
-    const dialogRef = this.dialog.open(PermissionFormDialogComponent,{
-    
-          width:'700px',
-    
-          disableClose:true
-    
-        });
-    
-        dialogRef.afterClosed().subscribe(saved=>{
-    
-          if(saved){
-    
-            this.loadPermissions();
-    
-          }
-    
-        });
-    
+      disableClose: true,
+    });
+
+    dialogRef.afterClosed().subscribe((saved) => {
+      if (saved) {
+        this.loadPermissions();
+      }
+    });
   }
-
-
 }

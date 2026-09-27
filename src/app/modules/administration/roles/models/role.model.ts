@@ -1,8 +1,7 @@
-import { Permission } from "../../permissions/models/permission.model";
-import { Menu } from "../../menus/models/menu.model";
+import { Permission } from '../../permissions/models/permission.model';
+import { Menu } from '../../menus/models/menu.model';
 
 export interface Role {
-
   id: string;
 
   nombre: string;
@@ -16,11 +15,9 @@ export interface Role {
   createdAt?: Date;
 
   updatedAt?: Date;
-
 }
 
 export interface CreateRole {
-
   nombre: string;
 
   descripcion: string;
@@ -28,12 +25,9 @@ export interface CreateRole {
   permisos: string[];
 
   menus?: string[];
-
-
 }
 
 export interface UpdateRole {
-
   nombre?: string;
 
   descripcion?: string;
@@ -41,5 +35,4 @@ export interface UpdateRole {
   permisos?: string[];
 
   menus?: string[];
-
 }

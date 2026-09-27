@@ -6,6 +6,4 @@ import { Component } from '@angular/core';
   templateUrl: './permission-card.html',
   styleUrl: './permission-card.css',
 })
-export class PermissionCard {
-
-}
+export class PermissionCard {}

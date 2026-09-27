@@ -7,6 +7,4 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styleUrl: './user-detail.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class UserDetail {
-
-}
+export class UserDetail {}

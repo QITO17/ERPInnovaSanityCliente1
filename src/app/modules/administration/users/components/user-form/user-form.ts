@@ -34,11 +34,10 @@ import Swal from 'sweetalert2';
     MatSlideToggleModule,
     MatSelectModule,
     MatIconModule,
-    MatProgressSpinnerModule
-  ]
+    MatProgressSpinnerModule,
+  ],
 })
 export class UserFormComponent {
-
   private fb = inject(FormBuilder);
   private userService = inject(UserService);
   private roleService = inject(RoleService);
@@ -50,13 +49,12 @@ export class UserFormComponent {
   readonly Getroles = signal<ApiResponse<Role[]>>({
     success: false,
     message: '',
-    data: []
+    data: [],
   });
 
   readonly cargos = signal<Cargo[]>([]);
   private readonly cargosService = inject(CargosService);
   readonly form = this.fb.nonNullable.group({
-
     nombre: ['', Validators.required],
     usuario: ['', [Validators.required, Validators.pattern(/^[a-z0-9._-]{3,100}$/)]],
     cargoId: this.fb.control<string | null>(null),
@@ -67,76 +65,69 @@ export class UserFormComponent {
 
     rolId: ['', Validators.required],
 
-    estado: [true]
-
+    estado: [true],
   });
 
   ngOnInit(): void {
-
-    this.cargosService.getAll().subscribe({ next: r => this.cargos.set(r.data.filter(c => c.estado)) });
+    this.cargosService
+      .getAll()
+      .subscribe({ next: (r) => this.cargos.set(r.data.filter((c) => c.estado)) });
     this.loadRoles();
 
     this.form.controls.password.addValidators([
       Validators.required,
-      Validators.minLength(8), Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).+$/)
+      Validators.minLength(8),
+      Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).+$/),
     ]);
-
   }
 
   loadRoles() {
-
     this.roleService
       .getAll()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(res => {
-
+      .subscribe((res) => {
         this.Getroles.set(res);
 
         this.roles.set(res.data);
-
       });
-
   }
 
   submit() {
-
     this.form.controls.usuario.setValue(this.form.controls.usuario.value.trim().toLowerCase());
     if (this.form.invalid) {
-
       this.form.markAllAsTouched();
 
       return;
-
     }
 
     this.loading.set(true);
 
-    this.userService.create(this.form.getRawValue())
+    this.userService
+      .create(this.form.getRawValue())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-
         next: () => {
-
           this.loading.set(false);
 
           Swal.fire({
             icon: 'success',
             title: 'Usuario creado',
             text: `El usuario ${this.form.controls.nombre.value} fue creado correctamente.`,
-            confirmButtonText: 'Aceptar'
+            confirmButtonText: 'Aceptar',
           });
 
           this.dialogRef.close(true);
-
         },
 
         error: (err) => {
-          Swal.fire({icon: 'error', title: 'Error', text: err.error?.message ?? 'No fue posible guardar el usuario.'});
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: err.error?.message ?? 'No fue posible guardar el usuario.',
+          });
 
           this.loading.set(false);
-
-        }
-
+        },
       });
   }
 

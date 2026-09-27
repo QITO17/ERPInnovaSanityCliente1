@@ -68,7 +68,10 @@ export class Inventario {
     return p ? `${p.codigo ?? ''} · ${p.nombre}` : id;
   }
   abrirCaptura(tipo: 'conteos' | 'traslados', productoId?: string) {
-    if(!this.session.hasPermission(tipo==='conteos'?'Inventario.Contar':'Inventario.Trasladar'))return;
+    if (
+      !this.session.hasPermission(tipo === 'conteos' ? 'Inventario.Contar' : 'Inventario.Trasladar')
+    )
+      return;
     const form = tipo === 'conteos' ? this.conteoForm : this.trasladoForm;
     const bodegaId = form.controls.bodegaId.value;
     if (!bodegaId || this.saving() || this.processing() || form.disabled) return;
@@ -89,7 +92,12 @@ export class Inventario {
     const arr = tipo === 'conteos' ? this.detallesConteo : this.detallesTraslado;
     if (arr.length >= 500) return 'Máximo 500 productos.';
     const ds = arr.getRawValue() as any[];
-    if(!this.catalogos().productos.some(p=>p.id===l.productoId&&p.estado!==false&&p.unidadMedidaId===l.unidadMedidaId))return 'Seleccione un lote en la unidad del producto activo.';
+    if (
+      !this.catalogos().productos.some(
+        (p) => p.id === l.productoId && p.estado !== false && p.unidadMedidaId === l.unidadMedidaId,
+      )
+    )
+      return 'Seleccione un lote en la unidad del producto activo.';
     if (
       ds.some(
         (d) =>
@@ -193,7 +201,10 @@ export class Inventario {
   readonly conteoForm = this.fb.group({
     id: [''],
     bodegaId: ['', Validators.required],
-    nota: ['', [Validators.required, Validators.maxLength(2000), Validators.pattern(/[\s\S]*\S[\s\S]*/)]],
+    nota: [
+      '',
+      [Validators.required, Validators.maxLength(2000), Validators.pattern(/[\s\S]*\S[\s\S]*/)],
+    ],
     detalles: this.fb.array([]),
   });
   readonly trasladoForm = this.fb.group({
@@ -341,7 +352,7 @@ export class Inventario {
     }
   }
   nuevoConteo(agregar = false) {
-    if(this.saving()||this.processing())return;
+    if (this.saving() || this.processing()) return;
     this.seleccionado.set(null);
     this.editorConteo.set(true);
     this.conteoPendiente = null;
@@ -534,7 +545,7 @@ export class Inventario {
     });
   }
   nuevoTraslado() {
-    if(this.saving()||this.processing())return;
+    if (this.saving() || this.processing()) return;
     this.editorTraslado.set(true);
     this.trasladoPendiente = null;
     this.seleccionado.set(null);
@@ -605,7 +616,7 @@ export class Inventario {
     this.detallesTraslado.removeAt(i);
   }
   guardarTraslado() {
-    if(!this.session.hasPermission('Inventario.Trasladar'))return;
+    if (!this.session.hasPermission('Inventario.Trasladar')) return;
     this.trasladoForm.markAllAsTouched();
     if (this.trasladoForm.invalid || !this.detallesTraslado.length || this.saving()) return;
     const v: any = this.trasladoForm.getRawValue();
@@ -652,7 +663,7 @@ export class Inventario {
       });
   }
   abrirConteo(c: Conteo) {
-    if(this.saving()||this.processing())return;
+    if (this.saving() || this.processing()) return;
     this.service.conteo(c.id).subscribe({
       next: (r) => {
         this.seleccionado.set(r.data);
@@ -683,12 +694,10 @@ export class Inventario {
     });
   }
   abrirMovimiento(id: string) {
-    this.service
-      .movimiento(id)
-      .subscribe({
-        next: (r) => this.movimientoSeleccionado.set(r.data),
-        error: async (e) => this.error.set(await mensajeError(e)),
-      });
+    this.service.movimiento(id).subscribe({
+      next: (r) => this.movimientoSeleccionado.set(r.data),
+      error: async (e) => this.error.set(await mensajeError(e)),
+    });
   }
   abrirOrigen(origen: string, operacionId: string | null) {
     if (!operacionId) return;
@@ -701,12 +710,10 @@ export class Inventario {
         error: async (e) => this.error.set(await mensajeError(e)),
       });
     if (origen === 'TRASLADO')
-      this.service
-        .traslado(operacionId)
-        .subscribe({
-          next: (r) => this.seleccionado.set(r.data),
-          error: async (e) => this.error.set(await mensajeError(e)),
-        });
+      this.service.traslado(operacionId).subscribe({
+        next: (r) => this.seleccionado.set(r.data),
+        error: async (e) => this.error.set(await mensajeError(e)),
+      });
   }
   abrirTraslado(t: Traslado) {
     this.service.traslado(t.id).subscribe({

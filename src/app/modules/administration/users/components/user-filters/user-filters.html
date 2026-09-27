@@ -1,37 +1,33 @@
 <form class="filters" [formGroup]="form">
+  <div class="field">
+    <label>Buscar</label>
+    <input type="text" placeholder="Nombre, correo o documento..." formControlName="search" />
+  </div>
 
-    <div class="field">
-        <label>Buscar</label>
-        <input type="text" placeholder="Nombre, correo o documento..." formControlName="search">
-    </div>
+  <div class="field">
+    <label>Rol</label>
+    <select formControlName="role">
+      <option value="">Todos los roles</option>
+      <option value="">Todos los roles</option>
 
-    <div class="field">
-        <label>Rol</label>
-        <select formControlName="role">
-            <option value="">Todos los roles</option>
-            <option value="">Todos los roles</option>
+      @for (role of roles; track role.id) {
+        <option [value]="role.id">
+          {{ role.nombre }}
+        </option>
+      }
+    </select>
+  </div>
 
-            @for (role of roles; track role.id) {
-            <option [value]="role.id">
-                {{ role.nombre }}
-            </option>
-            }
-        </select>
-    </div>
+  <div class="field">
+    <label>Estado</label>
+    <select formControlName="status">
+      <option value="">Todos</option>
+      <option>Activo</option>
+      <option>Inactivo</option>
+    </select>
+  </div>
 
-    <div class="field">
-        <label>Estado</label>
-        <select formControlName="status">
-            <option value="">Todos</option>
-            <option>Activo</option>
-            <option>Inactivo</option>
-        </select>
-    </div>
-
-    <div class="actions">
-        <button type="button">
-            Buscar
-        </button>
-    </div>
-
+  <div class="actions">
+    <button type="button">Buscar</button>
+  </div>
 </form>
