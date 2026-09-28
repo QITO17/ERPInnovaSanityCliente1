@@ -1,10 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { finalize } from 'rxjs';
+import { AuthService } from '../../../../../core/auth/auth.service';
 import { SessionService } from '../../../../core/auth/session.service';
-import { AppFooter } from '../../../../layouts/components/app-footer/app-footer';
-import { AppHeader } from '../../../../layouts/components/app-header/app-header';
 import { ModuleCard } from '../../interfaces/moduleCard.interface';
 import { ResumenCalidad } from '../../interfaces/resumen-calidad.interface';
 import { modulesCards } from '../../modules/moduleCard.module';
@@ -13,13 +12,14 @@ import { HomeDashboardService } from '../../services/home-dashboard.service';
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, AppFooter, AppHeader],
+  imports: [CommonModule, RouterLink, RouterLinkActive],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class HomeComponent {
   private readonly router = inject(Router);
   private readonly dashboard = inject(HomeDashboardService);
+  private readonly auth = inject(AuthService);
   readonly session = inject(SessionService);
 
   readonly resumen = signal<ResumenCalidad | null>(null);
@@ -45,6 +45,10 @@ export class HomeComponent {
 
   abrir(modulo: ModuleCard): void {
     void this.router.navigate([modulo.route]);
+  }
+
+  cerrarSesion(): void {
+    this.auth.logout();
   }
 
   verTareas(): void {

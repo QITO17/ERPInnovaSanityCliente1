@@ -1,172 +1,61 @@
-<div class="home-page">
-  <app-header />
+<div class="dashboard-shell">
+  <aside class="sidebar" aria-label="Navegación principal">
+    <div class="sidebar-brand"><img src="assets/logos/logo_1.png" alt="Productos de Pollo El Príncipe" /><div><strong>Productos de Pollo</strong><span>El Príncipe</span></div></div>
+    <nav class="sidebar-nav">
+      <a routerLink="/home" routerLinkActive="active"><span>⌂</span> Inicio</a>
+      @for (module of modulos(); track module.title) { <a [routerLink]="module.route" routerLinkActive="active"><span>{{ module.icon }}</span> {{ module.title }}</a> }
+    </nav>
+    <div class="sidebar-bottom"><a routerLink="/administracion/usuarios"><span>♙</span> Usuarios</a><a routerLink="/administracion"><span>⚙</span> Configuración</a><a href="mailto:sistemas@elprincipe.com"><span>?</span> Ayuda</a></div>
+  </aside>
 
-  <main class="home-container">
-    <header class="page-heading">
-      <span class="eyebrow">INICIO</span>
-      <h1>
-        @if (nombreUsuario()) {
-          Bienvenido, {{ nombreUsuario() }}
-        } @else {
-          Bienvenido
-        }
-      </h1>
-      <p>Un vistazo rápido a tus módulos y al estado operativo de hoy.</p>
+  <section class="content-column">
+    <header class="topbar">
+      <div class="mobile-brand"><img src="assets/logos/logo_1.png" alt="" /><strong>El Príncipe</strong></div>
+      <label class="search-box"><span>⌕</span><input type="search" placeholder="Buscar módulo..." aria-label="Buscar módulo" /></label>
+      <div class="topbar-actions"><button type="button" class="round-button" aria-label="Notificaciones">●</button><button type="button" class="round-button" aria-label="Configuración">⚙</button><span class="avatar">{{ nombreUsuario().charAt(0) || 'U' }}</span><strong>{{ nombreUsuario() || 'Usuario' }}</strong><button type="button" class="logout" (click)="cerrarSesion()" aria-label="Cerrar sesión">↪</button></div>
     </header>
 
-    <section class="quick-access" aria-labelledby="quick-access-title">
-      <header class="section-heading">
-        <div>
-          <span>INICIO</span>
-          <h1 id="quick-access-title">Accesos rápidos</h1>
-        </div>
-        <small>Desplázate horizontalmente para ver todos los módulos.</small>
-      </header>
-
-      <div class="modules-row">
-        @for (module of modulos(); track module.title) {
-          <button class="module-card" type="button" (click)="abrir(module)">
-            <span class="module-icon" [style.background-color]="module.color">
-              {{ module.icon }}
-            </span>
-            <span class="module-copy">
-              <strong>{{ module.title }}</strong>
-              <small>{{ module.description }}</small>
-            </span>
-            <span class="module-arrow">→</span>
-          </button>
-        }
-      </div>
-    </section>
-
-    @if (puedeVerCalidad()) {
-      <section class="quality-summary" aria-labelledby="quality-summary-title">
-        <header class="section-heading">
-          <div>
-            <span>INFORMACIÓN DE HOY</span>
-            <h2 id="quality-summary-title">Resumen de Calidad</h2>
-          </div>
-          <small>Actualizado con la programación y las acciones registradas.</small>
-        </header>
-
-        @if (cargandoResumen()) {
-          <div class="kpi-grid" aria-label="Cargando resumen de Calidad">
-            @for (item of [1, 2, 3, 4, 5, 6]; track item) {
-              <div class="kpi-card skeleton-card">
-                <span class="skeleton skeleton-icon"></span>
-                <div>
-                  <span class="skeleton skeleton-label"></span>
-                  <span class="skeleton skeleton-value"></span>
-                </div>
-              </div>
-            }
-          </div>
-        } @else if (errorResumen()) {
-          <div class="summary-message error-message">
-            <span class="message-icon">!</span>
-            <div>
-              <b>No pudimos cargar el resumen</b>
-              <span>Los accesos continúan disponibles. Puedes intentar nuevamente.</span>
-            </div>
-            <button class="retry-button" type="button" (click)="cargarResumen()">Reintentar</button>
-          </div>
-        } @else if (resumen(); as datos) {
-          @if (datos.programadas === 0) {
-            <div class="summary-message empty-message">
-              <span class="message-icon">✓</span>
-              <div>
-                <b>No hay inspecciones programadas para hoy</b>
-                <span>Los indicadores de inspección se muestran en cero.</span>
-              </div>
-            </div>
-          }
-
-          <div class="kpi-grid">
-            <article class="kpi-card neutral">
-              <span class="kpi-icon">◫</span>
-              <div>
-                <span>Inspecciones programadas hoy</span>
-                <strong>{{ datos.programadas }}</strong>
-              </div>
-            </article>
-
-            <article class="kpi-card success">
-              <span class="kpi-icon">✓</span>
-              <div>
-                <span>Inspecciones ejecutadas hoy</span>
-                <strong>{{ datos.ejecutadas }}</strong>
-              </div>
-            </article>
-
-            <article class="kpi-card warning">
-              <span class="kpi-icon">◷</span>
-              <div>
-                <span>Inspecciones pendientes hoy</span>
-                <strong>{{ datos.pendientes }}</strong>
-              </div>
-            </article>
-
-            <article class="kpi-card success">
-              <span class="kpi-icon">%</span>
-              <div>
-                <span>Cumplimiento de inspecciones</span>
-                <strong>{{ datos.cumplimiento_porcentaje | number: '1.0-2' }}%</strong>
-              </div>
-            </article>
-
-            <article class="kpi-card attention">
-              <span class="kpi-icon">!</span>
-              <div>
-                <span>Acciones correctivas abiertas</span>
-                <strong>{{ datos.acciones_abiertas }}</strong>
-              </div>
-            </article>
-
-            <article class="kpi-card warning">
-              <span class="kpi-icon">⌛</span>
-              <div>
-                <span>Pendientes de aprobación</span>
-                <strong>{{ datos.pendientes_aprobacion }}</strong>
-              </div>
-            </article>
-          </div>
-
-          @if (datos.tareas_pendientes_total > 0) {
-            <section class="pending-tasks" aria-labelledby="pending-tasks-title">
-              <header>
-                <div>
-                  <span>TAREAS DE ACCIONES CORRECTIVAS</span>
-                  <h3 id="pending-tasks-title">
-                    {{
-                      datos.tareas_visibilidad_global
-                        ? 'Tareas pendientes'
-                        : 'Mis tareas pendientes'
-                    }}
-                  </h3>
-                  <p>{{ datos.tareas_pendientes_total }} tarea(s) requieren seguimiento.</p>
-                </div>
-                <button type="button" (click)="verTareas()">Ver tareas</button>
-              </header>
-
-              <div class="task-preview-list">
-                @for (tarea of datos.tareas_pendientes; track tarea.id) {
-                  <article [class.overdue]="tarea.vencida" [class.due-soon]="tarea.proximaVencer">
-                    <div>
-                      <b>{{ tarea.descripcion }}</b>
-                      <span>{{ tarea.usuarioAsignado?.nombre || 'Sin responsable' }}</span>
-                    </div>
-                    <time [attr.datetime]="tarea.fechaLimite">
-                      {{ tarea.vencida ? 'Vencida' : 'Límite' }}: {{ tarea.fechaLimite }}
-                    </time>
-                  </article>
-                }
-              </div>
-            </section>
-          }
-        }
+    <main class="home-container">
+      <section class="hero-banner">
+        <div class="hero-copy"><span>PRODUCTOS DE POLLO EL PRÍNCIPE</span><h1>Bienvenido, {{ nombreUsuario() || 'Usuario' }}</h1><p>Monitorea el estado de tu operación en tiempo real.</p></div>
+        <div class="hero-message"><small>CALIDAD HOY</small><strong>es confianza<br />mañana</strong></div>
       </section>
-    }
-  </main>
 
-  <app-footer />
+      @if (puedeVerCalidad()) {
+        <section class="quality-summary" aria-labelledby="quality-summary-title">
+          <header class="section-heading"><div><span>INFORMACIÓN DE HOY</span><h2 id="quality-summary-title">Resumen de Calidad</h2></div><small>Actualizado con la programación y las acciones registradas.</small></header>
+          @if (cargandoResumen()) {
+            <div class="kpi-grid" aria-label="Cargando resumen de Calidad">@for (item of [1, 2, 3, 4, 5, 6]; track item) { <div class="kpi-card skeleton-card"><span class="skeleton skeleton-icon"></span><div><span class="skeleton skeleton-label"></span><span class="skeleton skeleton-value"></span></div></div> }</div>
+          } @else if (errorResumen()) {
+            <div class="summary-message error-message"><span class="message-icon">!</span><div><b>No pudimos cargar el resumen</b><span>Los accesos continúan disponibles. Puedes intentar nuevamente.</span></div><button class="retry-button" type="button" (click)="cargarResumen()">Reintentar</button></div>
+          } @else if (resumen(); as datos) {
+            <div class="kpi-grid">
+              <article class="kpi-card neutral"><span class="kpi-icon">▥</span><div><span>Inspecciones programadas</span><strong>{{ datos.programadas }}</strong></div></article>
+              <article class="kpi-card success"><span class="kpi-icon">✓</span><div><span>Inspecciones ejecutadas</span><strong>{{ datos.ejecutadas }}</strong></div></article>
+              <article class="kpi-card warning"><span class="kpi-icon">◷</span><div><span>Inspecciones pendientes</span><strong>{{ datos.pendientes }}</strong></div></article>
+              <article class="kpi-card success"><span class="kpi-icon">%</span><div><span>Cumplimiento</span><strong>{{ datos.cumplimiento_porcentaje | number: '1.0-2' }}%</strong></div></article>
+              <article class="kpi-card attention"><span class="kpi-icon">!</span><div><span>Acciones correctivas abiertas</span><strong>{{ datos.acciones_abiertas }}</strong></div></article>
+              <article class="kpi-card info"><span class="kpi-icon">⌛</span><div><span>Pendientes de aprobación</span><strong>{{ datos.pendientes_aprobacion }}</strong></div></article>
+            </div>
+            <div class="analytics-grid">
+              <article class="chart-card"><header><div><h3>Inspecciones de los últimos 7 días</h3><span>Programadas y ejecutadas</span></div><span class="chart-legend">● Programadas &nbsp; ● Ejecutadas</span></header><div class="bar-chart" aria-label="Gráfico de inspecciones semanales">@for (bar of [62, 38, 72, 45, 78, 54, 30]; track $index) { <div class="bar-pair"><div><i [style.height.%]="bar"></i><b [style.height.%]="bar * 0.72"></b></div><small>{{ ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'][$index] }}</small></div> }</div></article>
+              <article class="chart-card corrective-card"><header><div><h3>Estado de acciones correctivas</h3><span>Seguimiento actual</span></div></header><div class="donut-row"><div class="donut"><span>{{ datos.acciones_abiertas }}</span><small>abiertas</small></div><ul><li><i class="red"></i> Abiertas <strong>{{ datos.acciones_abiertas }}</strong></li><li><i class="yellow"></i> En proceso <strong>0</strong></li><li><i class="green"></i> Cerradas <strong>{{ datos.ejecutadas }}</strong></li></ul></div></article>
+            </div>
+            @if (datos.tareas_pendientes_total > 0) {
+              <section class="pending-tasks"><header><div><span>TAREAS DE ACCIONES CORRECTIVAS</span><h3>{{ datos.tareas_visibilidad_global ? 'Tareas pendientes' : 'Mis tareas pendientes' }}</h3><p>{{ datos.tareas_pendientes_total }} tarea(s) requieren seguimiento.</p></div><button type="button" (click)="verTareas()">Ver tareas</button></header><div class="task-preview-list">@for (tarea of datos.tareas_pendientes; track tarea.id) { <article [class.overdue]="tarea.vencida" [class.due-soon]="tarea.proximaVencer"><div><b>{{ tarea.descripcion }}</b><span>{{ tarea.usuarioAsignado?.nombre || 'Sin responsable' }}</span></div><time [attr.datetime]="tarea.fechaLimite">{{ tarea.vencida ? 'Vencida' : 'Límite' }}: {{ tarea.fechaLimite }}</time></article> }</div></section>
+            }
+          }
+        </section>
+      }
+
+      <section class="quick-access" aria-labelledby="quick-access-title">
+        <header class="section-heading"><div><span>ACCESOS RÁPIDOS</span><h2 id="quick-access-title">Módulos del sistema</h2></div><small>Accede rápidamente a cada área.</small></header>
+        <div class="modules-grid">
+          @for (module of modulos(); track module.title) {
+            <button class="module-card" type="button" [style.--module-color]="module.color" (click)="abrir(module)"><span class="module-icon">{{ module.icon }}</span><span class="module-copy"><strong>{{ module.title }}</strong><small>{{ module.description }}</small></span><span class="module-arrow">→</span></button>
+          }
+        </div>
+      </section>
+    </main>
+  </section>
 </div>

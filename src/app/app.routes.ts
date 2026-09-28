@@ -63,7 +63,7 @@ export const routes: Routes = [
 
       {
         path: '',
-        redirectTo: 'administracion',
+        redirectTo: 'home',
         pathMatch: 'full',
       },
 
