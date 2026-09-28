@@ -15,9 +15,12 @@ export interface Proveedor {
   telefono?: string;
   nombreContactoTelefono?: string;
   email?: string;
+  emailFacturacionElectronica?: string | null;
   direccion?: string;
   ciudad?: string;
   estado: boolean;
+  esCliente: boolean;
+  esProveedor: boolean;
   camaraComercio?: DocumentoProveedor | null;
   rut?: DocumentoProveedor | null;
 }

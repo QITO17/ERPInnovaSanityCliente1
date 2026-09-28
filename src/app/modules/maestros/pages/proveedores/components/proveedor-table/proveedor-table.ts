@@ -48,7 +48,7 @@ export class ProveedorTableComponent implements AfterViewInit {
   @Input() puedeEditar = false;
   @Input() puedeEliminar = false;
 
-  displayedColumns = ['razonSocial', 'acciones'];
+  displayedColumns = ['razonSocial', 'documento', 'roles', 'estado', 'acciones'];
 
   dataSource = new MatTableDataSource<Proveedor>();
 

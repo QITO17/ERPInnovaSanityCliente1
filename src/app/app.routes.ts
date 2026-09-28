@@ -146,6 +146,14 @@ export const routes: Routes = [
           },
 
           {
+            path: 'terceros',
+            canActivate: [PermissionGuard],
+            data: { permission: 'Proveedores.Ver' },
+            loadComponent: () =>
+              import('./modules/maestros/pages/proveedores/proveedores').then((m) => m.Proveedores),
+          },
+
+          {
             path: 'proveedores',
             canActivate: [PermissionGuard],
             data: { permission: 'Proveedores.Ver' },
@@ -155,10 +163,8 @@ export const routes: Routes = [
 
           {
             path: 'clientes',
-            canActivate: [PermissionGuard],
-            data: { permission: 'Clientes.Ver' },
-            loadComponent: () =>
-              import('./modules/maestros/pages/clientes/clientes').then((m) => m.Clientes),
+            redirectTo: 'terceros',
+            pathMatch: 'full',
           },
 
           {
@@ -307,6 +313,22 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./modules/produccion/pages/control-produccion/control-produccion.component').then(
                 (m) => m.ControlProduccionComponent,
+              ),
+          },
+        ],
+      },
+
+      {
+        path: 'ventas',
+        children: [
+          { path: '', redirectTo: 'pedidos', pathMatch: 'full' },
+          {
+            path: 'pedidos',
+            canActivate: [PermissionGuard],
+            data: { permission: 'ventas.pedidos.ver' },
+            loadComponent: () =>
+              import('./modules/ventas/pedidos/pedidos.component').then(
+                (m) => m.PedidosVentaComponent,
               ),
           },
         ],

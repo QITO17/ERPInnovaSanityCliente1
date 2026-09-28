@@ -51,15 +51,15 @@
     </article>
 
     @if (session.hasPermission('Proveedores.Ver')) {
-      <article class="master-card proveedores" (click)="goTo('/maestros/proveedores')">
+      <article class="master-card proveedores" (click)="goTo('/maestros/terceros')">
         <div class="card-icon">
           <mat-icon> local_shipping </mat-icon>
         </div>
 
         <div class="card-content">
-          <h2>Proveedores</h2>
+          <h2>Terceros</h2>
 
-          <p>Gestione los proveedores y la información asociada a cada uno.</p>
+          <p>Gestione clientes, proveedores y sus datos generales.</p>
         </div>
 
         <div class="card-action">
@@ -67,19 +67,6 @@
 
           <mat-icon> arrow_forward </mat-icon>
         </div>
-      </article>
-    }
-
-    @if (session.hasPermission('Clientes.Ver')) {
-      <article class="master-card clientes" (click)="goTo('/maestros/clientes')">
-        <div class="card-icon"><mat-icon>groups</mat-icon></div>
-
-        <div class="card-content">
-          <h2>Clientes</h2>
-          <p>Gestione clientes, contactos y datos para facturación electrónica.</p>
-        </div>
-
-        <div class="card-action"><span>Administrar</span><mat-icon>arrow_forward</mat-icon></div>
       </article>
     }
 

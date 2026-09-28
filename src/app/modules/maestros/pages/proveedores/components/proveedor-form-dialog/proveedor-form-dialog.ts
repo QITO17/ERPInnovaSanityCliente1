@@ -5,7 +5,9 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { ProveedoresService } from '../../services/proveedores';
+import { TercerosService } from '../../services/terceros';
 import { Proveedor } from '../../models/proveedor.model';
 import {
   DocumentoTercero,
@@ -25,12 +27,14 @@ import {
     MatButtonModule,
     MatIconModule,
     MatProgressSpinnerModule,
+    MatCheckboxModule,
     TerceroCamposComponent,
   ],
 })
 export class ProveedorFormDialogComponent {
   private readonly fb = inject(FormBuilder);
   private readonly service = inject(ProveedoresService);
+  private readonly tercerosService = inject(TercerosService);
   loading = false;
   error = '';
   camaraComercio: File | null = null;
@@ -43,30 +47,46 @@ export class ProveedorFormDialogComponent {
     telefono: [''],
     nombreContactoTelefono: [''],
     email: ['', Validators.email],
+    emailFacturacionElectronica: ['', Validators.email],
     direccion: [''],
     ciudad: [''],
     estado: [true],
+    esCliente: [false],
+    esProveedor: [true],
   });
   constructor(
     private dialogRef: MatDialogRef<ProveedorFormDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public proveedor: Proveedor | null,
   ) {
     if (proveedor) this.form.patchValue(proveedor);
+    this.actualizarValidacionFacturacion(this.form.controls.esCliente.value);
+    this.form.controls.esCliente.valueChanges.subscribe((esCliente) => {
+      this.actualizarValidacionFacturacion(esCliente);
+    });
+  }
+  private actualizarValidacionFacturacion(esCliente: boolean | null): void {
+    const correoFacturacion = this.form.controls.emailFacturacionElectronica;
+    correoFacturacion.setValidators(
+      esCliente ? [Validators.required, Validators.email] : [Validators.email],
+    );
+    correoFacturacion.updateValueAndValidity();
   }
   asignarArchivo(e: { tipo: 'camaraComercio' | 'rut'; archivo: File | null }) {
     this[e.tipo] = e.archivo;
   }
   descargar(doc: DocumentoTercero) {
-    this.service
-      .descargarDocumento(doc.url)
-      .subscribe({
-        next: (blob) => descargarArchivo(blob, doc.nombreOriginal),
-        error: (e) => (this.error = e?.error?.message ?? 'No fue posible descargar el documento.'),
-      });
+    this.service.descargarDocumento(doc.url).subscribe({
+      next: (blob) => descargarArchivo(blob, doc.nombreOriginal),
+      error: (e) => (this.error = e?.error?.message ?? 'No fue posible descargar el documento.'),
+    });
   }
   guardar() {
     this.form.markAllAsTouched();
     if (this.form.invalid || this.loading) return;
+    if (!this.form.value.esCliente && !this.form.value.esProveedor) {
+      this.error = 'Seleccione al menos un rol.';
+      return;
+    }
     this.loading = true;
     this.error = '';
     const value = this.form.getRawValue();
@@ -82,13 +102,13 @@ export class ProveedorFormDialogComponent {
       body = data;
     }
     const request = this.proveedor
-      ? this.service.update(this.proveedor.id, body)
-      : this.service.create(body);
+      ? this.tercerosService.update(this.proveedor.id, body)
+      : this.tercerosService.create(body);
     request.subscribe({
       next: () => this.dialogRef.close(true),
       error: (e) => {
         this.loading = false;
-        this.error = e?.error?.message ?? 'No fue posible guardar el proveedor.';
+        this.error = e?.error?.message ?? 'No fue posible guardar el tercero.';
       },
     });
   }

@@ -40,6 +40,14 @@ export const modulesCards: ModuleCard[] = [
     color: '#27854a',
   },
   {
+    title: 'Ventas · Pedidos',
+    description: 'Pedidos de clientes y disponibilidad PT',
+    icon: '🛒',
+    route: '/ventas/pedidos',
+    color: '#8b4c2a',
+    permission: 'ventas.pedidos.ver',
+  },
+  {
     title: 'Reportes',
     description: 'Indicadores del sistema',
     icon: '↗',

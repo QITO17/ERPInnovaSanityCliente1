@@ -2,6 +2,14 @@
   display: block;
 }
 
+.roles {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 12px 0;
+}
+
 .dialog-header {
   display: flex;
   align-items: center;

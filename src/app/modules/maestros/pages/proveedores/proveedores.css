@@ -133,6 +133,17 @@ h1 {
   font-weight: 600;
 }
 
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 25px 0;
+}
+
+.filters mat-form-field {
+  min-width: 190px;
+}
+
 @media (max-width: 768px) {
   .proveedores-page {
     padding: 20px 15px;

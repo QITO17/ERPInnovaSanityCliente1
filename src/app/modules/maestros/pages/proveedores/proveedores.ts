@@ -3,7 +3,9 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { ProveedoresService } from './services/proveedores';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { TercerosService } from './services/terceros';
 import { Proveedor } from './models/proveedor.model';
 import { ProveedorTableComponent } from './components/proveedor-table/proveedor-table';
 import { ProveedorFormDialogComponent } from './components/proveedor-form-dialog/proveedor-form-dialog';
@@ -17,14 +19,22 @@ import { SessionService } from '../../../../core/auth/session.service';
 
   standalone: true,
 
-  imports: [ProveedorTableComponent, AppFooter, AppHeader, MatIconModule, MatButtonModule],
+  imports: [
+    ProveedorTableComponent,
+    AppFooter,
+    AppHeader,
+    MatIconModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatSelectModule,
+  ],
 
   templateUrl: './proveedores.html',
 
   styleUrl: './proveedores.css',
 })
 export class Proveedores implements OnInit {
-  private readonly proveedoresService = inject(ProveedoresService);
+  private readonly proveedoresService = inject(TercerosService);
 
   private readonly dialog = inject(MatDialog);
 
@@ -32,6 +42,25 @@ export class Proveedores implements OnInit {
   readonly session = inject(SessionService);
 
   readonly proveedores = signal<Proveedor[]>([]);
+  readonly filtroRol = signal('todos');
+  readonly filtroEstado = signal('todos');
+
+  get tercerosFiltrados(): Proveedor[] {
+    return this.proveedores().filter((tercero) => {
+      const rol = this.filtroRol();
+      const estado = this.filtroEstado();
+      const cumpleRol =
+        rol === 'todos' ||
+        (rol === 'clientes' && tercero.esCliente) ||
+        (rol === 'proveedores' && tercero.esProveedor) ||
+        (rol === 'ambos' && tercero.esCliente && tercero.esProveedor);
+      const cumpleEstado =
+        estado === 'todos' ||
+        (estado === 'activos' && tercero.estado) ||
+        (estado === 'inactivos' && !tercero.estado);
+      return cumpleRol && cumpleEstado;
+    });
+  }
 
   loading = false;
 
