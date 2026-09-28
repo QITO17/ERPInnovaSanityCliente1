@@ -129,6 +129,29 @@
       </div>
     }
 
+    @if (puedePedidos()) {
+      <div
+        class="menu-group"
+        (mouseenter)="ventasAbierto = true"
+        (mouseleave)="ventasAbierto = false"
+      >
+        <button type="button" class="menu-trigger" (click)="ventasAbierto = !ventasAbierto">
+          Ventas <span>⌄</span>
+        </button>
+        @if (ventasAbierto) {
+          <div class="submenu">
+            <a
+              routerLink="/ventas/pedidos"
+              routerLinkActive="active"
+              (click)="ventasAbierto = false"
+            >
+              Pedidos
+            </a>
+          </div>
+        }
+      </div>
+    }
+
     <a> Reportes </a>
   </nav>
 </header>

@@ -1,0 +1,310 @@
+:host {
+  display: block;
+  background: #f6f7f8;
+  color: #252a30;
+}
+
+.pedidos-page {
+  max-width: 1600px;
+  min-height: calc(100vh - 160px);
+  margin: 0 auto;
+  padding: 28px clamp(16px, 3vw, 44px) 56px;
+}
+
+.page-heading,
+.panel-title,
+.product-top,
+.line-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.page-heading {
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.eyebrow {
+  display: block;
+  color: #a72c2a;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  margin: 5px 0;
+  font-size: clamp(28px, 3vw, 38px);
+}
+
+h2 {
+  margin-top: 5px;
+  font-size: 21px;
+}
+
+.page-heading p,
+.panel-title > span,
+.product-card p,
+.cart-line p {
+  color: #6b747d;
+}
+
+.order-header,
+.products-panel,
+.cart-panel {
+  background: #fff;
+  border: 1px solid #e1e4e8;
+  border-radius: 16px;
+  box-shadow: 0 5px 22px rgb(28 42 55 / 5%);
+}
+
+.order-header {
+  display: grid;
+  gap: 12px;
+  padding: 22px;
+  margin-bottom: 18px;
+}
+
+.order-header > mat-form-field {
+  max-width: 510px;
+}
+
+.order-meta,
+.customer-fields,
+.filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.order-meta {
+  color: #626d77;
+  font-size: 14px;
+}
+
+.order-meta b {
+  color: #27313a;
+}
+
+.status {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #eef0f2;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.status.confirmed {
+  background: #e5f5e8;
+  color: #22693a;
+}
+
+.customer-fields mat-form-field {
+  flex: 1 1 220px;
+}
+
+.customer-fields .observaciones {
+  flex: 2 1 320px;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(300px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.products-panel,
+.cart-panel {
+  padding: 22px;
+}
+
+.filters {
+  margin: 22px 0 6px;
+  align-items: stretch;
+}
+
+.filters mat-form-field {
+  flex: 1 1 160px;
+}
+
+.filters .search {
+  flex: 2 1 230px;
+}
+
+.product-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.product-card {
+  padding: 19px;
+  border: 1px solid #e0e5e9;
+  border-radius: 13px;
+  background: #fcfdfd;
+}
+
+.product-card small,
+.cart-line small {
+  color: #a72c2a;
+  font-weight: 800;
+}
+
+.product-card h3,
+.cart-line h3 {
+  margin: 3px 0 8px;
+  font-size: 17px;
+}
+
+.lot-list {
+  display: grid;
+  gap: 7px;
+  margin-top: 17px;
+}
+
+.lot-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 9px;
+  background: #f1f4f5;
+  font-size: 13px;
+}
+
+.lot-row strong {
+  text-align: right;
+  color: #246b3a;
+}
+
+.empty-lots,
+.stock-warning,
+.empty-cart,
+.notice {
+  padding: 15px;
+  margin-top: 12px;
+  border-radius: 9px;
+  background: #fff3e7;
+  color: #80551d;
+}
+
+.stock-warning {
+  background: #fff1f0;
+  color: #9b2924;
+}
+
+.cart-panel {
+  position: sticky;
+  top: 16px;
+}
+
+.cart-lines {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.cart-line {
+  padding: 14px;
+  border: 1px solid #e0e5e9;
+  border-radius: 11px;
+}
+
+.cart-line mat-form-field {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.cart-line p {
+  font-size: 13px;
+}
+
+.stock-state {
+  margin-top: 8px;
+  color: #227342 !important;
+  font-weight: 700;
+}
+
+.stock-state.warning {
+  color: #9a6c0c !important;
+}
+
+.stock-state.critical {
+  color: #b42d28 !important;
+}
+
+.cart-summary {
+  display: grid;
+  gap: 11px;
+  padding: 17px 0;
+  border-top: 1px solid #e0e5e9;
+  border-bottom: 1px solid #e0e5e9;
+}
+
+.cart-summary span {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cart-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.cancel-button {
+  color: #ad302c;
+}
+
+.pending-note {
+  margin-top: 12px;
+  color: #93600b;
+  font-size: 13px;
+}
+
+@media (max-width: 1100px) {
+  .workspace {
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  }
+
+  .lot-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 800px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .cart-panel {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .page-heading,
+  .product-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .lot-row {
+    grid-template-columns: 1fr;
+  }
+
+  .lot-row strong {
+    text-align: left;
+  }
+}

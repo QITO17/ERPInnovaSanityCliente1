@@ -24,6 +24,7 @@ export class AppHeader {
   calidadAbierto = false;
 
   produccionAbierto = false;
+  ventasAbierto = false;
 
   ngOnInit(): void {
     this.authService.getProfile().subscribe({
@@ -52,5 +53,9 @@ export class AppHeader {
 
   puedeControlProduccion(): boolean {
     return this.session.hasPermission('produccion.control.ver');
+  }
+
+  puedePedidos(): boolean {
+    return this.session.hasPermission('ventas.pedidos.ver');
   }
 }

@@ -8,9 +8,9 @@
       </div>
 
       <div>
-        <h1>Proveedores</h1>
+        <h1>Terceros</h1>
 
-        <p>Administración de los proveedores del sistema.</p>
+        <p>Administración de clientes y proveedores del sistema.</p>
       </div>
     </div>
 
@@ -24,22 +24,42 @@
   <section class="content-card">
     <div class="toolbar">
       <div>
-        <h2>Proveedores</h2>
+        <h2>Terceros</h2>
 
-        <span> Consulta y administra los proveedores registrados. </span>
+        <span> Consulta y administra los terceros registrados. </span>
       </div>
 
       @if (session.hasPermission('Proveedores.Crear')) {
         <button mat-flat-button color="primary" (click)="nuevoProveedor()">
           <mat-icon> add </mat-icon>
 
-          Nuevo proveedor
+          Nuevo tercero
         </button>
       }
     </div>
 
+    <div class="filters">
+      <mat-form-field appearance="outline">
+        <mat-label>Rol</mat-label>
+        <mat-select [value]="filtroRol()" (selectionChange)="filtroRol.set($event.value)">
+          <mat-option value="todos">Todos</mat-option>
+          <mat-option value="clientes">Clientes</mat-option>
+          <mat-option value="proveedores">Proveedores</mat-option>
+          <mat-option value="ambos">Cliente y proveedor</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Estado</mat-label>
+        <mat-select [value]="filtroEstado()" (selectionChange)="filtroEstado.set($event.value)">
+          <mat-option value="todos">Todos</mat-option>
+          <mat-option value="activos">Activos</mat-option>
+          <mat-option value="inactivos">Inactivos</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
     <app-proveedor-table
-      [proveedores]="proveedores()"
+      [proveedores]="tercerosFiltrados"
       [puedeEditar]="session.hasPermission('Proveedores.Editar')"
       [puedeEliminar]="session.hasPermission('Proveedores.Eliminar')"
       (edit)="editarProveedor($event)"
