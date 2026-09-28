@@ -1,21 +1,4 @@
-<div class="dashboard-shell">
-  <aside class="sidebar" aria-label="Navegación principal">
-    <div class="sidebar-brand"><img src="assets/logos/logo_1.png" alt="Productos de Pollo El Príncipe" /><div><strong>Productos de Pollo</strong><span>El Príncipe</span></div></div>
-    <nav class="sidebar-nav">
-      <a routerLink="/home" routerLinkActive="active"><span>⌂</span> Inicio</a>
-      @for (module of modulos(); track module.title) { <a [routerLink]="module.route" routerLinkActive="active"><span>{{ module.icon }}</span> {{ module.title }}</a> }
-    </nav>
-    <div class="sidebar-bottom"><a routerLink="/administracion/usuarios"><span>♙</span> Usuarios</a><a routerLink="/administracion"><span>⚙</span> Configuración</a><a href="mailto:sistemas@elprincipe.com"><span>?</span> Ayuda</a></div>
-  </aside>
-
-  <section class="content-column">
-    <header class="topbar">
-      <div class="mobile-brand"><img src="assets/logos/logo_1.png" alt="" /><strong>El Príncipe</strong></div>
-      <label class="search-box"><span>⌕</span><input type="search" placeholder="Buscar módulo..." aria-label="Buscar módulo" /></label>
-      <div class="topbar-actions"><button type="button" class="round-button" aria-label="Notificaciones">●</button><button type="button" class="round-button" aria-label="Configuración">⚙</button><span class="avatar">{{ nombreUsuario().charAt(0) || 'U' }}</span><strong>{{ nombreUsuario() || 'Usuario' }}</strong><button type="button" class="logout" (click)="cerrarSesion()" aria-label="Cerrar sesión">↪</button></div>
-    </header>
-
-    <main class="home-container">
+<main class="home-container">
       <section class="hero-banner">
         <div class="hero-copy"><span>PRODUCTOS DE POLLO EL PRÍNCIPE</span><h1>Bienvenido, {{ nombreUsuario() || 'Usuario' }}</h1><p>Monitorea el estado de tu operación en tiempo real.</p></div>
         <div class="hero-message"><small>CALIDAD HOY</small><strong>es confianza<br />mañana</strong></div>
@@ -56,6 +39,4 @@
           }
         </div>
       </section>
-    </main>
-  </section>
-</div>
+</main>

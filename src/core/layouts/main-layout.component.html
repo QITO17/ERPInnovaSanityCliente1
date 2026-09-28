@@ -1,0 +1,21 @@
+<div class="app-shell">
+  <aside class="global-sidebar" aria-label="Navegación principal">
+    <div class="brand"><img src="assets/logos/logo_1.png" alt="Productos de Pollo El Príncipe" /><div><strong>Productos de Pollo</strong><span>El Príncipe</span></div></div>
+    <nav>
+      <a routerLink="/home" routerLinkActive="active"><span>⌂</span> Inicio</a>
+      <a routerLink="/administracion" routerLinkActive="active"><span>⚙</span> Administración</a>
+      @if (puedeCalidad()) { <a routerLink="/calidad/configuracion" routerLinkActive="active"><span>✓</span> Calidad</a> }
+      <a routerLink="/recepcion" routerLinkActive="active"><span>▣</span> Recepción</a>
+      @if (puedeInventario()) { <a routerLink="/inventario" routerLinkActive="active"><span>≡</span> Inventario</a> }
+      @if (puedeProduccion()) { <a routerLink="/produccion" routerLinkActive="active"><span>⚒</span> Producción</a> }
+      <a routerLink="/reportes" routerLinkActive="active"><span>↗</span> Reportes</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <a routerLink="/administracion" routerLinkActive="active"><span>⚙</span> Configuración</a>
+      <a href="mailto:sistemas@elprincipe.com"><span>?</span> Ayuda</a>
+      <button type="button" (click)="cerrarSesion()"><span>↪</span> Cerrar sesión</button>
+    </div>
+  </aside>
+  <main class="route-content"><router-outlet /></main>
+</div>
+ 
