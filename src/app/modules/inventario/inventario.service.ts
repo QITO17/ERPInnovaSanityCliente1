@@ -14,6 +14,8 @@ export interface Catalogo {
   estado?: boolean;
   categoriaProductoId?: string;
   unidadMedidaId?: string;
+  familiaMpCarnicaId?: string | null;
+  familiaMpCarnica?: { id: string; nombre: string } | null;
 }
 export interface Catalogos {
   productos: Catalogo[];
@@ -70,6 +72,13 @@ export interface Existencia {
   stockMaximo: string | null;
   estadoStock: EstadoStock;
   cantidadSugerida: string | null;
+  familiaMpCarnicaId?: string | null;
+  familiaMpCarnica?: { id: string; nombre: string } | null;
+  inventarioDisponibleFamilia?: string | null;
+  estadoStockFamilia?: EstadoStock;
+  stockMinimoFamilia?: string | null;
+  puntoReordenFamilia?: string | null;
+  cantidadSugeridaFamilia?: string | null;
 }
 export interface ConteoDetalle {
   productoId: string;

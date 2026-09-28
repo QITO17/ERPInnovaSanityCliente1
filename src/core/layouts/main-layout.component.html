@@ -1,21 +1,113 @@
-<div class="app-shell">
+<div class="app-shell" [class.sidebar-collapsed]="sidebarCollapsed()">
   <aside class="global-sidebar" aria-label="Navegación principal">
-    <div class="brand"><img src="assets/logos/logo_1.png" alt="Productos de Pollo El Príncipe" /><div><strong>Productos de Pollo</strong><span>El Príncipe</span></div></div>
-    <nav>
-      <a routerLink="/home" routerLinkActive="active"><span>⌂</span> Inicio</a>
-      <a routerLink="/administracion" routerLinkActive="active"><span>⚙</span> Administración</a>
-      @if (puedeCalidad()) { <a routerLink="/calidad/configuracion" routerLinkActive="active"><span>✓</span> Calidad</a> }
-      <a routerLink="/recepcion" routerLinkActive="active"><span>▣</span> Recepción</a>
-      @if (puedeInventario()) { <a routerLink="/inventario" routerLinkActive="active"><span>≡</span> Inventario</a> }
-      @if (puedeProduccion()) { <a routerLink="/produccion" routerLinkActive="active"><span>⚒</span> Producción</a> }
-      <a routerLink="/reportes" routerLinkActive="active"><span>↗</span> Reportes</a>
+    <div class="brand">
+      <img src="assets/logos/logo_1.png" alt="Productos de Pollo El Príncipe" />
+      <div class="brand-copy"><strong>Productos de Pollo</strong><span>El Príncipe</span></div>
+    </div>
+
+    <button
+      class="sidebar-toggle"
+      type="button"
+      (click)="toggleSidebar()"
+      [attr.aria-expanded]="!sidebarCollapsed()"
+      [attr.aria-label]="sidebarCollapsed() ? 'Mostrar menú lateral' : 'Ocultar menú lateral'"
+      [title]="sidebarCollapsed() ? 'Mostrar menú' : 'Ocultar menú'"
+    >
+      <span aria-hidden="true">{{ sidebarCollapsed() ? '›' : '‹' }}</span>
+    </button>
+
+    <nav aria-label="Módulos del sistema">
+      <a routerLink="/home" routerLinkActive="active" title="Inicio">
+        <span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-label">Inicio</span>
+      </a>
+      <a routerLink="/administracion" routerLinkActive="active" title="Administración">
+        <span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label">Administración</span>
+      </a>
+      <a routerLink="/maestros" routerLinkActive="active" title="Maestros">
+        <span class="nav-icon" aria-hidden="true">◆</span><span class="nav-label">Maestros</span>
+      </a>
+      <div class="nav-group">
+        <button
+          class="nav-group-toggle"
+          type="button"
+          (click)="toggleCalidad()"
+          [class.expanded]="calidadExpanded()"
+          [attr.aria-expanded]="calidadExpanded()"
+          aria-controls="submenu-calidad"
+          title="Mostrar u ocultar opciones de Calidad"
+        >
+          <span class="nav-icon" aria-hidden="true">✓</span><span class="nav-label">Calidad</span>
+          <span class="nav-chevron" aria-hidden="true">⌄</span>
+        </button>
+        @if (calidadExpanded()) {
+        <div id="submenu-calidad" class="nav-submenu" aria-label="Opciones de Calidad">
+          <a routerLink="/calidad/configuracion" routerLinkActive="active" title="Configuración de Calidad">
+            <span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label">Configuración</span>
+          </a>
+          <a routerLink="/calidad/formatos" routerLinkActive="active" title="Formatos de Calidad">
+            <span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Formatos</span>
+          </a>
+          <a routerLink="/calidad/inspecciones" routerLinkActive="active" title="Inspecciones de Calidad">
+            <span class="nav-icon" aria-hidden="true">⌕</span><span class="nav-label">Inspecciones</span>
+          </a>
+          <a routerLink="/calidad/acciones-correctivas" routerLinkActive="active" title="Acciones correctivas">
+            <span class="nav-icon" aria-hidden="true">!</span><span class="nav-label">Acciones correctivas</span>
+          </a>
+        </div>
+        }
+      </div>
+      <a routerLink="/recepcion" routerLinkActive="active" title="Recepción">
+        <span class="nav-icon" aria-hidden="true">▣</span><span class="nav-label">Recepción</span>
+      </a>
+      <a routerLink="/inventario" routerLinkActive="active" title="Inventario">
+        <span class="nav-icon" aria-hidden="true">≡</span><span class="nav-label">Inventario</span>
+      </a>
+      <div class="nav-group">
+        <button
+          class="nav-group-toggle"
+          type="button"
+          (click)="toggleProduccion()"
+          [class.expanded]="produccionExpanded()"
+          [attr.aria-expanded]="produccionExpanded()"
+          aria-controls="submenu-produccion"
+          title="Mostrar u ocultar opciones de Producción"
+        >
+          <span class="nav-icon" aria-hidden="true">⚒</span><span class="nav-label">Producción</span>
+          <span class="nav-chevron" aria-hidden="true">⌄</span>
+        </button>
+        @if (produccionExpanded()) {
+        <div id="submenu-produccion" class="nav-submenu" aria-label="Opciones de Producción">
+          <a routerLink="/produccion/formulas" routerLinkActive="active" title="Fórmulas de producción">
+            <span class="nav-icon" aria-hidden="true">ƒ</span><span class="nav-label">Fórmulas</span>
+          </a>
+          <a routerLink="/produccion/ordenes" routerLinkActive="active" title="Órdenes de producción">
+            <span class="nav-icon" aria-hidden="true">#</span><span class="nav-label">Órdenes</span>
+          </a>
+          <a routerLink="/produccion/control" routerLinkActive="active" title="Control de producción">
+            <span class="nav-icon" aria-hidden="true">▶</span><span class="nav-label">Control</span>
+          </a>
+        </div>
+        }
+      </div>
+      <a routerLink="/ventas/pedidos" routerLinkActive="active" title="Ventas y pedidos">
+        <span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Ventas y pedidos</span>
+      </a>
     </nav>
+
     <div class="sidebar-bottom">
-      <a routerLink="/administracion" routerLinkActive="active"><span>⚙</span> Configuración</a>
-      <a href="mailto:sistemas@elprincipe.com"><span>?</span> Ayuda</a>
-      <button type="button" (click)="cerrarSesion()"><span>↪</span> Cerrar sesión</button>
+      <a routerLink="/administracion" routerLinkActive="active" title="Configuración">
+        <span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label">Configuración</span>
+      </a>
+      <a href="mailto:sistemas@elprincipe.com" title="Ayuda">
+        <span class="nav-icon" aria-hidden="true">?</span><span class="nav-label">Ayuda</span>
+      </a>
+      <button type="button" (click)="cerrarSesion()" title="Cerrar sesión">
+        <span class="nav-icon" aria-hidden="true">↪</span><span class="nav-label">Cerrar sesión</span>
+      </button>
     </div>
   </aside>
-  <main class="route-content"><router-outlet /></main>
+  <main class="route-content">
+    <router-outlet />
+    <app-footer />
+  </main>
 </div>
- 

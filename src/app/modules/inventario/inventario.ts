@@ -92,6 +92,7 @@ export class Inventario {
   }
   capturar(tipo: 'conteos' | 'traslados', l: LineaCapturada): string | null {
     const arr = tipo === 'conteos' ? this.detallesConteo : this.detallesTraslado;
+    const form = tipo === 'conteos' ? this.conteoForm : this.trasladoForm;
     if (arr.length >= 500) return 'Máximo 500 productos.';
     const ds = arr.getRawValue() as any[];
     if (
@@ -149,13 +150,18 @@ export class Inventario {
           cantidadSistema: l.disponible,
         }),
       );
-      this.conteoForm.markAsDirty();
     }
+    form.markAsDirty();
+    arr.updateValueAndValidity({ emitEvent: true });
+    form.updateValueAndValidity({ emitEvent: true });
     return null;
   }
   cambiarBodega(tipo: 'conteos' | 'traslados') {
-    (tipo === 'conteos' ? this.detallesConteo : this.detallesTraslado).clear();
-    this.conteoForm.markAsDirty();
+    const form = tipo === 'conteos' ? this.conteoForm : this.trasladoForm;
+    const detalles = tipo === 'conteos' ? this.detallesConteo : this.detallesTraslado;
+    detalles.clear();
+    form.markAsDirty();
+    form.updateValueAndValidity({ emitEvent: true });
   }
 
   private fb = inject(FormBuilder);
@@ -241,7 +247,10 @@ export class Inventario {
   });
   readonly trasladoForm = this.fb.group({
     bodegaId: ['', Validators.required],
-    nota: ['', [Validators.maxLength(2000)]],
+    nota: [
+      '',
+      [Validators.required, Validators.maxLength(2000), Validators.pattern(/[\s\S]*\S[\s\S]*/)],
+    ],
     detalles: this.fb.array([]),
   });
   get detallesConteo() {
@@ -317,6 +326,58 @@ export class Inventario {
       INDETERMINADO: 'Indeterminado',
     };
     return etiquetas[estado] ?? estado;
+  }
+  private claveFamilia(row: Existencia): string {
+    return (
+      row.familiaMpCarnicaId ||
+      row.familiaMpCarnica?.id ||
+      row.codigo?.trim().toLocaleUpperCase() ||
+      row.productoId
+    );
+  }
+  private existenciasMismaFamilia(row: Existencia): Existencia[] {
+    const pagina = this.datos() as Pagina<Existencia> | null;
+    if (!pagina?.filas || this.vista() !== 'existencias') return [row];
+    const clave = this.claveFamilia(row);
+    return pagina.filas.filter(
+      (item) =>
+        this.claveFamilia(item) === clave && item.unidadMedidaId === row.unidadMedidaId,
+    );
+  }
+  disponibleFamilia(row: Existencia): string | null {
+    if (row.inventarioDisponibleFamilia !== undefined) return row.inventarioDisponibleFamilia;
+    const cantidades = this.existenciasMismaFamilia(row).map((item) => mil(item.inventarioDisponible));
+    if (cantidades.some((cantidad) => cantidad === null)) return null;
+    return decimal(
+      cantidades.reduce<bigint>((total, cantidad) => total + (cantidad ?? 0n), 0n),
+    );
+  }
+  estadoFamilia(row: Existencia): EstadoStock {
+    if (row.estadoStockFamilia) return row.estadoStockFamilia;
+    const familia = this.existenciasMismaFamilia(row);
+    const disponible = mil(this.disponibleFamilia(row));
+    if (disponible === null || familia.some((item) => item.movimientosSinSentido > 0)) {
+      return 'INDETERMINADO';
+    }
+    const configuradas = familia.filter(
+      (item) => item.stockMinimo !== null && item.puntoReorden !== null,
+    );
+    if (configuradas.length === 0) return 'SIN_CONFIGURAR';
+    const minimo = configuradas.reduce((mayor, item) => {
+      const valor = mil(item.stockMinimo) ?? 0n;
+      return valor > mayor ? valor : mayor;
+    }, 0n);
+    const reorden = configuradas.reduce((mayor, item) => {
+      const valor = mil(item.puntoReorden) ?? 0n;
+      return valor > mayor ? valor : mayor;
+    }, 0n);
+    if (disponible <= 0n) return 'AGOTADO';
+    if (disponible <= minimo) return 'CRITICO';
+    if (disponible <= reorden) return 'BAJO';
+    return 'NORMAL';
+  }
+  nombreFamilia(row: Existencia): string {
+    return row.familiaMpCarnica?.nombre || row.nombre;
   }
   configurarStock(row: Existencia) {
     this.dialog
@@ -489,6 +550,7 @@ export class Inventario {
   quitarConteo(i: number) {
     this.detallesConteo.removeAt(i);
     this.conteoForm.markAsDirty();
+    this.conteoForm.updateValueAndValidity({ emitEvent: true });
   }
   claveConteo(d: any) {
     return [d.productoId, d.lote || '', d.fechaVencimiento || ''].join('|');
@@ -646,6 +708,8 @@ export class Inventario {
   }
   quitarTraslado(i: number) {
     this.detallesTraslado.removeAt(i);
+    this.trasladoForm.markAsDirty();
+    this.trasladoForm.updateValueAndValidity({ emitEvent: true });
   }
   guardarTraslado() {
     if (!this.session.hasPermission('Inventario.Trasladar')) return;

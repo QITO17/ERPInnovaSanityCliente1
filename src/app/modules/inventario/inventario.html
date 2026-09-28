@@ -257,7 +257,7 @@
         <thead>
           <tr>
             @if (vista() === 'existencias') {
-              <th>Disponible</th>
+              <th>Disponible familia</th>
               <th>Estado</th>
               <th>Código</th>
               <th>Producto</th>
@@ -298,19 +298,21 @@
           @for (row of page.filas; track $index) {
             <tr>
               @if (vista() === 'existencias') {
-                <td [class.pending]="row.inventarioDisponible === null">
+                <td [class.pending]="disponibleFamilia(row) === null">
                   {{
-                    row.inventarioDisponible === null
+                    disponibleFamilia(row) === null
                       ? 'Pendiente de clasificación'
-                      : mostrar(row.inventarioDisponible)
+                      : mostrar(disponibleFamilia(row))
                   }}
+                  <small>Familia: {{ nombreFamilia(row) }}</small>
+                  <small>En esta bodega: {{ mostrar(row.inventarioDisponible) }}</small>
                   @if (row.movimientosSinSentido) {
                     <small>{{ row.movimientosSinSentido }} movimiento(s) sin clasificar</small>
                   }
                 </td>
                 <td>
-                  <span class="stock-status" [attr.data-status]="row.estadoStock">{{
-                    etiquetaEstadoStock(row.estadoStock)
+                  <span class="stock-status" [attr.data-status]="estadoFamilia(row)">{{
+                    etiquetaEstadoStock(estadoFamilia(row))
                   }}</span>
                   @if (row.stockMinimo !== null) {
                     <small>Mín. {{ row.stockMinimo }} · Reorden {{ row.puntoReorden }}</small>
@@ -515,6 +517,7 @@
             saving() ||
             processing() ||
             conteoForm.disabled ||
+            conteoForm.invalid ||
             !detallesConteo.length ||
             !puedeGuardarConteo()
           "
@@ -538,7 +541,8 @@
             </mat-select></mat-form-field
           ><mat-form-field
             ><mat-label>Nota</mat-label
-            ><textarea matInput formControlName="nota" maxlength="2000"></textarea>
+            ><textarea matInput formControlName="nota" maxlength="2000" required></textarea
+            ><mat-error>La nota es obligatoria (máximo 2000 caracteres).</mat-error>
           </mat-form-field>
         </div>
         <div class="table-wrap">
@@ -593,7 +597,11 @@
           (click)="abrirCaptura('traslados')"
         >
           Agregar producto</button
-        ><button mat-flat-button type="submit" [disabled]="saving() || !detallesTraslado.length">
+        ><button
+          mat-flat-button
+          type="submit"
+          [disabled]="saving() || trasladoForm.invalid || !detallesTraslado.length"
+        >
           Ejecutar traslado
         </button>
       </form>

@@ -39,6 +39,11 @@ testem.log
 /typings
 __screenshots__/
 
+# Herramientas y dependencias locales usadas para generar entregables
+/tools/.artifact_deps/
+/tools/mingit/
+/tools/MinGit-*.zip
+
 # System files
 .DS_Store
 Thumbs.db

@@ -125,3 +125,27 @@ Cuenta combinaciones únicas producto+bodega, no filas/lotes, para evitar inflar
 - Devuelve errores con el wrapper y formato actuales para que el frontend pueda mostrar `error.error.message`.
 
 Al terminar, entrega un resumen de archivos modificados, migración creada, decisiones relevantes y ejemplos reales de request/response ejecutados en pruebas.
+
+## 6. Consolidación por familia y proveedor
+
+El estado de stock operativo debe calcularse por familia de producto y unidad base, sumando todas las existencias de esa familia aunque provengan de proveedores, lotes o bodegas diferentes. Una fila con saldo cero no debe quedar como `AGOTADO`, `CRITICO` o `BAJO` si el total consolidado de la familia es suficiente.
+
+Usa como clave principal `familia_mp_carnica_id` cuando exista. Para productos sin familia configurada, usa `producto_id` como clave de respaldo; nunca agrupes solamente por nombre. Todos los productos de una familia deben tener una unidad base compatible. Si existen unidades incompatibles y no hay conversión configurada, devuelve `INDETERMINADO` en lugar de sumar cantidades heterogéneas.
+
+Cada fila de `/api/inventario/existencias` debe incluir además:
+
+```json
+{
+  "familiaMpCarnicaId": "uuid-familia",
+  "familiaMpCarnica": { "id": "uuid-familia", "nombre": "Pollo Ala Congelado" },
+  "inventarioDisponibleFamilia": "100.000",
+  "estadoStockFamilia": "NORMAL",
+  "stockMinimoFamilia": "20.000",
+  "puntoReordenFamilia": "40.000",
+  "cantidadSugeridaFamilia": "0.000"
+}
+```
+
+El resumen de alertas y el filtro `estadoStock` deben utilizar `estadoStockFamilia` y contar familias únicas, no combinaciones producto+bodega. El detalle por bodega se conserva para conteos, traslados y kardex, pero no genera una alerta independiente.
+
+Ejemplo obligatorio de prueba: la misma familia tiene `0.000 kg` en una bodega y `100.000 kg` en otra. El total familiar debe ser `100.000 kg`; ambas filas deben exponer el mismo `estadoStockFamilia`, y la familia debe contarse una sola vez en `resumenAlertas`.
