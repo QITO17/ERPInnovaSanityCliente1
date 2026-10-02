@@ -57,7 +57,8 @@
     </div>
 
     <app-proveedor-table
-      [proveedores]="tercerosFiltrados"
+      [proveedores]="tercerosFiltrados()"
+      [loading]="loading"
       [puedeEditar]="session.hasPermission('Terceros.Editar')"
       [puedeEliminar]="session.hasPermission('Terceros.Eliminar')"
       (edit)="editarProveedor($event)"

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatButtonModule } from '@angular/material/button';
@@ -45,8 +45,8 @@ export class Proveedores implements OnInit {
   readonly filtroRol = signal('todos');
   readonly filtroEstado = signal('todos');
 
-  get tercerosFiltrados(): Proveedor[] {
-    return this.proveedores().filter((tercero) => {
+  readonly tercerosFiltrados = computed(() =>
+    this.proveedores().filter((tercero) => {
       const rol = this.filtroRol();
       const estado = this.filtroEstado();
       const cumpleRol =
@@ -59,8 +59,8 @@ export class Proveedores implements OnInit {
         (estado === 'activos' && tercero.estado) ||
         (estado === 'inactivos' && !tercero.estado);
       return cumpleRol && cumpleEstado;
-    });
-  }
+    }),
+  );
 
   loading = false;
 
