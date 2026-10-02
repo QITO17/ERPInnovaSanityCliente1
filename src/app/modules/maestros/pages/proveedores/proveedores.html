@@ -27,13 +27,21 @@
         <span> Consulta y administra los terceros registrados. </span>
       </div>
 
-      @if (session.hasPermission('Terceros.Crear')) {
-        <button mat-flat-button color="primary" (click)="nuevoProveedor()">
-          <mat-icon> add </mat-icon>
+      <button
+        mat-flat-button
+        color="primary"
+        [disabled]="!session.hasPermission('Terceros.Crear')"
+        (click)="nuevoProveedor()"
+        [title]="
+          session.hasPermission('Terceros.Crear')
+            ? 'Crear tercero'
+            : 'No tiene permiso para crear terceros'
+        "
+      >
+        <mat-icon> add </mat-icon>
 
-          Nuevo tercero
-        </button>
-      }
+        Nuevo tercero
+      </button>
     </div>
 
     <div class="filters">

@@ -83,35 +83,35 @@ export interface DocumentoTercero {
         ><mat-label>Ciudad</mat-label><input matInput formControlName="ciudad"
       /></mat-form-field>
       <section class="documents full">
-        <strong>Documentos opcionales</strong><small>PDF, JPG o PNG; máximo 10 MB.</small>
-        <div class="document-grid">
-          <label
-            ><span>Cámara de comercio</span
-            ><input
-              type="file"
-              accept=".pdf,.jpg,.jpeg,.png"
-              (change)="seleccionar($event, 'camaraComercio')"
-            /><small>{{ nombres.camaraComercio || 'Seleccionar archivo' }}</small>
-            @if (camaraComercio) {
-              <button type="button" (click)="descargar.emit(camaraComercio)">
-                Descargar actual: {{ camaraComercio.nombreOriginal }}
+        <strong>Documentos opcionales</strong
+        ><small>Selecciona uno o varios archivos; máximo 10 MB por archivo.</small>
+        <label class="file-picker">
+          <span>Escoger archivos</span>
+          <input type="file" multiple (change)="seleccionar($event)" />
+          <small>Puedes volver a escoger para agregar más archivos.</small>
+        </label>
+        @if (archivosSeleccionados.length) {
+          <div class="document-list" aria-label="Archivos seleccionados">
+            @for (archivo of archivosSeleccionados; track archivo; let i = $index) {
+              <div>
+                <span>{{ archivo.name }}</span>
+                <button type="button" (click)="quitar(i)" aria-label="Quitar archivo">
+                  Quitar
+                </button>
+              </div>
+            }
+          </div>
+        }
+        @if (documentos.length) {
+          <div class="current-documents">
+            <strong>Documentos guardados</strong>
+            @for (documento of documentos; track documento.id || documento.url) {
+              <button type="button" (click)="descargar.emit(documento)">
+                Descargar: {{ documento.nombreOriginal }}
               </button>
             }
-          </label>
-          <label
-            ><span>RUT</span
-            ><input
-              type="file"
-              accept=".pdf,.jpg,.jpeg,.png"
-              (change)="seleccionar($event, 'rut')"
-            /><small>{{ nombres.rut || 'Seleccionar archivo' }}</small>
-            @if (rut) {
-              <button type="button" (click)="descargar.emit(rut)">
-                Descargar actual: {{ rut.nombreOriginal }}
-              </button>
-            }
-          </label>
-        </div>
+          </div>
+        }
         @if (archivoError) {
           <p class="error" role="alert">{{ archivoError }}</p>
         }
@@ -152,12 +152,7 @@ export interface DocumentoTercero {
         color: #777;
         margin: 4px 0 12px;
       }
-      .document-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
-      }
-      .document-grid label {
+      .file-picker {
         display: flex;
         flex-direction: column;
         gap: 7px;
@@ -166,10 +161,25 @@ export interface DocumentoTercero {
         border-radius: 9px;
         background: #fff;
       }
-      .document-grid label span {
+      .file-picker span,
+      .current-documents > strong {
         font-weight: 600;
       }
-      .document-grid button {
+      .document-list,
+      .current-documents {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .document-list > div {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+      }
+      .document-list button,
+      .current-documents button {
         border: 0;
         background: none;
         color: #a62a28;
@@ -189,8 +199,7 @@ export interface DocumentoTercero {
         border-radius: 6px;
       }
       @media (max-width: 700px) {
-        .fields,
-        .document-grid {
+        .fields {
           grid-template-columns: 1fr;
         }
         .full {
@@ -203,34 +212,32 @@ export interface DocumentoTercero {
 export class TerceroCamposComponent {
   @Input({ required: true }) form!: FormGroup;
   @Input() mostrarFacturacion = false;
-  @Input() camaraComercio: DocumentoTercero | null = null;
-  @Input() rut: DocumentoTercero | null = null;
+  @Input() documentos: DocumentoTercero[] = [];
   @Input() error = '';
-  @Output() archivoSeleccionado = new EventEmitter<{
-    tipo: 'camaraComercio' | 'rut';
-    archivo: File | null;
-  }>();
+  @Output() documentosSeleccionados = new EventEmitter<File[]>();
   @Output() descargar = new EventEmitter<DocumentoTercero>();
   archivoError = '';
-  nombres = { camaraComercio: '', rut: '' };
+  archivosSeleccionados: File[] = [];
 
-  seleccionar(event: Event, tipo: 'camaraComercio' | 'rut') {
+  seleccionar(event: Event) {
     const input = event.target as HTMLInputElement;
-    const archivo = input.files?.[0] ?? null;
+    const archivos = Array.from(input.files ?? []);
     this.archivoError = '';
-    if (
-      archivo &&
-      (!['application/pdf', 'image/jpeg', 'image/png'].includes(archivo.type) ||
-        archivo.size > 10 * 1024 * 1024)
-    ) {
-      this.archivoError = 'Los documentos deben ser PDF, JPG o PNG y pesar máximo 10 MB.';
-      input.value = '';
-      this.nombres[tipo] = '';
-      this.archivoSeleccionado.emit({ tipo, archivo: null });
-      return;
+    const demasiadoGrandes = archivos.filter((archivo) => archivo.size > 10 * 1024 * 1024);
+    if (demasiadoGrandes.length) {
+      this.archivoError = `Estos archivos superan 10 MB: ${demasiadoGrandes
+        .map((archivo) => archivo.name)
+        .join(', ')}.`;
     }
-    this.nombres[tipo] = archivo?.name ?? '';
-    this.archivoSeleccionado.emit({ tipo, archivo });
+    const validos = archivos.filter((archivo) => archivo.size <= 10 * 1024 * 1024);
+    this.archivosSeleccionados = [...this.archivosSeleccionados, ...validos];
+    input.value = '';
+    this.documentosSeleccionados.emit([...this.archivosSeleccionados]);
+  }
+
+  quitar(indice: number) {
+    this.archivosSeleccionados = this.archivosSeleccionados.filter((_, i) => i !== indice);
+    this.documentosSeleccionados.emit([...this.archivosSeleccionados]);
   }
 }
 

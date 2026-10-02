@@ -37,8 +37,13 @@ export class ProveedorFormDialogComponent {
   private readonly tercerosService = inject(TercerosService);
   loading = false;
   error = '';
-  camaraComercio: File | null = null;
-  rut: File | null = null;
+  documentos: File[] = [];
+  get documentosActuales(): DocumentoTercero[] {
+    if (this.proveedor?.documentos?.length) return this.proveedor.documentos;
+    return [this.proveedor?.camaraComercio, this.proveedor?.rut].filter(
+      (documento): documento is DocumentoTercero => !!documento,
+    );
+  }
   readonly form = this.fb.group({
     tipoDocumento: ['', Validators.required],
     numeroDocumento: ['', Validators.required],
@@ -71,8 +76,8 @@ export class ProveedorFormDialogComponent {
     );
     correoFacturacion.updateValueAndValidity();
   }
-  asignarArchivo(e: { tipo: 'camaraComercio' | 'rut'; archivo: File | null }) {
-    this[e.tipo] = e.archivo;
+  asignarDocumentos(documentos: File[]) {
+    this.documentos = documentos;
   }
   descargar(doc: DocumentoTercero) {
     this.service.descargarDocumento(doc.url).subscribe({
@@ -94,11 +99,10 @@ export class ProveedorFormDialogComponent {
       ...value,
       razonSocial: value.razonSocial?.trim() || null,
     };
-    if (this.camaraComercio || this.rut) {
+    if (this.documentos.length) {
       const data = new FormData();
       Object.entries(body).forEach(([k, v]) => data.append(k, v === null ? '' : String(v).trim()));
-      if (this.camaraComercio) data.append('camaraComercio', this.camaraComercio);
-      if (this.rut) data.append('rut', this.rut);
+      this.documentos.forEach((documento) => data.append('documentos', documento));
       body = data;
     }
     const request = this.proveedor

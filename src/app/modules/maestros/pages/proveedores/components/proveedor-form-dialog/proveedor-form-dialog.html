@@ -26,10 +26,9 @@
     <app-tercero-campos
       [form]="form"
       [mostrarFacturacion]="true"
-      [camaraComercio]="proveedor?.camaraComercio ?? null"
-      [rut]="proveedor?.rut ?? null"
+      [documentos]="documentosActuales"
       [error]="error"
-      (archivoSeleccionado)="asignarArchivo($event)"
+      (documentosSeleccionados)="asignarDocumentos($event)"
       (descargar)="descargar($event)"
     />
   </form>

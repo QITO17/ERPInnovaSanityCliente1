@@ -21,6 +21,7 @@ export interface Cliente {
   estado: boolean;
   camaraComercio?: DocumentoCliente | null;
   rut?: DocumentoCliente | null;
+  documentos?: DocumentoCliente[];
 }
 
 export type CreateCliente = Omit<Cliente, 'id' | 'camaraComercio' | 'rut'>;

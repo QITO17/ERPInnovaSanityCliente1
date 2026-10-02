@@ -35,8 +35,13 @@ export class ClienteFormDialogComponent {
   readonly cliente = inject<Cliente | null>(MAT_DIALOG_DATA);
   loading = false;
   error = '';
-  camaraComercio: File | null = null;
-  rut: File | null = null;
+  documentos: File[] = [];
+  get documentosActuales(): DocumentoTercero[] {
+    if (this.cliente?.documentos?.length) return this.cliente.documentos;
+    return [this.cliente?.camaraComercio, this.cliente?.rut].filter(
+      (documento): documento is DocumentoTercero => !!documento,
+    );
+  }
   readonly form = this.fb.group({
     tipoDocumento: ['', Validators.required],
     numeroDocumento: ['', Validators.required],
@@ -53,8 +58,8 @@ export class ClienteFormDialogComponent {
   constructor() {
     if (this.cliente) this.form.patchValue(this.cliente);
   }
-  asignarArchivo(e: { tipo: 'camaraComercio' | 'rut'; archivo: File | null }) {
-    this[e.tipo] = e.archivo;
+  asignarDocumentos(documentos: File[]) {
+    this.documentos = documentos;
   }
   descargar(doc: DocumentoTercero) {
     this.service
@@ -74,11 +79,10 @@ export class ClienteFormDialogComponent {
       ...value,
       razonSocial: value.razonSocial?.trim() || null,
     };
-    if (this.camaraComercio || this.rut) {
+    if (this.documentos.length) {
       const data = new FormData();
       Object.entries(body).forEach(([k, v]) => data.append(k, v === null ? '' : String(v).trim()));
-      if (this.camaraComercio) data.append('camaraComercio', this.camaraComercio);
-      if (this.rut) data.append('rut', this.rut);
+      this.documentos.forEach((documento) => data.append('documentos', documento));
       body = data;
     }
     const request = this.cliente

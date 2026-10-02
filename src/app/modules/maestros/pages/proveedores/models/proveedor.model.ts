@@ -23,6 +23,7 @@ export interface Proveedor {
   esProveedor: boolean;
   camaraComercio?: DocumentoProveedor | null;
   rut?: DocumentoProveedor | null;
+  documentos?: DocumentoProveedor[];
 }
 
 export interface CreateProveedor {

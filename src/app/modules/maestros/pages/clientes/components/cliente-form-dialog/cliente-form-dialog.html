@@ -19,10 +19,9 @@
     <app-tercero-campos
       [form]="form"
       [mostrarFacturacion]="true"
-      [camaraComercio]="cliente?.camaraComercio ?? null"
-      [rut]="cliente?.rut ?? null"
+      [documentos]="documentosActuales"
       [error]="error"
-      (archivoSeleccionado)="asignarArchivo($event)"
+      (documentosSeleccionados)="asignarDocumentos($event)"
       (descargar)="descargar($event)"
     /></form
 ></mat-dialog-content>
