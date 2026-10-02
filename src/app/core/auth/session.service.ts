@@ -57,8 +57,18 @@ export class SessionService {
     this._menus.set(data.menus);
   }
 
+  isAdministrator(): boolean {
+    const roleName = (this._role()?.nombre ?? '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .toLocaleLowerCase();
+
+    return roleName === 'admin' || roleName.startsWith('administrador');
+  }
+
   hasPermission(permission: string): boolean {
-    return this._permissions().some((x) => x.nombre === permission);
+    return this.isAdministrator() || this._permissions().some((x) => x.nombre === permission);
   }
 
   hasAnyPermission(permissions: string[]): boolean {

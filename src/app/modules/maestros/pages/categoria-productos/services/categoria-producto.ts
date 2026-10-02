@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { ApiResponse } from '../../../../../core/interfaces/api-response.interface';
@@ -9,6 +9,7 @@ import {
   ActualizarCategoriaProductoDto,
 } from '../models/categoria-producto.model';
 import { API_CONFIG } from '../../../../../core/config/api.config';
+import { SKIP_GLOBAL_ERROR_ALERT } from '../../../../../../core/interceptors/error.interceptor';
 
 @Injectable({
   providedIn: 'root',
@@ -19,7 +20,9 @@ export class CategoriaProductoService {
   private readonly endpoint = `${API_CONFIG.BASE_URL}${API_CONFIG.CATEGORIA_PRODUCTOS}`;
 
   getAll(): Observable<ApiResponse<CategoriaProducto[]>> {
-    return this.http.get<ApiResponse<CategoriaProducto[]>>(this.endpoint);
+    return this.http.get<ApiResponse<CategoriaProducto[]>>(this.endpoint, {
+      context: new HttpContext().set(SKIP_GLOBAL_ERROR_ALERT, true),
+    });
   }
 
   getById(id: string): Observable<ApiResponse<CategoriaProducto>> {

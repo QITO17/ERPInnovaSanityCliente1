@@ -81,7 +81,7 @@ export class Proveedores implements OnInit {
       error: (error) => {
         this.loading = false;
 
-        this.snackBar.open(error?.error?.message ?? 'Error cargando proveedores', 'Cerrar', {
+        this.snackBar.open(error?.error?.message ?? 'Error cargando terceros', 'Cerrar', {
           duration: 3000,
         });
       },
@@ -95,7 +95,7 @@ export class Proveedores implements OnInit {
   }
 
   nuevoProveedor(): void {
-    if (!this.session.hasPermission('Proveedores.Crear')) return;
+    if (!this.session.hasPermission('Terceros.Crear')) return;
 
     const dialogRef = this.dialog.open(ProveedorFormDialogComponent, {
       width: '900px',
@@ -111,7 +111,7 @@ export class Proveedores implements OnInit {
   }
 
   editarProveedor(proveedor: Proveedor): void {
-    if (!this.session.hasPermission('Proveedores.Editar')) return;
+    if (!this.session.hasPermission('Terceros.Editar')) return;
 
     const dialogRef = this.dialog.open(ProveedorFormDialogComponent, {
       width: '900px',
@@ -128,11 +128,11 @@ export class Proveedores implements OnInit {
   }
 
   eliminarProveedor(proveedor: Proveedor): void {
-    if (!this.session.hasPermission('Proveedores.Eliminar')) return;
+    if (!this.session.hasPermission('Terceros.Eliminar')) return;
 
     if (
       !confirm(
-        `¿Desea eliminar el proveedor "${proveedor.razonSocial || proveedor.nombreComercial || proveedor.numeroDocumento}"?`,
+        `¿Desea eliminar el tercero "${proveedor.razonSocial || proveedor.nombreComercial || proveedor.numeroDocumento}"?`,
       )
     ) {
       return;
@@ -140,7 +140,7 @@ export class Proveedores implements OnInit {
 
     this.proveedoresService.delete(proveedor.id).subscribe({
       next: () => {
-        this.snackBar.open('Proveedor eliminado correctamente', 'Cerrar', {
+        this.snackBar.open('Tercero eliminado correctamente', 'Cerrar', {
           duration: 3000,
         });
 
@@ -148,7 +148,7 @@ export class Proveedores implements OnInit {
       },
 
       error: (error) => {
-        this.snackBar.open(error?.error?.message ?? 'Error al eliminar el proveedor', 'Cerrar', {
+        this.snackBar.open(error?.error?.message ?? 'Error al eliminar el tercero', 'Cerrar', {
           duration: 3000,
         });
       },

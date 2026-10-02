@@ -27,7 +27,7 @@
         <span> Consulta y administra los terceros registrados. </span>
       </div>
 
-      @if (session.hasPermission('Proveedores.Crear')) {
+      @if (session.hasPermission('Terceros.Crear')) {
         <button mat-flat-button color="primary" (click)="nuevoProveedor()">
           <mat-icon> add </mat-icon>
 
@@ -58,8 +58,8 @@
 
     <app-proveedor-table
       [proveedores]="tercerosFiltrados"
-      [puedeEditar]="session.hasPermission('Proveedores.Editar')"
-      [puedeEliminar]="session.hasPermission('Proveedores.Eliminar')"
+      [puedeEditar]="session.hasPermission('Terceros.Editar')"
+      [puedeEliminar]="session.hasPermission('Terceros.Eliminar')"
       (edit)="editarProveedor($event)"
       (delete)="eliminarProveedor($event)"
     >
