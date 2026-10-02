@@ -38,7 +38,6 @@ export class TokenStorageService {
   }
 
   clear(): void {
-    this.removeToken();
-    this.removeRefreshToken();
+    localStorage.clear();
   }
 }
