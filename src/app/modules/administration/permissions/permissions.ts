@@ -9,18 +9,25 @@ import { MatDialog } from '@angular/material/dialog';
 import { PermissionFormDialogComponent } from './components/permission-form-dialog/permission-form-dialog';
 import { RoleFormDialogComponent } from '../roles/components/role-form-dialog.component/role-form-dialog.component';
 import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-permissions',
-  imports: [AppHeader, AppFooter, PermissionTableComponent, MatIconModule],
+  imports: [AppHeader, AppFooter, PermissionTableComponent, MatIconModule, MatButtonModule],
   templateUrl: './permissions.html',
   styleUrl: './permissions.css',
 })
 export class Permissions {
+  private readonly router = inject(Router);
   private readonly permissionsService = inject(PermissionsService);
   permissions = signal<Permission[]>([]);
   private readonly dialog = inject(MatDialog);
   selectedPermission = signal<Permission | null>(null);
+
+  volverAdministracion(): void {
+    void this.router.navigate(['/administracion']);
+  }
 
   ngOnInit() {
     this.loadPermissions();

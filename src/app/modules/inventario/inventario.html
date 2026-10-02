@@ -103,6 +103,10 @@
             <mat-option value="INDETERMINADO">Indeterminado</mat-option>
           </mat-select>
         </mat-form-field>
+        <label class="balance-filter">
+          <input type="checkbox" formControlName="soloConSaldo" />
+          Solo con saldo
+        </label>
       }
       <mat-form-field appearance="outline"
         ><mat-label>Tipo MP/PT</mat-label
@@ -257,7 +261,8 @@
         <thead>
           <tr>
             @if (vista() === 'existencias') {
-              <th>Disponible familia</th>
+              <th>Cantidad</th>
+              <th>Familia / disponible</th>
               <th>Estado</th>
               <th>Código</th>
               <th>Producto</th>
@@ -298,6 +303,13 @@
           @for (row of page.filas; track $index) {
             <tr>
               @if (vista() === 'existencias') {
+                <td [class.pending]="row.inventarioDisponible === null">
+                  {{
+                    row.inventarioDisponible === null
+                      ? 'Pendiente de clasificación'
+                      : mostrar(row.inventarioDisponible)
+                  }}
+                </td>
                 <td [class.pending]="disponibleFamilia(row) === null">
                   {{
                     disponibleFamilia(row) === null
@@ -305,7 +317,6 @@
                       : mostrar(disponibleFamilia(row))
                   }}
                   <small>Familia: {{ nombreFamilia(row) }}</small>
-                  <small>En esta bodega: {{ mostrar(row.inventarioDisponible) }}</small>
                   @if (row.movimientosSinSentido) {
                     <small>{{ row.movimientosSinSentido }} movimiento(s) sin clasificar</small>
                   }

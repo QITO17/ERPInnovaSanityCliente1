@@ -256,6 +256,11 @@
   transform: translateX(5px);
 }
 
+/* El módulo se conserva disponible por ruta, pero no se muestra en el panel de maestros. */
+.master-card.materia-prima {
+  display: none;
+}
+
 /* RESPONSIVE */
 
 @media (max-width: 1000px) {

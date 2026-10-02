@@ -4,6 +4,15 @@
     <h2>{{ cliente ? 'Editar cliente' : 'Nuevo cliente' }}</h2>
     <p>Información comercial, de contacto y facturación.</p>
   </div>
+  <div class="header-actions">
+    <button mat-stroked-button type="button" [disabled]="loading" (click)="ref.close()">
+      Cancelar
+    </button>
+    <button mat-flat-button type="submit" form="cliente-form" [disabled]="loading">
+      @if (loading) { <mat-spinner diameter="20" /> } @else { <mat-icon>save</mat-icon> }
+      {{ cliente ? 'Actualizar' : 'Guardar' }}
+    </button>
+  </div>
 </div>
 <mat-dialog-content
   ><form id="cliente-form" [formGroup]="form" (ngSubmit)="guardar()">
@@ -17,15 +26,3 @@
       (descargar)="descargar($event)"
     /></form
 ></mat-dialog-content>
-<mat-dialog-actions align="end"
-  ><button mat-stroked-button type="button" [disabled]="loading" (click)="ref.close()">
-    Cancelar</button
-  ><button mat-flat-button type="submit" form="cliente-form" [disabled]="loading">
-    @if (loading) {
-      <mat-spinner diameter="20" />
-    } @else {
-      <mat-icon>save</mat-icon>
-    }
-    {{ cliente ? 'Actualizar' : 'Guardar' }}
-  </button></mat-dialog-actions
->

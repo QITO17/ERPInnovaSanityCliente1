@@ -7,11 +7,15 @@
       <p>Administración de permisos del sistema</p>
     </div>
 
-    <button class="btn-nuevo-permiso" mat-flat-button color="primary" (click)="createPermission()">
-      <mat-icon>add</mat-icon>
-
-      Nuevo Permiso
-    </button>
+    <div class="permissions-actions">
+      <button mat-icon-button type="button" (click)="volverAdministracion()" aria-label="Volver a Administración" title="Volver a Administración">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <button class="btn-nuevo-permiso" mat-flat-button color="primary" (click)="createPermission()">
+        <mat-icon>add</mat-icon>
+        Nuevo Permiso
+      </button>
+    </div>
   </div>
 
   <app-permission-table

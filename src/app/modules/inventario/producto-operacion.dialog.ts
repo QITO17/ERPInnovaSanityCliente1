@@ -54,40 +54,60 @@ export interface LineaCapturada {
             }
           </mat-select></mat-form-field
         >
-        <mat-form-field
-          ><mat-label>Lote</mat-label
-          ><input
-            matInput
-            formControlName="texto"
-            [matAutocomplete]="auto"
-            (input)="buscar()"
-          /><mat-autocomplete
-            #auto="matAutocomplete"
-            [displayWith]="etiqueta"
-            (optionSelected)="seleccionar($event.option.value)"
+        @if (!form.controls.nuevoLote.value) {
+          <mat-form-field
+            ><mat-label>Lote</mat-label
+            ><input
+              matInput
+              formControlName="texto"
+              [matAutocomplete]="auto"
+              (input)="buscar()"
+            /><mat-autocomplete
+              #auto="matAutocomplete"
+              [displayWith]="etiqueta"
+              (optionSelected)="seleccionar($event.option.value)"
+            >
+              @for (o of opciones(); track clave(o)) {
+                <mat-option [value]="o"
+                  >{{ o.lote || 'Sin lote' }} ·
+                  {{ o.fechaVencimiento || 'Sin vencimiento' }}
+                  @if (data.tipo === 'traslados' && esRecomendado(o)) {
+                    · Recomendado FEFO
+                  }
+                </mat-option>
+              }</mat-autocomplete
+            ><mat-hint>
+              @if (data.tipo === 'traslados' && recomendado(); as lote) {
+                FEFO recomienda {{ lote.lote || 'Sin lote' }} (vence
+                {{ lote.fechaVencimiento || 'sin fecha' }}). Puede escoger otro lote.
+              } @else {
+                Seleccione un lote de las existencias actuales.
+              }
+            </mat-hint></mat-form-field
           >
-            @for (o of opciones(); track clave(o)) {
-              <mat-option [value]="o"
-                >{{ o.lote || 'Sin lote' }} ·
-                {{ o.fechaVencimiento || 'Sin vencimiento' }}
-                @if (data.tipo === 'traslados' && esRecomendado(o)) {
-                  · Recomendado FEFO
-                }
-              </mat-option>
-            }</mat-autocomplete
-          ><mat-hint>
-            @if (data.tipo === 'traslados' && recomendado(); as lote) {
-              FEFO recomienda {{ lote.lote || 'Sin lote' }} (vence
-              {{ lote.fechaVencimiento || 'sin fecha' }}). Puede escoger otro lote.
-            } @else {
-              Seleccione un lote de las existencias actuales.
-            }
-          </mat-hint></mat-form-field
-        >
-        <mat-form-field
-          ><mat-label>Vencimiento</mat-label
-          ><input matInput [value]="seleccion()?.fechaVencimiento || ''" readonly
-        /></mat-form-field>
+          <mat-form-field
+            ><mat-label>Vencimiento</mat-label
+            ><input matInput [value]="seleccion()?.fechaVencimiento || ''" readonly
+          /></mat-form-field>
+        } @else {
+          <mat-form-field>
+            <mat-label>Nuevo lote{{ requiereLote() ? ' *' : '' }}</mat-label>
+            <input matInput formControlName="loteNuevo" maxlength="100" />
+            <mat-hint>No requiere una recepción previa.</mat-hint>
+            <mat-error>El lote es obligatorio para esta categoría.</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Vencimiento{{ requiereFechaVencimiento() ? ' *' : '' }}</mat-label>
+            <input matInput type="date" formControlName="fechaVencimientoNueva" />
+            <mat-error>La fecha es obligatoria para esta categoría.</mat-error>
+          </mat-form-field>
+        }
+        @if (data.tipo === 'conteos') {
+          <label class="new-lot-option">
+            <input type="checkbox" formControlName="nuevoLote" (change)="cambiarModoLote()" />
+            Registrar un lote nuevo o una existencia aún no recepcionada
+          </label>
+        }
         @if (data.tipo === 'traslados') {
           <p>
             El vencimiento se conserva. Cambiarlo estará disponible cuando el sistema permita
@@ -100,10 +120,10 @@ export interface LineaCapturada {
           }}</mat-label
           ><input
             matInput
-            [value]="saldo()?.inventarioDisponible ?? 'Pendiente de clasificación'"
+            [value]="cantidadSistema()"
             readonly
         /></mat-form-field>
-        <p>Unidad: {{ saldo()?.unidad || '—' }}</p>
+        <p>Unidad: {{ unidadSeleccionada() || '—' }}</p>
         @if (data.tipo === 'traslados') {
           <mat-form-field
             ><mat-label>Bodega destino</mat-label
@@ -142,7 +162,7 @@ export interface LineaCapturada {
       ><button mat-button mat-dialog-close>Cerrar</button
       ><button
         mat-flat-button
-        [disabled]="cargando() || !saldo() || !seleccion() || form.invalid"
+        [disabled]="cargando() || !capturaValida() || form.invalid"
         (click)="agregar()"
       >
         Agregar producto
@@ -158,6 +178,12 @@ export interface LineaCapturada {
       }
       .capture p {
         grid-column: 1/-1;
+      }
+      .new-lot-option {
+        grid-column: 1/-1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
       }
       @media (max-width: 600px) {
         .capture {
@@ -184,6 +210,9 @@ export class ProductoOperacionDialog {
   readonly form = this.fb.nonNullable.group({
     productoId: [this.data.productoId ?? '', Validators.required],
     texto: this.fb.control<string | Lote>(''),
+    nuevoLote: [false],
+    loteNuevo: ['', Validators.maxLength(100)],
+    fechaVencimientoNueva: [''],
     cantidad: ['', [Validators.required, Validators.pattern(/^\d{1,12}(\.\d{1,3})?$/)]],
     bodegaDestinoId: ['', this.data.tipo === 'traslados' ? Validators.required : []],
   });
@@ -208,6 +237,40 @@ export class ProductoOperacionDialog {
     const fechaA = a.fechaVencimiento?.slice(0, 10) || '9999-12-31';
     const fechaB = b.fechaVencimiento?.slice(0, 10) || '9999-12-31';
     return fechaA.localeCompare(fechaB) || (a.lote || '').localeCompare(b.lote || '');
+  }
+  private productoSeleccionado() {
+    const productoId = this.form.controls.productoId.value;
+    return this.data.catalogos.productos.find((producto) => producto.id === productoId);
+  }
+  private categoriaSeleccionada() {
+    const producto = this.productoSeleccionado();
+    return this.data.catalogos.categorias.find(
+      (categoria) => categoria.id === producto?.categoriaProductoId,
+    );
+  }
+  requiereLote() {
+    return this.categoriaSeleccionada()?.requiereLote ?? false;
+  }
+  requiereFechaVencimiento() {
+    return this.categoriaSeleccionada()?.requiereFechaVencimiento ?? false;
+  }
+  unidadSeleccionada() {
+    if (!this.form.controls.nuevoLote.value) return this.saldo()?.unidad ?? '';
+    const producto = this.productoSeleccionado();
+    return (
+      this.data.catalogos.unidades.find((unidad) => unidad.id === producto?.unidadMedidaId)?.nombre ??
+      ''
+    );
+  }
+  cantidadSistema() {
+    return this.form.controls.nuevoLote.value
+      ? '0.000'
+      : (this.saldo()?.inventarioDisponible ?? 'Pendiente de clasificación');
+  }
+  capturaValida() {
+    return this.form.controls.nuevoLote.value
+      ? this.data.tipo === 'conteos' && !!this.productoSeleccionado()
+      : !!this.saldo() && !!this.seleccion();
   }
   constructor() {
     this.busqueda
@@ -256,8 +319,36 @@ export class ProductoOperacionDialog {
     if (this.data.productoId) this.cambiarProducto();
   }
   cambiarProducto() {
-    this.form.patchValue({ texto: '', cantidad: '' });
+    this.form.patchValue({ texto: '', cantidad: '', loteNuevo: '', fechaVencimientoNueva: '' });
+    this.configurarValidadoresNuevoLote();
     this.buscar();
+  }
+  cambiarModoLote() {
+    this.seleccion.set(null);
+    this.saldo.set(null);
+    this.error.set('');
+    this.agregado.set(false);
+    this.configurarValidadoresNuevoLote();
+    if (this.form.controls.nuevoLote.value) {
+      this.cargando.set(false);
+      this.opciones.set([]);
+    } else {
+      this.buscar();
+    }
+  }
+  private configurarValidadoresNuevoLote() {
+    const lote = this.form.controls.loteNuevo;
+    const vencimiento = this.form.controls.fechaVencimientoNueva;
+    const modoNuevo = this.form.controls.nuevoLote.value;
+    lote.setValidators([
+      ...(modoNuevo && this.requiereLote() ? [Validators.required] : []),
+      Validators.maxLength(100),
+    ]);
+    vencimiento.setValidators(
+      modoNuevo && this.requiereFechaVencimiento() ? [Validators.required] : [],
+    );
+    lote.updateValueAndValidity({ emitEvent: false });
+    vencimiento.updateValueAndValidity({ emitEvent: false });
   }
   buscar() {
     this.seleccion.set(null);
@@ -285,16 +376,21 @@ export class ProductoOperacionDialog {
     const o = this.seleccion(),
       s = this.saldo(),
       v = this.form.getRawValue();
-    if (this.cargando() || !o || !s || this.form.invalid) return;
+    if (this.cargando() || !this.capturaValida() || this.form.invalid) return;
+    const producto = this.productoSeleccionado();
+    const loteNuevo = v.loteNuevo.trim() || null;
+    const fechaNueva = v.fechaVencimientoNueva || null;
+    const esNuevo = v.nuevoLote;
+    if (!producto || (!esNuevo && (!o || !s))) return;
     const error = this.data.agregar({
       productoId: v.productoId,
-      lote: o.lote,
-      fechaVencimiento: o.fechaVencimiento,
-      fechaVencimientoOriginal: o.fechaVencimiento,
-      unidadMedidaId: o.unidadMedidaId,
-      unidad: s.unidad,
+      lote: esNuevo ? loteNuevo : o!.lote,
+      fechaVencimiento: esNuevo ? fechaNueva : o!.fechaVencimiento,
+      fechaVencimientoOriginal: esNuevo ? fechaNueva : o!.fechaVencimiento,
+      unidadMedidaId: esNuevo ? (producto.unidadMedidaId ?? '') : o!.unidadMedidaId,
+      unidad: esNuevo ? this.unidadSeleccionada() : s!.unidad,
       cantidad: v.cantidad,
-      disponible: s.inventarioDisponible,
+      disponible: esNuevo ? '0.000' : s!.inventarioDisponible,
       bodegaDestinoId: v.bodegaDestinoId,
     });
     if (error) {

@@ -32,7 +32,7 @@ export class Users {
   private readonly router = inject(Router);
 
   volverAdministracion(): void {
-    this.router.navigate(['/maestros']);
+    this.router.navigate(['/administracion']);
   }
   onUserSaved() {
     this.reload.update((v) => v + 1);

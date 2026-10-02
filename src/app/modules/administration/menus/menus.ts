@@ -7,6 +7,9 @@ import { MenuTableComponent } from './components/menu-table/menu-table';
 import { MenuFormDialogComponent } from './components/menu-form-dialog/menu-form-dialog';
 
 import { MatDialog } from '@angular/material/dialog';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { Router } from '@angular/router';
 
 import Swal from 'sweetalert2';
 
@@ -16,16 +19,21 @@ import { MenusService } from './services/menus.service';
 @Component({
   selector: 'app-menus',
   standalone: true,
-  imports: [AppHeader, AppFooter, MenuTableComponent],
+  imports: [AppHeader, AppFooter, MenuTableComponent, MatButtonModule, MatIconModule],
   templateUrl: './menus.html',
   styleUrl: './menus.css',
 })
 export class Menus implements OnInit {
+  private readonly router = inject(Router);
   private readonly service = inject(MenusService);
 
   private readonly dialog = inject(MatDialog);
 
   menus: Menu[] = [];
+
+  volverAdministracion(): void {
+    void this.router.navigate(['/administracion']);
+  }
 
   ngOnInit(): void {
     this.loadMenus();

@@ -203,6 +203,7 @@ export class Inventario {
     codigo: [''],
     estado: [''],
     estadoStock: [''],
+    soloConSaldo: [false],
     fechaDesde: [this.hoy.slice(0, 8) + '01'],
     fechaHasta: [this.hoy],
   });
@@ -291,6 +292,7 @@ export class Inventario {
         categoriaProductoId: f.categoriaProductoId,
         codigo: f.codigo,
         estadoStock: f.estadoStock,
+        soloConSaldo: f.soloConSaldo || undefined,
       };
     if (this.vista() === 'conteos') return { bodegaId: f.bodegaId, estado: f.estado };
     if (this.vista() === 'traslados') return { bodegaId: f.bodegaId };

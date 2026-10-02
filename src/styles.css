@@ -16,6 +16,42 @@ body {
 
   font-family: Inter, Arial, sans-serif;
 }
+
+/*
+ * SweetAlert se monta directamente en <body>, fuera del contenedor de overlays
+ * de Angular Material. Mantenerlo por encima permite ver y cerrar los errores
+ * que se producen mientras un formulario MatDialog sigue abierto.
+ */
+.swal2-container {
+  z-index: 10000 !important;
+}
+
+/* Acciones principales de los formularios maestros, visibles junto al título. */
+.dialog-header .header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  padding-left: 20px;
+}
+
+.dialog-header .header-actions button {
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .dialog-header {
+    flex-wrap: wrap;
+  }
+
+  .dialog-header .header-actions {
+    width: 100%;
+    justify-content: flex-end;
+    margin-top: 12px;
+    padding-left: 0;
+  }
+}
+
 /* Diálogo de cantidad y unidad usado por Producción > Fórmulas. */
 .formula-quantity-fields {
   display: flex;

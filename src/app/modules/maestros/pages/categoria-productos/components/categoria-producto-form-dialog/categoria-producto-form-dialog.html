@@ -16,6 +16,15 @@
       }}
     </p>
   </div>
+  <div class="header-actions">
+    <button type="button" mat-stroked-button (click)="cerrar()" [disabled]="loading">
+      Cancelar
+    </button>
+    <button type="button" mat-flat-button color="primary" (click)="guardar()" [disabled]="loading">
+      @if (loading) { <mat-spinner diameter="20"></mat-spinner> }
+      {{ editando ? 'Actualizar' : 'Guardar' }}
+    </button>
+  </div>
 </div>
 
 <form [formGroup]="form" (ngSubmit)="guardar()" class="form">
@@ -145,27 +154,4 @@
     <span> Los campos código y nombre son obligatorios. </span>
   </div>
 
-  <!-- ACCIONES -->
-
-  <div class="actions">
-    <button type="submit" mat-raised-button color="primary" [disabled]="loading" class="btn-submit">
-      @if (loading) {
-        <mat-icon class="spinner">
-          <mat-spinner diameter="20"></mat-spinner>
-        </mat-icon>
-      }
-
-      {{ editando ? 'Actualizar' : 'Crear' }}
-    </button>
-
-    <button
-      type="button"
-      mat-stroked-button
-      (click)="cerrar()"
-      [disabled]="loading"
-      class="btn-cancel"
-    >
-      Cancelar
-    </button>
-  </div>
 </form>

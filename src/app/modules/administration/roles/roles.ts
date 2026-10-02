@@ -37,7 +37,7 @@ export class Roles {
   private readonly router = inject(Router);
 
   volverAdministracion(): void {
-    this.router.navigate(['/maestros']);
+    this.router.navigate(['/administracion']);
   }
 
   loadRoles(): void {

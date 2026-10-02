@@ -6,6 +6,15 @@
     <h2>{{ proveedor ? 'Editar tercero' : 'Nuevo tercero' }}</h2>
     <p>Datos generales y roles del tercero.</p>
   </div>
+  <div class="header-actions">
+    <button mat-stroked-button type="button" [disabled]="loading" (click)="cancelar()">
+      <mat-icon>close</mat-icon> Cancelar
+    </button>
+    <button mat-flat-button type="submit" form="proveedor-form" [disabled]="loading">
+      @if (loading) { <mat-spinner diameter="20" /> } @else { <mat-icon>save</mat-icon> }
+      {{ proveedor ? 'Actualizar' : 'Guardar' }}
+    </button>
+  </div>
 </div>
 <mat-dialog-content>
   <form id="proveedor-form" [formGroup]="form" (ngSubmit)="guardar()">
@@ -25,18 +34,3 @@
     />
   </form>
 </mat-dialog-content>
-
-<mat-dialog-actions align="end">
-  <button mat-stroked-button type="button" [disabled]="loading" (click)="cancelar()">
-    <mat-icon>close</mat-icon>
-    Cancelar
-  </button>
-  <button mat-flat-button type="submit" form="proveedor-form" [disabled]="loading">
-    @if (loading) {
-      <mat-spinner diameter="20" />
-    } @else {
-      <mat-icon>save</mat-icon>
-    }
-    {{ proveedor ? 'Actualizar' : 'Guardar' }}
-  </button>
-</mat-dialog-actions>

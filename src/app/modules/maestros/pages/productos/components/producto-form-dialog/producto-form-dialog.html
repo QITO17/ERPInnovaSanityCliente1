@@ -12,6 +12,17 @@
       {{ editando ? 'Actualiza la información del producto.' : 'Registra un nuevo producto.' }}
     </p>
   </div>
+  <div class="header-actions">
+    <button mat-stroked-button type="button" [disabled]="loading()" (click)="cancelar()">
+      <mat-icon>close</mat-icon> Cancelar
+    </button>
+    <button mat-flat-button color="primary" type="button" [disabled]="loading()" (click)="guardar()">
+      @if (loading()) { <mat-spinner diameter="20"></mat-spinner> } @else {
+        <mat-icon>save</mat-icon>
+      }
+      {{ editando ? 'Actualizar' : 'Guardar' }}
+    </button>
+  </div>
 </div>
 
 <mat-dialog-content>
@@ -275,25 +286,3 @@
     </div>
   </form>
 </mat-dialog-content>
-
-<!-- ========================================================= -->
-<!-- ACCIONES -->
-<!-- ========================================================= -->
-
-<mat-dialog-actions align="end">
-  <button mat-stroked-button type="button" [disabled]="loading()" (click)="cancelar()">
-    <mat-icon> close </mat-icon>
-
-    Cancelar
-  </button>
-
-  <button mat-flat-button color="primary" type="button" [disabled]="loading()" (click)="guardar()">
-    @if (loading()) {
-      <mat-spinner diameter="20"></mat-spinner>
-    } @else {
-      <mat-icon> save </mat-icon>
-    }
-
-    {{ editando ? 'Actualizar' : 'Guardar' }}
-  </button>
-</mat-dialog-actions>

@@ -14,10 +14,8 @@
       </div>
     </div>
 
-    <button mat-stroked-button type="button" (click)="volverAdministracion()">
-      <mat-icon> arrow_back </mat-icon>
-
-      Volver a Administración
+    <button mat-icon-button type="button" (click)="volverAdministracion()" aria-label="Volver a Administración" title="Volver a Administración">
+      <mat-icon>arrow_back</mat-icon>
     </button>
   </section>
 
@@ -51,6 +49,24 @@
         </div>
       </article>
     }
+
+    <article class="master-card materia-prima" (click)="goTo('/maestros/materia-prima')">
+      <div class="card-icon">
+        <mat-icon>science</mat-icon>
+      </div>
+
+      <div class="card-content">
+        <h2>Materias primas</h2>
+
+        <p>Administre las materias primas utilizadas en los procesos productivos.</p>
+      </div>
+
+      <div class="card-action">
+        <span>Administrar</span>
+
+        <mat-icon>arrow_forward</mat-icon>
+      </div>
+    </article>
 
     <article class="master-card productos" (click)="goTo('/maestros/productos')">
       <div class="card-icon">
@@ -106,6 +122,24 @@
         <span> Administrar </span>
 
         <mat-icon> arrow_forward </mat-icon>
+      </div>
+    </article>
+
+    <article class="master-card lugar-area" (click)="goTo('/maestros/lugar-area')">
+      <div class="card-icon">
+        <mat-icon>location_on</mat-icon>
+      </div>
+
+      <div class="card-content">
+        <h2>Lugares y áreas</h2>
+
+        <p>Administre los lugares y áreas utilizados por la operación.</p>
+      </div>
+
+      <div class="card-action">
+        <span>Administrar</span>
+
+        <mat-icon>arrow_forward</mat-icon>
       </div>
     </article>
 

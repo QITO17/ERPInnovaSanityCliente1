@@ -22,6 +22,21 @@
         </p>
     </div>
 
+    <div class="header-actions">
+        <button mat-stroked-button type="button" [disabled]="loading" (click)="cancelar()">
+            <mat-icon>close</mat-icon>
+            Cancelar
+        </button>
+        <button mat-flat-button color="primary" type="button" [disabled]="loading" (click)="guardar()">
+            @if (loading) {
+                <mat-spinner diameter="20"></mat-spinner>
+            } @else {
+                <mat-icon>{{ editando ? 'save' : 'add' }}</mat-icon>
+            }
+            {{ editando ? 'Actualizar' : 'Guardar' }}
+        </button>
+    </div>
+
 </div>
 
 
@@ -371,55 +386,5 @@
 
     </div>
 
-
-    <!-- ================================================= -->
-    <!-- ACCIONES -->
-    <!-- ================================================= -->
-
-    <div class="actions">
-
-        <button
-            mat-stroked-button
-            type="button"
-            [disabled]="loading"
-            (click)="cancelar()">
-
-            <mat-icon>
-                close
-            </mat-icon>
-
-            Cancelar
-
-        </button>
-
-
-        <button
-            mat-flat-button
-            color="primary"
-            type="submit"
-            [disabled]="loading">
-
-            @if (loading) {
-
-                <mat-spinner
-                    diameter="20">
-                </mat-spinner>
-
-            } @else {
-
-                <mat-icon>
-                    {{ editando ? 'save' : 'add' }}
-                </mat-icon>
-
-            }
-
-            {{ editando
-                ? 'Actualizar'
-                : 'Guardar'
-            }}
-
-        </button>
-
-    </div>
 
 </form>

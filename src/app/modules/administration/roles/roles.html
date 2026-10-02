@@ -8,10 +8,8 @@
       <p>Gestión de roles y permisos del sistema.</p>
     </div>
 
-    <button mat-stroked-button type="button" (click)="volverAdministracion()">
-      <mat-icon> arrow_back </mat-icon>
-
-      Volver a los Maestros
+    <button mat-icon-button type="button" (click)="volverAdministracion()" aria-label="Volver a Administración" title="Volver a Administración">
+      <mat-icon>arrow_back</mat-icon>
     </button>
 
     <button mat-flat-button color="primary" (click)="createRole()">

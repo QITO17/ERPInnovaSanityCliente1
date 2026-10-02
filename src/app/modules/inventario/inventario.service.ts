@@ -16,6 +16,8 @@ export interface Catalogo {
   unidadMedidaId?: string;
   familiaMpCarnicaId?: string | null;
   familiaMpCarnica?: { id: string; nombre: string } | null;
+  requiereLote?: boolean;
+  requiereFechaVencimiento?: boolean;
 }
 export interface Catalogos {
   productos: Catalogo[];
@@ -173,7 +175,7 @@ export interface Movimiento {
     cantidad: string;
   }>;
 }
-export type Filtros = Record<string, string | undefined>;
+export type Filtros = Record<string, string | boolean | undefined>;
 
 function params(
   values: Record<string, unknown>,
