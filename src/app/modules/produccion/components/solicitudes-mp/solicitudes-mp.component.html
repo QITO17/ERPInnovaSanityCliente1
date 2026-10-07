@@ -1,0 +1,296 @@
+<section class="requests-panel">
+  <header class="requests-heading">
+    <div>
+      <h2>{{ modo === 'control' ? 'Solicitudes MP de la OT' : 'Solicitudes de MP' }}</h2>
+      <p>ADICIONAL: MP → PEP · DEVOLUCIÓN: PEP → bodega original.</p>
+      <p>El inventario solo cambia al aprobar y ejecutar desde Órdenes de Producción.</p>
+    </div>
+    <button
+      mat-stroked-button
+      type="button"
+      [disabled]="cargando() || guardando()"
+      (click)="cargar()"
+    >
+      Actualizar
+    </button>
+  </header>
+
+  @if (puedeCrear) {
+    <div class="actions">
+      <button
+        mat-flat-button
+        type="button"
+        [disabled]="guardando()"
+        (click)="abrirSolicitud('ADICIONAL')"
+      >
+        Solicitar MP adicional
+      </button>
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="guardando()"
+        (click)="abrirSolicitud('DEVOLUCION')"
+      >
+        Solicitar devolución
+      </button>
+    </div>
+  }
+
+  @if (modo === 'ordenes') {
+    <div class="filters">
+      <mat-form-field appearance="outline">
+        <mat-label>Estado</mat-label>
+        <mat-select [formControl]="estadoFiltro">
+          <mat-option value="PENDIENTE">Pendientes</mat-option>
+          <mat-option value="">Todos</mat-option>
+          <mat-option value="ATENDIDA">Atendidas</mat-option>
+          <mat-option value="RECHAZADA">Rechazadas</mat-option>
+          <mat-option value="APROBADA">Aprobadas</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo</mat-label>
+        <mat-select [formControl]="tipoFiltro">
+          <mat-option value="">Todos</mat-option>
+          <mat-option value="ADICIONAL">Adicional</mat-option>
+          <mat-option value="DEVOLUCION">Devolución</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>OT</mat-label>
+        <input
+          matInput
+          [formControl]="otFiltro"
+          maxlength="50"
+          placeholder="OP-000025"
+          (keyup.enter)="cargar()"
+        />
+      </mat-form-field>
+      <button mat-stroked-button type="button" [disabled]="guardando()" (click)="cargar()">
+        Filtrar
+      </button>
+    </div>
+  }
+
+  @if (error()) {
+    <p class="error-message" role="alert">{{ error() }}</p>
+  }
+  @if (cargando()) {
+    <p role="status">Cargando solicitudes...</p>
+  }
+
+  @if (tipoNuevo(); as tipo) {
+    <form class="request-form" [formGroup]="formulario" (ngSubmit)="crear()">
+      <h3>{{ tipo === 'ADICIONAL' ? 'Solicitar MP adicional' : 'Solicitar devolución' }}</h3>
+      @if (!lotes().length) {
+        <p>No hay lotes con saldo disponible para este tipo de solicitud.</p>
+      } @else {
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Producto relacionado con la OT</mat-label>
+            <mat-select
+              [value]="productoId()"
+              [disabled]="guardando()"
+              (selectionChange)="seleccionarProducto($event.value)"
+            >
+              @for (producto of productos(); track producto.id) {
+                <mat-option [value]="producto.id"
+                  >{{ producto.codigo }} · {{ producto.nombre }}</mat-option
+                >
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label
+              >Lote y bodega
+              {{ tipo === 'ADICIONAL' ? 'origen' : 'original de destino' }}</mat-label
+            >
+            <mat-select
+              [value]="loteElegido()"
+              [disabled]="!productoId() || guardando()"
+              (selectionChange)="loteElegido.set($event.value)"
+            >
+              @for (lote of lotesProducto(); track $index) {
+                <mat-option [value]="lote">
+                  {{ lote.lote || 'Sin lote' }} · {{ lote.fechaVencimiento || 'Sin vencimiento' }} ·
+                  {{ tipo === 'ADICIONAL' ? lote.bodegaOrigen : lote.bodegaDestino }} ·
+                  {{ lote.disponible | number: '1.0-6' }} {{ lote.unidad }}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+        @if (loteElegido(); as lote) {
+          <p class="route">
+            <strong>{{ lote.bodegaOrigen }}</strong> → <strong>{{ lote.bodegaDestino }}</strong>
+          </p>
+          <p>
+            Disponible: {{ lote.disponible | number: '1.0-6' }} {{ lote.unidad }}. Se volverá a
+            validar al ejecutar; esta solicitud no reserva stock.
+          </p>
+          <div class="form-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Cantidad ({{ lote.unidad }})</mat-label>
+              <input
+                matInput
+                type="number"
+                min="0.000001"
+                step="0.000001"
+                formControlName="cantidad"
+              />
+              <mat-error>Ingresa una cantidad mayor que cero.</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Motivo obligatorio</mat-label>
+              <textarea matInput formControlName="motivo" rows="2" maxlength="2000"></textarea>
+              <mat-error>Escribe el motivo de la solicitud.</mat-error>
+            </mat-form-field>
+          </div>
+        }
+      }
+      <div class="actions">
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="guardando()"
+          (click)="tipoNuevo.set(null)"
+        >
+          Volver
+        </button>
+        <button
+          mat-flat-button
+          type="submit"
+          [disabled]="
+            guardando() ||
+            !loteElegido() ||
+            formulario.invalid ||
+            !formulario.controls.motivo.value.trim()
+          "
+        >
+          Crear solicitud pendiente
+        </button>
+      </div>
+    </form>
+  }
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>OT</th>
+          <th>Tipo / Flujo</th>
+          <th>Producto</th>
+          <th>Lote</th>
+          <th>Cantidad</th>
+          <th>Solicitante / Fecha</th>
+          <th>Motivo</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (solicitud of solicitudes(); track solicitud.id) {
+          <tr>
+            <td>{{ solicitud.orden.numero }}</td>
+            <td>
+              {{ solicitud.tipo === 'ADICIONAL' ? 'ADICIONAL' : 'DEVOLUCIÓN'
+              }}<small>{{ solicitud.tipo === 'ADICIONAL' ? 'MP → PEP' : 'PEP → MP' }}</small>
+            </td>
+            <td>{{ solicitud.producto.nombre }}</td>
+            <td>{{ solicitud.lote || 'Sin lote' }}</td>
+            <td>{{ solicitud.cantidad | number: '1.0-6' }} {{ solicitud.unidadMedida.simbolo }}</td>
+            <td>
+              {{ solicitud.solicitante.nombre
+              }}<small>{{ solicitud.fechaSolicitud | date: 'dd/MM/yyyy HH:mm' }}</small>
+            </td>
+            <td class="reason">{{ solicitud.motivo }}</td>
+            <td>
+              <span
+                class="status"
+                [class.pending]="solicitud.estado === 'PENDIENTE'"
+                [class.rejected]="solicitud.estado === 'RECHAZADA'"
+                >{{ solicitud.estado }}</span
+              >
+            </td>
+            <td>
+              <div class="row-actions">
+                <button mat-button type="button" (click)="seleccionada.set(solicitud)">
+                  Ver detalle
+                </button>
+                @if (
+                  puedeResolver &&
+                  (solicitud.estado === 'PENDIENTE' || solicitud.estado === 'APROBADA')
+                ) {
+                  <button
+                    mat-button
+                    type="button"
+                    [disabled]="
+                      guardando() ||
+                      (solicitud.orden.estado !== 'LISTA_PRODUCCION' &&
+                        solicitud.orden.estado !== 'EN_PRODUCCION')
+                    "
+                    (click)="resolver(solicitud, 'EJECUTAR')"
+                  >
+                    Aprobar y ejecutar
+                  </button>
+                  <button
+                    mat-button
+                    type="button"
+                    [disabled]="guardando()"
+                    (click)="resolver(solicitud, 'RECHAZAR')"
+                  >
+                    Rechazar
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="9">No hay solicitudes para esta consulta.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (seleccionada(); as solicitud) {
+    <article class="request-detail">
+      <header class="requests-heading">
+        <h3>{{ solicitud.orden.numero }} · {{ solicitud.tipo }} · {{ solicitud.estado }}</h3>
+        <button mat-button type="button" (click)="seleccionada.set(null)">Cerrar detalle</button>
+      </header>
+      <p>
+        {{ solicitud.producto.codigo }} · {{ solicitud.producto.nombre }} ·
+        {{ solicitud.cantidad | number: '1.0-6' }} {{ solicitud.unidadMedida.simbolo }}
+      </p>
+      <p>
+        Lote: {{ solicitud.lote || 'Sin lote' }} · Vencimiento:
+        {{
+          solicitud.fechaVencimiento
+            ? (solicitud.fechaVencimiento | date: 'dd/MM/yyyy')
+            : 'Sin vencimiento'
+        }}
+      </p>
+      <p>{{ solicitud.bodegaOrigen.nombre }} → {{ solicitud.bodegaDestino.nombre }}</p>
+      <p><strong>Motivo:</strong> {{ solicitud.motivo }}</p>
+      <p>
+        Solicitada por {{ solicitud.solicitante.nombre }} ·
+        {{ solicitud.fechaSolicitud | date: 'dd/MM/yyyy HH:mm' }}
+      </p>
+      @if (solicitud.resolutor) {
+        <p>
+          Resuelta por {{ solicitud.resolutor.nombre }} ·
+          {{ solicitud.fechaAprobacion | date: 'dd/MM/yyyy HH:mm' }}
+        </p>
+        <p>Observación: {{ solicitud.observacionResolucion || 'Sin observación' }}</p>
+      }
+      @if (solicitud.movimientoSalida && solicitud.movimientoEntrada) {
+        <p>
+          Salida: <strong>{{ solicitud.movimientoSalida.numeroDocumento }}</strong> · Entrada:
+          <strong>{{ solicitud.movimientoEntrada.numeroDocumento }}</strong>
+        </p>
+      }
+    </article>
+  }
+</section>

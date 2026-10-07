@@ -800,3 +800,15 @@
     }
   }
 }
+
+.requests-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.requests-navigation [aria-pressed='true'] {
+  background: #edf5ef;
+  border-color: #247044;
+}

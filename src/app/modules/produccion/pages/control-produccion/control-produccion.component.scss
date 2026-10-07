@@ -983,7 +983,6 @@ button mat-spinner {
     align-items: flex-start;
   }
 
-
   .close-amounts,
   .expiry-review,
   .closed-result-trace {
@@ -997,5 +996,45 @@ button mat-spinner {
 
   .close-product-title small {
     margin-left: 0;
+  }
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.partial-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+    white-space: nowrap;
+  }
+}
+
+.metric.difference.excess {
+  padding: 10px;
+  border-radius: 8px;
+  background: #fff4d6;
+  color: #855000;
+
+  strong {
+    color: #855000;
+  }
+}
+
+.excess-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
   }
 }

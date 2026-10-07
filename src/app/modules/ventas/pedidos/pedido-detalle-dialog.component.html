@@ -1,0 +1,102 @@
+<h2 mat-dialog-title>Detalle del pedido {{ pedido.numero }}</h2>
+<mat-dialog-content>
+  <dl class="order-info">
+    <div>
+      <dt>Cliente</dt>
+      <dd>
+        {{
+          pedido.cliente.razonSocial ||
+            pedido.cliente.nombreComercial ||
+            pedido.cliente.numeroDocumento
+        }}
+      </dd>
+    </div>
+    <div>
+      <dt>Documento</dt>
+      <dd>{{ pedido.cliente.tipoDocumento }} {{ pedido.cliente.numeroDocumento }}</dd>
+    </div>
+    <div>
+      <dt>Fecha del pedido</dt>
+      <dd>{{ pedido.fecha | date: 'dd/MM/yyyy' }}</dd>
+    </div>
+    <div>
+      <dt>Estado</dt>
+      <dd>{{ pedido.estado }}</dd>
+    </div>
+  </dl>
+  @if (pedido.observaciones) {
+    <p class="observations"><strong>Observaciones:</strong> {{ pedido.observaciones }}</p>
+  }
+  @if (!tieneDespacho) {
+    <p class="dispatch-notice">
+      Sin despacho registrado. Las cantidades corresponden al pedido confirmado. Este pedido no
+      tiene información histórica de lotes y bodegas de salida.
+    </p>
+  }
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Detalle de productos del pedido">
+    <table>
+      <caption>
+        Productos del pedido
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Código</th>
+          <th scope="col">Producto</th>
+          <th scope="col">{{ tieneDespacho ? 'Cantidad despachada' : 'Cantidad solicitada' }}</th>
+          <th scope="col">Lote</th>
+          <th scope="col">Vencimiento</th>
+          <th scope="col">Bodega de salida</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (detalle of pedido.detalles; track detalle.id) {
+          @for (despacho of detalle.despachos || []; track $index) {
+            <tr>
+              <td>{{ detalle.producto.codigo }}</td>
+              <td>{{ detalle.producto.nombre }}</td>
+              <td class="quantity">
+                {{ despacho.cantidad | number: '1.0-6' }} {{ detalle.unidadMedida.simbolo }}
+              </td>
+              <td>{{ despacho.lote || 'Sin lote' }}</td>
+              <td>
+                {{
+                  despacho.fechaVencimiento
+                    ? (despacho.fechaVencimiento | date: 'dd/MM/yyyy')
+                    : 'Sin fecha'
+                }}
+              </td>
+              <td>{{ despacho.bodega }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td>{{ detalle.producto.codigo }}</td>
+              <td>{{ detalle.producto.nombre }}</td>
+              <td class="quantity">
+                {{ detalle.cantidad | number: '1.0-3' }} {{ detalle.unidadMedida.simbolo }}
+              </td>
+              <td class="unregistered">Sin registro</td>
+              <td class="unregistered">Sin registro</td>
+              <td class="unregistered">Sin registro</td>
+            </tr>
+          }
+        } @empty {
+          <tr>
+            <td colspan="6">Este pedido no tiene productos registrados.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  @if (
+    !tieneDespacho &&
+    pedido.estado === 'CONFIRMADO' &&
+    session.hasPermission('ventas.pedidos.cancelar')
+  ) {
+    <button mat-button type="button" class="cancel-button" mat-dialog-close="cancelar">
+      Cancelar pedido
+    </button>
+  }
+  <button mat-flat-button type="button" mat-dialog-close>Cerrar</button>
+</mat-dialog-actions>
