@@ -72,7 +72,8 @@ export interface OrdenProduccion {
   id: string;
   numero: string;
   fecha: string;
-  estado: 'BORRADOR' | 'SIMULADA' | 'EN_PRODUCCION' | 'CANCELADA';
+  estado:
+    'BORRADOR' | 'SIMULADA' | 'LISTA_PRODUCCION' | 'EN_PRODUCCION' | 'CANCELADA' | 'FINALIZADA';
   observaciones?: string | null;
   usuario?: { id: string; nombre: string; correo?: string };
   movimientoSalidaId?: string | null;

@@ -95,3 +95,8 @@ body {
     margin-inline: 0;
   }
 }
+
+/* Sobre los diálogos de Control de Producción (z-index: 2000). */
+.swal2-container.produccion-alert-container {
+  z-index: 2100 !important;
+}

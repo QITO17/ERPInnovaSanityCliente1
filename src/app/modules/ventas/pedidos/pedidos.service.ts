@@ -14,6 +14,10 @@ export class PedidosService {
     return this.http.get<ApiResponse<PedidoVenta[]>>(this.url);
   }
 
+  obtener(id: string): Observable<ApiResponse<PedidoVenta>> {
+    return this.http.get<ApiResponse<PedidoVenta>>(`${this.url}/${id}`);
+  }
+
   clientes(): Observable<ApiResponse<ClientePedido[]>> {
     return this.http.get<ApiResponse<ClientePedido[]>>(`${this.url}/clientes`);
   }
@@ -30,7 +34,7 @@ export class PedidosService {
     return this.http.post<ApiResponse<PedidoVenta>>(this.url, {
       clienteId,
       observaciones,
-      detalles,
+      detalles: this.agrupar(detalles),
     });
   }
 
@@ -43,8 +47,26 @@ export class PedidosService {
     return this.http.put<ApiResponse<PedidoVenta>>(`${this.url}/${id}`, {
       clienteId,
       observaciones,
-      detalles,
+      detalles: this.agrupar(detalles),
     });
+  }
+
+  private agrupar(lineas: LineaCarrito[]) {
+    const grupos = new Map<
+      string,
+      { productoId: string; cantidad: number; seleccionLotes: LineaCarrito[] }
+    >();
+    for (const linea of lineas) {
+      const grupo = grupos.get(linea.productoId) || {
+        productoId: linea.productoId,
+        cantidad: 0,
+        seleccionLotes: [],
+      };
+      grupo.cantidad = Number((grupo.cantidad + linea.cantidad).toFixed(3));
+      grupo.seleccionLotes.push(linea);
+      grupos.set(linea.productoId, grupo);
+    }
+    return [...grupos.values()];
   }
 
   confirmar(id: string): Observable<ApiResponse<PedidoVenta>> {

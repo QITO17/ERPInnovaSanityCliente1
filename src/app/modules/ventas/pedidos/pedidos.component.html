@@ -7,7 +7,12 @@
       <h1>Pedidos</h1>
       <p>Arma pedidos de productos terminados y consulta el stock actual por lote.</p>
     </div>
-    <button mat-flat-button type="button" (click)="nuevo()" [disabled]="!session.hasPermission('ventas.pedidos.crear')">
+    <button
+      mat-flat-button
+      type="button"
+      (click)="nuevo()"
+      [disabled]="!session.hasPermission('ventas.pedidos.crear')"
+    >
       <mat-icon>add</mat-icon>
       Nuevo pedido
     </button>
@@ -17,222 +22,438 @@
     <p class="notice">Cargando pedidos y existencias...</p>
   }
 
-  <section class="order-header">
-    <mat-form-field appearance="outline">
-      <mat-label>Pedidos registrados</mat-label>
-      <mat-select [value]="seleccionado()?.id || null" (selectionChange)="abrirPorId($event.value)">
-        <mat-option [value]="null">Nuevo pedido</mat-option>
-        @for (pedido of pedidos(); track pedido.id) {
-          <mat-option [value]="pedido.id">{{ pedido.numero }} · {{ pedido.estado }} · {{ pedido.cliente.razonSocial || pedido.cliente.nombreComercial || pedido.cliente.numeroDocumento }}</mat-option>
+  <mat-tab-group
+    [selectedIndex]="pestana()"
+    (selectedIndexChange)="pestana.set($event)"
+    animationDuration="0ms"
+  >
+    <mat-tab label="Pedidos nuevos">
+      <div class="tab-content">
+        @if (borradores().length) {
+          <details class="drafts-panel">
+            <summary>Borradores guardados ({{ borradores().length }})</summary>
+            <div class="draft-list">
+              @for (pedido of borradores(); track pedido.id) {
+                <button
+                  mat-stroked-button
+                  type="button"
+                  (click)="abrir(pedido)"
+                  [disabled]="guardando()"
+                >
+                  {{ pedido.numero }} · {{ nombreCliente(pedido.cliente) }}
+                </button>
+              }
+            </div>
+          </details>
         }
-      </mat-select>
-    </mat-form-field>
+        <section class="order-header">
+          <div class="order-meta">
+            <span><b>Número</b> {{ seleccionado()?.numero || 'Se asigna al guardar' }}</span>
+            <span><b>Fecha</b> {{ seleccionado()?.fecha || fechaHoy | date: 'dd/MM/yyyy' }}</span>
+            <span class="status" [class.confirmed]="seleccionado()?.estado === 'CONFIRMADO'">
+              {{ seleccionado()?.estado || 'NUEVO' }}
+            </span>
+          </div>
 
-    <div class="order-meta">
-      <span><b>Número</b> {{ seleccionado()?.numero || 'Se asigna al guardar' }}</span>
-      <span><b>Fecha</b> {{ (seleccionado()?.fecha || fechaHoy) | date: 'dd/MM/yyyy' }}</span>
-      <span class="status" [class.confirmed]="seleccionado()?.estado === 'CONFIRMADO'">
-        {{ seleccionado()?.estado || 'NUEVO' }}
-      </span>
-    </div>
+          <div class="customer-fields">
+            <mat-form-field appearance="outline">
+              <mat-label>Buscar cliente</mat-label>
+              <input
+                matInput
+                [value]="buscandoCliente()"
+                (input)="buscandoCliente.set($any($event.target).value)"
+                placeholder="Nombre o documento"
+                [disabled]="!editable()"
+              />
+              <mat-icon matPrefix>search</mat-icon>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Cliente</mat-label>
+              <mat-select
+                [(ngModel)]="clienteId"
+                (ngModelChange)="cambiosPendientes.set(true)"
+                [disabled]="!editable()"
+              >
+                @for (cliente of clientesFiltrados(); track cliente.id) {
+                  <mat-option [value]="cliente.id">
+                    {{ cliente.tipoDocumento }} {{ cliente.numeroDocumento }} ·
+                    {{ nombreCliente(cliente) }}
+                  </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="observaciones">
+              <mat-label>Observaciones</mat-label>
+              <input
+                matInput
+                [(ngModel)]="observaciones"
+                (ngModelChange)="cambiosPendientes.set(true)"
+                [disabled]="!editable()"
+                maxlength="2000"
+              />
+            </mat-form-field>
+          </div>
+        </section>
 
-    <div class="customer-fields">
-      <mat-form-field appearance="outline">
-        <mat-label>Buscar cliente</mat-label>
-        <input matInput [value]="buscandoCliente()" (input)="buscandoCliente.set($any($event.target).value)"
-          placeholder="Nombre o documento" [disabled]="!editable()" />
-        <mat-icon matPrefix>search</mat-icon>
-      </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Cliente</mat-label>
-        <mat-select [(ngModel)]="clienteId" (ngModelChange)="cambiosPendientes.set(true)" [disabled]="!editable()">
-          @for (cliente of clientesFiltrados(); track cliente.id) {
-            <mat-option [value]="cliente.id">
-              {{ cliente.tipoDocumento }} {{ cliente.numeroDocumento }} · {{ nombreCliente(cliente) }}
-            </mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-      <mat-form-field appearance="outline" class="observaciones">
-        <mat-label>Observaciones</mat-label>
-        <input matInput [(ngModel)]="observaciones" (ngModelChange)="cambiosPendientes.set(true)"
-          [disabled]="!editable()" maxlength="2000" />
-      </mat-form-field>
-    </div>
-  </section>
-
-  <div class="workspace">
-    <section class="products-panel">
-      <header class="panel-title">
-        <div>
-          <span class="eyebrow">CATÁLOGO PT</span>
-          <h2>Productos disponibles</h2>
-        </div>
-        <button mat-button type="button" (click)="actualizarStock()">
-          <mat-icon>refresh</mat-icon>
-          Actualizar stock
-        </button>
-      </header>
-
-      <div class="filters">
-        <mat-form-field appearance="outline" class="search">
-          <mat-label>Buscar código o nombre</mat-label>
-          <input matInput [value]="buscando()" (input)="buscando.set($any($event.target).value)" />
-          <mat-icon matPrefix>search</mat-icon>
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Producto</mat-label>
-          <mat-select [value]="filtroProducto()" (selectionChange)="filtroProducto.set($event.value)">
-            <mat-option value="todos">Todos</mat-option>
-            @for (producto of productos(); track producto.id) {
-              <mat-option [value]="producto.id">{{ producto.nombre }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Bodega</mat-label>
-          <mat-select [value]="filtroBodega()" (selectionChange)="filtroBodega.set($event.value)">
-            <mat-option value="todas">Todas</mat-option>
-            @for (bodega of bodegas(); track bodega.id) {
-              <mat-option [value]="bodega.id">{{ bodega.nombre }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Disponibilidad</mat-label>
-          <mat-select [value]="filtroDisponibilidad()" (selectionChange)="filtroDisponibilidad.set($event.value)">
-            <mat-option value="todos">Todos</mat-option>
-            <mat-option value="con">Con stock</mat-option>
-            <mat-option value="sin">Sin stock</mat-option>
-          </mat-select>
-        </mat-form-field>
-      </div>
-
-      <div class="product-grid">
-        @for (producto of productosFiltrados(); track producto.id) {
-          <article class="product-card">
-            <div class="product-top">
+        <div class="workspace">
+          <section class="products-panel">
+            <header class="panel-title">
               <div>
-                <small>{{ producto.codigo }}</small>
-                <h3>{{ producto.nombre }}</h3>
-                <p>Disponible total: <strong>{{ producto.stockDisponible | number: '1.0-3' }} {{ producto.unidad }}</strong></p>
+                <span class="eyebrow">CATÁLOGO PT</span>
+                <h2>Productos disponibles</h2>
               </div>
-              <button mat-stroked-button type="button" (click)="agregar(producto)"
-                [disabled]="!editable() || estaEnCarrito(producto.id) || !session.hasPermission(seleccionado() ? 'ventas.pedidos.editar' : 'ventas.pedidos.crear')">
-                <mat-icon>add_shopping_cart</mat-icon>
-                Agregar
+              <button mat-button type="button" (click)="actualizarStock()">
+                <mat-icon>refresh</mat-icon>
+                Actualizar stock
               </button>
+            </header>
+
+            <div class="filters">
+              <mat-form-field appearance="outline" class="search">
+                <mat-label>Buscar código o nombre</mat-label>
+                <input
+                  matInput
+                  [value]="buscando()"
+                  (input)="buscando.set($any($event.target).value)"
+                />
+                <mat-icon matPrefix>search</mat-icon>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Producto</mat-label>
+                <mat-select
+                  [value]="filtroProducto()"
+                  (selectionChange)="filtroProducto.set($event.value)"
+                >
+                  <mat-option value="todos">Todos</mat-option>
+                  @for (producto of productos(); track producto.id) {
+                    <mat-option [value]="producto.id">{{ producto.nombre }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Bodega</mat-label>
+                <mat-select
+                  [value]="filtroBodega()"
+                  (selectionChange)="filtroBodega.set($event.value)"
+                >
+                  <mat-option value="todas">Todas</mat-option>
+                  @for (bodega of bodegas(); track bodega.id) {
+                    <mat-option [value]="bodega.id">{{ bodega.nombre }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Disponibilidad</mat-label>
+                <mat-select
+                  [value]="filtroDisponibilidad()"
+                  (selectionChange)="filtroDisponibilidad.set($event.value)"
+                >
+                  <mat-option value="todos">Todos</mat-option>
+                  <mat-option value="con">Con stock</mat-option>
+                  <mat-option value="sin">Sin stock</mat-option>
+                </mat-select>
+              </mat-form-field>
             </div>
 
-            @if (producto.stockIndeterminado) {
-              <p class="stock-warning">Hay movimientos sin sentido definido. No se puede confirmar este PT.</p>
-            }
-            @if (lotesVisibles(producto).length) {
-              <div class="lot-list">
-                @for (lote of lotesVisibles(producto); track lote.bodegaId + ':' + lote.lote + ':' + lote.fechaVencimiento) {
-                  <div class="lot-row">
-                    <span><b>Lote:</b> {{ lote.lote || 'Sin lote' }}</span>
-                    <span><b>Vence:</b> {{ lote.fechaVencimiento ? (lote.fechaVencimiento | date: 'dd/MM/yyyy') : 'Sin fecha' }}</span>
-                    <span><b>Bodega:</b> {{ lote.bodega }}</span>
-                    <strong>{{ lote.disponible | number: '1.0-3' }} {{ lote.unidad }}</strong>
+            <div class="product-grid">
+              @for (producto of productosFiltrados(); track producto.id) {
+                <article class="product-card">
+                  <div class="product-top">
+                    <div>
+                      <small>{{ producto.codigo }}</small>
+                      <h3>{{ producto.nombre }}</h3>
+                      <p>
+                        Disponible total:
+                        <strong
+                          >{{ producto.stockDisponible | number: '1.0-3' }}
+                          {{ producto.unidad }}</strong
+                        >
+                      </p>
+                    </div>
                   </div>
+
+                  @if (producto.stockIndeterminado) {
+                    <p class="stock-warning">
+                      Hay movimientos sin sentido definido. No se puede confirmar este PT.
+                    </p>
+                  }
+                  @if (lotesVisibles(producto).length) {
+                    <div class="lot-list">
+                      @for (
+                        lote of lotesVisibles(producto);
+                        track lote.bodegaId + ':' + lote.lote + ':' + lote.fechaVencimiento
+                      ) {
+                        <div class="lot-row">
+                          <span><b>Lote:</b> {{ lote.lote || 'Sin lote' }}</span>
+                          <span
+                            ><b>Vence:</b>
+                            {{
+                              lote.fechaVencimiento
+                                ? (lote.fechaVencimiento | date: 'dd/MM/yyyy')
+                                : 'Sin fecha'
+                            }}</span
+                          >
+                          <span><b>Bodega:</b> {{ lote.bodega }}</span>
+                          <strong>{{ lote.disponible | number: '1.0-3' }} {{ lote.unidad }}</strong>
+                          <button
+                            mat-stroked-button
+                            type="button"
+                            (click)="agregar(producto, lote)"
+                            [disabled]="
+                              !editable() ||
+                              guardando() ||
+                              producto.stockIndeterminado ||
+                              lote.disponible < 0.001 ||
+                              estaEnCarrito(producto.id, lote) ||
+                              !session.hasPermission(
+                                seleccionado() ? 'ventas.pedidos.editar' : 'ventas.pedidos.crear'
+                              )
+                            "
+                            [attr.aria-label]="
+                              'Agregar ' +
+                              producto.nombre +
+                              ', lote ' +
+                              (lote.lote || 'sin lote') +
+                              ', bodega ' +
+                              lote.bodega
+                            "
+                          >
+                            <mat-icon>add_shopping_cart</mat-icon>
+                            {{ estaEnCarrito(producto.id, lote) ? 'Agregado' : 'Agregar' }}
+                          </button>
+                        </div>
+                      }
+                    </div>
+                  } @else {
+                    <p class="empty-lots">Sin lotes con saldo positivo.</p>
+                  }
+                </article>
+              } @empty {
+                <p class="notice">No hay productos PT para los filtros seleccionados.</p>
+              }
+            </div>
+          </section>
+
+          <aside class="cart-panel">
+            <div class="panel-title">
+              <div>
+                <span class="eyebrow">RESUMEN</span>
+                <h2>Pedido</h2>
+              </div>
+              <mat-icon>shopping_cart</mat-icon>
+            </div>
+
+            @if (carrito().length) {
+              <div class="cart-lines">
+                @for (linea of carrito(); track claveLinea(linea)) {
+                  @if (productoCarrito(linea); as productoActual) {
+                    <article class="cart-line">
+                      <div class="line-top">
+                        <div>
+                          <small>{{ productoActual.codigo }}</small>
+                          <h3>{{ productoActual.nombre }}</h3>
+                        </div>
+                        @if (editable()) {
+                          <button
+                            mat-icon-button
+                            type="button"
+                            aria-label="Quitar producto"
+                            (click)="quitar(linea)"
+                          >
+                            <mat-icon>close</mat-icon>
+                          </button>
+                        }
+                      </div>
+                      <mat-form-field appearance="outline">
+                        <mat-label>Cantidad ({{ productoActual.unidad }})</mat-label>
+                        <input
+                          matInput
+                          type="number"
+                          min="0.001"
+                          step="0.001"
+                          [value]="linea.cantidad"
+                          [max]="disponible(linea)"
+                          (input)="cambiarCantidad(linea, $event)"
+                          [disabled]="!editable()"
+                        />
+                      </mat-form-field>
+                      <p>
+                        Disponible en este lote: {{ disponible(linea) | number: '1.0-3' }}
+                        {{ productoActual.unidad }}
+                      </p>
+                      <div class="dispatch-preview">
+                        @if (linea.bodegaId) {
+                          <p><b>Lote:</b> {{ linea.lote || 'Sin lote' }}</p>
+                          <p>
+                            <b>Bodega:</b>
+                            {{ loteActual(linea)?.bodega || linea.bodega || linea.bodegaId }}
+                          </p>
+                          <p>
+                            <b>Vence:</b>
+                            {{
+                              linea.fechaVencimiento
+                                ? (linea.fechaVencimiento | date: 'dd/MM/yyyy')
+                                : 'Sin fecha'
+                            }}
+                          </p>
+                        } @else {
+                          <p role="alert">
+                            Este borrador no tiene lote seleccionado. Quita esta línea y agrega los
+                            lotes desde el catálogo.
+                          </p>
+                        }
+                      </div>
+                      <p
+                        class="stock-state"
+                        [class.critical]="estadoStock(linea) === 'CRÍTICO'"
+                        [class.warning]="estadoStock(linea) === 'ADVERTENCIA'"
+                      >
+                        @switch (estadoStock(linea)) {
+                          @case ('CRÍTICO') {
+                            Cantidad inválida, lote sin seleccionar o saldo insuficiente
+                          }
+                          @case ('ADVERTENCIA') {
+                            Esta cantidad agota el lote seleccionado
+                          }
+                          @default {
+                            Stock suficiente
+                          }
+                        }
+                      </p>
+                    </article>
+                  }
                 }
               </div>
             } @else {
-              <p class="empty-lots">Sin lotes con saldo positivo.</p>
+              <p class="empty-cart">Agrega productos terminados para armar el pedido.</p>
             }
-          </article>
-        } @empty {
-          <p class="notice">No hay productos PT para los filtros seleccionados.</p>
-        }
-      </div>
-    </section>
 
-    <aside class="cart-panel">
-      <div class="panel-title">
-        <div>
-          <span class="eyebrow">RESUMEN</span>
-          <h2>Pedido</h2>
+            <div class="cart-summary">
+              <span
+                >Líneas <b>{{ carrito().length }}</b></span
+              >
+              <span
+                >Unidades solicitadas <b>{{ unidadesSolicitadas() | number: '1.0-3' }}</b></span
+              >
+              <span
+                >Líneas por revisar <b>{{ productosConFaltante() }}</b></span
+              >
+            </div>
+
+            <div class="cart-actions">
+              @if (editable()) {
+                <button
+                  mat-flat-button
+                  type="button"
+                  (click)="guardar()"
+                  [disabled]="
+                    guardando() ||
+                    !session.hasPermission(
+                      seleccionado() ? 'ventas.pedidos.editar' : 'ventas.pedidos.crear'
+                    )
+                  "
+                >
+                  Guardar borrador
+                </button>
+              }
+              @if (seleccionado()?.estado === 'BORRADOR') {
+                <button
+                  mat-stroked-button
+                  type="button"
+                  (click)="confirmar()"
+                  [disabled]="
+                    guardando() ||
+                    cambiosPendientes() ||
+                    !carrito().length ||
+                    productosConFaltante() > 0 ||
+                    !session.hasPermission('ventas.pedidos.confirmar')
+                  "
+                >
+                  Confirmar y despachar
+                </button>
+              }
+              @if (seleccionado() && seleccionado()?.estado !== 'CANCELADO') {
+                <button
+                  mat-button
+                  type="button"
+                  class="cancel-button"
+                  (click)="cancelar()"
+                  [disabled]="guardando() || !session.hasPermission('ventas.pedidos.cancelar')"
+                >
+                  Cancelar pedido
+                </button>
+              }
+            </div>
+            @if (cambiosPendientes() && seleccionado()) {
+              <p class="pending-note">Guarda los cambios antes de confirmar.</p>
+            }
+            @if (seleccionado()?.estado === 'BORRADOR' && productosConFaltante() > 0) {
+              <p class="pending-note" role="status">
+                Hay productos con stock insuficiente o indeterminado. Ajusta las cantidades y
+                actualiza el stock antes de confirmar.
+              </p>
+            }
+            @if (seleccionado()?.estado === 'BORRADOR' && !carrito().length) {
+              <p class="pending-note" role="status">Agrega al menos un producto para confirmar.</p>
+            }
+          </aside>
         </div>
-        <mat-icon>shopping_cart</mat-icon>
       </div>
-
-      @if (carrito().length) {
-        <div class="cart-lines">
-          @for (linea of carrito(); track linea.productoId) {
-            @if (producto(linea.productoId); as productoActual) {
-              <article class="cart-line">
-                <div class="line-top">
-                  <div>
-                    <small>{{ productoActual.codigo }}</small>
-                    <h3>{{ productoActual.nombre }}</h3>
-                  </div>
-                  @if (editable()) {
-                    <button mat-icon-button type="button" aria-label="Quitar producto" (click)="quitar(linea.productoId)">
-                      <mat-icon>close</mat-icon>
+    </mat-tab>
+    <mat-tab label="Pedidos confirmados">
+      <section class="confirmed-panel tab-content" aria-label="Pedidos confirmados">
+        <header class="panel-title">
+          <div>
+            <h2>Pedidos confirmados</h2>
+            <p>{{ confirmados().length }} pedidos</p>
+          </div>
+        </header>
+        <div class="table-scroll">
+          <table class="orders-table">
+            <caption class="visually-hidden">
+              Listado de pedidos confirmados
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Consecutivo</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Cliente</th>
+                <th scope="col">Detalle</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (pedido of confirmados(); track pedido.id) {
+                <tr>
+                  <td>
+                    <strong>{{ pedido.numero }}</strong>
+                  </td>
+                  <td>{{ pedido.fecha | date: 'dd/MM/yyyy' }}</td>
+                  <td>{{ nombreCliente(pedido.cliente) }}</td>
+                  <td>
+                    <button
+                      mat-button
+                      type="button"
+                      (click)="verDetalle(pedido)"
+                      [disabled]="cargandoDetalle() !== null"
+                      [attr.aria-label]="'Ver detalle del pedido ' + pedido.numero"
+                    >
+                      {{ cargandoDetalle() === pedido.id ? 'Cargando…' : 'Ver detalle' }}
                     </button>
-                  }
-                </div>
-                <mat-form-field appearance="outline">
-                  <mat-label>Cantidad ({{ productoActual.unidad }})</mat-label>
-                  <input matInput type="number" min="0.001" step="0.001" [value]="linea.cantidad"
-                    (input)="cambiarCantidad(linea.productoId, $event)" [disabled]="!editable()" />
-                </mat-form-field>
-                <p>Stock disponible: {{ productoActual.stockDisponible | number: '1.0-3' }} {{ productoActual.unidad }}</p>
-                <p class="stock-state" [class.critical]="estadoStock(linea) === 'CRÍTICO'"
-                  [class.warning]="estadoStock(linea) === 'ADVERTENCIA'">
-                  @switch (estadoStock(linea)) {
-                    @case ('CRÍTICO') { Stock insuficiente o indeterminado }
-                    @case ('ADVERTENCIA') { Stock justo o distribuido en varios lotes }
-                    @default { Stock suficiente }
-                  }
-                </p>
-              </article>
-            }
-          }
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="4" class="empty-orders">
+                    {{ cargando() ? 'Cargando pedidos…' : 'No hay pedidos confirmados.' }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
         </div>
-      } @else {
-        <p class="empty-cart">Agrega productos terminados para armar el pedido.</p>
-      }
-
-      <div class="cart-summary">
-        <span>Líneas <b>{{ carrito().length }}</b></span>
-        <span>Unidades solicitadas <b>{{ unidadesSolicitadas() | number: '1.0-3' }}</b></span>
-        <span>Productos con faltante <b>{{ productosConFaltante() }}</b></span>
-      </div>
-
-      <div class="cart-actions">
-        @if (editable()) {
-          <button mat-flat-button type="button" (click)="guardar()" [disabled]="guardando() || !session.hasPermission(seleccionado() ? 'ventas.pedidos.editar' : 'ventas.pedidos.crear')">
-            Guardar borrador
-          </button>
-        }
-        @if (seleccionado()?.estado === 'BORRADOR') {
-          <button mat-stroked-button type="button" (click)="confirmar()"
-            [disabled]="guardando() || cambiosPendientes() || !carrito().length || productosConFaltante() > 0 || !session.hasPermission('ventas.pedidos.confirmar')">
-            Confirmar pedido
-          </button>
-        }
-        @if (seleccionado() && seleccionado()?.estado !== 'CANCELADO') {
-          <button mat-button type="button" class="cancel-button" (click)="cancelar()"
-            [disabled]="guardando() || !session.hasPermission('ventas.pedidos.cancelar')">
-            Cancelar pedido
-          </button>
-        }
-      </div>
-      @if (cambiosPendientes() && seleccionado()) {
-        <p class="pending-note">Guarda los cambios antes de confirmar.</p>
-      }
-      @if (seleccionado()?.estado === 'BORRADOR' && productosConFaltante() > 0) {
-        <p class="pending-note" role="status">
-          Hay productos con stock insuficiente o indeterminado. Ajusta las cantidades y actualiza el stock antes de confirmar.
-        </p>
-      }
-      @if (seleccionado()?.estado === 'BORRADOR' && !carrito().length) {
-        <p class="pending-note" role="status">Agrega al menos un producto para confirmar.</p>
-      }
-    </aside>
-  </div>
+      </section>
+    </mat-tab>
+  </mat-tab-group>
 </main>
 
 <app-footer />
