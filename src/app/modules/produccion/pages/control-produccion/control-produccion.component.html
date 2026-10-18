@@ -1,6 +1,6 @@
 <app-header />
 
-<main class="control-page">
+<main class="control-page app-page">
   <header class="page-heading">
     <div>
       <span class="eyebrow">Producción</span>
@@ -10,7 +10,7 @@
       </p>
     </div>
     @if (detalle()) {
-      <button mat-stroked-button type="button" (click)="cerrarDetalle()">
+      <button mat-stroked-button class="app-back-button" type="button" (click)="cerrarDetalle()">
         <mat-icon>arrow_back</mat-icon>
         Volver a órdenes
       </button>
@@ -418,7 +418,7 @@
                       title="Eliminar merma"
                       (click)="eliminarMerma(merma)"
                     >
-                      <mat-icon>delete_outline</mat-icon>
+                      <mat-icon>delete</mat-icon>
                     </button>
                   </div>
                 }

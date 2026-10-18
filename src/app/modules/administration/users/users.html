@@ -1,44 +1,29 @@
 <app-header></app-header>
 
-<div class="users-page bg-white border">
-  <section class="header">
-    <div>
-      <h1>Administración de Usuarios</h1>
-
-      <p>Gestión de usuarios del sistema.</p>
+<main class="users-page app-page">
+  <section class="header app-page-header">
+    <div class="app-page-header__title">
+      <div class="app-page-header__icon"><mat-icon>group</mat-icon></div>
+      <div>
+        <h1>Administración de usuarios</h1>
+        <p>Gestión de usuarios del sistema.</p>
+      </div>
     </div>
 
-    <button mat-icon-button type="button" (click)="volverAdministracion()" aria-label="Volver a Administración" title="Volver a Administración">
-      <mat-icon>arrow_back</mat-icon>
-    </button>
-  </section>
-
-  <div class="bg-white p-4 border-radius-lg">
-    <div class="toolbar">
-      <button
-        class="border color-white p-2 rounded mb-2"
-        mat-flat-button
-        color="primary"
-        [disabled]="!session.hasPermission('Usuarios.Crear')"
-        (click)="createUser()"
-      >
-        <mat-icon>person_add</mat-icon>
-
-        Nuevo Usuario
+    <div class="app-page-header__actions">
+      <button mat-icon-button class="app-back-button" type="button" (click)="volverAdministracion()" aria-label="Volver a Administración" title="Volver a Administración">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <button mat-flat-button class="app-primary-action" color="primary" [disabled]="!session.hasPermission('Usuarios.Crear')" (click)="createUser()">
+        <mat-icon>person_add</mat-icon>Nuevo usuario
       </button>
     </div>
+  </section>
 
+  <section class="app-content-card">
     <app-user-table [users]="users()" (edit)="editUser($event)" (delete)="deleteUser($event)">
     </app-user-table>
-  </div>
-  <!-- <app-user-filters>
-
-    </app-user-filters> -->
-
-  <!-- <app-user-form
-        (saved)="onUserSaved()">
-
-    </app-user-form> -->
-</div>
+  </section>
+</main>
 
 <app-footer></app-footer>

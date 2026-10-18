@@ -1,28 +1,29 @@
 <app-header></app-header>
 
-<div class="roles-page">
-  <section class="page-header">
-    <div>
-      <h1>Administración de Roles</h1>
-
-      <p>Gestión de roles y permisos del sistema.</p>
+<main class="roles-page app-page">
+  <section class="page-header app-page-header">
+    <div class="app-page-header__title">
+      <div class="app-page-header__icon"><mat-icon>admin_panel_settings</mat-icon></div>
+      <div>
+        <h1>Administración de roles</h1>
+        <p>Gestión de roles y permisos del sistema.</p>
+      </div>
     </div>
 
-    <button mat-icon-button type="button" (click)="volverAdministracion()" aria-label="Volver a Administración" title="Volver a Administración">
-      <mat-icon>arrow_back</mat-icon>
-    </button>
-
-    <button mat-flat-button color="primary" (click)="createRole()">
-      <mat-icon> add </mat-icon>
-
-      Nuevo Rol
-    </button>
+    <div class="app-page-header__actions">
+      <button mat-icon-button class="app-back-button" type="button" (click)="volverAdministracion()" aria-label="Volver a Administración" title="Volver a Administración">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <button mat-flat-button class="app-primary-action" color="primary" (click)="createRole()">
+        <mat-icon>add</mat-icon>Nuevo rol
+      </button>
+    </div>
   </section>
 
-  <section class="content-card">
+  <section class="content-card app-content-card">
     <app-role-table [roles]="roles()" (edit)="editRole($event)" (delete)="deleteRole($event)">
     </app-role-table>
   </section>
-</div>
+</main>
 
 <app-footer></app-footer>

@@ -1,6 +1,6 @@
 <app-header />
 
-<main class="orders-page">
+<main class="orders-page app-page">
   <header class="page-heading">
     <div>
       <span>PRODUCCIÓN</span>
@@ -201,7 +201,7 @@
                     [disabled]="!editable"
                     (click)="quitarProducto(i)"
                   >
-                    <mat-icon>delete_outline</mat-icon>
+                    <mat-icon>delete</mat-icon>
                   </button>
                 </article>
               } @empty {
@@ -219,7 +219,7 @@
           <div class="secondary-actions">
             @if (ordenActual()?.estado === 'BORRADOR' && puedeSimular) {
               <button mat-stroked-button color="warn" type="button" (click)="eliminarBorrador()">
-                <mat-icon>delete_outline</mat-icon>
+                <mat-icon>delete</mat-icon>
                 Eliminar borrador
               </button>
             }

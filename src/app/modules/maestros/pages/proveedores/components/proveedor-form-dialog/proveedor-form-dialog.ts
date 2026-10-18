@@ -7,7 +7,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { ProveedoresService } from '../../services/proveedores';
-import { TercerosService } from '../../services/terceros';
 import { Proveedor } from '../../models/proveedor.model';
 import {
   DocumentoTercero,
@@ -34,7 +33,6 @@ import {
 export class ProveedorFormDialogComponent {
   private readonly fb = inject(FormBuilder);
   private readonly service = inject(ProveedoresService);
-  private readonly tercerosService = inject(TercerosService);
   loading = false;
   error = '';
   documentos: File[] = [];
@@ -106,8 +104,8 @@ export class ProveedorFormDialogComponent {
       body = data;
     }
     const request = this.proveedor
-      ? this.tercerosService.update(this.proveedor.id, body)
-      : this.tercerosService.create(body);
+      ? this.service.update(this.proveedor.id, body)
+      : this.service.create(body);
     request.subscribe({
       next: () => this.dialogRef.close(true),
       error: (e) => {

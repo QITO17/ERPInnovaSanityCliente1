@@ -10,7 +10,7 @@ import { CreateMenu } from '../models/menu.model';
 export class MenusService {
   private readonly http = inject(HttpClient);
 
-  private readonly url = 'https://back-bombones-elprincipe.onrender.com/api/menus';
+  private readonly url = 'http://localhost:3000/api/menus';
 
   getAll() {
     return this.http.get<ApiResponse<Menu[]>>(this.url);

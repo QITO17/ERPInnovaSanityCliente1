@@ -68,9 +68,9 @@
                   aprobador.usuario?.estado === false ? 'Usuario inactivo' : 'Autorizado'
                 }}</span>
               </td>
-              <td>
-                <button mat-button color="warn" (click)="retirar(aprobador)">
-                  <mat-icon>person_remove</mat-icon>Retirar
+              <td class="actions">
+                <button mat-icon-button class="app-action app-action--delete" title="Retirar" aria-label="Retirar aprobador" (click)="retirar(aprobador)">
+                  <mat-icon>person_remove</mat-icon>
                 </button>
               </td>
             </tr>

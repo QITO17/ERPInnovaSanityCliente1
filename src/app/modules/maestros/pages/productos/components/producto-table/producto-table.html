@@ -3,10 +3,10 @@
   <!-- BUSCADOR -->
   <!-- ===================================================== -->
 
-  <mat-form-field appearance="outline" class="search-field">
-    <mat-label> Buscar productos </mat-label>
+  <mat-form-field class="mover-input" appearance="outline" class="search-field">
+    <mat-label>  Buscar productos </mat-label>
 
-    <input matInput placeholder="Código, nombre, categoría..." (keyup)="applyFilter($event)" />
+    <input   matInput placeholder="Código, nombre, categoría..." (keyup)="applyFilter($event)" />
 
     <mat-icon matPrefix> search </mat-icon>
   </mat-form-field>

@@ -1,12 +1,15 @@
 import { MatDialog } from '@angular/material/dialog';
 import { ProductoOperacionDialog, LineaCapturada } from './producto-operacion.dialog';
 import { ConfiguracionStockDialog } from './configuracion-stock.dialog';
+import { BloqueoLoteDialog } from './bloqueo-lote.dialog';
 import { mil, decimal, tipoDcto } from './inventario.utils';
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatAutocompleteModule, MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -43,6 +46,8 @@ const CANTIDAD_POSITIVA =
     CommonModule,
     ReactiveFormsModule,
     MatButtonModule,
+    MatIconModule,
+    MatTooltipModule,
     MatAutocompleteModule,
     MatFormFieldModule,
     MatInputModule,
@@ -100,7 +105,7 @@ export class Inventario {
         (p) => p.id === l.productoId && p.estado !== false && p.unidadMedidaId === l.unidadMedidaId,
       )
     )
-      return 'Seleccione un lote en la unidad del producto activo.';
+      return 'Seleccione una existencia en la unidad del producto activo.';
     if (
       ds.some(
         (d) =>
@@ -203,6 +208,7 @@ export class Inventario {
     codigo: [''],
     estado: [''],
     estadoStock: [''],
+    estadoLote: [''],
     soloConSaldo: [false],
     fechaDesde: [this.hoy.slice(0, 8) + '01'],
     fechaHasta: [this.hoy],
@@ -292,6 +298,7 @@ export class Inventario {
         categoriaProductoId: f.categoriaProductoId,
         codigo: f.codigo,
         estadoStock: f.estadoStock,
+        estadoLote: f.estadoLote,
         soloConSaldo: f.soloConSaldo || undefined,
       };
     if (this.vista() === 'conteos') return { bodegaId: f.bodegaId, estado: f.estado };
@@ -391,6 +398,19 @@ export class Inventario {
           this.consultar();
         }
       });
+  }
+  gestionarBloqueo(row: Existencia) {
+    this.dialog
+      .open(BloqueoLoteDialog, { width: '780px', maxWidth: '95vw', data: row })
+      .afterClosed()
+      .subscribe((resultado) => {
+        if (!resultado?.actualizado) return;
+        this.exito.set(`Lote ${resultado.accion} correctamente.`);
+        this.consultar();
+      });
+  }
+  loteCongelado(row: Existencia) {
+    return row.estadoLote === 'CONGELADO' || row.bloqueoActivo?.estado === 'CONGELADO';
   }
   consultar() {
     this.consulta?.unsubscribe();

@@ -1,5 +1,5 @@
 <app-header />
-<main class="report-page">
+<main class="report-page app-page">
   <header>
     <h1>Inventario</h1>
     <p>Consulta existencias y gestiona conteos, traslados, kardex e informes.</p>
@@ -40,6 +40,14 @@
       >
     }
     @if (vista() === 'existencias') {
+      <mat-form-field appearance="outline">
+        <mat-label>Disponibilidad del lote</mat-label>
+        <mat-select formControlName="estadoLote">
+          <mat-option value="">Todos</mat-option>
+          <mat-option value="DISPONIBLE">Disponible</mat-option>
+          <mat-option value="CONGELADO">Congelado</mat-option>
+        </mat-select>
+      </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>Producto</mat-label>
         <input
@@ -219,14 +227,14 @@
       <h2>Saldos por bodega y unidad</h2>
       <div class="table-wrap">
         <table>
-          <thead>
+          <thead class="text-left1">
             <tr>
               <th>Bodega</th>
               <th>Unidad</th>
               <th>Inicial</th>
               <th>Entradas</th>
               <th>Salidas</th>
-              <th>Final</th>
+              <th class="text-left1">Final</th>
             </tr>
           </thead>
           <tbody>
@@ -269,6 +277,7 @@
               <th>Bodega</th>
               <th>Unidad</th>
               <th>Lote / vencimiento</th>
+              <th>Calidad</th>
               <th>Acciones</th>
             } @else if (vista() === 'conteos') {
               <th>Fecha</th>
@@ -350,19 +359,48 @@
                   {{ mostrar(row.lote) }}<small>{{ mostrar(row.fechaVencimiento) }}</small>
                 </td>
                 <td>
+                  <span class="lot-availability" [class.frozen]="loteCongelado(row)">
+                    <mat-icon>{{ loteCongelado(row) ? 'ac_unit' : 'check_circle' }}</mat-icon>
+                    {{ loteCongelado(row) ? 'Congelado' : 'Disponible' }}
+                  </span>
+                  @if (row.bloqueoActivo; as bloqueo) {
+                    <small>{{ bloqueo.notaCongelacion }}</small>
+                    <small>
+                      {{ bloqueo.congeladoPor?.nombre || bloqueo.congeladoPor?.correo || bloqueo.congeladoPorId }} ·
+                      {{ bloqueo.congeladoEn | date: 'dd/MM/yyyy HH:mm' : '-0500' }}
+                    </small>
+                  }
+                </td>
+                <td class="actions">
                   <button
-                    mat-button
+                    mat-icon-button
+                    class="app-action"
+                    matTooltip="Contar inventario"
+                    aria-label="Contar inventario"
                     [disabled]="
                       !row.productoActivo ||
                       !row.bodegaActiva ||
                       !session.hasPermission('Inventario.Contar')
                     "
                     (click)="precargar(row, 'conteos')"
-                  >
-                    Contar</button
-                  ><button mat-button (click)="precargar(row, 'kardex')">Kardex</button>
+                  ><mat-icon>fact_check</mat-icon></button
+                  ><button mat-icon-button class="app-action app-action--view" matTooltip="Ver kardex" aria-label="Ver kardex" (click)="precargar(row, 'kardex')">
+                    <mat-icon>history</mat-icon>
+                  </button>
                   @if (session.hasPermission('Inventario.Ajustar')) {
-                    <button mat-button (click)="configurarStock(row)">Configurar stock</button>
+                    <button mat-icon-button class="app-action" matTooltip="Configurar stock" aria-label="Configurar stock" (click)="configurarStock(row)">
+                      <mat-icon>tune</mat-icon>
+                    </button>
+                  }
+                  @if (session.hasAnyPermission(['Inventario.VerBloqueos', 'Inventario.CongelarLote', 'Inventario.LiberarLote'])) {
+                    <button
+                      mat-icon-button
+                      class="app-action"
+                      [class.app-action--delete]="loteCongelado(row)"
+                      [matTooltip]="loteCongelado(row) ? 'Ver o liberar lote' : 'Congelar lote'"
+                      [attr.aria-label]="loteCongelado(row) ? 'Ver o liberar lote' : 'Congelar lote'"
+                      (click)="gestionarBloqueo(row)"
+                    ><mat-icon>{{ loteCongelado(row) ? 'lock_open' : 'ac_unit' }}</mat-icon></button>
                   }
                 </td>
               } @else if (vista() === 'conteos') {
@@ -370,7 +408,7 @@
                 <td>{{ bodegaNombre(row) }}</td>
                 <td>{{ row.estado }}</td>
                 <td>{{ row.nota || '—' }}</td>
-                <td><button mat-button (click)="abrirConteo(row)">Ver</button></td>
+                <td class="actions"><button mat-icon-button class="app-action app-action--view" matTooltip="Ver detalles" aria-label="Ver detalles del conteo" (click)="abrirConteo(row)"><mat-icon>visibility</mat-icon></button></td>
               } @else if (vista() === 'traslados') {
                 <td>{{ row.createdAt | date: 'dd/MM/yyyy HH:mm' : '-0500' }}</td>
                 <td>{{ bodegaNombre(row) }}</td>
@@ -386,7 +424,7 @@
                     }
                   </div>
                 </td>
-                <td><button mat-button (click)="abrirTraslado(row)">Ver</button></td>
+                <td class="actions"><button mat-icon-button class="app-action app-action--view" matTooltip="Ver detalles" aria-label="Ver detalles del traslado" (click)="abrirTraslado(row)"><mat-icon>visibility</mat-icon></button></td>
               } @else if (vista() === 'kardex') {
                 <td>{{ row.fecha | date: 'dd/MM/yyyy HH:mm' : '-0500' }}</td>
                 <td>{{ tipoDcto(row.tipoDocumento) }}</td>
@@ -467,8 +505,8 @@
             <thead>
               <tr>
                 <th>Producto</th>
-                <th>Lote</th>
-                <th>Vencimiento</th>
+                <th>Lote encontrado</th>
+                <th>Fecha de vencimiento</th>
                 <th>Unidad</th>
                 <th>Cantidad sistema</th>
                 <th>Cantidad contada</th>
@@ -492,15 +530,16 @@
                     />
                   </td>
                   <td>{{ ajusteLinea(i) ?? 'Pendiente de clasificación' }}</td>
-                  <td>
+                  <td class="actions">
                     <button
-                      mat-button
+                      mat-icon-button
+                      class="app-action app-action--delete"
                       type="button"
+                      matTooltip="Quitar"
+                      aria-label="Quitar producto"
                       [disabled]="conteoForm.disabled || saving() || processing()"
                       (click)="quitarConteo(i)"
-                    >
-                      Quitar
-                    </button>
+                    ><mat-icon>delete</mat-icon></button>
                   </td>
                 </tr>
               } @empty {
@@ -561,8 +600,8 @@
             <thead>
               <tr>
                 <th>Producto</th>
-                <th>Lote</th>
-                <th>Vencimiento origen / destino</th>
+                <th>Existencia / lote</th>
+                <th>Fecha de vencimiento</th>
                 <th>Unidad</th>
                 <th>Disponible</th>
                 <th>Cantidad</th>

@@ -56,7 +56,9 @@ export interface LineaCapturada {
         >
         @if (!form.controls.nuevoLote.value) {
           <mat-form-field
-            ><mat-label>Lote</mat-label
+            ><mat-label>{{
+              data.tipo === 'conteos' ? 'Existencia registrada' : 'Existencia de origen'
+            }}</mat-label
             ><input
               matInput
               formControlName="texto"
@@ -80,32 +82,33 @@ export interface LineaCapturada {
               @if (data.tipo === 'traslados' && recomendado(); as lote) {
                 FEFO recomienda {{ lote.lote || 'Sin lote' }} (vence
                 {{ lote.fechaVencimiento || 'sin fecha' }}). Puede escoger otro lote.
+              } @else if (data.tipo === 'traslados') {
+                Seleccione la existencia que se trasladará. Puede ser una existencia sin lote.
               } @else {
-                Seleccione un lote de las existencias actuales.
+                Seleccione una existencia registrada o active la opción para registrar una nueva.
               }
             </mat-hint></mat-form-field
           >
           <mat-form-field
-            ><mat-label>Vencimiento</mat-label
+            ><mat-label>Fecha de vencimiento</mat-label
             ><input matInput [value]="seleccion()?.fechaVencimiento || ''" readonly
           /></mat-form-field>
         } @else {
           <mat-form-field>
-            <mat-label>Nuevo lote{{ requiereLote() ? ' *' : '' }}</mat-label>
+            <mat-label>Lote encontrado (opcional)</mat-label>
             <input matInput formControlName="loteNuevo" maxlength="100" />
-            <mat-hint>No requiere una recepción previa.</mat-hint>
-            <mat-error>El lote es obligatorio para esta categoría.</mat-error>
+            <mat-hint>Déjelo vacío si el producto físico no tiene lote identificado.</mat-hint>
           </mat-form-field>
           <mat-form-field>
-            <mat-label>Vencimiento{{ requiereFechaVencimiento() ? ' *' : '' }}</mat-label>
+            <mat-label>Fecha de vencimiento (opcional)</mat-label>
             <input matInput type="date" formControlName="fechaVencimientoNueva" />
-            <mat-error>La fecha es obligatoria para esta categoría.</mat-error>
+            <mat-hint>Regístrela únicamente cuando esté disponible en el producto.</mat-hint>
           </mat-form-field>
         }
         @if (data.tipo === 'conteos') {
           <label class="new-lot-option">
             <input type="checkbox" formControlName="nuevoLote" (change)="cambiarModoLote()" />
-            Registrar un lote nuevo o una existencia aún no recepcionada
+            Registrar una existencia encontrada que aún no está en el sistema
           </label>
         }
         @if (data.tipo === 'traslados') {
@@ -242,18 +245,6 @@ export class ProductoOperacionDialog {
     const productoId = this.form.controls.productoId.value;
     return this.data.catalogos.productos.find((producto) => producto.id === productoId);
   }
-  private categoriaSeleccionada() {
-    const producto = this.productoSeleccionado();
-    return this.data.catalogos.categorias.find(
-      (categoria) => categoria.id === producto?.categoriaProductoId,
-    );
-  }
-  requiereLote() {
-    return this.categoriaSeleccionada()?.requiereLote ?? false;
-  }
-  requiereFechaVencimiento() {
-    return this.categoriaSeleccionada()?.requiereFechaVencimiento ?? false;
-  }
   unidadSeleccionada() {
     if (!this.form.controls.nuevoLote.value) return this.saldo()?.unidad ?? '';
     const producto = this.productoSeleccionado();
@@ -285,7 +276,10 @@ export class ProductoOperacionDialog {
                   const lotes = existencias
                     .filter(
                       (e) =>
-                        this.data.tipo === 'conteos' || (mil(e.inventarioDisponible) ?? 0n) > 0n,
+                        this.data.tipo === 'conteos' ||
+                        ((mil(e.inventarioDisponible) ?? 0n) > 0n &&
+                          e.estadoLote !== 'CONGELADO' &&
+                          e.bloqueoActivo?.estado !== 'CONGELADO'),
                     )
                     .map((existencia) => ({
                       lote: existencia.lote,
@@ -339,14 +333,8 @@ export class ProductoOperacionDialog {
   private configurarValidadoresNuevoLote() {
     const lote = this.form.controls.loteNuevo;
     const vencimiento = this.form.controls.fechaVencimientoNueva;
-    const modoNuevo = this.form.controls.nuevoLote.value;
-    lote.setValidators([
-      ...(modoNuevo && this.requiereLote() ? [Validators.required] : []),
-      Validators.maxLength(100),
-    ]);
-    vencimiento.setValidators(
-      modoNuevo && this.requiereFechaVencimiento() ? [Validators.required] : [],
-    );
+    lote.setValidators([Validators.maxLength(100)]);
+    vencimiento.clearValidators();
     lote.updateValueAndValidity({ emitEvent: false });
     vencimiento.updateValueAndValidity({ emitEvent: false });
   }

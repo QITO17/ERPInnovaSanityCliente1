@@ -147,12 +147,16 @@ export const routes: Routes = [
 
           {
             path: 'terceros',
+            canActivate: [PermissionGuard],
+            data: { permission: 'Proveedores.Ver' },
             loadComponent: () =>
               import('./modules/maestros/pages/proveedores/proveedores').then((m) => m.Proveedores),
           },
 
           {
             path: 'proveedores',
+            canActivate: [PermissionGuard],
+            data: { permission: 'Proveedores.Ver' },
             loadComponent: () =>
               import('./modules/maestros/pages/proveedores/proveedores').then((m) => m.Proveedores),
           },
@@ -327,6 +331,23 @@ export const routes: Routes = [
                 (m) => m.PedidosVentaComponent,
               ),
           },
+        ],
+      },
+
+      {
+        path: 'informes',
+        children: [
+          { path: '', redirectTo: 'invima', pathMatch: 'full' },
+          {
+            path: 'invima',
+            canActivate: [PermissionGuard],
+            data: { permission: 'produccion.control.ver' },
+            loadComponent: () =>
+              import('./modules/informes/pages/informe-invima/informe-invima.component').then(
+                (m) => m.InformeInvimaComponent,
+              ),
+          },
+          { path: 'Invima', redirectTo: 'invima', pathMatch: 'full' },
         ],
       },
     ],

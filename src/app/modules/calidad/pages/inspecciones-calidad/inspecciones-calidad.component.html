@@ -85,7 +85,11 @@
                 <td>
                   <span class="estado">{{ i.estado }}</span>
                 </td>
-                <td><button mat-button (click)="abrir(i.id)">Abrir</button></td>
+                <td class="actions">
+                  <button mat-icon-button class="app-action app-action--view" title="Ver detalles" aria-label="Ver detalles de la inspección" (click)="abrir(i.id)">
+                    <mat-icon>visibility</mat-icon>
+                  </button>
+                </td>
               </tr>
             }
           </tbody>

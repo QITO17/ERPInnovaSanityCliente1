@@ -81,6 +81,39 @@ export interface Existencia {
   stockMinimoFamilia?: string | null;
   puntoReordenFamilia?: string | null;
   cantidadSugeridaFamilia?: string | null;
+  estadoLote?: EstadoDisponibilidadLote;
+  bloqueoActivo?: BloqueoLote | null;
+}
+export type EstadoDisponibilidadLote = 'DISPONIBLE' | 'CONGELADO';
+export interface UsuarioAuditoria {
+  id: string;
+  nombre?: string;
+  correo?: string;
+}
+export interface BloqueoLote {
+  id: string;
+  productoId: string;
+  bodegaId: string;
+  unidadMedidaId: string;
+  lote: string | null;
+  fechaVencimiento: string | null;
+  estado: EstadoDisponibilidadLote;
+  notaCongelacion: string;
+  congeladoPorId: string;
+  congeladoPor?: UsuarioAuditoria | null;
+  congeladoEn: string;
+  notaLiberacion?: string | null;
+  liberadoPorId?: string | null;
+  liberadoPor?: UsuarioAuditoria | null;
+  liberadoEn?: string | null;
+}
+export interface CongelarLoteBody {
+  productoId: string;
+  bodegaId: string;
+  unidadMedidaId: string;
+  lote: string | null;
+  fechaVencimiento: string | null;
+  nota: string;
 }
 export interface ConteoDetalle {
   productoId: string;
@@ -218,6 +251,30 @@ export class InventarioService {
   existencias(f: Filtros, p: number, l: number) {
     return this.http.get<ApiResponse<Pagina<Existencia>>>(this.url + '/existencias', {
       params: params(f, p, l),
+      context: this.context(),
+    });
+  }
+  congelarLote(body: CongelarLoteBody) {
+    return this.http.post<ApiResponse<BloqueoLote>>(this.url + '/bloqueos-lotes', body, {
+      context: this.context(),
+    });
+  }
+  liberarLote(bloqueoId: string, nota: string) {
+    return this.http.post<ApiResponse<BloqueoLote>>(
+      `${this.url}/bloqueos-lotes/${bloqueoId}/liberar`,
+      { nota },
+      { context: this.context() },
+    );
+  }
+  historialBloqueosLote(existencia: Existencia) {
+    return this.http.get<ApiResponse<Pagina<BloqueoLote>>>(this.url + '/bloqueos-lotes', {
+      params: params({
+        productoId: existencia.productoId,
+        bodegaId: existencia.bodegaId,
+        unidadMedidaId: existencia.unidadMedidaId,
+        lote: existencia.lote ?? '__SIN_LOTE__',
+        fechaVencimiento: existencia.fechaVencimiento ?? '__SIN_FECHA__',
+      }, 1, 100),
       context: this.context(),
     });
   }

@@ -15,13 +15,13 @@ interface ApiResponse<T> {
 export class CategoriasProductosService {
   private readonly http = inject(HttpClient);
 
-  private readonly apiUrl = 'https://back-bombones-elprincipe.onrender.com/api/categoria-producto';
+  private readonly apiUrl = 'http://localhost:3000/api/categoria-producto';
 
   getAll(): Observable<ApiResponse<CategoriaProducto[]>> {
     return this.http.get<ApiResponse<CategoriaProducto[]>>(this.apiUrl);
   }
 
-  private readonly apiUrlUnidades = 'https://back-bombones-elprincipe.onrender.com/api/unidad-medida';
+  private readonly apiUrlUnidades = 'http://localhost:3000/api/unidad-medida';
 
   getAllUnidades(): Observable<ApiResponse<UnidadMedida[]>> {
     return this.http.get<ApiResponse<UnidadMedida[]>>(this.apiUrlUnidades);

@@ -45,12 +45,12 @@
     <ng-container matColumnDef="acciones">
       <th mat-header-cell *matHeaderCellDef>Acciones</th>
 
-      <td mat-cell *matCellDef="let role">
-        <button mat-icon-button color="primary" (click)="edit.emit(role)">
+      <td mat-cell *matCellDef="let role" class="actions">
+        <button mat-icon-button class="app-action app-action--edit" title="Editar" aria-label="Editar rol" (click)="edit.emit(role)">
           <mat-icon> edit </mat-icon>
         </button>
 
-        <button mat-icon-button color="warn" (click)="delete.emit(role)">
+        <button mat-icon-button class="app-action app-action--delete" title="Eliminar" aria-label="Eliminar rol" (click)="delete.emit(role)">
           <mat-icon> delete </mat-icon>
         </button>
       </td>
