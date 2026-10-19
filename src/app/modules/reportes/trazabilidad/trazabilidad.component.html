@@ -1,0 +1,352 @@
+<section class="trazabilidad">
+  <header class="encabezado">
+    <div>
+      <span class="eyebrow">REPORTES</span>
+      <h1>Trazabilidad de producto</h1>
+      <p>
+        Investiga el origen de un producto y el destino de sus lotes, desde el proveedor hasta el
+        cliente.
+      </p>
+    </div>
+    <span class="badge consulta">Solo consulta</span>
+  </header>
+
+  <form class="buscador" (ngSubmit)="buscar()" novalidate>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Tipo de búsqueda</mat-label>
+      <mat-select name="tipo" [(ngModel)]="formulario.tipo" (selectionChange)="cambiarTipo()">
+        @for (tipo of tipos; track tipo.valor) {
+          <mat-option [value]="tipo.valor">{{ tipo.nombre }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (esLote) {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Producto</mat-label>
+        <input
+          matInput
+          name="producto"
+          [(ngModel)]="formulario.producto"
+          (ngModelChange)="sugerir('producto', $event, true)"
+          (focus)="sugerir('producto', formulario.producto)"
+          [matAutocomplete]="productosAutocomplete"
+          placeholder="Código o busca por nombre"
+          maxlength="50"
+          required
+          autocomplete="off"
+        />
+        <mat-icon matPrefix>search</mat-icon>
+        <mat-autocomplete #productosAutocomplete="matAutocomplete">
+          @if (campoCargando() === 'producto') {
+            <mat-option disabled>Buscando productos…</mat-option>
+          } @else {
+            @for (opcion of sugerencias()['producto'] || []; track opcion.valor) {
+              <mat-option [value]="opcion.valor">{{ opcion.etiqueta }}</mat-option>
+            } @empty {
+              <mat-option disabled>No se encontraron productos</mat-option>
+            }
+          }
+        </mat-autocomplete>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Lote</mat-label>
+        <input
+          matInput
+          name="lote"
+          [(ngModel)]="formulario.lote"
+          (ngModelChange)="sugerir('lote', $event)"
+          (focus)="sugerir('lote', formulario.lote)"
+          [matAutocomplete]="lotesAutocomplete"
+          placeholder="Selecciona o escribe el lote"
+          maxlength="100"
+          required
+          [disabled]="!formulario.producto.trim()"
+          autocomplete="off"
+        />
+        <mat-autocomplete #lotesAutocomplete="matAutocomplete">
+          @if (campoCargando() === 'lote') {
+            <mat-option disabled>Buscando lotes…</mat-option>
+          } @else {
+            @for (opcion of sugerencias()['lote'] || []; track opcion.valor) {
+              <mat-option [value]="opcion.valor">{{ opcion.etiqueta }}</mat-option>
+            } @empty {
+              <mat-option disabled>No se encontraron lotes para este producto</mat-option>
+            }
+          }
+        </mat-autocomplete>
+        <mat-hint>La fecha corresponde al primer registro del lote.</mat-hint>
+      </mat-form-field>
+    } @else {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="criterio">
+        <mat-label>Número del documento</mat-label>
+        <input
+          matInput
+          name="valor"
+          [(ngModel)]="formulario.valor"
+          (ngModelChange)="sugerir('valor', $event)"
+          (focus)="sugerir('valor', formulario.valor)"
+          [matAutocomplete]="documentosAutocomplete"
+          [placeholder]="ejemplo"
+          maxlength="100"
+          required
+          autocomplete="off"
+        />
+        <mat-icon matPrefix>search</mat-icon>
+        <mat-autocomplete #documentosAutocomplete="matAutocomplete">
+          @if (campoCargando() === 'valor') {
+            <mat-option disabled>Buscando documentos…</mat-option>
+          } @else {
+            @for (opcion of sugerencias()['valor'] || []; track opcion.valor) {
+              <mat-option [value]="opcion.valor">{{ opcion.etiqueta }}</mat-option>
+            } @empty {
+              <mat-option disabled>No se encontraron documentos</mat-option>
+            }
+          }
+        </mat-autocomplete>
+      </mat-form-field>
+    }
+    <button mat-flat-button class="primario" type="submit" [disabled]="cargando()">
+      <mat-icon>search</mat-icon>
+      {{ cargando() ? 'Buscando…' : 'Buscar trazabilidad' }}
+    </button>
+  </form>
+
+  @if (historial().length) {
+    <nav class="historial" aria-label="Consultas anteriores">
+      <span>Volver a una consulta:</span>
+      @for (consulta of historial(); track $index) {
+        <button mat-stroked-button type="button" (click)="restaurar(consulta.criterios)">
+          {{ consulta.titulo }}
+        </button>
+      }
+    </nav>
+  }
+
+  @if (error()) {
+    <div class="estado-consulta" role="status">
+      <p>{{ error() }}</p>
+      <button mat-stroked-button type="button" (click)="reintentar()">Reintentar consulta</button>
+    </div>
+  }
+  @if (cargando()) {
+    <p class="vacio" role="status">Consultando la entidad…</p>
+  } @else if (origen(); as resumen) {
+    <section class="resumen" aria-label="Resumen de la entidad buscada">
+      <h2>
+        {{ resumen['codigo'] }}
+        @if (resumen['lote']) {
+          <span>· {{ resumen['lote'] }}</span>
+        }
+      </h2>
+      <div class="datos-resumen">
+        @for (dato of resumen | keyvalue; track dato.key) {
+          @if (dato.key !== 'tipo' && dato.key !== 'codigo' && dato.key !== 'lote') {
+            <div>
+              <span>{{ etiqueta(dato.key) }}</span
+              ><strong>{{ valor(resumen, dato.key) }}</strong>
+            </div>
+          }
+        }
+      </div>
+      <p>
+        Los bloques muestran relaciones documentadas. Los datos ausentes se indican como “Sin
+        información relacionada”.
+      </p>
+    </section>
+
+    <section class="bloque linea-tiempo">
+      <button
+        class="cabecera-bloque"
+        type="button"
+        (click)="abrir('cronologia')"
+        [attr.aria-expanded]="!!estados()['cronologia']?.abierto"
+        aria-controls="bloque-cronologia"
+      >
+        <span
+          ><strong>Línea de tiempo</strong
+          ><small>Eventos registrados en orden cronológico</small></span
+        >
+        <span aria-hidden="true">{{ estados()['cronologia']?.abierto ? '−' : '+' }}</span>
+      </button>
+      @if (estados()['cronologia']; as estado) {
+        @if (estado.abierto) {
+          <div class="contenido" id="bloque-cronologia" [attr.aria-busy]="estado.cargando">
+            @if (estado.error) {
+              <p class="error" role="alert">{{ estado.error }}</p>
+              <button
+                mat-stroked-button
+                type="button"
+                (click)="cargarBloque('cronologia', estado.pagina || 1)"
+              >
+                Reintentar
+              </button>
+            } @else if (estado.cargando) {
+              <p role="status">Cargando eventos…</p>
+            } @else if (!estado.filas.length) {
+              <p class="vacio">Sin información relacionada</p>
+            } @else {
+              <ol class="eventos">
+                @for (evento of estado.filas; track $index) {
+                  <li>
+                    <time>{{ valor(evento, 'fecha') }}</time
+                    ><strong>{{ evento['evento'] }}</strong
+                    ><span>{{ evento['referencia'] }}</span>
+                  </li>
+                }
+              </ol>
+              <div class="paginacion">
+                <button
+                  type="button"
+                  [disabled]="estado.pagina <= 1"
+                  mat-stroked-button
+                  (click)="cargarBloque('cronologia', estado.pagina - 1)"
+                >
+                  Anterior
+                </button>
+                <span>Página {{ estado.pagina }}</span>
+                <button
+                  type="button"
+                  [disabled]="!estado.hayMas"
+                  mat-stroked-button
+                  (click)="cargarBloque('cronologia', estado.pagina + 1)"
+                >
+                  Siguiente
+                </button>
+              </div>
+            }
+          </div>
+        }
+      }
+    </section>
+
+    @for (bloque of definiciones; track bloque.id) {
+      <section class="bloque">
+        <button
+          class="cabecera-bloque"
+          type="button"
+          (click)="abrir(bloque.id)"
+          [attr.aria-expanded]="!!estados()[bloque.id]?.abierto"
+          [attr.aria-controls]="'bloque-' + bloque.id"
+        >
+          <span
+            ><strong>{{ bloque.titulo }}</strong
+            ><small>{{ bloque.descripcion }}</small></span
+          >
+          <span aria-hidden="true">{{ estados()[bloque.id]?.abierto ? '−' : '+' }}</span>
+        </button>
+        @if (estados()[bloque.id]; as estado) {
+          @if (estado.abierto) {
+            <div class="contenido" [id]="'bloque-' + bloque.id" [attr.aria-busy]="estado.cargando">
+              @if (estado.error) {
+                <p class="error" role="alert">{{ estado.error }}</p>
+                <button
+                  mat-stroked-button
+                  type="button"
+                  (click)="cargarBloque(bloque.id, estado.pagina || 1)"
+                >
+                  Reintentar
+                </button>
+              } @else if (estado.cargando) {
+                <p role="status">Cargando {{ bloque.titulo.toLowerCase() }}…</p>
+              } @else if (!estado.filas.length) {
+                <p class="vacio">Sin información relacionada</p>
+              } @else {
+                <div
+                  class="tabla-scroll"
+                  tabindex="0"
+                  role="region"
+                  [attr.aria-label]="bloque.titulo"
+                >
+                  <table>
+                    <caption class="sr-only">
+                      {{
+                        bloque.titulo
+                      }}
+                    </caption>
+                    <thead>
+                      <tr>
+                        @for (columna of bloque.columnas; track columna) {
+                          <th scope="col">{{ etiqueta(columna) }}</th>
+                        }
+                        @if (bloque.id === 'calidad' && session.hasPermission('calidad.ver')) {
+                          <th scope="col">Detalle</th>
+                        }
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (fila of estado.filas; track $index) {
+                        <tr>
+                          @for (columna of bloque.columnas; track columna) {
+                            <td>
+                              @if (relacion(fila, columna); as destino) {
+                                @if (columna !== 'lote' || puedeInvestigarLote(bloque.id)) {
+                                  <button
+                                    class="enlace"
+                                    type="button"
+                                    (click)="investigar(destino, bloque.id)"
+                                    [title]="'Investigar ' + valor(fila, columna)"
+                                  >
+                                    {{ valor(fila, columna) }}
+                                  </button>
+                                } @else {
+                                  {{ valor(fila, columna) }}
+                                }
+                              } @else if (
+                                columna === 'estado' || columna === 'etapa' || columna === 'tipo'
+                              ) {
+                                <span class="badge">{{ valor(fila, columna) }}</span>
+                              } @else {
+                                {{ valor(fila, columna) }}
+                              }
+                            </td>
+                          }
+                          @if (bloque.id === 'calidad' && session.hasPermission('calidad.ver')) {
+                            <td>
+                              <button class="enlace" type="button" (click)="abrirCalidad(fila)">
+                                Abrir inspección ↗
+                              </button>
+                            </td>
+                          }
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                <div class="paginacion">
+                  <span>{{ estado.filas.length }} registros en esta página</span>
+                  <button
+                    type="button"
+                    [disabled]="estado.pagina <= 1"
+                    mat-stroked-button
+                    (click)="cargarBloque(bloque.id, estado.pagina - 1)"
+                  >
+                    Anterior
+                  </button>
+                  <span>Página {{ estado.pagina }}</span>
+                  <button
+                    type="button"
+                    [disabled]="!estado.hayMas"
+                    mat-stroked-button
+                    (click)="cargarBloque(bloque.id, estado.pagina + 1)"
+                  >
+                    Siguiente
+                  </button>
+                </div>
+              }
+            </div>
+          }
+        }
+      </section>
+    }
+  } @else if (!error()) {
+    <div class="inicio">
+      <span aria-hidden="true">⌕</span>
+      <h2>Conecta el origen con el destino</h2>
+      <p>Elige un documento o un producto con su lote para explorar sus relaciones.</p>
+      <div class="recorrido">
+        Recepción <span>→</span> MP y lotes <span>→</span> Producción <span>→</span> PT y lotes
+        <span>→</span> Despachos y clientes
+      </div>
+    </div>
+  }
+</section>

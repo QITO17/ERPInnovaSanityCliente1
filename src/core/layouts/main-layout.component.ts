@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { AuthService } from '../auth/auth.service';
-import { SessionService } from '../auth/session.service';
+import { AuthService } from '../../app/core/auth/auth.service';
+import { SessionService } from '../../app/core/auth/session.service';
 import { AppFooter } from '../../app/layouts/components/app-footer/app-footer';
 
 @Component({
@@ -17,6 +17,7 @@ export class MainLayoutComponent {
   readonly sidebarCollapsed = signal(false);
   readonly calidadExpanded = signal(false);
   readonly produccionExpanded = signal(false);
+  readonly reportesExpanded = signal(false);
 
   toggleSidebar(): void {
     this.sidebarCollapsed.update((collapsed) => !collapsed);

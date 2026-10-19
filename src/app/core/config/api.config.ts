@@ -1,5 +1,7 @@
+import { environment } from '../../../environments/environment';
+
 export const API_CONFIG = {
-  BASE_URL: 'https://back-bombones-elprincipe.onrender.com/api',
+  BASE_URL: environment.apiUrl,
 
   AUTH: {
     LOGIN: '/auth/login',

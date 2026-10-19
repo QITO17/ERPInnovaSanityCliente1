@@ -7,10 +7,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { CategoriaLugarInspeccion, LugarInspeccion } from '../../models/calidad.models';
+import { CategoriaLugarFormato, LugarInspeccion } from '../../models/calidad.models';
 import { CalidadApiService } from '../../services/calidad-api.service';
 
 export interface IniciarInspeccionDialogData {
+  formatoId: string;
   formatoNombre: string;
 }
 
@@ -35,20 +36,27 @@ export class IniciarInspeccionDialogComponent implements OnInit {
   private readonly api = inject(CalidadApiService);
   private readonly snack = inject(MatSnackBar);
 
-  readonly categorias = signal<CategoriaLugarInspeccion[]>([]);
+  readonly categorias = signal<CategoriaLugarFormato[]>([]);
   readonly lugares = signal<LugarInspeccion[]>([]);
   readonly cargandoCategorias = signal(true);
-  readonly cargandoLugares = signal(false);
   categoriaId: string | null = null;
   lugarId: string | null = null;
 
   ngOnInit(): void {
-    this.api.listarCategoriasLugar(true).subscribe({
-      next: (respuesta) => this.categorias.set(respuesta.data),
+    this.api.lugaresOperativosFormato(this.data.formatoId).subscribe({
+      next: (respuesta) => {
+        this.categorias.set(respuesta.data);
+        if (respuesta.data.length === 1) {
+          const categoria = respuesta.data[0];
+          this.cambiarCategoria(categoria.id);
+        }
+      },
       error: (error: { error?: { message?: string } }) => {
-        this.snack.open(error.error?.message ?? 'No fue posible cargar las categorías.', 'Cerrar', {
-          duration: 4500,
-        });
+        this.snack.open(
+          error.error?.message ?? 'No fue posible cargar los lugares asignados al formato.',
+          'Cerrar',
+          { duration: 4500 },
+        );
         this.cargandoCategorias.set(false);
       },
       complete: () => this.cargandoCategorias.set(false),
@@ -58,18 +66,10 @@ export class IniciarInspeccionDialogComponent implements OnInit {
   cambiarCategoria(categoriaId: string): void {
     this.categoriaId = categoriaId;
     this.lugarId = null;
-    this.lugares.set([]);
-    this.cargandoLugares.set(true);
-    this.api.listarLugaresInspeccion(categoriaId, true).subscribe({
-      next: (respuesta) => this.lugares.set(respuesta.data),
-      error: (error: { error?: { message?: string } }) => {
-        this.snack.open(error.error?.message ?? 'No fue posible cargar los lugares.', 'Cerrar', {
-          duration: 4500,
-        });
-        this.cargandoLugares.set(false);
-      },
-      complete: () => this.cargandoLugares.set(false),
-    });
+    const categoria = this.categorias().find((item) => item.id === categoriaId);
+    const lugares = categoria?.lugares ?? [];
+    this.lugares.set(lugares);
+    if (lugares.length === 1) this.lugarId = lugares[0].id;
   }
 
   confirmar(): void {

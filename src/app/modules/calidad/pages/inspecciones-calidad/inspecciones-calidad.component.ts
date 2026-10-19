@@ -75,7 +75,7 @@ export class InspeccionesCalidadComponent implements OnInit {
         width: '560px',
         maxWidth: '95vw',
         disableClose: true,
-        data: { formatoNombre: formato.nombre },
+        data: { formatoId: formato.id, formatoNombre: formato.nombre },
       })
       .afterClosed()
       .subscribe((lugarInspeccionId?: string) => {

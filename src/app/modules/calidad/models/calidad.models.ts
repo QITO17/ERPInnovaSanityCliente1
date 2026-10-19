@@ -57,6 +57,17 @@ export interface LugarInspeccion extends EntidadBase {
   categoriaLugarInspeccionId: string;
   categoria?: CategoriaLugarInspeccion;
 }
+export interface LugarFormatoAsignable extends LugarInspeccion {
+  asignado: boolean;
+}
+export interface CategoriaLugarFormato extends Omit<CategoriaLugarInspeccion, 'lugares'> {
+  lugares: LugarFormatoAsignable[];
+}
+export interface ConfiguracionLugaresFormato {
+  formato: Pick<FormatoCalidad, 'id' | 'codigo' | 'nombre'>;
+  categorias: CategoriaLugarFormato[];
+  cantidadAsignada: number;
+}
 export interface ProgramaCalidad extends EntidadBase {
   nombre: string;
   descripcion?: string | null;

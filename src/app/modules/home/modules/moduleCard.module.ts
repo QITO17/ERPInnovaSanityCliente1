@@ -49,10 +49,11 @@ export const modulesCards: ModuleCard[] = [
   },
   {
     title: 'Reportes',
-    description: 'Indicadores del sistema',
+    description: 'Trazabilidad de producto',
     icon: '↗',
-    route: '/reportes',
+    route: '/reportes/trazabilidad-producto',
     color: '#7d4b9e',
+    permission: 'reportes.trazabilidad.ver',
   },
 ];
 

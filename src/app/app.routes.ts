@@ -329,6 +329,21 @@ export const routes: Routes = [
           },
         ],
       },
+      {
+        path: 'reportes',
+        canActivate: [PermissionGuard],
+        data: { permission: 'reportes.trazabilidad.ver' },
+        children: [
+          { path: '', redirectTo: 'trazabilidad-producto', pathMatch: 'full' },
+          {
+            path: 'trazabilidad-producto',
+            loadComponent: () =>
+              import('./modules/reportes/trazabilidad/trazabilidad.component').then(
+                (m) => m.TrazabilidadComponent,
+              ),
+          },
+        ],
+      },
     ],
   },
 

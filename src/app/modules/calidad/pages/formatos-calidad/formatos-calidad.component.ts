@@ -14,6 +14,7 @@ import { AppFooter } from '../../../../layouts/components/app-footer/app-footer'
 import { SessionService } from '../../../../core/auth/session.service';
 import { EstadoChipComponent } from '../../components/estado-chip/estado-chip.component';
 import { FormatoDialogComponent } from '../../components/formato-dialog/formato-dialog.component';
+import { FormatoLugaresDialogComponent } from '../../components/formato-lugares-dialog/formato-lugares-dialog.component';
 import { ProgramacionDialogComponent } from '../../components/programacion-dialog/programacion-dialog.component';
 import {
   FormatoCalidad,
@@ -153,6 +154,17 @@ export class FormatosCalidadComponent implements OnInit {
         this.snack.open('No fue posible consultar la programación.', 'Cerrar', { duration: 4000 }),
     });
   }
+
+  asignarLugares(f: FormatoCalidad): void {
+    this.dialog.open(FormatoLugaresDialogComponent, {
+      width: '900px',
+      maxWidth: '96vw',
+      maxHeight: '92vh',
+      disableClose: true,
+      data: { formato: f },
+    });
+  }
+
   async estado(f: FormatoCalidad): Promise<void> {
     if (f.estado) {
       const x = await Swal.fire({
