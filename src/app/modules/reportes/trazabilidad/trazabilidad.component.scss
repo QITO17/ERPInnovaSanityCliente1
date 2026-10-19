@@ -38,6 +38,14 @@
   color: var(--color-primary);
 }
 
+.acciones-reporte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
 .buscador {
   display: flex;
   flex-wrap: wrap;

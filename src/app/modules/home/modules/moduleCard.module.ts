@@ -55,6 +55,14 @@ export const modulesCards: ModuleCard[] = [
     color: '#7d4b9e',
     permission: 'reportes.trazabilidad.ver',
   },
+  {
+    title: 'Trazabilidad de calidad',
+    description: 'Reportes de inspecciones y acciones correctivas',
+    icon: '✓',
+    route: '/reportes/trazabilidad-calidad',
+    color: '#7d4b9e',
+    permission: 'reportes.trazabilidad_calidad.ver',
+  },
 ];
 
 export const modulesCards2: AdminModule[] = [

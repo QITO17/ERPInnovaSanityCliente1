@@ -331,15 +331,24 @@ export const routes: Routes = [
       },
       {
         path: 'reportes',
-        canActivate: [PermissionGuard],
-        data: { permission: 'reportes.trazabilidad.ver' },
         children: [
           { path: '', redirectTo: 'trazabilidad-producto', pathMatch: 'full' },
           {
             path: 'trazabilidad-producto',
+            canActivate: [PermissionGuard],
+            data: { permission: 'reportes.trazabilidad.ver' },
             loadComponent: () =>
               import('./modules/reportes/trazabilidad/trazabilidad.component').then(
                 (m) => m.TrazabilidadComponent,
+              ),
+          },
+          {
+            path: 'trazabilidad-calidad',
+            canActivate: [PermissionGuard],
+            data: { permission: 'reportes.trazabilidad_calidad.ver' },
+            loadComponent: () =>
+              import('./modules/reportes/trazabilidad-calidad/trazabilidad-calidad.component').then(
+                (m) => m.TrazabilidadCalidadComponent,
               ),
           },
         ],

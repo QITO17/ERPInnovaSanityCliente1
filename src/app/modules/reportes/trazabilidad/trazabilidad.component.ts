@@ -13,6 +13,7 @@ import Swal from 'sweetalert2';
 import { Subject, catchError, debounceTime, map, of, switchMap } from 'rxjs';
 import { SessionService } from '../../../core/auth/session.service';
 import { TrazabilidadService } from './trazabilidad.service';
+import { ReportesDescargaService } from '../shared/reportes-descarga.service';
 import {
   BLOQUES,
   Criterios,
@@ -48,6 +49,7 @@ interface EstadoBloque extends PaginaBloque {
 })
 export class TrazabilidadComponent {
   private readonly api = inject(TrazabilidadService);
+  private readonly descarga = inject(ReportesDescargaService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -63,6 +65,7 @@ export class TrazabilidadComponent {
   readonly definiciones = BLOQUES;
   readonly origen = signal<Fila | null>(null);
   readonly cargando = signal(false);
+  readonly exportando = signal(false);
   readonly error = signal('');
   readonly estados = signal<Record<string, EstadoBloque>>({});
   readonly sugerencias = signal<Record<string, Sugerencia[]>>({});
@@ -345,5 +348,24 @@ export class TrazabilidadComponent {
       this.router.createUrlTree(['/calidad/inspecciones', fila['id']]),
     );
     window.open(url, '_blank', 'noopener');
+  }
+
+  async exportarPdf(): Promise<void> {
+    if (!this.actual || !this.origen() || this.exportando() || this.cargando()) return;
+    const criterios = { ...this.actual };
+    const nombre = (criterios.valor || `${criterios.producto}_${criterios.lote}`).replace(
+      /[^a-zA-Z0-9_-]/g,
+      '_',
+    );
+    this.exportando.set(true);
+    try {
+      await this.descarga.descargar(
+        'trazabilidad-producto',
+        criterios,
+        `Trazabilidad_Producto_${nombre}.pdf`,
+      );
+    } finally {
+      this.exportando.set(false);
+    }
   }
 }

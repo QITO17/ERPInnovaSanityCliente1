@@ -8,7 +8,20 @@
         cliente.
       </p>
     </div>
-    <span class="badge consulta">Solo consulta</span>
+    <div class="acciones-reporte">
+      <span class="badge consulta">Solo consulta</span>
+      @if (origen()) {
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="exportarPdf()"
+          [disabled]="exportando() || cargando()"
+        >
+          <mat-icon>picture_as_pdf</mat-icon>
+          {{ exportando() ? 'Generando PDF…' : 'Exportar PDF' }}
+        </button>
+      }
+    </div>
   </header>
 
   <form class="buscador" (ngSubmit)="buscar()" novalidate>

@@ -126,7 +126,9 @@
         <span class="nav-icon" aria-hidden="true">▤</span
         ><span class="nav-label">Ventas y pedidos</span>
       </a>
-      @if (session.hasPermission('reportes.trazabilidad.ver')) {
+      @if (
+        session.hasAnyPermission(['reportes.trazabilidad.ver', 'reportes.trazabilidad_calidad.ver'])
+      ) {
         <div class="nav-group">
           <button
             class="nav-group-toggle"
@@ -143,14 +145,26 @@
           </button>
           @if (reportesExpanded()) {
             <div id="submenu-reportes" class="nav-submenu" aria-label="Opciones de Reportes">
-              <a
-                routerLink="/reportes/trazabilidad-producto"
-                routerLinkActive="active"
-                title="Trazabilidad de producto"
-              >
-                <span class="nav-icon" aria-hidden="true">⌕</span>
-                <span class="nav-label">Trazabilidad de producto</span>
-              </a>
+              @if (session.hasPermission('reportes.trazabilidad.ver')) {
+                <a
+                  routerLink="/reportes/trazabilidad-producto"
+                  routerLinkActive="active"
+                  title="Trazabilidad de producto"
+                >
+                  <span class="nav-icon" aria-hidden="true">⌕</span>
+                  <span class="nav-label">Trazabilidad de producto</span>
+                </a>
+              }
+              @if (session.hasPermission('reportes.trazabilidad_calidad.ver')) {
+                <a
+                  routerLink="/reportes/trazabilidad-calidad"
+                  routerLinkActive="active"
+                  title="Trazabilidad de calidad"
+                >
+                  <span class="nav-icon" aria-hidden="true">✓</span>
+                  <span class="nav-label">Trazabilidad de calidad</span>
+                </a>
+              }
             </div>
           }
         </div>

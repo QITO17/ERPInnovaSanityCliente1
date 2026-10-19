@@ -1,0 +1,269 @@
+<section class="reporte-calidad">
+  <header class="encabezado">
+    <div>
+      <span class="eyebrow">REPORTES</span>
+      <h1>Trazabilidad de calidad</h1>
+      <p>
+        Consulta las inspecciones y el tratamiento de sus desviaciones a partir de su fecha y hora
+        de inicio real.
+      </p>
+    </div>
+    <div class="acciones-encabezado">
+      <span class="badge">Solo consulta</span>
+      <button
+        mat-stroked-button
+        type="button"
+        (click)="exportarPdf()"
+        [disabled]="!resultado()?.total || exportando() || cargando()"
+      >
+        <mat-icon>picture_as_pdf</mat-icon>
+        {{ exportando() ? 'Generando PDF…' : 'Exportar PDF' }}
+      </button>
+    </div>
+  </header>
+
+  <form class="filtros" (ngSubmit)="buscar()" novalidate>
+    <div class="rango">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Fecha inicio</mat-label>
+        <input
+          matInput
+          type="date"
+          name="fechaInicio"
+          [(ngModel)]="formulario.fechaInicio"
+          required
+        />
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Fecha fin</mat-label>
+        <input matInput type="date" name="fechaFin" [(ngModel)]="formulario.fechaFin" required />
+      </mat-form-field>
+      <button mat-flat-button type="submit" [disabled]="cargando() || cargandoCatalogos()">
+        <mat-icon>search</mat-icon>
+        {{ cargando() ? 'Consultando…' : 'Buscar' }}
+      </button>
+    </div>
+    <p class="ayuda-rango">
+      Se incluye el día inicial desde las 00:00 y todo el día final, en hora de Colombia.
+    </p>
+    <mat-expansion-panel class="filtros-opcionales">
+      <mat-expansion-panel-header>
+        <mat-panel-title>Filtros opcionales</mat-panel-title>
+      </mat-expansion-panel-header>
+      @if (errorCatalogos()) {
+        <p>No fue posible cargar los catálogos.</p>
+        <button mat-stroked-button type="button" (click)="cargarCatalogos()">
+          Reintentar filtros
+        </button>
+      }
+      <div class="grilla-filtros">
+        <mat-form-field appearance="outline">
+          <mat-label>Tipo de inspección</mat-label>
+          <mat-select
+            name="tipoId"
+            [(ngModel)]="formulario.tipoId"
+            (selectionChange)="formulario.formatoId = ''"
+          >
+            <mat-option value="">Todos</mat-option>
+            @for (opcion of catalogos().tipos; track opcion.id) {
+              <mat-option [value]="opcion.id">{{ opcion.etiqueta }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Formato</mat-label>
+          <mat-select name="formatoId" [(ngModel)]="formulario.formatoId">
+            <mat-option value="">Todos</mat-option>
+            @for (opcion of formatosVisibles(); track opcion.id) {
+              <mat-option [value]="opcion.id">{{ opcion.etiqueta }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Estado de inspección</mat-label>
+          <mat-select name="estado" [(ngModel)]="formulario.estado">
+            <mat-option value="">Todos</mat-option>
+            @for (estado of catalogos().estados; track estado) {
+              <mat-option [value]="estado">{{ estado }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Lugar</mat-label>
+          <mat-select name="lugarId" [(ngModel)]="formulario.lugarId">
+            <mat-option value="">Todos</mat-option>
+            @for (opcion of catalogos().lugares; track opcion.id) {
+              <mat-option [value]="opcion.id">{{ opcion.etiqueta }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Producto</mat-label>
+          <mat-select name="productoId" [(ngModel)]="formulario.productoId">
+            <mat-option value="">Todos</mat-option>
+            @for (opcion of catalogos().productos; track opcion.id) {
+              <mat-option [value]="opcion.id">{{ opcion.etiqueta }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Orden de producción</mat-label>
+          <mat-select name="ordenId" [(ngModel)]="formulario.ordenId">
+            <mat-option value="">Todas</mat-option>
+            @for (opcion of catalogos().ordenes; track opcion.id) {
+              <mat-option [value]="opcion.id">{{ opcion.etiqueta }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Estado acción correctiva</mat-label>
+          <mat-select name="estadoAccion" [(ngModel)]="formulario.estadoAccion">
+            <mat-option value="">Todos</mat-option>
+            @for (estado of catalogos().estadosAccion; track estado) {
+              <mat-option [value]="estado">{{ estado }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="opciones-booleanas">
+        <mat-checkbox name="soloDesviaciones" [(ngModel)]="formulario.soloDesviaciones"
+          >Solo con desviaciones</mat-checkbox
+        >
+        <mat-checkbox name="soloAcciones" [(ngModel)]="formulario.soloAcciones"
+          >Solo con acciones correctivas</mat-checkbox
+        >
+      </div>
+    </mat-expansion-panel>
+  </form>
+
+  @if (cargando()) {
+    <p class="mensaje" role="status">Consultando inspecciones y sus relaciones…</p>
+  }
+  @if (errorConsulta()) {
+    <p class="mensaje" role="status">{{ errorConsulta() }}</p>
+  }
+
+  @if (resultado(); as reporte) {
+    <section class="criterios-aplicados" aria-label="Criterios aplicados">
+      <h2>Consulta realizada</h2>
+      <app-datos-reporte [datos]="reporte.criterios" />
+    </section>
+    <section class="kpis" aria-label="Resumen del rango consultado">
+      @for (kpi of kpis; track kpi[0]) {
+        <article>
+          <span>{{ kpi[1] }}</span
+          ><strong>{{ reporte.resumen[kpi[0]] }}</strong>
+        </article>
+      }
+    </section>
+    <p class="nota">{{ reporte.reglaConformes }} {{ reporte.alcanceAcciones }}</p>
+
+    @if (!reporte.total) {
+      <div class="mensaje vacio">
+        <mat-icon>search_off</mat-icon>
+        <h2>Sin resultados</h2>
+        <p>No hay inspecciones que coincidan con este rango y filtros.</p>
+      </div>
+    }
+
+    <mat-accordion multi>
+      @for (inspeccion of reporte.inspecciones; track inspeccion.id) {
+        <mat-expansion-panel class="inspeccion">
+          <mat-expansion-panel-header>
+            <mat-panel-title
+              ><strong>{{ inspeccion.contexto['formato'] }}</strong
+              ><span>{{ inspeccion.contexto['nombre_formato'] }}</span></mat-panel-title
+            >
+            <mat-panel-description
+              >{{ inspeccion.contexto['estado'] }} ·
+              {{ inspeccion.cantidadDesviaciones }} desviación(es) ·
+              {{ inspeccion.cantidadAcciones }} acción(es)</mat-panel-description
+            >
+          </mat-expansion-panel-header>
+          <section class="bloque-detalle">
+            <div class="titulo-contexto">
+              <h3>Contexto</h3>
+              @if (session.hasPermission('calidad.ver')) {
+                <button mat-stroked-button type="button" (click)="abrirInspeccion(inspeccion.id)">
+                  Abrir inspección en Calidad ↗
+                </button>
+              }
+            </div>
+            <app-datos-reporte [datos]="inspeccion.contexto" [ocultarVacios]="true" />
+          </section>
+          <section class="bloque-detalle">
+            <h3>Resultados y respuestas</h3>
+            <p class="nota">
+              Se muestran los valores y resultados guardados. Las reglas no se evalúan nuevamente.
+            </p>
+            @for (respuesta of inspeccion.respuestas; track $index) {
+              <article class="registro">
+                <app-datos-reporte [datos]="respuesta" [ocultarVacios]="true" />
+              </article>
+            } @empty {
+              <p class="sin-datos">Sin información relacionada</p>
+            }
+          </section>
+          <section class="bloque-detalle">
+            <h3>Desviaciones registradas</h3>
+            @for (desviacion of inspeccion.desviaciones; track $index) {
+              <article class="registro desviacion">
+                <app-datos-reporte [datos]="desviacion" />
+              </article>
+            } @empty {
+              <p class="sin-datos">Sin información relacionada</p>
+            }
+          </section>
+          <section class="bloque-detalle">
+            <div class="titulo-contexto">
+              <h3>Acciones correctivas</h3>
+              @if (session.hasPermission('calidad.ver') && inspeccion.acciones.length) {
+                <button mat-stroked-button type="button" (click)="abrirAcciones()">
+                  Abrir acciones en Calidad ↗
+                </button>
+              }
+            </div>
+            @for (accion of inspeccion.acciones; track accion.id) {
+              <article class="accion">
+                <h4>
+                  {{ accion['tipo_accion'] }} <span class="badge">{{ accion['estado'] }}</span>
+                </h4>
+                <app-datos-reporte [datos]="contextoAccion(accion)" />
+                <h5>Origen de la acción</h5>
+                <app-datos-reporte [datos]="accion.origen" />
+                @for (grupo of gruposAccion(accion); track grupo.titulo) {
+                  <h5>{{ grupo.titulo }}</h5>
+                  @for (registro of grupo.filas; track $index) {
+                    <div class="registro"><app-datos-reporte [datos]="registro" /></div>
+                  } @empty {
+                    <p class="sin-datos">Sin información relacionada</p>
+                  }
+                }
+              </article>
+            } @empty {
+              <p class="sin-datos">Sin información relacionada</p>
+            }
+          </section>
+        </mat-expansion-panel>
+      }
+    </mat-accordion>
+    <mat-paginator
+      [length]="reporte.total"
+      [pageSize]="reporte.limite"
+      [pageIndex]="reporte.pagina - 1"
+      [pageSizeOptions]="[10, 20, 50]"
+      [disabled]="cargando()"
+      (page)="cambiarPagina($event)"
+      aria-label="Páginas de inspecciones"
+    />
+    <p class="nota">
+      El PDF incluye todas las inspecciones y acciones del rango y filtros aplicados.
+    </p>
+  } @else if (!cargando() && !errorConsulta()) {
+    <div class="mensaje vacio">
+      <mat-icon>fact_check</mat-icon>
+      <h2>Investiga la calidad del rango</h2>
+      <p>Selecciona las fechas y presiona Buscar para consultar las inspecciones y sus acciones.</p>
+    </div>
+  }
+</section>
