@@ -1,11 +1,12 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { finalize } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
-import { TercerosService } from './services/terceros';
+import { ProveedoresService } from './services/proveedores';
 import { Proveedor } from './models/proveedor.model';
 import { ProveedorTableComponent } from './components/proveedor-table/proveedor-table';
 import { ProveedorFormDialogComponent } from './components/proveedor-form-dialog/proveedor-form-dialog';
@@ -34,7 +35,7 @@ import { SessionService } from '../../../../core/auth/session.service';
   styleUrl: './proveedores.css',
 })
 export class Proveedores implements OnInit {
-  private readonly proveedoresService = inject(TercerosService);
+  private readonly proveedoresService = inject(ProveedoresService);
 
   private readonly dialog = inject(MatDialog);
 
@@ -62,25 +63,21 @@ export class Proveedores implements OnInit {
     }),
   );
 
-  loading = false;
+  readonly loading = signal(false);
 
   ngOnInit(): void {
     this.obtenerProveedores();
   }
 
   obtenerProveedores(): void {
-    this.loading = true;
+    this.loading.set(true);
 
-    this.proveedoresService.getAll().subscribe({
+    this.proveedoresService.getAll().pipe(finalize(() => this.loading.set(false))).subscribe({
       next: (response) => {
         this.proveedores.set(response.data);
-
-        this.loading = false;
       },
 
       error: (error) => {
-        this.loading = false;
-
         this.snackBar.open(error?.error?.message ?? 'Error cargando terceros', 'Cerrar', {
           duration: 3000,
         });
@@ -95,7 +92,7 @@ export class Proveedores implements OnInit {
   }
 
   nuevoProveedor(): void {
-    if (!this.session.hasPermission('Terceros.Crear')) return;
+    if (!this.session.hasPermission('Proveedores.Crear')) return;
 
     const dialogRef = this.dialog.open(ProveedorFormDialogComponent, {
       width: '900px',
@@ -111,7 +108,7 @@ export class Proveedores implements OnInit {
   }
 
   editarProveedor(proveedor: Proveedor): void {
-    if (!this.session.hasPermission('Terceros.Editar')) return;
+    if (!this.session.hasPermission('Proveedores.Editar')) return;
 
     const dialogRef = this.dialog.open(ProveedorFormDialogComponent, {
       width: '900px',
@@ -128,7 +125,7 @@ export class Proveedores implements OnInit {
   }
 
   eliminarProveedor(proveedor: Proveedor): void {
-    if (!this.session.hasPermission('Terceros.Eliminar')) return;
+    if (!this.session.hasPermission('Proveedores.Eliminar')) return;
 
     if (
       !confirm(

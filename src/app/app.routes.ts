@@ -147,12 +147,16 @@ export const routes: Routes = [
 
           {
             path: 'terceros',
+            canActivate: [PermissionGuard],
+            data: { permission: 'Proveedores.Ver' },
             loadComponent: () =>
               import('./modules/maestros/pages/proveedores/proveedores').then((m) => m.Proveedores),
           },
 
           {
             path: 'proveedores',
+            canActivate: [PermissionGuard],
+            data: { permission: 'Proveedores.Ver' },
             loadComponent: () =>
               import('./modules/maestros/pages/proveedores/proveedores').then((m) => m.Proveedores),
           },

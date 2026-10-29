@@ -70,10 +70,12 @@
     <ng-container matColumnDef="acciones">
       <th mat-header-cell *matHeaderCellDef>Acciones</th>
 
-      <td mat-cell *matCellDef="let user">
+      <td mat-cell *matCellDef="let user" class="actions">
         <button
           mat-icon-button
-          color="primary"
+          class="app-action app-action--edit"
+          title="Editar"
+          aria-label="Editar usuario"
           [disabled]="!session.hasPermission('Usuarios.Editar')"
           (click)="edit.emit(user)"
         >
@@ -82,7 +84,9 @@
 
         <button
           mat-icon-button
-          color="warn"
+          class="app-action app-action--delete"
+          title="Eliminar"
+          aria-label="Eliminar usuario"
           [disabled]="!session.hasPermission('Usuarios.Eliminar')"
           (click)="delete.emit(user)"
         >
@@ -96,7 +100,7 @@
     <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
 
     <tr class="mat-row" *matNoDataRow>
-      <td class="mat-cell" colspan="6">No hay usuarios registrados.</td>
+      <td class="mat-cell no-data" colspan="8">No hay usuarios registrados.</td>
     </tr>
   </table>
 

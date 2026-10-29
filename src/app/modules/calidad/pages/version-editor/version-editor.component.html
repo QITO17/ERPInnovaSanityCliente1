@@ -4,7 +4,9 @@
     <div class="loading"><mat-spinner /></div>
   } @else if (version(); as v) {
     <div class="top">
-      <button mat-button (click)="volver()"><mat-icon>arrow_back</mat-icon>Versiones</button>
+      <button mat-button class="app-back-button" (click)="volver()">
+        <mat-icon>arrow_back</mat-icon>Versiones
+      </button>
       @if (!readonly() && puede('calidad', 'editar')) {
         <button mat-flat-button color="primary" [disabled]="publishing()" (click)="publicar()">
           <mat-icon>publish</mat-icon>{{ publishing() ? 'Publicando...' : 'Publicar versión' }}

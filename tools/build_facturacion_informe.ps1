@@ -213,7 +213,7 @@ Add-Para 'Conversión usada para presupuestar: COP 4.000 por USD. Es una tasa re
 
 Add-PageBreak
 Add-Heading '2. Estado actual del proyecto' 1 | Out-Null
-Add-Para 'La solución revisada es un front-end Angular 21 con protección de rutas, manejo de sesión JWT, interceptores HTTP y control de permisos. Consume una API separada, hoy referenciada en varios servicios como https://back-bombones-elprincipe.onrender.com/api. La arquitectura declarada por el solicitante ubica el front-end en Vercel, la API en Render y PostgreSQL en Neon.' 10.5 $false $ink $wdAlignJustify 7 0 13.2 | Out-Null
+Add-Para 'La solución revisada es un front-end Angular 21 con protección de rutas, manejo de sesión JWT, interceptores HTTP y control de permisos. Consume una API separada, hoy referenciada en varios servicios como http://localhost:3000/api. La arquitectura declarada por el solicitante ubica el front-end en Vercel, la API en Render y PostgreSQL en Neon.' 10.5 $false $ink $wdAlignJustify 7 0 13.2 | Out-Null
 
 $rows = [object[][]]@(
   @('Administración','Usuarios, roles, permisos y menús','Base sólida; requiere auditoría y matriz final de permisos.'),

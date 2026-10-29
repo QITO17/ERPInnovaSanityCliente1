@@ -1,0 +1,693 @@
+/*
+ * Lenguaje visual compartido para pantallas de datos.
+ *
+ * Se aplica tanto a tablas Angular Material como a tablas HTML para evitar que
+ * cada modulo vuelva a definir superficies, acciones, paginacion y dialogos.
+ */
+:root {
+  --data-surface: #ffffff;
+  --data-surface-muted: #f8fafc;
+  --data-header: #f3f4f6;
+  --data-border: #e5e7eb;
+  --data-text: #1f2937;
+  --data-muted: #64748b;
+  --data-accent: #c53633;
+  --data-accent-soft: #fdf2f2;
+  --data-edit: #2563eb;
+  --data-edit-soft: #eff6ff;
+  --data-delete: #dc2626;
+  --data-delete-soft: #fef2f2;
+  --data-radius: 14px;
+  --data-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --page-max-width: 1500px;
+  --page-padding: clamp(16px, 3vw, 32px);
+}
+
+/* Estructura compartida de pagina y encabezado. */
+.app-page {
+  box-sizing: border-box;
+  width: min(100%, var(--page-max-width));
+  min-height: calc(100vh - 120px);
+  margin: 0 auto;
+  padding: var(--page-padding) !important;
+  background: var(--color-background);
+}
+
+.app-page-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 20px !important;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 24px !important;
+  padding: 22px 24px !important;
+  border: 1px solid var(--data-border) !important;
+  border-radius: var(--data-radius) !important;
+  background: var(--data-surface) !important;
+  box-shadow: var(--data-shadow) !important;
+}
+
+.app-page-header__title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.app-page-header__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--data-accent-soft);
+  color: var(--data-accent);
+}
+
+.app-page-header__icon mat-icon {
+  width: 24px;
+  height: 24px;
+  font-size: 24px;
+  line-height: 24px;
+}
+
+.app-page-header h1 {
+  margin: 0 !important;
+  color: var(--data-text) !important;
+  font-size: clamp(1.45rem, 2.2vw, 1.875rem) !important;
+  font-weight: 750 !important;
+  line-height: 1.2;
+}
+
+.app-page-header p {
+  margin: 5px 0 0 !important;
+  color: var(--data-muted) !important;
+  font-size: 0.925rem !important;
+}
+
+.app-page-header__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.app-content-card {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 24px !important;
+  border: 1px solid var(--data-border) !important;
+  border-radius: var(--data-radius) !important;
+  background: var(--data-surface) !important;
+  box-shadow: var(--data-shadow) !important;
+}
+
+.app-filter-bar {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.app-filter-bar .mat-mdc-form-field {
+  width: min(100%, 360px);
+}
+
+/* Jerarquia comun de botones. */
+button.app-primary-action,
+.app-page-header button[mat-flat-button],
+.toolbar button[mat-flat-button] {
+  min-height: 42px;
+  padding: 0 18px !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: var(--data-accent) !important;
+  color: #fff !important;
+  font-weight: 650 !important;
+  box-shadow: 0 4px 12px rgba(197, 54, 51, 0.18);
+}
+
+button.app-primary-action:hover:not(:disabled),
+.app-page-header button[mat-flat-button]:hover:not(:disabled),
+.toolbar button[mat-flat-button]:hover:not(:disabled) {
+  background: var(--color-primary-hover) !important;
+  box-shadow: 0 7px 16px rgba(197, 54, 51, 0.24);
+  transform: translateY(-1px);
+}
+
+button.app-primary-action mat-icon,
+.app-page-header button[mat-flat-button] mat-icon,
+.toolbar button[mat-flat-button] mat-icon {
+  margin-right: 6px;
+}
+
+button:disabled {
+  cursor: not-allowed !important;
+  opacity: 0.55;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* Contenedores de tabla usados por los distintos modulos. */
+.table-container,
+.table-wrapper,
+.table-card,
+.data-table,
+.content-card .table,
+.card > .table {
+  background: var(--data-surface);
+  border-color: var(--data-border) !important;
+}
+
+.table-container,
+.table-card,
+.data-table,
+.content-card .table,
+.card > .table {
+  border: 1px solid var(--data-border);
+  border-radius: var(--data-radius);
+  box-shadow: var(--data-shadow);
+  overflow: hidden;
+}
+
+.table-wrapper,
+.content-card .table,
+.card > .table {
+  overflow-x: auto;
+}
+
+/* Una misma anatomia para tablas Material y tablas HTML. */
+table,
+table.mat-mdc-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--data-surface) !important;
+  color: var(--data-text);
+}
+
+table thead,
+table.mat-mdc-table .mat-mdc-header-row {
+  background: var(--data-header) !important;
+}
+
+table th,
+table .mat-mdc-header-cell {
+  height: 48px;
+  padding: 0 16px !important;
+  border-bottom: 1px solid var(--data-border) !important;
+  color: #475569 !important;
+  font-size: 0.75rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.045em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+table td,
+table .mat-mdc-cell {
+  min-height: 56px;
+  padding: 12px 16px !important;
+  border-bottom: 1px solid var(--data-border) !important;
+  color: var(--data-text);
+  vertical-align: middle;
+}
+
+table tbody tr,
+table.mat-mdc-table .mat-mdc-row {
+  background: var(--data-surface);
+  transition: background-color 160ms ease;
+}
+
+table tbody tr:hover,
+table.mat-mdc-table .mat-mdc-row:hover {
+  background: var(--data-surface-muted) !important;
+}
+
+table tbody tr:last-child td,
+table.mat-mdc-table .mat-mdc-row:last-child .mat-mdc-cell {
+  border-bottom: 0 !important;
+}
+
+table .actions:not(td),
+table .action-buttons:not(td),
+table .table-actions:not(td) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* La celda conserva table-cell: usar flex directamente en un td desplaza
+ * columnas y encabezados en tablas Material con muchas columnas. */
+table td.actions,
+table td.acciones-cell,
+table td:last-child:has(> button[mat-icon-button]) {
+  display: table-cell !important;
+  white-space: nowrap;
+}
+
+table td.actions > button[mat-icon-button],
+table td.acciones-cell > button[mat-icon-button],
+table td:last-child > button[mat-icon-button] {
+  margin: 0 0 0 6px !important;
+  vertical-align: middle;
+}
+
+table td.actions > button[mat-icon-button]:first-child,
+table td.acciones-cell > button[mat-icon-button]:first-child,
+table td:last-child > button[mat-icon-button]:first-child {
+  margin-left: 0 !important;
+}
+
+table.mat-mdc-table .mat-column-acciones {
+  box-sizing: border-box;
+  width: 112px !important;
+  min-width: 112px !important;
+  max-width: 112px !important;
+  text-align: right !important;
+}
+
+table.mat-mdc-table th.mat-column-acciones .mat-sort-header-container {
+  justify-content: flex-end;
+}
+
+table th:last-child,
+table td.actions,
+table td.acciones-cell,
+table td:last-child:has(> button[mat-icon-button]),
+table td:last-child:has(> .actions) {
+  text-align: right;
+}
+
+.no-data,
+.empty,
+table .mat-no-data-row td {
+  padding: 36px 20px !important;
+  color: var(--data-muted) !important;
+  text-align: center !important;
+}
+
+mat-paginator,
+.mat-mdc-paginator {
+  min-height: 56px;
+  border-top: 1px solid var(--data-border);
+  background: var(--data-surface) !important;
+  color: var(--data-muted) !important;
+}
+
+/* Boton base de accion: misma forma, tamano y estados en todas las tablas. */
+table button[mat-icon-button],
+.table-actions button[mat-icon-button],
+.actions button[mat-icon-button],
+.action-buttons button[mat-icon-button] {
+  width: 36px !important;
+  height: 36px !important;
+  padding: 6px !important;
+  border: 1px solid transparent !important;
+  border-radius: 9px !important;
+  background: #f8fafc !important;
+  color: #475569 !important;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease,
+    transform 160ms ease;
+}
+
+table button[mat-icon-button]:hover,
+.table-actions button[mat-icon-button]:hover,
+.actions button[mat-icon-button]:hover,
+.action-buttons button[mat-icon-button]:hover {
+  border-color: #cbd5e1 !important;
+  background: #f1f5f9 !important;
+  transform: translateY(-1px);
+}
+
+table button[mat-icon-button] mat-icon,
+.table-actions button[mat-icon-button] mat-icon,
+.actions button[mat-icon-button] mat-icon,
+.action-buttons button[mat-icon-button] mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+  line-height: 20px;
+}
+
+.app-action--view,
+table button[mattooltip^='Ver'],
+table button[aria-label^='Ver'],
+table button[mattooltip^='Consultar'],
+table button[aria-label^='Consultar'] {
+  border-color: #cbd5e1 !important;
+  background: #f8fafc !important;
+  color: #475569 !important;
+}
+
+/* Editar siempre usa lapiz azul; eliminar siempre usa papelera roja. */
+table .edit-button,
+table .app-action--edit,
+table button[color='primary'],
+table button[mattooltip^='Editar'],
+table button[title^='Editar'],
+.table-actions .edit-button {
+  border-color: #bfdbfe !important;
+  background: var(--data-edit-soft) !important;
+  color: var(--data-edit) !important;
+}
+
+table .delete-button,
+table .delete,
+table .app-action--delete,
+table button[color='warn'],
+table button[mattooltip^='Eliminar'],
+table button[title^='Eliminar'],
+.table-actions .delete-button {
+  border-color: #fecaca !important;
+  background: var(--data-delete-soft) !important;
+  color: var(--data-delete) !important;
+}
+
+.app-action--disable,
+table button[mattooltip^='Desactivar'],
+table button[aria-label^='Desactivar'] {
+  border-color: #fed7aa !important;
+  background: #fff7ed !important;
+  color: #c2410c !important;
+}
+
+.app-action--enable,
+table button[mattooltip^='Activar'],
+table button[aria-label^='Activar'] {
+  border-color: #bbf7d0 !important;
+  background: #f0fdf4 !important;
+  color: #15803d !important;
+}
+
+.app-feedback {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 12px 0;
+  padding: 10px 14px;
+  border: 1px solid var(--data-border);
+  border-radius: 10px;
+  background: var(--data-surface-muted);
+  color: var(--data-muted);
+}
+
+.app-feedback--error {
+  border-color: #fecaca;
+  background: var(--data-delete-soft);
+  color: #b91c1c;
+}
+
+.app-feedback--loading mat-icon {
+  animation: app-spin 1.1s linear infinite;
+}
+
+@keyframes app-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Formularios y paneles de edicion. */
+.app-form-panel {
+  margin-top: 20px;
+  padding: 24px !important;
+  border: 1px solid var(--data-border) !important;
+  border-radius: var(--data-radius) !important;
+  background: var(--data-surface) !important;
+  box-shadow: var(--data-shadow);
+}
+
+.app-form-panel h2 {
+  margin: 0 0 20px;
+  color: var(--data-text);
+  font-size: 1.25rem;
+}
+
+.app-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--data-border);
+}
+
+.mat-mdc-form-field {
+  --mdc-outlined-text-field-container-shape: 10px;
+}
+
+/* Navegacion de regreso: misma forma y respuesta en todos los encabezados. */
+button.app-back-button,
+button[aria-label^='Volver'],
+button[title^='Volver'] {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px !important;
+  border: 1px solid var(--data-border) !important;
+  border-radius: 10px !important;
+  background: var(--data-surface) !important;
+  color: #475569 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+button.app-back-button:hover,
+button[aria-label^='Volver']:hover,
+button[title^='Volver']:hover {
+  border-color: #cbd5e1 !important;
+  background: var(--data-surface-muted) !important;
+  color: var(--data-accent) !important;
+}
+
+button.app-back-button mat-icon,
+button[aria-label^='Volver'] mat-icon,
+button[title^='Volver'] mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+  line-height: 20px;
+}
+
+/* Dialogos Material: superficie, cabecera, contenido y pie compartidos. */
+.cdk-overlay-pane.mat-mdc-dialog-panel {
+  --mat-dialog-container-shape: 18px;
+  max-width: min(94vw, 920px) !important;
+}
+
+.mat-mdc-dialog-container .mdc-dialog__surface {
+  border: 1px solid var(--data-border);
+  border-radius: 18px !important;
+  background: var(--data-surface) !important;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.2) !important;
+  overflow: hidden;
+}
+
+.mat-mdc-dialog-container h2[mat-dialog-title],
+.mat-mdc-dialog-container .mat-mdc-dialog-title,
+.mat-mdc-dialog-container .dialog-header {
+  margin: 0 !important;
+  padding: 20px 24px !important;
+  border-bottom: 1px solid var(--data-border);
+  background: linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
+  color: var(--data-text) !important;
+}
+
+.mat-mdc-dialog-container h2[mat-dialog-title],
+.mat-mdc-dialog-container .mat-mdc-dialog-title {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.25rem !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+}
+
+.mat-mdc-dialog-container .dialog-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.mat-mdc-dialog-container .dialog-header .title-icon,
+.mat-mdc-dialog-container h2[mat-dialog-title] > mat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--data-accent-soft);
+  color: var(--data-accent) !important;
+}
+
+.mat-mdc-dialog-container .dialog-header h2,
+.mat-mdc-dialog-container .dialog-header p {
+  margin: 0;
+}
+
+.mat-mdc-dialog-container .dialog-header p {
+  margin-top: 3px;
+  color: var(--data-muted);
+  font-size: 0.875rem;
+}
+
+.mat-mdc-dialog-container mat-dialog-content,
+.mat-mdc-dialog-container .mat-mdc-dialog-content {
+  max-height: min(68vh, 720px) !important;
+  padding: 24px !important;
+  background: var(--data-surface) !important;
+  color: var(--data-text) !important;
+}
+
+.mat-mdc-dialog-container mat-dialog-actions,
+.mat-mdc-dialog-container .mat-mdc-dialog-actions {
+  min-height: 72px;
+  margin: 0 !important;
+  padding: 14px 24px !important;
+  gap: 10px;
+  border-top: 1px solid var(--data-border);
+  background: var(--data-surface-muted) !important;
+}
+
+.mat-mdc-dialog-container mat-dialog-actions button,
+.mat-mdc-dialog-container .mat-mdc-dialog-actions button,
+.mat-mdc-dialog-container .header-actions button {
+  min-height: 40px;
+  border-radius: 10px !important;
+  font-weight: 600;
+}
+
+/* Modales propios que no se montan mediante MatDialog. */
+.modal-backdrop {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 20px !important;
+  background: rgba(15, 23, 42, 0.58) !important;
+  backdrop-filter: blur(3px);
+}
+
+.modal-backdrop [role='dialog'],
+.modal-backdrop .loss-dialog {
+  width: min(100%, 920px) !important;
+  max-height: min(92vh, 860px) !important;
+  border: 1px solid var(--data-border) !important;
+  border-radius: 18px !important;
+  background: var(--data-surface) !important;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.24) !important;
+  overflow: auto;
+}
+
+.modal-backdrop [role='dialog'] > header,
+.modal-backdrop .loss-dialog > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 !important;
+  padding: 20px 24px !important;
+  border-bottom: 1px solid var(--data-border) !important;
+  background: linear-gradient(180deg, #fff 0%, #fafafa 100%) !important;
+}
+
+.modal-backdrop [role='dialog'] > header h2 {
+  margin: 0;
+  color: var(--data-text);
+  font-size: 1.25rem;
+}
+
+.modal-backdrop .close-button {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 38px;
+  width: 38px !important;
+  height: 38px !important;
+  border: 1px solid var(--data-border) !important;
+  border-radius: 10px !important;
+  background: var(--data-surface) !important;
+  color: #475569 !important;
+  cursor: pointer;
+}
+
+.modal-backdrop .close-button:hover {
+  border-color: #fecaca !important;
+  background: var(--data-delete-soft) !important;
+  color: var(--data-delete) !important;
+}
+
+.modal-backdrop [role='dialog'] > footer,
+.modal-backdrop [role='dialog'] form > footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 0 !important;
+  padding: 14px 24px !important;
+  border-top: 1px solid var(--data-border) !important;
+  background: var(--data-surface-muted) !important;
+}
+
+@media (max-width: 700px) {
+  .app-page-header {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+    padding: 18px !important;
+  }
+
+  .app-page-header__actions {
+    width: 100%;
+  }
+
+  .app-page-header__actions .app-primary-action {
+    flex: 1;
+  }
+
+  .app-content-card {
+    padding: 16px !important;
+  }
+
+  .app-form-actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .app-form-actions button {
+    width: 100%;
+  }
+
+  table th,
+  table .mat-mdc-header-cell,
+  table td,
+  table .mat-mdc-cell {
+    padding-inline: 12px !important;
+  }
+
+  .mat-mdc-dialog-container h2[mat-dialog-title],
+  .mat-mdc-dialog-container .mat-mdc-dialog-title,
+  .mat-mdc-dialog-container .dialog-header,
+  .mat-mdc-dialog-container mat-dialog-content,
+  .mat-mdc-dialog-container .mat-mdc-dialog-content,
+  .mat-mdc-dialog-container mat-dialog-actions,
+  .mat-mdc-dialog-container .mat-mdc-dialog-actions {
+    padding-inline: 18px !important;
+  }
+
+  .mat-mdc-dialog-container mat-dialog-actions,
+  .mat-mdc-dialog-container .mat-mdc-dialog-actions {
+    flex-wrap: wrap;
+  }
+}

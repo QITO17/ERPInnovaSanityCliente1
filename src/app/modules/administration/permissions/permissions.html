@@ -1,29 +1,29 @@
 <app-header></app-header>
 
-<div class="permissions-container">
-  <div class="permissions-header">
-    <div>
-      <h1>Permisos</h1>
-      <p>Administración de permisos del sistema</p>
+<main class="permissions-container app-page">
+  <section class="permissions-header app-page-header">
+    <div class="app-page-header__title">
+      <div class="app-page-header__icon"><mat-icon>security</mat-icon></div>
+      <div>
+        <h1>Permisos</h1>
+        <p>Administración de permisos del sistema.</p>
+      </div>
     </div>
 
-    <div class="permissions-actions">
-      <button mat-icon-button type="button" (click)="volverAdministracion()" aria-label="Volver a Administración" title="Volver a Administración">
+    <div class="permissions-actions app-page-header__actions">
+      <button mat-icon-button class="app-back-button" type="button" (click)="volverAdministracion()" aria-label="Volver a Administración" title="Volver a Administración">
         <mat-icon>arrow_back</mat-icon>
       </button>
-      <button class="btn-nuevo-permiso" mat-flat-button color="primary" (click)="createPermission()">
-        <mat-icon>add</mat-icon>
-        Nuevo Permiso
+      <button class="btn-nuevo-permiso app-primary-action" mat-flat-button color="primary" (click)="createPermission()">
+        <mat-icon>add</mat-icon>Nuevo permiso
       </button>
     </div>
-  </div>
+  </section>
 
-  <app-permission-table
-    [permissions]="permissions()"
-    (edit)="editPermission($event)"
-    (delete)="deletePermission($event)"
-  >
-  </app-permission-table>
-</div>
+  <section class="app-content-card">
+    <app-permission-table [permissions]="permissions()" (edit)="editPermission($event)" (delete)="deletePermission($event)">
+    </app-permission-table>
+  </section>
+</main>
 
 <app-footer></app-footer>

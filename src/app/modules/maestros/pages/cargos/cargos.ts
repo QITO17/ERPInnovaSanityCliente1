@@ -3,6 +3,9 @@ import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angu
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { Router } from '@angular/router';
 import { AppHeader } from '../../../../layouts/components/app-header/app-header';
 import { AppFooter } from '../../../../layouts/components/app-footer/app-footer';
 import { SessionService } from '../../../../core/auth/session.service';
@@ -17,6 +20,8 @@ import Swal from 'sweetalert2';
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
+    MatIconModule,
+    MatTooltipModule,
     AppHeader,
     AppFooter,
   ],
@@ -27,6 +32,7 @@ export class Cargos {
   readonly session = inject(SessionService);
   private service = inject(CargosService);
   private fb = inject(FormBuilder);
+  private router = inject(Router);
   readonly filas = signal<Cargo[]>([]);
   readonly loading = signal(false);
   readonly saving = signal(false);
@@ -48,6 +54,9 @@ export class Cargos {
   });
   ngOnInit() {
     this.cargar();
+  }
+  volverMaestros(): void {
+    void this.router.navigate(['/maestros']);
   }
   cargar() {
     this.loading.set(true);

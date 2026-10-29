@@ -1,6 +1,6 @@
 <app-header />
 
-<main class="control-page">
+<main class="control-page app-page">
   <header class="page-heading">
     <div>
       <span class="eyebrow">Producción</span>
@@ -8,7 +8,7 @@
       <p>Inicia las órdenes con MP liberada a PEP y registra sus parciales, mermas y calidad.</p>
     </div>
     @if (detalle()) {
-      <button mat-stroked-button type="button" (click)="cerrarDetalle()">
+      <button mat-stroked-button class="app-back-button" type="button" (click)="cerrarDetalle()">
         <mat-icon>arrow_back</mat-icon>
         Volver a órdenes
       </button>

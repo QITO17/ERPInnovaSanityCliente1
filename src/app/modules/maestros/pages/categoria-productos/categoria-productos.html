@@ -20,7 +20,13 @@
       </div>
 
       <div class="toolbar-right">
-        <button mat-icon-button (click)="volverMaestros()" matTooltip="Volver a maestros">
+        <button
+          mat-icon-button
+          class="app-back-button"
+          (click)="volverMaestros()"
+          matTooltip="Volver a maestros"
+          aria-label="Volver a Maestros"
+        >
           <mat-icon> arrow_back </mat-icon>
         </button>
       </div>

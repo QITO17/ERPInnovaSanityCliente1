@@ -1,37 +1,35 @@
+.mat-mdc-form-field {
+  width: min(100%, 420px);
+  font-size: 14px;
+}
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
 table {
   width: 100%;
+  min-width: 1050px;
 }
 
-.mat-mdc-form-field {
-  font-size: 14px;
-  width: 100%;
+.mat-column-avatar {
+  width: 64px;
+  min-width: 64px;
+  max-width: 64px;
 }
 
-td,
-th {
-  width: 25%;
+.mat-column-nombre {
+  min-width: 170px;
 }
 
-button[mat-flat-button] {
-  min-width: 180px;
-}
-
-button[mat-stroked-button] {
+.mat-column-usuario,
+.mat-column-cargo,
+.mat-column-rol,
+.mat-column-estado {
   min-width: 120px;
 }
 
-/* Fondo blanco para todas las filas */
-.mat-mdc-row {
-  background-color: #fff !important;
-}
-
-/* Encabezado blanco */
-.mat-mdc-header-row {
-  background-color: #fff !important;
-}
-
-/* También las celdas */
-.mat-mdc-cell,
-.mat-mdc-header-cell {
-  background-color: #fff !important;
+.mat-column-correo {
+  min-width: 220px;
 }

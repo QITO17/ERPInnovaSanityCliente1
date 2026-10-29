@@ -1,0 +1,114 @@
+<app-header />
+<main class="invima-page app-page">
+  <header class="page-heading">
+    <div><span>INFORMES</span><h1>Trazabilidad INVIMA</h1><p>Consulte los lotes producidos, revise su trazabilidad y descargue el informe individual.</p></div>
+    <div class="heading-icon" aria-hidden="true"><mat-icon>fact_check</mat-icon></div>
+  </header>
+
+  <nav class="trace-tabs" aria-label="Tipo de trazabilidad">
+    <button type="button" [class.active]="tipoConsulta() === 'productoTerminado'" (click)="cambiarTipo('productoTerminado')">
+      <mat-icon>inventory_2</mat-icon><span><strong>Producto terminado</strong><small>Origen, proceso y destino del lote</small></span>
+    </button>
+    <button type="button" [class.active]="tipoConsulta() === 'materiaPrima'" (click)="cambiarTipo('materiaPrima')">
+      <mat-icon>account_tree</mat-icon><span><strong>Impacto de materia prima</strong><small>Productos y clientes relacionados</small></span>
+    </button>
+  </nav>
+
+  @if (tipoConsulta() === 'productoTerminado') {
+  <section class="filter-card" aria-labelledby="filter-title">
+    <header><div><h2 id="filter-title">Buscar lotes</h2><p>El rango de fechas limita los lotes incluidos en la consulta.</p></div><span class="required-note">* Campos obligatorios</span></header>
+    <form [formGroup]="filtros" (ngSubmit)="buscar(1)">
+      <div class="filters-grid">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Fecha inicial *</mat-label><input matInput type="date" formControlName="fechaDesde" [max]="hoy" /><mat-icon matPrefix>calendar_today</mat-icon></mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Fecha final *</mat-label><input matInput type="date" formControlName="fechaHasta" [max]="hoy" /><mat-icon matPrefix>event_available</mat-icon></mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Lote</mat-label><input matInput formControlName="lote" placeholder="Escriba al menos 2 caracteres" [matAutocomplete]="lotesAuto" /><mat-autocomplete #lotesAuto="matAutocomplete">@for (opcion of sugerenciasLote(); track opcion) { <mat-option [value]="opcion">{{ opcion }}</mat-option> }</mat-autocomplete></mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Producto ID</mat-label><input matInput formControlName="productoId" placeholder="Escriba para buscar" [matAutocomplete]="productosAuto" /><mat-autocomplete #productosAuto="matAutocomplete">@for (opcion of sugerenciasProducto(); track opcion) { <mat-option [value]="opcion">{{ opcion }}</mat-option> }</mat-autocomplete></mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Orden de producción ID</mat-label><input matInput formControlName="ordenProduccionId" placeholder="Escriba para buscar" [matAutocomplete]="ordenesAuto" /><mat-autocomplete #ordenesAuto="matAutocomplete">@for (opcion of sugerenciasOrden(); track opcion) { <mat-option [value]="opcion">{{ opcion }}</mat-option> }</mat-autocomplete></mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Estado de la orden</mat-label><input matInput formControlName="estadoOrden" placeholder="Escriba para buscar" [matAutocomplete]="estadosAuto" /><mat-autocomplete #estadosAuto="matAutocomplete">@for (opcion of sugerenciasEstado(); track opcion) { <mat-option [value]="opcion">{{ opcion }}</mat-option> }</mat-autocomplete></mat-form-field>
+      </div>
+      <div class="filter-actions"><button mat-button type="button" (click)="limpiar()">Limpiar</button><button mat-flat-button color="primary" type="submit" [disabled]="cargandoLotes()"><mat-icon>search</mat-icon>Buscar lotes</button></div>
+    </form>
+  </section>
+
+  @if (error()) { <p class="error-message" role="alert"><mat-icon>error_outline</mat-icon>{{ error() }}</p> }
+
+  <section class="results-card" aria-labelledby="results-title">
+    <header><div><h2 id="results-title">Lotes encontrados</h2><p>Seleccione un registro para consultar toda su trazabilidad.</p></div><span class="result-count">{{ pagina().total }} resultado(s)</span></header>
+    @if (cargandoLotes()) {
+      <div class="loading"><mat-spinner diameter="38"></mat-spinner><span>Consultando lotes…</span></div>
+    } @else if (pagina().filas.length) {
+      <div class="table-wrap"><table><thead><tr>@for (columna of columnas(); track columna) { <th>{{ etiqueta(columna) }}</th> }<th>Acción</th></tr></thead>
+        <tbody>@for (row of pagina().filas; track trackRow($index, row)) {
+          <tr [class.selected]="seleccionado()?.lote === mostrar(row['lote'])" (dblclick)="seleccionar(row)">
+            @for (columna of columnas(); track columna) { <td><span [class]="estadoClase(row[columna])">{{ mostrar(row[columna]) }}</span></td> }
+            <td><button mat-stroked-button type="button" (click)="seleccionar(row)"><mat-icon>visibility</mat-icon>Ver informe</button></td>
+          </tr>
+        }</tbody>
+      </table></div>
+      <mat-paginator [length]="pagina().total" [pageIndex]="pagina().pagina - 1" [pageSize]="pagina().limite" [pageSizeOptions]="[10, 25, 50]" (page)="paginar($event)" aria-label="Paginación de lotes" />
+    } @else {
+      <div class="empty"><mat-icon>inventory_2</mat-icon><h3>No hay lotes para mostrar</h3><p>Ajuste el periodo o los filtros y realice una nueva búsqueda.</p></div>
+    }
+  </section>
+  } @else {
+    <section class="filter-card inverse-card" aria-labelledby="inverse-title">
+      <header><div><h2 id="inverse-title">Trazabilidad inversa de materia prima</h2><p>Identifique los productos terminados y clientes impactados por un lote de origen.</p></div><span class="required-note">* Campos obligatorios</span></header>
+      <form [formGroup]="consultaInversa" (ngSubmit)="consultarInversa()">
+        <div class="inverse-grid">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Producto de materia prima ID *</mat-label><input matInput formControlName="productoId" /><mat-icon matPrefix>category</mat-icon></mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Lote de materia prima *</mat-label><input matInput formControlName="lote" /><mat-icon matPrefix>qr_code_2</mat-icon></mat-form-field>
+          <button mat-flat-button color="primary" type="submit" [disabled]="cargandoDetalle()"><mat-icon>search</mat-icon>Consultar impacto</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  @if (cargandoDetalle()) {
+    <section class="detail-card"><div class="loading"><mat-spinner diameter="42"></mat-spinner><span>Construyendo trazabilidad del lote…</span></div></section>
+  } @else if (detalle(); as informe) {
+    <section class="report-heading">
+      <div><span>{{ tipoConsulta() === 'productoTerminado' ? 'INFORME SELECCIONADO' : 'IMPACTO DE MATERIA PRIMA' }}</span><h2>Lote {{ seleccionado()?.lote }}</h2><p>{{ tipoConsulta() === 'productoTerminado' ? 'Información registrada por recepción, producción, calidad, inventario y distribución.' : 'Productos terminados, movimientos y clientes relacionados con el lote de origen.' }}</p></div>
+      @if (tipoConsulta() === 'productoTerminado') { <button mat-flat-button color="primary" type="button" (click)="descargar()" [disabled]="descargando()">
+        @if (descargando()) { <mat-spinner diameter="20"></mat-spinner> } @else { <mat-icon>picture_as_pdf</mat-icon> }
+        <span>{{ descargando() ? 'Generando…' : 'Descargar PDF' }}</span>
+      </button> }
+    </section>
+
+    <mat-accordion multi class="report-sections">
+      @for (seccion of secciones(); track seccion.clave; let first = $first) {
+        <mat-expansion-panel [expanded]="first">
+          <mat-expansion-panel-header><mat-panel-title>{{ seccion.titulo }}</mat-panel-title>
+            <mat-panel-description>@if (esArreglo(seccion.valor)) { {{ $any(seccion.valor).length }} registro(s) }</mat-panel-description>
+          </mat-expansion-panel-header>
+
+          @if (esHaciaAdelante(seccion.clave)) {
+            <div class="forward-legend" aria-label="Clasificación de movimientos">
+              <span class="commercial">Entrega comercial</span><span class="transfer">Traslado interno</span><span class="other">Otro movimiento</span>
+            </div>
+          }
+
+          @if (esArreglo(seccion.valor)) {
+            @if ($any(seccion.valor).length) {
+              @if (clavesTabla(seccion.valor).length) {
+                <div class="table-wrap detail-table"><table><thead><tr>@for (key of clavesTabla(seccion.valor); track key) { <th>{{ etiqueta(key) }}</th> }</tr></thead>
+                  <tbody>@for (item of $any(seccion.valor); track $index) { <tr>@for (key of clavesTabla(seccion.valor); track key) {
+                    <td>@if (esPrimitivo(item[key])) { <span [class]="estadoClase(item[key])">{{ mostrar(item[key]) }}</span> } @else { <span class="nested-value">{{ mostrarRelacionado(item[key]) }}</span> }</td>
+                  }</tr> }</tbody></table></div>
+              } @else { <div class="value-list">@for (item of $any(seccion.valor); track $index) { <span>{{ mostrar(item) }}</span> }</div> }
+            } @else { <p class="section-empty">Sin registros para esta sección.</p> }
+          } @else if (esRegistro(seccion.valor)) {
+            <dl class="data-grid">@for (campo of $any(seccion.valor) | keyvalue; track campo.key) {
+              <div><dt>{{ etiqueta($any(campo.key)) }}</dt><dd>@if (esPrimitivo(campo.value)) { <span [class]="estadoClase(campo.value)">{{ mostrar(campo.value) }}</span> } @else { <span class="nested-value">{{ mostrarRelacionado(campo.value) }}</span> }</dd></div>
+            }</dl>
+          } @else { <p>{{ mostrar(seccion.valor) }}</p> }
+        </mat-expansion-panel>
+      } @empty { <div class="empty"><p>El backend no devolvió información para construir el informe.</p></div> }
+    </mat-accordion>
+
+    <div class="report-notes">
+      <aside class="backend-note"><mat-icon>location_on</mat-icon><p>El domicilio registrado del cliente es información de referencia y no constituye una dirección de entrega confirmada.</p></aside>
+      <aside class="backend-note warning-note"><mat-icon>assignment_late</mat-icon><p>Las devoluciones comerciales todavía no están soportadas por el backend de trazabilidad.</p></aside>
+      @if (tipoConsulta() === 'productoTerminado') { <aside class="backend-note"><mat-icon>info_outline</mat-icon><p>La descarga corresponde únicamente al lote seleccionado. El backend actual no ofrece un PDF consolidado para todos los lotes del periodo.</p></aside> }
+    </div>
+  }
+</main>

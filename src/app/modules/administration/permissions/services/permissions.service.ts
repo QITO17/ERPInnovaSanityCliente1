@@ -9,7 +9,7 @@ import { Permission, CreatePermission, UpdatePermission } from '../models/permis
 export class PermissionsService {
   private readonly http = inject(HttpClient);
 
-  private readonly API = 'https://back-bombones-elprincipe.onrender.com/api/permisos';
+  private readonly API = 'http://localhost:3000/api/permisos';
 
   getAll() {
     return this.http.get<ApiResponse<Permission[]>>(this.API);

@@ -3,7 +3,9 @@
   @if (loading()) {
     <div class="loading"><mat-spinner /></div>
   } @else if (formato(); as f) {
-    <button mat-button (click)="volver()"><mat-icon>arrow_back</mat-icon>Formatos</button>
+    <button mat-button class="app-back-button" (click)="volver()">
+      <mat-icon>arrow_back</mat-icon>Formatos
+    </button>
     <section class="summary">
       <div>
         <span>{{ f.codigo }}</span>

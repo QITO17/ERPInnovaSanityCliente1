@@ -1,15 +1,23 @@
 <app-header></app-header>
-<div class="menus-header">
-  <div>
-    <h1>Menús</h1>
-    <p>Administración de menús del sistema</p>
-  </div>
-  <button mat-icon-button type="button" (click)="volverAdministracion()" aria-label="Volver a Administración" title="Volver a Administración">
-    <mat-icon>arrow_back</mat-icon>
-  </button>
-</div>
-<!-- <app-permission-table [permissions]="permissions()"
-    (edit)="editPermission($event)"
-    (delete)="deletePermission($event)"></app-permission-table> -->
-<app-menu-table [menus]="menus" (edit)="edit($event)" (delete)="delete($event)"> </app-menu-table>
+
+<main class="app-page">
+  <section class="menus-header app-page-header">
+    <div class="app-page-header__title">
+      <div class="app-page-header__icon"><mat-icon>menu_open</mat-icon></div>
+      <div>
+        <h1>Menús</h1>
+        <p>Administración de menús del sistema.</p>
+      </div>
+    </div>
+    <button mat-icon-button class="app-back-button" type="button" (click)="volverAdministracion()" aria-label="Volver a Administración" title="Volver a Administración">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+  </section>
+
+  <section class="app-content-card">
+    <app-menu-table [menus]="menus" (edit)="edit($event)" (delete)="delete($event)">
+    </app-menu-table>
+  </section>
+</main>
+
 <app-footer></app-footer>

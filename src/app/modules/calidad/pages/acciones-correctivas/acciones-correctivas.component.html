@@ -593,9 +593,9 @@
                   </td>
                   <td>{{ a.fechaCierre | date: 'short' }}</td>
                   <td><span class="closed-status">CERRADA</span></td>
-                  <td>
-                    <button mat-button (click)="accionSeleccionada.set(a)">
-                      <mat-icon>visibility</mat-icon>Ver
+                  <td class="actions">
+                    <button mat-icon-button class="app-action app-action--view" matTooltip="Ver detalles" aria-label="Ver detalles de la acción" (click)="accionSeleccionada.set(a)">
+                      <mat-icon>visibility</mat-icon>
                     </button>
                   </td>
                 </tr>

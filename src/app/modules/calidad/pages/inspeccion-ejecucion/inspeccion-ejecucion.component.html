@@ -4,7 +4,7 @@
   @if (cargando()) {
     <div class="loading"><mat-spinner /></div>
   } @else if (inspeccion(); as actual) {
-    <button mat-button (click)="volver()">
+    <button mat-button class="app-back-button" (click)="volver()">
       <mat-icon>arrow_back</mat-icon>
       Inspecciones
     </button>
