@@ -36,6 +36,19 @@ export interface DetallePedido {
   unidadMedidaId: string;
   producto: { id: string; codigo: string; nombre: string };
   unidadMedida: { id: string; simbolo: string; nombre: string };
+  despachos: DespachoPedido[] | null;
+  seleccionLotes: SeleccionLote[] | null;
+}
+
+export interface DespachoPedido {
+  despachoId: string;
+  movimientoId: string;
+  fecha: string;
+  cantidad: number;
+  lote: string | null;
+  fechaVencimiento: string | null;
+  bodegaId: string;
+  bodega: string;
 }
 
 export interface PedidoVenta {
@@ -50,7 +63,14 @@ export interface PedidoVenta {
   motivoCancelacion?: string | null;
 }
 
-export interface LineaCarrito {
-  productoId: string;
+export interface SeleccionLote {
+  bodegaId: string;
+  bodega?: string;
+  lote: string | null;
+  fechaVencimiento: string | null;
   cantidad: number;
+}
+
+export interface LineaCarrito extends SeleccionLote {
+  productoId: string;
 }

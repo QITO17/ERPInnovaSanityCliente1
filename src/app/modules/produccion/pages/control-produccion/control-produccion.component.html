@@ -5,9 +5,7 @@
     <div>
       <span class="eyebrow">Producción</span>
       <h1>Control de producción</h1>
-      <p>
-        Registra la producción real y las mermas de las órdenes que ya consumieron materias primas.
-      </p>
+      <p>Inicia las órdenes con MP liberada a PEP y registra sus parciales, mermas y calidad.</p>
     </div>
     @if (detalle()) {
       <button mat-stroked-button class="app-back-button" type="button" (click)="cerrarDetalle()">
@@ -32,18 +30,27 @@
             {{
               estadoBandeja() === 'EN_PRODUCCION'
                 ? 'Órdenes en producción'
-                : 'Órdenes finalizadas'
+                : estadoBandeja() === 'LISTA_PRODUCCION'
+                  ? 'Órdenes listas para producción'
+                  : 'Órdenes finalizadas'
             }}
           </h2>
           <p>
             {{
-              estadoBandeja() === 'EN_PRODUCCION'
+              estadoBandeja() !== 'FINALIZADA'
                 ? 'Solo aparecen OT con salida de materias primas confirmada.'
                 : 'Consulta el cierre y la entrada de producto terminado generada.'
             }}
           </p>
         </div>
         <div class="inbox-filters" aria-label="Estado de las órdenes">
+          <button
+            type="button"
+            [class.active]="estadoBandeja() === 'LISTA_PRODUCCION'"
+            (click)="cambiarEstadoBandeja('LISTA_PRODUCCION')"
+          >
+            Listas para producción
+          </button>
           <button
             type="button"
             [class.active]="estadoBandeja() === 'EN_PRODUCCION'"
@@ -97,7 +104,13 @@
               <span>{{ orden.fechaSalidaMp | date: 'dd/MM/yyyy HH:mm' }}</span>
               <span>
                 <span class="status-badge" [class.finalized]="orden.estado === 'FINALIZADA'">
-                  {{ orden.estado === 'FINALIZADA' ? 'Finalizada' : 'En producción' }}
+                  {{
+                    orden.estado === 'FINALIZADA'
+                      ? 'Finalizada'
+                      : orden.estado === 'LISTA_PRODUCCION'
+                        ? 'Lista para producción'
+                        : 'En producción'
+                  }}
                 </span>
               </span>
               <span class="open-action">
@@ -117,7 +130,13 @@
         <div class="order-icon"><mat-icon>precision_manufacturing</mat-icon></div>
         <div>
           <span class="eyebrow">
-            {{ control.orden.estado === 'FINALIZADA' ? 'Orden finalizada' : 'Orden en ejecución' }}
+            {{
+              control.orden.estado === 'FINALIZADA'
+                ? 'Orden finalizada'
+                : control.orden.estado === 'LISTA_PRODUCCION'
+                  ? 'MP disponible en PEP'
+                  : 'Orden en ejecución'
+            }}
           </span>
           <h2>{{ control.orden.numero }}</h2>
           <p>
@@ -142,11 +161,14 @@
         }
       </div>
       <div class="header-actions">
-        <span
-          class="status-badge large"
-          [class.finalized]="control.orden.estado === 'FINALIZADA'"
-        >
-          {{ control.orden.estado === 'FINALIZADA' ? 'Finalizada' : 'En producción' }}
+        <span class="status-badge large" [class.finalized]="control.orden.estado === 'FINALIZADA'">
+          {{
+            control.orden.estado === 'FINALIZADA'
+              ? 'Finalizada'
+              : control.orden.estado === 'LISTA_PRODUCCION'
+                ? 'Lista para producción'
+                : 'En producción'
+          }}
         </span>
         @if (puedeCerrarProduccion) {
           <button
@@ -167,396 +189,572 @@
       </div>
     </section>
 
-    <section class="indicator-grid">
-      <article>
-        <span>Planeado</span>
-        <strong>{{ indicadores().planeado | number: '1.0-6' }}</strong>
-        <small>{{ unidadResumen() }}</small>
-      </article>
-      <article>
-        <span>Producido</span>
-        <strong>{{ indicadores().producido | number: '1.0-6' }}</strong>
-        <small>{{ unidadResumen() }}</small>
-      </article>
-      <article class="loss-indicator">
-        <span>Merma PT</span>
-        <strong>{{ indicadores().mermaPt | number: '1.0-6' }}</strong>
-        <small>{{ unidadResumen() }}</small>
-      </article>
-      <article class="useful-indicator">
-        <span>Resultado útil preliminar</span>
-        <strong>{{ indicadores().utilPreliminar | number: '1.0-6' }}</strong>
-        <small>Igual al producto bueno obtenido</small>
-      </article>
-      <article class="pending-indicator">
-        <span>Pendiente/no explicado</span>
-        <strong>{{ indicadores().pendiente | number: '1.0-6' }}</strong>
-        <small>Planeado − producido − merma PT</small>
-      </article>
-    </section>
-
-    <nav class="section-tabs" aria-label="Secciones de control">
-      <button
-        type="button"
-        [class.active]="seccion() === 'produccion'"
-        (click)="seccion.set('produccion')"
-      >
-        <mat-icon>fact_check</mat-icon>
-        Producción real
-      </button>
-      <button type="button" [class.active]="seccion() === 'mermas'" (click)="seccion.set('mermas')">
-        <mat-icon>trending_down</mat-icon>
-        Mermas
-        <span class="count-badge">{{ control.mermas.length }}</span>
-      </button>
-      @if (puedeVerInspecciones && control.orden.estado === 'EN_PRODUCCION') {
-        <button
-          type="button"
-          [class.active]="seccion() === 'calidad'"
-          (click)="seccion.set('calidad')"
-        >
-          <mat-icon>verified</mat-icon>
-          Calidad
-          <span class="count-badge">{{ calidad()?.inspecciones?.length || 0 }}</span>
-        </button>
-      }
-    </nav>
-
-    @if (seccion() === 'produccion') {
+    @if (control.orden.estado === 'LISTA_PRODUCCION') {
       <section class="content-card">
         <header class="section-heading">
           <div>
-            <h2>Producción real por producto terminado</h2>
+            <h2>Iniciar producción</h2>
             <p>
-              Registra únicamente el producto bueno obtenido. La cantidad planeada viene de la OT.
+              Diligencia manualmente el vencimiento de cada PT. Su lote se asignará automáticamente
+              al confirmar.
             </p>
+            <p>Entrada a PEP: {{ control.orden.movimientoPep?.numeroDocumento }}</p>
           </div>
-          @if (puedeEditarProduccion) {
-            <button
-              mat-flat-button
-              color="primary"
-              type="button"
-              [disabled]="guardando()"
-              (click)="guardarProduccion()"
-            >
-              @if (guardando()) {
-                <mat-spinner diameter="20"></mat-spinner>
-              } @else {
-                <mat-icon>save</mat-icon>
-              }
-              Guardar producción real
-            </button>
-          }
         </header>
-
         <div class="result-list">
           @for (resultado of control.resultados; track resultado.productoTerminadoId) {
             <article class="result-card">
               <div class="product-data">
-                <span class="product-code">{{ resultado.productoTerminado.codigo }}</span>
                 <strong>{{ resultado.productoTerminado.nombre }}</strong>
-                <small>Unidad base: {{ resultado.unidadMedida.simbolo }}</small>
-              </div>
-              <div class="metric readonly">
-                <span>Planeado</span>
-                <strong>
-                  {{ resultado.cantidadPlaneada | number: '1.0-6' }}
-                  {{ resultado.unidadMedida.simbolo }}
-                </strong>
+                <small
+                  >Planeado: {{ resultado.cantidadPlaneada | number: '1.0-6' }}
+                  {{ resultado.unidadMedida.simbolo }}</small
+                >
+                <small>Lote automático: se genera al confirmar</small>
               </div>
               <label class="produced-field">
-                <span>Producto bueno obtenido</span>
-                <div>
-                  <input
-                    type="number"
-                    min="0"
-                    step="any"
-                    [disabled]="!puedeEditarProduccion"
-                    [value]="cantidades()[resultado.productoTerminadoId]"
-                    (input)="actualizarCantidad(resultado.productoTerminadoId, $event)"
-                  />
-                  <b>{{ resultado.unidadMedida.simbolo }}</b>
-                </div>
+                <span>Fecha de vencimiento *</span>
+                <input
+                  type="date"
+                  required
+                  [disabled]="!puedeIniciarProduccion || guardando()"
+                  [value]="fechasInicio()[resultado.productoTerminadoId] || ''"
+                  (input)="actualizarFechaInicio(resultado.productoTerminadoId, $event)"
+                />
               </label>
-              <div
-                class="metric difference"
-                [class.negative]="
-                  numero(cantidades()[resultado.productoTerminadoId] || 0) -
-                    resultado.cantidadPlaneada <
-                  0
-                "
-              >
-                <span>Diferencia</span>
-                <strong>
-                  {{
-                    numero(cantidades()[resultado.productoTerminadoId] || 0) -
-                      resultado.cantidadPlaneada | number: '1.0-6'
-                  }}
-                  {{ resultado.unidadMedida.simbolo }}
-                </strong>
-              </div>
-              @if (control.orden.estado === 'FINALIZADA') {
-                <div class="closed-result-trace">
-                  <span>
-                    <small>Lote PT</small>
-                    <strong>{{ resultado.lotePt }}</strong>
-                  </span>
-                  <span>
-                    <small>Vencimiento</small>
-                    <strong>{{ resultado.fechaVencimientoFinal | date: 'dd/MM/yyyy' }}</strong>
-                  </span>
-                  <span>
-                    <small>Bodega de destino</small>
-                    <strong>{{ resultado.bodegaDestino?.nombre }}</strong>
-                  </span>
-                </div>
-              }
             </article>
           }
         </div>
+        @if (puedeIniciarProduccion) {
+          <button
+            mat-flat-button
+            type="button"
+            [disabled]="guardando()"
+            (click)="iniciarProduccion()"
+          >
+            Iniciar producción
+          </button>
+        }
       </section>
     }
 
-    @if (seccion() === 'mermas') {
-      <section class="content-card">
-        <header class="section-heading">
-          <div>
-            <h2>Mermas registradas</h2>
-            <p>Son registros productivos; no generan movimientos adicionales de inventario.</p>
-          </div>
-          @if (puedeRegistrarMerma) {
-            <button mat-flat-button color="primary" type="button" (click)="abrirNuevaMerma()">
-              <mat-icon>add</mat-icon>
-              Registrar merma
-            </button>
-          }
-        </header>
+    @if (control.orden.estado === 'LISTA_PRODUCCION' && control.orden.produccionParcial) {
+      <app-solicitudes-mp [ordenId]="control.orden.id" [estadoOrden]="control.orden.estado" />
+    }
+    @if (control.orden.estado !== 'LISTA_PRODUCCION') {
+      <section class="indicator-grid">
+        <article>
+          <span>Planeado</span>
+          <strong>{{ indicadores().planeado | number: '1.0-6' }}</strong>
+          <small>{{ unidadResumen() }}</small>
+        </article>
+        <article>
+          <span>Producido</span>
+          <strong>{{ indicadores().producido | number: '1.0-6' }}</strong>
+          <small>{{ unidadResumen() }}</small>
+        </article>
+        <article class="loss-indicator">
+          <span>Merma PT</span>
+          <strong>{{ indicadores().mermaPt | number: '1.0-6' }}</strong>
+          <small>{{ unidadResumen() }}</small>
+        </article>
+        <article class="useful-indicator">
+          <span>Resultado útil preliminar</span>
+          <strong>{{ indicadores().utilPreliminar | number: '1.0-6' }}</strong>
+          <small>Igual al producto bueno obtenido</small>
+        </article>
+        <article class="pending-indicator">
+          <span>Desviación de producción</span>
+          <strong
+            >{{ indicadores().diferencia > 0 ? '+' : ''
+            }}{{ indicadores().diferencia | number: '1.0-6' }}</strong
+          >
+          <small>Producido acumulado − planeado</small>
+        </article>
+      </section>
 
-        <div class="loss-summary">
-          <article>
-            <span>Merma de MP</span>
-            <strong>{{ resumenMermas().mp | number: '1.0-6' }}</strong>
-          </article>
-          <article>
-            <span>Merma de PT</span>
-            <strong>{{ resumenMermas().pt | number: '1.0-6' }}</strong>
-          </article>
-        </div>
+      <nav class="section-tabs" aria-label="Secciones de control">
+        @if (control.orden.produccionParcial) {
+          <button
+            type="button"
+            [class.active]="seccion() === 'solicitudes'"
+            (click)="seccion.set('solicitudes')"
+          >
+            Solicitudes MP
+          </button>
+        }
+        <button
+          type="button"
+          [class.active]="seccion() === 'produccion'"
+          (click)="seccion.set('produccion')"
+        >
+          <mat-icon>fact_check</mat-icon>
+          {{ control.orden.produccionParcial ? 'Producción parcial' : 'Producción real' }}
+        </button>
+        <button
+          type="button"
+          [class.active]="seccion() === 'mermas'"
+          (click)="seccion.set('mermas')"
+        >
+          <mat-icon>trending_down</mat-icon>
+          Mermas
+          <span class="count-badge">{{ control.mermas.length }}</span>
+        </button>
+        @if (puedeVerInspecciones && control.orden.estado === 'EN_PRODUCCION') {
+          <button
+            type="button"
+            [class.active]="seccion() === 'calidad'"
+            (click)="seccion.set('calidad')"
+          >
+            <mat-icon>verified</mat-icon>
+            Calidad
+            <span class="count-badge">{{ calidad()?.inspecciones?.length || 0 }}</span>
+          </button>
+        }
+      </nav>
 
-        @if (control.mermas.length === 0) {
-          <div class="empty-state compact">
-            <mat-icon>inventory_2</mat-icon>
-            <h3>No hay mermas registradas</h3>
-            <p>Registra únicamente las pérdidas reales presentadas durante esta producción.</p>
-          </div>
-        } @else {
-          <div class="loss-list">
-            @for (merma of control.mermas; track merma.id) {
-              <article class="loss-row">
-                <span class="type-badge" [class.pt]="merma.tipoMerma === 'PT'">
-                  {{ merma.tipoMerma }}
-                </span>
-                <div class="loss-product">
-                  <strong>{{ merma.producto.nombre }}</strong>
-                  <small>{{ merma.producto.codigo }}</small>
+      @if (seccion() === 'solicitudes' && control.orden.produccionParcial) {
+        <app-solicitudes-mp [ordenId]="control.orden.id" [estadoOrden]="control.orden.estado" />
+      }
+      @if (seccion() === 'produccion') {
+        <section class="content-card">
+          <header class="section-heading">
+            <div>
+              <h2>
+                {{
+                  control.orden.produccionParcial
+                    ? 'Producción parcial por producto terminado'
+                    : 'Producción real por producto terminado'
+                }}
+              </h2>
+              <p>
+                Registra únicamente el producto bueno obtenido. La cantidad planeada viene de la OT.
+              </p>
+            </div>
+            @if (puedeEditarProduccion && !control.orden.produccionParcial) {
+              <button
+                mat-flat-button
+                color="primary"
+                type="button"
+                [disabled]="guardando()"
+                (click)="guardarProduccion()"
+              >
+                @if (guardando()) {
+                  <mat-spinner diameter="20"></mat-spinner>
+                } @else {
+                  <mat-icon>save</mat-icon>
+                }
+                Guardar producción real
+              </button>
+            }
+          </header>
+
+          <div class="result-list">
+            @for (resultado of control.resultados; track resultado.productoTerminadoId) {
+              <article class="result-card">
+                <div class="product-data">
+                  <span class="product-code">{{ resultado.productoTerminado.codigo }}</span>
+                  <strong>{{ resultado.productoTerminado.nombre }}</strong>
+                  <small>Unidad base: {{ resultado.unidadMedida.simbolo }}</small>
                 </div>
-                <div>
-                  <span>Cantidad</span>
+                <div class="metric readonly">
+                  <span>Planeado</span>
+                  <strong>
+                    {{ resultado.cantidadPlaneada | number: '1.0-6' }}
+                    {{ resultado.unidadMedida.simbolo }}
+                  </strong>
+                </div>
+                <label class="produced-field">
+                  <span>{{
+                    control.orden.produccionParcial ? 'Cantidad nueva' : 'Producto bueno obtenido'
+                  }}</span>
+                  <div>
+                    <input
+                      type="number"
+                      min="0"
+                      step="any"
+                      [disabled]="!puedeEditarProduccion || guardando()"
+                      [value]="cantidades()[resultado.productoTerminadoId]"
+                      (input)="actualizarCantidad(resultado.productoTerminadoId, $event)"
+                    />
+                    <b>{{ resultado.unidadMedida.simbolo }}</b>
+                  </div>
+                </label>
+                <div
+                  class="metric difference"
+                  [class.negative]="resultado.diferencia < 0"
+                  [class.excess]="control.orden.produccionParcial && resultado.diferencia > 0"
+                >
+                  @if (control.orden.produccionParcial && resultado.diferencia > 0) {
+                    <small class="excess-label"
+                      ><mat-icon aria-hidden="true">warning_amber</mat-icon>Sobre lo planeado</small
+                    >
+                  }
+                  <span>Desviación</span>
+                  <strong>
+                    {{ resultado.diferencia > 0 ? '+' : ''
+                    }}{{ resultado.diferencia | number: '1.0-6' }}
+                    {{ resultado.unidadMedida.simbolo }}
+                  </strong>
+                </div>
+                <div class="metric readonly">
+                  <span>Producido acumulado</span>
                   <strong
-                    >{{ merma.cantidad | number: '1.0-6' }} {{ merma.unidadMedida.simbolo }}</strong
+                    >{{ resultado.cantidadProducida | number: '1.0-6' }}
+                    {{ resultado.unidadMedida.simbolo }}</strong
+                  >
+                  <small
+                    >Desviación: {{ resultado.desviacionPorcentaje > 0 ? '+' : ''
+                    }}{{ resultado.desviacionPorcentaje | number: '1.0-2' }}%</small
                   >
                 </div>
-                <div>
-                  <span>Motivo</span>
-                  <strong>{{ merma.motivo.nombre }}</strong>
-                </div>
-                <div class="loss-impact">
-                  <span>Indicadores</span>
-                  <div class="impact-badges">
-                    <b>Merma {{ merma.indicadores.porcentajeMerma | number: '1.0-2' }}%</b>
-                    @if (merma.tipoMerma === 'MP') {
-                      <b class="useful">
-                        Aprovechamiento
-                        {{ merma.indicadores.porcentajeAprovechamiento | number: '1.0-2' }}%
-                      </b>
-                    }
-                  </div>
-                  @if (merma.tipoMerma === 'MP') {
-                    <small>
-                      Consumido
-                      {{ merma.indicadores.consumidoOt | number: '1.0-6' }}
-                      {{ merma.unidadMedida.simbolo }} → Aprovechado
-                      {{ merma.indicadores.aprovechado | number: '1.0-6' }}
-                      {{ merma.unidadMedida.simbolo }}
-                    </small>
-                  } @else {
-                    <small>
-                      Planeado {{ merma.indicadores.planeado | number: '1.0-6' }}
-                      {{ merma.unidadMedida.simbolo }} → Producido
-                      {{ merma.indicadores.producido | number: '1.0-6' }}
-                      {{ merma.unidadMedida.simbolo }}
-                    </small>
-                  }
-                </div>
-                <div class="observation">
-                  <span>Observación</span>
-                  <p>{{ merma.observacion || 'Sin observación' }}</p>
-                </div>
-                <div>
-                  <span>Registrado por</span>
-                  <strong>{{ merma.usuario.nombre }}</strong>
-                  <small>{{ merma.fecha | date: 'dd/MM/yyyy HH:mm' }}</small>
-                </div>
-                @if (puedeRegistrarMerma) {
-                  <div class="row-actions">
-                    <button type="button" title="Editar merma" (click)="editarMerma(merma)">
-                      <mat-icon>edit</mat-icon>
-                    </button>
-                    <button
-                      class="danger"
-                      type="button"
-                      title="Eliminar merma"
-                      (click)="eliminarMerma(merma)"
-                    >
-                      <mat-icon>delete</mat-icon>
-                    </button>
+                @if (control.orden.produccionParcial && puedeEditarProduccion) {
+                  <button
+                    mat-flat-button
+                    type="button"
+                    [disabled]="guardando()"
+                    (click)="registrarParcial(resultado.productoTerminadoId)"
+                  >
+                    Registrar producción
+                  </button>
+                }
+                @if (resultado.lotePt) {
+                  <div class="closed-result-trace">
+                    <span>
+                      <small>Lote PT</small>
+                      <strong>{{ resultado.lotePt }}</strong>
+                    </span>
+                    <span>
+                      <small>Vencimiento</small>
+                      <strong>{{ resultado.fechaVencimientoFinal | date: 'dd/MM/yyyy' }}</strong>
+                    </span>
+                    <span>
+                      <small>Bodega de destino</small>
+                      <strong>{{ resultado.bodegaDestino?.nombre }}</strong>
+                    </span>
                   </div>
                 }
               </article>
             }
           </div>
-        }
-      </section>
-    }
+        </section>
+      }
 
-    @if (seccion() === 'calidad' && puedeVerInspecciones) {
-      <section class="content-card quality-section">
-        <header class="section-heading">
-          <div>
-            <h2>Control de calidad de la OT</h2>
-            <p>
-              Ejecuta los formatos publicados de tipo Producción. Las respuestas, reglas,
-              desviaciones y acciones siguen siendo gestionadas por el módulo Calidad.
-            </p>
+      @if (seccion() === 'produccion' && control.orden.produccionParcial) {
+        <section class="content-card">
+          <h2>Materia prima en PEP</h2>
+          <div class="table-scroll">
+            <table class="partial-table">
+              <thead>
+                <tr>
+                  <th>MP / Unidad</th>
+                  <th>Enviado inicialmente</th>
+                  <th>Adicional recibido</th>
+                  <th>Devuelto</th>
+                  <th>Consumo aplicado</th>
+                  <th>Merma MP</th>
+                  <th>Saldo estimado PEP</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (mp of control.consumosMp; track mp.productoId) {
+                  <tr>
+                    <td>{{ mp.producto.nombre }} · {{ mp.unidadMedida.simbolo }}</td>
+                    <td>{{ mp.enviadoPep | number: '1.0-6' }}</td>
+                    <td>{{ mp.adicionalMp | number: '1.0-6' }}</td>
+                    <td>{{ mp.devueltoMp | number: '1.0-6' }}</td>
+                    <td>{{ mp.consumoTeorico | number: '1.0-6' }}</td>
+                    <td>{{ mp.mermaMp | number: '1.0-6' }}</td>
+                    <td>{{ mp.saldoEstimadoPep | number: '1.0-6' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
           </div>
-        </header>
+        </section>
+        <section class="content-card">
+          <h2>Historial de parciales</h2>
+          <div class="table-scroll">
+            <table class="partial-table">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Producto</th>
+                  <th>Lote</th>
+                  <th>Cantidad</th>
+                  <th>Usuario</th>
+                  <th>Salida PEP</th>
+                  <th>Entrada PT</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (parcial of control.parciales; track parcial.id) {
+                  <tr>
+                    <td>{{ parcial.fecha | date: 'dd/MM/yyyy HH:mm' }}</td>
+                    <td>{{ parcial.productoTerminado.nombre }}</td>
+                    <td>{{ parcial.lote }}</td>
+                    <td>
+                      {{ parcial.cantidad | number: '1.0-6' }} {{ parcial.unidadMedida.simbolo }}
+                    </td>
+                    <td>{{ parcial.usuario.nombre }}</td>
+                    <td>
+                      {{ parcial.movimientoSalida?.numeroDocumento || 'Sin consumo: PEP agotado' }}
+                    </td>
+                    <td>{{ parcial.movimientoEntrada.numeroDocumento }}</td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="7">Aún no hay parciales registrados.</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
 
-        @if (calidad(); as contexto) {
-          @if (contexto.formatos.length === 0) {
+      @if (seccion() === 'mermas') {
+        <section class="content-card">
+          <header class="section-heading">
+            <div>
+              <h2>Mermas registradas</h2>
+              <p>Son registros productivos; no generan movimientos adicionales de inventario.</p>
+            </div>
+            @if (puedeRegistrarMerma) {
+              <button mat-flat-button color="primary" type="button" (click)="abrirNuevaMerma()">
+                <mat-icon>add</mat-icon>
+                Registrar merma
+              </button>
+            }
+          </header>
+
+          <div class="loss-summary">
+            <article>
+              <span>Merma de MP</span>
+              <strong>{{ resumenMermas().mp | number: '1.0-6' }}</strong>
+            </article>
+            <article>
+              <span>Merma de PT</span>
+              <strong>{{ resumenMermas().pt | number: '1.0-6' }}</strong>
+            </article>
+          </div>
+
+          @if (control.mermas.length === 0) {
             <div class="empty-state compact">
-              <mat-icon>assignment_late</mat-icon>
-              <h3>No hay formatos publicados para Producción</h3>
-              <p>Configura y publica un formato de tipo Producción desde Calidad.</p>
+              <mat-icon>inventory_2</mat-icon>
+              <h3>No hay mermas registradas</h3>
+              <p>Registra únicamente las pérdidas reales presentadas durante esta producción.</p>
             </div>
           } @else {
-            @if (puedeCrearInspecciones) {
-              <section class="quality-launcher">
-                <div>
-                  <strong>Nueva inspección</strong>
-                  <small>
-                    Puedes asociarla a un PT de esta orden o dejarla como inspección general.
-                  </small>
-                </div>
-                <label>
-                  <span>Formato *</span>
-                  <select
-                    [value]="formatoCalidadId()"
-                    (change)="formatoCalidadId.set($any($event.target).value)"
-                  >
-                    <option value="">Selecciona un formato</option>
-                    @for (formato of contexto.formatos; track formato.id) {
-                      <option [value]="formato.id">
-                        {{ formato.nombre }} · v{{ formato.versionPublicada.numeroVersion }}
-                      </option>
-                    }
-                  </select>
-                </label>
-                <label>
-                  <span>Producto terminado</span>
-                  <select
-                    [value]="productoCalidadId()"
-                    (change)="productoCalidadId.set($any($event.target).value)"
-                  >
-                    <option value="">General de la OT</option>
-                    @for (producto of contexto.productos; track producto.id) {
-                      <option [value]="producto.id">
-                        {{ producto.codigo }} · {{ producto.nombre }}
-                      </option>
-                    }
-                  </select>
-                </label>
-                <button
-                  mat-flat-button
-                  color="primary"
-                  type="button"
-                  [disabled]="!formatoCalidadId()"
-                  (click)="iniciarInspeccion()"
-                >
-                  <mat-icon>play_arrow</mat-icon>
-                  Iniciar inspección
-                </button>
-              </section>
-            }
-
-            <div class="quality-formats">
-              @for (formato of contexto.formatos; track formato.id) {
-                <article>
+            <div class="loss-list">
+              @for (merma of control.mermas; track merma.id) {
+                <article class="loss-row">
+                  <span class="type-badge" [class.pt]="merma.tipoMerma === 'PT'">
+                    {{ merma.tipoMerma }}
+                  </span>
+                  <div class="loss-product">
+                    <strong>{{ merma.producto.nombre }}</strong>
+                    <small>{{ merma.producto.codigo }}</small>
+                  </div>
                   <div>
-                    <small>{{ formato.codigo }}</small>
-                    <strong>{{ formato.nombre }}</strong>
-                    <span>Versión publicada {{ formato.versionPublicada.numeroVersion }}</span>
+                    <span>Cantidad</span>
+                    <strong
+                      >{{ merma.cantidad | number: '1.0-6' }}
+                      {{ merma.unidadMedida.simbolo }}</strong
+                    >
                   </div>
-                  <div class="quality-format-status">
-                    <b [class]="'execution-status ' + formato.estadoEjecucion.toLowerCase()">
-                      {{ formato.estadoEjecucion.replace('_', ' ') }}
-                    </b>
-                    <small>{{ formato.cantidadInspecciones }} inspección(es) en esta OT</small>
+                  <div>
+                    <span>Motivo</span>
+                    <strong>{{ merma.motivo.nombre }}</strong>
                   </div>
+                  <div class="loss-impact">
+                    <span>Indicadores</span>
+                    <div class="impact-badges">
+                      <b>Merma {{ merma.indicadores.porcentajeMerma | number: '1.0-2' }}%</b>
+                      @if (merma.tipoMerma === 'MP') {
+                        <b class="useful">
+                          Aprovechamiento
+                          {{ merma.indicadores.porcentajeAprovechamiento | number: '1.0-2' }}%
+                        </b>
+                      }
+                    </div>
+                    @if (merma.tipoMerma === 'MP') {
+                      <small>
+                        Consumido
+                        {{ merma.indicadores.consumidoOt | number: '1.0-6' }}
+                        {{ merma.unidadMedida.simbolo }} → Aprovechado
+                        {{ merma.indicadores.aprovechado | number: '1.0-6' }}
+                        {{ merma.unidadMedida.simbolo }}
+                      </small>
+                    } @else {
+                      <small>
+                        Planeado {{ merma.indicadores.planeado | number: '1.0-6' }}
+                        {{ merma.unidadMedida.simbolo }} → Producido
+                        {{ merma.indicadores.producido | number: '1.0-6' }}
+                        {{ merma.unidadMedida.simbolo }}
+                      </small>
+                    }
+                  </div>
+                  <div class="observation">
+                    <span>Observación</span>
+                    <p>{{ merma.observacion || 'Sin observación' }}</p>
+                  </div>
+                  <div>
+                    <span>Registrado por</span>
+                    <strong>{{ merma.usuario.nombre }}</strong>
+                    <small>{{ merma.fecha | date: 'dd/MM/yyyy HH:mm' }}</small>
+                  </div>
+                  @if (puedeRegistrarMerma) {
+                    <div class="row-actions">
+                      <button type="button" title="Editar merma" (click)="editarMerma(merma)">
+                        <mat-icon>edit</mat-icon>
+                      </button>
+                      <button
+                        class="danger"
+                        type="button"
+                        title="Eliminar merma"
+                        (click)="eliminarMerma(merma)"
+                      >
+                        <mat-icon>delete_outline</mat-icon>
+                      </button>
+                    </div>
+                  }
                 </article>
               }
             </div>
           }
+        </section>
+      }
 
-          <section class="quality-history">
+      @if (seccion() === 'calidad' && puedeVerInspecciones) {
+        <section class="content-card quality-section">
+          <header class="section-heading">
             <div>
-              <h3>Historial de inspecciones</h3>
-              <p>Cada ejecución conserva formato, versión, producto, responsable y resultado.</p>
+              <h2>Control de calidad de la OT</h2>
+              <p>
+                Ejecuta los formatos publicados de tipo Producción. Las respuestas, reglas,
+                desviaciones y acciones siguen siendo gestionadas por el módulo Calidad.
+              </p>
             </div>
-            @if (contexto.inspecciones.length === 0) {
+          </header>
+
+          @if (calidad(); as contexto) {
+            @if (contexto.formatos.length === 0) {
               <div class="empty-state compact">
-                <mat-icon>history</mat-icon>
-                <h3>Todavía no hay inspecciones</h3>
+                <mat-icon>assignment_late</mat-icon>
+                <h3>No hay formatos publicados para Producción</h3>
+                <p>Configura y publica un formato de tipo Producción desde Calidad.</p>
               </div>
             } @else {
-              <div class="quality-history-list">
-                @for (inspeccion of contexto.inspecciones; track inspeccion.id) {
-                  <button type="button" (click)="abrirInspeccion(inspeccion.id)">
-                    <span>
-                      <strong>{{ inspeccion.version?.formato?.nombre }}</strong>
-                      <small>Versión {{ inspeccion.version?.numeroVersion }}</small>
-                    </span>
-                    <span>
-                      <strong>{{ inspeccion.producto?.nombre || 'General de la OT' }}</strong>
-                      <small>Lote: {{ inspeccion.lote || 'No generado' }}</small>
-                    </span>
-                    <span>
-                      <strong>{{ inspeccion.fechaInicio | date: 'dd/MM/yyyy HH:mm' }}</strong>
-                      <small>{{ inspeccion.iniciador?.nombre }}</small>
-                    </span>
-                    <span>
-                      <b class="execution-status">{{ inspeccion.estado.replace('_', ' ') }}</b>
-                      <small>{{ inspeccion.resultado || 'Sin resultado final' }}</small>
-                    </span>
-                    <mat-icon>chevron_right</mat-icon>
+              @if (puedeCrearInspecciones) {
+                <section class="quality-launcher">
+                  <div>
+                    <strong>Nueva inspección</strong>
+                    <small>
+                      Puedes asociarla a un PT de esta orden o dejarla como inspección general.
+                    </small>
+                  </div>
+                  <label>
+                    <span>Formato *</span>
+                    <select
+                      [value]="formatoCalidadId()"
+                      (change)="formatoCalidadId.set($any($event.target).value)"
+                    >
+                      <option value="">Selecciona un formato</option>
+                      @for (formato of contexto.formatos; track formato.id) {
+                        <option [value]="formato.id">
+                          {{ formato.nombre }} · v{{ formato.versionPublicada.numeroVersion }}
+                        </option>
+                      }
+                    </select>
+                  </label>
+                  <label>
+                    <span>Producto terminado</span>
+                    <select
+                      [value]="productoCalidadId()"
+                      (change)="productoCalidadId.set($any($event.target).value)"
+                    >
+                      <option value="">General de la OT</option>
+                      @for (producto of contexto.productos; track producto.id) {
+                        <option [value]="producto.id">
+                          {{ producto.codigo }} · {{ producto.nombre }}
+                        </option>
+                      }
+                    </select>
+                  </label>
+                  <button
+                    mat-flat-button
+                    color="primary"
+                    type="button"
+                    [disabled]="!formatoCalidadId()"
+                    (click)="iniciarInspeccion()"
+                  >
+                    <mat-icon>play_arrow</mat-icon>
+                    Iniciar inspección
                   </button>
+                </section>
+              }
+
+              <div class="quality-formats">
+                @for (formato of contexto.formatos; track formato.id) {
+                  <article>
+                    <div>
+                      <small>{{ formato.codigo }}</small>
+                      <strong>{{ formato.nombre }}</strong>
+                      <span>Versión publicada {{ formato.versionPublicada.numeroVersion }}</span>
+                    </div>
+                    <div class="quality-format-status">
+                      <b [class]="'execution-status ' + formato.estadoEjecucion.toLowerCase()">
+                        {{ formato.estadoEjecucion.replace('_', ' ') }}
+                      </b>
+                      <small>{{ formato.cantidadInspecciones }} inspección(es) en esta OT</small>
+                    </div>
+                  </article>
                 }
               </div>
             }
-          </section>
-        } @else {
-          <div class="loading-state"><mat-spinner diameter="36"></mat-spinner></div>
-        }
-      </section>
+
+            <section class="quality-history">
+              <div>
+                <h3>Historial de inspecciones</h3>
+                <p>Cada ejecución conserva formato, versión, producto, responsable y resultado.</p>
+              </div>
+              @if (contexto.inspecciones.length === 0) {
+                <div class="empty-state compact">
+                  <mat-icon>history</mat-icon>
+                  <h3>Todavía no hay inspecciones</h3>
+                </div>
+              } @else {
+                <div class="quality-history-list">
+                  @for (inspeccion of contexto.inspecciones; track inspeccion.id) {
+                    <button type="button" (click)="abrirInspeccion(inspeccion.id)">
+                      <span>
+                        <strong>{{ inspeccion.version?.formato?.nombre }}</strong>
+                        <small>Versión {{ inspeccion.version?.numeroVersion }}</small>
+                      </span>
+                      <span>
+                        <strong>{{ inspeccion.producto?.nombre || 'General de la OT' }}</strong>
+                        <small>Lote: {{ inspeccion.lote || 'No generado' }}</small>
+                      </span>
+                      <span>
+                        <strong>{{ inspeccion.fechaInicio | date: 'dd/MM/yyyy HH:mm' }}</strong>
+                        <small>{{ inspeccion.iniciador?.nombre }}</small>
+                      </span>
+                      <span>
+                        <b class="execution-status">{{ inspeccion.estado.replace('_', ' ') }}</b>
+                        <small>{{ inspeccion.resultado || 'Sin resultado final' }}</small>
+                      </span>
+                      <mat-icon>chevron_right</mat-icon>
+                    </button>
+                  }
+                </div>
+              }
+            </section>
+          } @else {
+            <div class="loading-state"><mat-spinner diameter="36"></mat-spinner></div>
+          }
+        </section>
+      }
     }
   }
 </main>
@@ -605,7 +803,7 @@
                 [disabled]="tipoMerma() === 'PT' && !producto.registrado"
               >
                 {{ producto.codigo }} · {{ producto.nombre }} —
-                {{ tipoMerma() === 'MP' ? 'consumido' : 'planeado' }}
+                {{ tipoMerma() === 'MP' ? 'enviado a producción' : 'planeado (referencia)' }}
                 {{ producto.limite | number: '1.0-6' }} {{ producto.unidad }}
                 @if (tipoMerma() === 'PT' && !producto.registrado) {
                   (guarda primero la producción real)
@@ -635,37 +833,17 @@
               <span>Merma ya registrada</span>
               <strong>{{ estado.mermaRegistrada | number: '1.0-6' }} {{ estado.unidad }}</strong>
             </div>
-            <div class="available">
-              <span>Merma máxima disponible</span>
-              <strong>
-                {{ estado.mermaMaximaDisponible | number: '1.0-6' }} {{ estado.unidad }}
-              </strong>
-            </div>
           </section>
         }
 
         <div class="form-grid">
           <mat-form-field appearance="outline">
             <mat-label>Cantidad de merma</mat-label>
-            <input
-              matInput
-              type="number"
-              min="0.000001"
-              step="any"
-              formControlName="cantidad"
-              [attr.max]="estadoMermaPt()?.mermaMaximaDisponible ?? null"
-            />
+            <input matInput type="number" min="0.000001" step="any" formControlName="cantidad" />
             @if (
               formularioMerma.controls.cantidad.touched && formularioMerma.controls.cantidad.invalid
             ) {
               <mat-error>Ingresa una cantidad mayor que cero.</mat-error>
-            }
-            @if (mermaSuperaMaximo()) {
-              <mat-hint class="limit-warning">
-                Supera la merma máxima disponible de
-                {{ estadoMermaPt()?.mermaMaximaDisponible | number: '1.0-6' }}
-                {{ estadoMermaPt()?.unidad }}.
-              </mat-hint>
             }
           </mat-form-field>
 
@@ -692,12 +870,7 @@
 
         <footer>
           <button mat-stroked-button type="button" (click)="cerrarModalMerma()">Cancelar</button>
-          <button
-            mat-flat-button
-            color="primary"
-            type="submit"
-            [disabled]="guardando() || mermaSuperaMaximo()"
-          >
+          <button mat-flat-button color="primary" type="submit" [disabled]="guardando()">
             @if (guardando()) {
               <mat-spinner diameter="20"></mat-spinner>
             } @else {
@@ -723,7 +896,13 @@
         <div>
           <span class="eyebrow">{{ cierre.numero }}</span>
           <h2>Revisión final de producción</h2>
-          <p>Confirma los productos que entrarán al inventario antes de finalizar la OT.</p>
+          <p>
+            {{
+              cierre.produccionParcial
+                ? 'Revisa la producción acumulada antes de finalizar la OT.'
+                : 'Confirma los productos que entrarán al inventario antes de finalizar la OT.'
+            }}
+          </p>
         </div>
         <button type="button" class="close-button" (click)="cerrarModalCierre()">
           <mat-icon>close</mat-icon>
@@ -734,8 +913,11 @@
         <div class="form-help">
           <mat-icon>inventory_2</mat-icon>
           <p>
-            La entrada corresponde al producto bueno obtenido. La merma queda como trazabilidad y
-            no se descuenta nuevamente.
+            {{
+              cierre.produccionParcial
+                ? 'Las entradas PT ya fueron registradas con cada parcial.'
+                : 'La entrada corresponde al producto bueno obtenido. La merma queda como trazabilidad.'
+            }}
           </p>
         </div>
 
@@ -743,7 +925,7 @@
           <mat-label>Bodega de destino</mat-label>
           <mat-select
             [value]="bodegaCierreId()"
-            [disabled]="!puedeCambiarBodegaDestino"
+            [disabled]="cierre.produccionParcial || !puedeCambiarBodegaDestino"
             (selectionChange)="bodegaCierreId.set($event.value)"
           >
             @for (bodega of cierre.bodegas; track bodega.id) {
@@ -791,7 +973,7 @@
                   </strong>
                 </span>
                 <span class="entry-amount">
-                  Entrada inventario
+                  {{ cierre.produccionParcial ? 'Entrada acumulada' : 'Entrada inventario' }}
                   <strong>
                     {{ resultado.cantidadEntrada | number: '1.0-6' }}
                     {{ resultado.unidadMedida.simbolo }}
@@ -799,32 +981,16 @@
                 </span>
               </div>
               <div class="expiry-review">
-                <div>
-                  <span>Vencimiento sugerido por MP</span>
-                  <strong>
-                    {{
-                      resultado.fechaVencimientoSugerida
-                        ? (resultado.fechaVencimientoSugerida | date: 'dd/MM/yyyy')
-                        : 'Sin fecha en las MP'
-                    }}
-                  </strong>
-                </div>
                 <label>
                   <span>Vencimiento final *</span>
                   <input
                     type="date"
+                    [disabled]="cierre.produccionParcial"
                     [value]="fechasCierre()[resultado.id]"
                     (input)="actualizarFechaCierre(resultado.id, $event)"
                   />
                 </label>
               </div>
-              @if (fechaPosteriorSugerida(resultado.id, resultado.fechaVencimientoSugerida)) {
-                <p class="expiry-warning">
-                  <mat-icon>warning_amber</mat-icon>
-                  La fecha seleccionada supera el vencimiento más próximo de las materias primas
-                  utilizadas.
-                </p>
-              }
             </article>
           }
         </div>
@@ -844,7 +1010,7 @@
           } @else {
             <mat-icon>task_alt</mat-icon>
           }
-          Confirmar cierre y entrada PT
+          {{ cierre.produccionParcial ? 'Confirmar cierre' : 'Confirmar cierre y entrada PT' }}
         </button>
       </footer>
     </section>

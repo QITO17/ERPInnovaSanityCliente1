@@ -11,8 +11,8 @@
   } @else if (!categorias().length) {
     <div class="empty">
       <mat-icon>location_off</mat-icon>
-      <b>No hay categorías activas disponibles.</b>
-      <span>Configúralas primero en Calidad → Configuración → Lugares de inspección.</span>
+      <b>Este formato no tiene lugares asignados.</b>
+      <span>Asígnalos desde Formatos de calidad → Acciones → Asignar lugares.</span>
     </div>
   } @else {
     <div class="fields">
@@ -29,15 +29,13 @@
 
       <mat-form-field appearance="outline">
         <mat-label>Lugar *</mat-label>
-        <mat-select [(ngModel)]="lugarId" [disabled]="!categoriaId || cargandoLugares()">
+        <mat-select [(ngModel)]="lugarId" [disabled]="!categoriaId">
           @for (lugar of lugares(); track lugar.id) {
             <mat-option [value]="lugar.id">{{ lugar.orden }}. {{ lugar.nombre }}</mat-option>
           }
         </mat-select>
-        @if (cargandoLugares()) {
-          <mat-hint>Cargando lugares...</mat-hint>
-        } @else if (categoriaId && !lugares().length) {
-          <mat-hint>Esta categoría no tiene lugares activos.</mat-hint>
+        @if (categoriaId && !lugares().length) {
+          <mat-hint>Esta categoría no tiene lugares asignados.</mat-hint>
         }
       </mat-form-field>
     </div>

@@ -10,6 +10,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { Subject, debounceTime, distinctUntilChanged, firstValueFrom, takeUntil } from 'rxjs';
 import Swal from 'sweetalert2';
+import { SolicitudesMpComponent } from '../../components/solicitudes-mp/solicitudes-mp.component';
 
 import { SessionService } from '../../../../core/auth/session.service';
 import { AppFooter } from '../../../../layouts/components/app-footer/app-footer';
@@ -24,11 +25,16 @@ import {
 } from '../../models/control-produccion.model';
 import { ControlProduccionService } from '../../services/control-produccion.service';
 
+const alertasProduccion = Swal.mixin({
+  customClass: { container: 'produccion-alert-container' },
+});
+
 @Component({
   selector: 'app-control-produccion',
   standalone: true,
   imports: [
     CommonModule,
+    SolicitudesMpComponent,
     ReactiveFormsModule,
     AppHeader,
     AppFooter,
@@ -52,8 +58,9 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
   readonly guardando = signal(false);
   readonly ordenes = signal<OrdenControlResumen[]>([]);
   readonly detalle = signal<DetalleControlProduccion | null>(null);
+  readonly fechasInicio = signal<Record<string, string>>({});
   readonly cantidades = signal<Record<string, number | null>>({});
-  readonly seccion = signal<'produccion' | 'mermas' | 'calidad'>('produccion');
+  readonly seccion = signal<'produccion' | 'mermas' | 'calidad' | 'solicitudes'>('produccion');
   readonly calidad = signal<ContextoCalidadProduccion | null>(null);
   readonly formatoCalidadId = signal('');
   readonly productoCalidadId = signal('');
@@ -64,7 +71,9 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
   readonly preparacionCierre = signal<PreparacionCierreProduccion | null>(null);
   readonly fechasCierre = signal<Record<string, string>>({});
   readonly bodegaCierreId = signal('');
-  readonly estadoBandeja = signal<'EN_PRODUCCION' | 'FINALIZADA'>('EN_PRODUCCION');
+  readonly estadoBandeja = signal<'LISTA_PRODUCCION' | 'EN_PRODUCCION' | 'FINALIZADA'>(
+    'LISTA_PRODUCCION',
+  );
   readonly mermaEditandoId = signal<string | null>(null);
   readonly tipoMerma = signal<'MP' | 'PT'>('MP');
   readonly productoMermaId = signal('');
@@ -93,7 +102,7 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
       0,
     );
     const producido = (detalle?.resultados || []).reduce(
-      (total, item) => total + Number(this.cantidades()[item.productoTerminadoId] ?? 0),
+      (total, item) => total + Number(item.cantidadProducida),
       0,
     );
     const mermaPt = (detalle?.mermas || [])
@@ -170,17 +179,9 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
       planeado,
       producido,
       mermaRegistrada,
-      mermaMaximaDisponible: Math.max(0, this.redondear(planeado - producido - mermaRegistrada)),
+
       unidad: resultado.unidadMedida.simbolo,
     };
-  });
-
-  readonly mermaSuperaMaximo = computed(() => {
-    const estado = this.estadoMermaPt();
-    const cantidad = this.cantidadMerma();
-    return Boolean(
-      estado && cantidad !== null && this.redondear(cantidad) > estado.mermaMaximaDisponible,
-    );
   });
 
   get puedeEditarProduccion(): boolean {
@@ -293,7 +294,7 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
     this.calidad.set(null);
   }
 
-  cambiarEstadoBandeja(estado: 'EN_PRODUCCION' | 'FINALIZADA'): void {
+  cambiarEstadoBandeja(estado: 'LISTA_PRODUCCION' | 'EN_PRODUCCION' | 'FINALIZADA'): void {
     this.estadoBandeja.set(estado);
     this.cargarOrdenes(this.busqueda.value);
   }
@@ -310,7 +311,7 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
         Object.fromEntries(
           respuesta.data.resultados.map((resultado) => [
             resultado.id,
-            resultado.fechaVencimientoFinal || resultado.fechaVencimientoSugerida || '',
+            resultado.fechaVencimientoFinal || '',
           ]),
         ),
       );
@@ -333,27 +334,24 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
     }));
   }
 
-  fechaPosteriorSugerida(resultadoId: string, sugerida: string | null): boolean {
-    const final = this.fechasCierre()[resultadoId];
-    return Boolean(final && sugerida && final > sugerida);
-  }
-
   async confirmarCierreProduccion(): Promise<void> {
     const detalle = this.detalle();
     const preparacion = this.preparacionCierre();
     if (!detalle || !preparacion || !this.bodegaCierreId()) return;
     if (preparacion.resultados.some((resultado) => !this.fechasCierre()[resultado.id])) {
-      await Swal.fire({
+      await alertasProduccion.fire({
         icon: 'warning',
         title: 'Faltan fechas de vencimiento',
         text: 'Confirma la fecha de vencimiento final de todos los productos terminados.',
       });
       return;
     }
-    const confirmacion = await Swal.fire({
+    const confirmacion = await alertasProduccion.fire({
       icon: 'warning',
       title: '¿Cerrar la producción?',
-      text: 'Se generará la entrada real de producto terminado y la OT quedará finalizada. Esta acción no se puede repetir.',
+      text: detalle.orden.produccionParcial
+        ? 'La OT quedará finalizada con las entradas ya registradas en los parciales.'
+        : 'Se generará la entrada de producto terminado y la OT quedará finalizada.',
       showCancelButton: true,
       confirmButtonText: 'Sí, cerrar producción',
       cancelButtonText: 'Volver',
@@ -374,10 +372,12 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
       );
       this.aplicarDetalle(respuesta.data);
       this.modalCierre.set(false);
-      await Swal.fire({
+      await alertasProduccion.fire({
         icon: 'success',
         title: 'Producción finalizada',
-        text: `Se generó la entrada ${respuesta.data.orden.movimientoEntrada?.numeroDocumento}.`,
+        text: respuesta.data.orden.produccionParcial
+          ? 'La OT quedó finalizada.'
+          : `Se generó la entrada ${respuesta.data.orden.movimientoEntrada?.numeroDocumento}.`,
       });
     } catch (error) {
       this.mostrarError(error, 'No fue posible cerrar la producción');
@@ -428,6 +428,103 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
     }));
   }
 
+  get puedeIniciarProduccion(): boolean {
+    return (
+      this.detalle()?.orden.estado === 'LISTA_PRODUCCION' &&
+      this.session.hasPermission('produccion.control.editar')
+    );
+  }
+
+  actualizarFechaInicio(productoId: string, evento: Event): void {
+    this.fechasInicio.update((fechas) => ({
+      ...fechas,
+      [productoId]: (evento.target as HTMLInputElement).value,
+    }));
+  }
+
+  async iniciarProduccion(): Promise<void> {
+    const detalle = this.detalle();
+    if (!detalle || !this.puedeIniciarProduccion || this.guardando()) return;
+    const resultados = detalle.resultados.map((r) => ({
+      productoTerminadoId: r.productoTerminadoId,
+      fechaVencimiento: this.fechasInicio()[r.productoTerminadoId],
+    }));
+    if (resultados.some((r) => !r.fechaVencimiento)) {
+      await alertasProduccion.fire({
+        icon: 'warning',
+        title: 'Diligencia el vencimiento de todos los PT',
+      });
+      return;
+    }
+    this.guardando.set(true);
+    try {
+      const respuesta = await firstValueFrom(
+        this.api.iniciarProduccion(detalle.orden.id, resultados),
+      );
+      this.aplicarDetalle(respuesta.data);
+      this.cargarCalidad();
+    } catch (error) {
+      this.mostrarError(error, 'No fue posible iniciar producción');
+    } finally {
+      this.guardando.set(false);
+    }
+  }
+
+  async registrarParcial(productoId: string): Promise<void> {
+    const detalle = this.detalle();
+    const cantidad = this.cantidades()[productoId];
+    if (!detalle || !this.puedeEditarProduccion || this.guardando()) return;
+    if (!cantidad || !Number.isFinite(cantidad) || cantidad <= 0) {
+      await alertasProduccion.fire({
+        icon: 'warning',
+        title: 'Ingresa una cantidad mayor que cero',
+      });
+      return;
+    }
+    const resultado = detalle.resultados.find((item) => item.productoTerminadoId === productoId);
+    if (!resultado) return;
+    const nuevoTotal = this.redondear(Number(resultado.cantidadProducida) + cantidad);
+    const exceso = this.redondear(nuevoTotal - Number(resultado.cantidadPlaneada));
+    const unidad = resultado.unidadMedida.simbolo;
+    this.guardando.set(true);
+    try {
+      if (exceso > 0) {
+        const confirmacion = await alertasProduccion.fire({
+          icon: 'warning',
+          title: 'La producción superará lo planeado',
+          text: `Planeado: ${resultado.cantidadPlaneada} ${unidad}. Producido acumulado: ${resultado.cantidadProducida} ${unidad}. Nuevo parcial: ${cantidad} ${unidad}. Nuevo total: ${nuevoTotal} ${unidad}. Con este registro la producción superará lo planeado en ${exceso} ${unidad}. Verifica la cantidad antes de continuar.`,
+          showCancelButton: true,
+          cancelButtonText: 'Volver',
+          confirmButtonText: 'Confirmar de todas formas',
+          focusCancel: true,
+        });
+        if (!confirmacion.isConfirmed) return;
+      }
+      const respuesta = await firstValueFrom(
+        this.api.registrarParcial(detalle.orden.id, productoId, cantidad),
+      );
+      this.aplicarDetalle(respuesta.data);
+      const agotados = respuesta.data.advertenciasPep || [];
+      await alertasProduccion.fire({
+        icon: agotados.length ? 'warning' : 'success',
+        title: 'Producción parcial registrada',
+        text: agotados.length
+          ? 'Se consumió únicamente el saldo disponible. Componentes agotados en PEP para esta OT: ' +
+            agotados
+              .map(
+                (mp) =>
+                  `${mp.producto}: requerido ${mp.requerido} ${mp.unidad}, consumido ${mp.consumido} ${mp.unidad}, faltante teórico ${mp.faltante} ${mp.unidad}`,
+              )
+              .join('; ')
+          : 'El parcial y sus movimientos quedaron registrados.',
+      });
+    } catch (error) {
+      this.mostrarError(error, 'No fue posible registrar el parcial');
+    } finally {
+      this.guardando.set(false);
+    }
+  }
+
   async guardarProduccion(): Promise<void> {
     const detalle = this.detalle();
     if (!detalle || !this.puedeEditarProduccion) return;
@@ -436,7 +533,7 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
       cantidadProducida: this.cantidades()[item.productoTerminadoId],
     }));
     if (resultados.some((item) => item.cantidadProducida === null || item.cantidadProducida! < 0)) {
-      await Swal.fire({
+      await alertasProduccion.fire({
         icon: 'warning',
         title: 'Revisa las cantidades',
         text: 'Todos los productos deben tener una cantidad producida mayor o igual a cero.',
@@ -454,7 +551,7 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
         }),
       );
       this.aplicarDetalle(respuesta.data);
-      await Swal.fire({
+      await alertasProduccion.fire({
         icon: 'success',
         title: 'Producción guardada',
         text: 'Las cantidades reales quedaron registradas correctamente.',
@@ -504,14 +601,7 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
       this.formularioMerma.markAllAsTouched();
       return;
     }
-    if (this.mermaSuperaMaximo()) {
-      await Swal.fire({
-        icon: 'warning',
-        title: 'La merma supera el máximo disponible',
-        text: `Puedes registrar máximo ${this.estadoMermaPt()?.mermaMaximaDisponible} ${this.estadoMermaPt()?.unidad}.`,
-      });
-      return;
-    }
+
     const valor = this.formularioMerma.getRawValue();
     const payload: GuardarMermaPayload = {
       tipoMerma: valor.tipoMerma,
@@ -533,7 +623,7 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
         await this.recargarDetalle();
       }
       this.modalMerma.set(false);
-      await Swal.fire({
+      await alertasProduccion.fire({
         icon: 'success',
         title: 'Merma guardada',
         text: 'El registro quedó asociado a la orden de producción.',
@@ -548,7 +638,7 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
   async eliminarMerma(merma: MermaProduccion): Promise<void> {
     const detalle = this.detalle();
     if (!detalle) return;
-    const confirmacion = await Swal.fire({
+    const confirmacion = await alertasProduccion.fire({
       icon: 'warning',
       title: '¿Eliminar registro de merma?',
       text: `${merma.producto.nombre}: ${Number(merma.cantidad)} ${merma.unidadMedida.simbolo}`,
@@ -561,7 +651,7 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
     try {
       await firstValueFrom(this.api.eliminarMerma(detalle.orden.id, merma.id));
       await this.recargarDetalle();
-      await Swal.fire({ icon: 'success', title: 'Merma eliminada', timer: 1500 });
+      await alertasProduccion.fire({ icon: 'success', title: 'Merma eliminada', timer: 1500 });
     } catch (error) {
       this.mostrarError(error, 'No fue posible eliminar la merma');
     }
@@ -582,11 +672,12 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
 
   private aplicarDetalle(detalle: DetalleControlProduccion): void {
     this.detalle.set(detalle);
+    this.fechasInicio.set({});
     this.cantidades.set(
       Object.fromEntries(
         detalle.resultados.map((item) => [
           item.productoTerminadoId,
-          this.redondear(item.cantidadProducida),
+          detalle.orden.produccionParcial ? null : this.redondear(item.cantidadProducida),
         ]),
       ),
     );
@@ -601,14 +692,28 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
 
   private mostrarError(error: unknown, respaldo: string): void {
     const respuesta = error as {
-      error?: { message?: string; errors?: { mermaMaximaDisponible?: number } };
+      error?: {
+        message?: string;
+        errors?:
+          | { mermaMaximaDisponible?: number }
+          | Array<{ producto: string; requerido: number; disponible: number; faltante: number }>;
+      };
     };
-    const disponible = respuesta.error?.errors?.mermaMaximaDisponible;
-    Swal.fire({
+    const datos = respuesta.error?.errors;
+    const disponible = !Array.isArray(datos) ? datos?.mermaMaximaDisponible : undefined;
+    const faltantes = Array.isArray(datos)
+      ? datos
+          .map(
+            (d) =>
+              `${d.producto}: requerido ${d.requerido}, disponible ${d.disponible}, faltante ${d.faltante}`,
+          )
+          .join('\n')
+      : '';
+    alertasProduccion.fire({
       icon: 'error',
       title: 'No fue posible completar la acción',
       text:
-        respuesta.error?.message ||
+        (faltantes ? `${respuesta.error?.message}\n${faltantes}` : respuesta.error?.message) ||
         (disponible !== undefined ? `${respaldo}. Disponible: ${disponible}` : respaldo),
     });
   }

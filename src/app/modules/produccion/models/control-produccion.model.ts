@@ -28,7 +28,7 @@ export interface OrdenControlResumen {
   id: string;
   numero: string;
   fecha: string;
-  estado: 'EN_PRODUCCION' | 'FINALIZADA';
+  estado: 'LISTA_PRODUCCION' | 'EN_PRODUCCION' | 'FINALIZADA';
   fechaSalidaMp: string;
   usuario: UsuarioControl;
   detalles: DetalleOrdenControlResumen[];
@@ -41,6 +41,7 @@ export interface ResultadoProduccion {
   cantidadPlaneada: number;
   cantidadProducida: number;
   diferencia: number;
+  desviacionPorcentaje: number;
   unidadMedidaId: string;
   unidadMedida: UnidadControl;
   registrado: boolean;
@@ -63,6 +64,12 @@ export interface ConsumoMateriaPrima {
   productoId: string;
   producto: ProductoControl;
   cantidadConsumida: number;
+  enviadoPep?: number;
+  adicionalMp?: number;
+  devueltoMp?: number;
+  consumoTeorico?: number;
+  mermaMp?: number;
+  saldoEstimadoPep?: number;
   unidadMedidaId: string;
   unidadMedida: UnidadControl;
 }
@@ -101,11 +108,23 @@ export interface MermaProduccion {
 }
 
 export interface DetalleControlProduccion {
+  advertenciasPep?: Array<{
+    producto: string;
+    requerido: number;
+    disponible: number;
+    consumido: number;
+    faltante: number;
+    unidad: string;
+  }>;
   orden: {
     id: string;
     numero: string;
     fecha: string;
-    estado: 'EN_PRODUCCION' | 'FINALIZADA';
+    estado: 'LISTA_PRODUCCION' | 'EN_PRODUCCION' | 'FINALIZADA';
+    produccionParcial: boolean;
+    fechaInicio: string | null;
+    usuarioInicio: UsuarioControl | null;
+    movimientoPep: { id: string; numeroDocumento: string } | null;
     observaciones: string | null;
     responsable: UsuarioControl;
     fechaSalidaMp: string;
@@ -125,6 +144,17 @@ export interface DetalleControlProduccion {
       usuario: UsuarioControl;
     } | null;
   };
+  parciales: Array<{
+    id: string;
+    fecha: string;
+    productoTerminado: ProductoControl;
+    lote: string;
+    cantidad: number;
+    unidadMedida: UnidadControl;
+    usuario: UsuarioControl;
+    movimientoSalida: { id: string; numeroDocumento: string } | null;
+    movimientoEntrada: { id: string; numeroDocumento: string };
+  }>;
   resultados: ResultadoProduccion[];
   consumosMp: ConsumoMateriaPrima[];
   mermas: MermaProduccion[];
@@ -132,6 +162,7 @@ export interface DetalleControlProduccion {
 }
 
 export interface PreparacionCierreProduccion {
+  produccionParcial: boolean;
   ordenId: string;
   numero: string;
   fechaVencimientoSugerida: string | null;

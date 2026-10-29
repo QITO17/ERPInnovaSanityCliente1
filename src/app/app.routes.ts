@@ -333,21 +333,28 @@ export const routes: Routes = [
           },
         ],
       },
-
       {
-        path: 'informes',
+        path: 'reportes',
         children: [
-          { path: '', redirectTo: 'invima', pathMatch: 'full' },
+          { path: '', redirectTo: 'trazabilidad-producto', pathMatch: 'full' },
           {
-            path: 'invima',
+            path: 'trazabilidad-producto',
             canActivate: [PermissionGuard],
-            data: { permission: 'produccion.control.ver' },
+            data: { permission: 'reportes.trazabilidad.ver' },
             loadComponent: () =>
-              import('./modules/informes/pages/informe-invima/informe-invima.component').then(
-                (m) => m.InformeInvimaComponent,
+              import('./modules/reportes/trazabilidad/trazabilidad.component').then(
+                (m) => m.TrazabilidadComponent,
               ),
           },
-          { path: 'Invima', redirectTo: 'invima', pathMatch: 'full' },
+          {
+            path: 'trazabilidad-calidad',
+            canActivate: [PermissionGuard],
+            data: { permission: 'reportes.trazabilidad_calidad.ver' },
+            loadComponent: () =>
+              import('./modules/reportes/trazabilidad-calidad/trazabilidad-calidad.component').then(
+                (m) => m.TrazabilidadCalidadComponent,
+              ),
+          },
         ],
       },
     ],

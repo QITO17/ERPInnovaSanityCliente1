@@ -13,6 +13,7 @@ import {
   CampoAccionInstancia,
   CampoFormato,
   CategoriaElemento,
+  CategoriaLugarFormato,
   CategoriaLugarInspeccion,
   ChecklistSeccion,
   CondicionRegla,
@@ -20,6 +21,7 @@ import {
   ElementoInspeccion,
   EvidenciaAccion,
   FormatoCalidad,
+  ConfiguracionLugaresFormato,
   MaestroCalidad,
   InspeccionCalidad,
   LugarInspeccion,
@@ -189,6 +191,27 @@ export class CalidadApiService {
 
   formatosOperativos(): Observable<ApiResponse<FormatoCalidad[]>> {
     return this.http.get<ApiResponse<FormatoCalidad[]>>(`${this.calidadUrl}/formatos-operativos`);
+  }
+
+  obtenerLugaresFormato(id: string): Observable<ApiResponse<ConfiguracionLugaresFormato>> {
+    return this.http.get<ApiResponse<ConfiguracionLugaresFormato>>(
+      `${this.calidadUrl}/formatos/${id}/lugares`,
+    );
+  }
+
+  guardarLugaresFormato(
+    id: string,
+    lugarIds: string[],
+  ): Observable<ApiResponse<{ formatoId: string; lugarIds: string[]; cantidadAsignada: number }>> {
+    return this.http.put<
+      ApiResponse<{ formatoId: string; lugarIds: string[]; cantidadAsignada: number }>
+    >(`${this.calidadUrl}/formatos/${id}/lugares`, { lugarIds });
+  }
+
+  lugaresOperativosFormato(id: string): Observable<ApiResponse<CategoriaLugarFormato[]>> {
+    return this.http.get<ApiResponse<CategoriaLugarFormato[]>>(
+      `${this.calidadUrl}/formatos/${id}/lugares-operativos`,
+    );
   }
 
   listarInspecciones(): Observable<ApiResponse<InspeccionCalidad[]>> {

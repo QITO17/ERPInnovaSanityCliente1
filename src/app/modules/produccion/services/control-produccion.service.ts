@@ -24,7 +24,7 @@ export class ControlProduccionService {
 
   listar(
     buscar = '',
-    estado: 'EN_PRODUCCION' | 'FINALIZADA' = 'EN_PRODUCCION',
+    estado: 'LISTA_PRODUCCION' | 'EN_PRODUCCION' | 'FINALIZADA' = 'EN_PRODUCCION',
   ): Observable<ApiResponse<OrdenControlResumen[]>> {
     let params = new HttpParams();
     if (buscar.trim()) params = params.set('buscar', buscar.trim());
@@ -44,6 +44,22 @@ export class ControlProduccionService {
       `${this.url}/${id}/resultados`,
       payload,
     );
+  }
+
+  iniciarProduccion(
+    id: string,
+    resultados: Array<{ productoTerminadoId: string; fechaVencimiento: string }>,
+  ) {
+    return this.http.post<ApiResponse<DetalleControlProduccion>>(`${this.url}/${id}/iniciar`, {
+      resultados,
+    });
+  }
+
+  registrarParcial(id: string, productoTerminadoId: string, cantidad: number) {
+    return this.http.post<ApiResponse<DetalleControlProduccion>>(`${this.url}/${id}/parciales`, {
+      productoTerminadoId,
+      cantidad,
+    });
   }
 
   crearMerma(id: string, payload: GuardarMermaPayload): Observable<ApiResponse<MermaProduccion>> {

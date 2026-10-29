@@ -10,6 +10,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import Swal from 'sweetalert2';
+import { SolicitudesMpComponent } from '../../components/solicitudes-mp/solicitudes-mp.component';
 
 import { SessionService } from '../../../../core/auth/session.service';
 import { AppFooter } from '../../../../layouts/components/app-footer/app-footer';
@@ -29,6 +30,7 @@ import { OrdenesProduccionService } from '../../services/ordenes-produccion.serv
   standalone: true,
   imports: [
     CommonModule,
+    SolicitudesMpComponent,
     ReactiveFormsModule,
     AppHeader,
     AppFooter,
@@ -47,6 +49,8 @@ export class OrdenesProduccionComponent implements OnInit {
   private readonly api = inject(OrdenesProduccionService);
   private readonly session = inject(SessionService);
 
+  readonly vista = signal<'ordenes' | 'solicitudes'>('ordenes');
+  readonly solicitudesPendientes = signal(0);
   readonly cargando = signal(false);
   readonly guardando = signal(false);
   readonly simulando = signal(false);
@@ -120,6 +124,7 @@ export class OrdenesProduccionComponent implements OnInit {
   }
 
   nuevaOrden(): void {
+    this.vista.set('ordenes');
     if (this.filtroBandeja() === 'CANCELADA') {
       this.cambiarFiltroBandeja('ACTIVAS');
     }
@@ -339,7 +344,7 @@ export class OrdenesProduccionComponent implements OnInit {
     }
     const confirmacion = await Swal.fire({
       title: '¿Confirmar salida de materias primas?',
-      text: 'Esta acción generará la salida real de inventario de las materias primas seleccionadas. Después de confirmar no podrá repetirse.',
+      text: 'Se trasladarán las materias primas seleccionadas a PRODUCTO EN PROCESO y la OT quedará lista para iniciar producción.',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Sí, confirmar salida',
@@ -467,6 +472,8 @@ export class OrdenesProduccionComponent implements OnInit {
   }
 
   etiquetaEstado(estado: OrdenProduccion['estado']): string {
+    if (estado === 'LISTA_PRODUCCION') return 'Lista para producción';
+    if (estado === 'FINALIZADA') return 'Finalizada';
     if (estado === 'EN_PRODUCCION') return 'En producción';
     if (estado === 'CANCELADA') return 'Cancelada';
     return estado === 'SIMULADA' ? 'Simulada' : 'Borrador';

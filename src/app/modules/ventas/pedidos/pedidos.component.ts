@@ -6,12 +6,21 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatDialog } from '@angular/material/dialog';
+import { MatTabsModule } from '@angular/material/tabs';
+import { PedidoDetalleDialogComponent } from './pedido-detalle-dialog.component';
 import { MatSelectModule } from '@angular/material/select';
 import Swal from 'sweetalert2';
 import { AppHeader } from '../../../layouts/components/app-header/app-header';
 import { AppFooter } from '../../../layouts/components/app-footer/app-footer';
 import { SessionService } from '../../../core/auth/session.service';
-import { ClientePedido, LineaCarrito, PedidoVenta, ProductoDisponible } from './pedidos.model';
+import {
+  ClientePedido,
+  LineaCarrito,
+  PedidoVenta,
+  ProductoDisponible,
+  LoteDisponible,
+} from './pedidos.model';
 import { PedidosService } from './pedidos.service';
 
 @Component({
@@ -25,6 +34,7 @@ import { PedidosService } from './pedidos.service';
     MatIconModule,
     MatInputModule,
     MatSelectModule,
+    MatTabsModule,
     AppHeader,
     AppFooter,
   ],
@@ -34,6 +44,11 @@ import { PedidosService } from './pedidos.service';
 export class PedidosVentaComponent implements OnInit {
   private readonly service = inject(PedidosService);
   readonly session = inject(SessionService);
+  private readonly dialog = inject(MatDialog);
+  readonly pestana = signal(0);
+  readonly cargandoDetalle = signal<string | null>(null);
+  readonly borradores = computed(() => this.pedidos().filter((p) => p.estado === 'BORRADOR'));
+  readonly confirmados = computed(() => this.pedidos().filter((p) => p.estado === 'CONFIRMADO'));
 
   readonly clientes = signal<ClientePedido[]>([]);
   readonly productos = signal<ProductoDisponible[]>([]);
@@ -132,13 +147,53 @@ export class PedidosVentaComponent implements OnInit {
     return this.productos().find((p) => p.id === id);
   }
 
+  productoCarrito(linea: LineaCarrito): ProductoDisponible | undefined {
+    const producto = this.producto(linea.productoId);
+    if (producto) return producto;
+    const detalle = this.seleccionado()?.detalles.find((d) => d.productoId === linea.productoId);
+    return detalle
+      ? {
+          ...detalle.producto,
+          unidadMedidaId: detalle.unidadMedidaId,
+          unidad: detalle.unidadMedida.simbolo,
+          stockDisponible: 0,
+          stockIndeterminado: true,
+          lotes: [],
+        }
+      : undefined;
+  }
+
   lotesVisibles(producto: ProductoDisponible) {
     return producto.lotes.filter(
       (l) => this.filtroBodega() === 'todas' || l.bodegaId === this.filtroBodega(),
     );
   }
 
+  claveLote(lote: {
+    bodegaId: string;
+    lote: string | null;
+    fechaVencimiento: string | null;
+  }): string {
+    return JSON.stringify([lote.bodegaId, lote.lote, lote.fechaVencimiento]);
+  }
+
+  claveLinea(linea: LineaCarrito): string {
+    return JSON.stringify([linea.productoId, this.claveLote(linea)]);
+  }
+
+  loteActual(linea: LineaCarrito): LoteDisponible | undefined {
+    return this.producto(linea.productoId)?.lotes.find(
+      (lote) => this.claveLote(lote) === this.claveLote(linea),
+    );
+  }
+
+  disponible(linea: LineaCarrito): number {
+    return this.loteActual(linea)?.disponible || 0;
+  }
+
   nuevo(): void {
+    this.pestana.set(0);
+    this.buscandoCliente.set('');
     this.seleccionado.set(null);
     this.carrito.set([]);
     this.clienteId = '';
@@ -149,66 +204,116 @@ export class PedidosVentaComponent implements OnInit {
   abrir(pedido: PedidoVenta): void {
     this.seleccionado.set(pedido);
     this.carrito.set(
-      pedido.detalles.map((d) => ({
-        productoId: d.productoId,
-        cantidad: Number(d.cantidad),
-      })),
+      pedido.detalles.flatMap((d) =>
+        d.seleccionLotes?.length
+          ? d.seleccionLotes.map((lote) => ({
+              ...lote,
+              productoId: d.productoId,
+              cantidad: Number(lote.cantidad),
+            }))
+          : [
+              {
+                productoId: d.productoId,
+                cantidad: Number(d.cantidad),
+                bodegaId: '',
+                lote: null,
+                fechaVencimiento: null,
+              },
+            ],
+      ),
     );
     this.clienteId = pedido.clienteId;
     this.observaciones = pedido.observaciones || '';
     this.cambiosPendientes.set(false);
   }
 
-  abrirPorId(id: string | null): void {
-    if (!id) {
-      this.nuevo();
-      return;
-    }
-    const pedido = this.pedidos().find((p) => p.id === id);
-    if (pedido) this.abrir(pedido);
+  verDetalle(pedido: PedidoVenta): void {
+    if (this.cargandoDetalle()) return;
+    this.cargandoDetalle.set(pedido.id);
+    this.service.obtener(pedido.id).subscribe({
+      next: (response) => {
+        this.cargandoDetalle.set(null);
+        this.dialog
+          .open(PedidoDetalleDialogComponent, {
+            data: response.data,
+            width: '1100px',
+            maxWidth: '95vw',
+            maxHeight: '90vh',
+            autoFocus: 'first-heading',
+          })
+          .afterClosed()
+          .subscribe((accion) => {
+            if (accion === 'cancelar') void this.cancelar(response.data);
+          });
+      },
+      error: (error) => {
+        this.cargandoDetalle.set(null);
+        this.mostrarError(error, 'No se pudo consultar el detalle del pedido');
+      },
+    });
   }
 
   editable(): boolean {
     return !this.seleccionado() || this.seleccionado()?.estado === 'BORRADOR';
   }
 
-  agregar(producto: ProductoDisponible): void {
-    if (!this.editable()) return;
-    if (this.carrito().some((linea) => linea.productoId === producto.id)) return;
-    this.carrito.update((lineas) => [...lineas, { productoId: producto.id, cantidad: 1 }]);
+  agregar(producto: ProductoDisponible, lote: LoteDisponible): void {
+    if (
+      !this.editable() ||
+      this.guardando() ||
+      producto.stockIndeterminado ||
+      lote.disponible < 0.001
+    )
+      return;
+    if (this.estaEnCarrito(producto.id, lote)) return;
+    this.carrito.update((lineas) => [
+      ...lineas,
+      {
+        productoId: producto.id,
+        bodegaId: lote.bodegaId,
+        bodega: lote.bodega,
+        lote: lote.lote,
+        fechaVencimiento: lote.fechaVencimiento,
+        cantidad: Math.min(1, Math.floor(lote.disponible * 1000) / 1000),
+      },
+    ]);
     this.cambiosPendientes.set(true);
   }
 
-  estaEnCarrito(id: string): boolean {
-    return this.carrito().some((linea) => linea.productoId === id);
+  estaEnCarrito(productoId: string, lote: LoteDisponible): boolean {
+    return this.carrito().some(
+      (linea) => linea.productoId === productoId && this.claveLote(linea) === this.claveLote(lote),
+    );
   }
 
-  quitar(id: string): void {
-    this.carrito.update((lineas) => lineas.filter((linea) => linea.productoId !== id));
+  quitar(elegida: LineaCarrito): void {
+    this.carrito.update((lineas) =>
+      lineas.filter((linea) => this.claveLinea(linea) !== this.claveLinea(elegida)),
+    );
     this.cambiosPendientes.set(true);
   }
 
-  cambiarCantidad(id: string, event: Event): void {
+  cambiarCantidad(elegida: LineaCarrito, event: Event): void {
     const cantidad = Number((event.target as HTMLInputElement).value);
     this.carrito.update((lineas) =>
-      lineas.map((linea) => (linea.productoId === id ? { ...linea, cantidad } : linea)),
+      lineas.map((linea) =>
+        this.claveLinea(linea) === this.claveLinea(elegida) ? { ...linea, cantidad } : linea,
+      ),
     );
     this.cambiosPendientes.set(true);
   }
 
   estadoStock(linea: LineaCarrito): 'OK' | 'ADVERTENCIA' | 'CRÍTICO' {
-    const producto = this.producto(linea.productoId);
     if (
-      !producto ||
-      producto.stockIndeterminado ||
+      !this.loteActual(linea) ||
+      this.producto(linea.productoId)?.stockIndeterminado ||
       !Number.isFinite(linea.cantidad) ||
-      linea.cantidad > producto.stockDisponible
+      linea.cantidad <= 0 ||
+      !/^\d{1,12}(\.\d{1,3})?$/.test(String(linea.cantidad)) ||
+      linea.cantidad > this.disponible(linea)
     )
       return 'CRÍTICO';
-    if (linea.cantidad === producto.stockDisponible || producto.lotes.length > 1) {
-      return 'ADVERTENCIA';
-    }
-    return 'OK';
+    return linea.cantidad === this.disponible(linea) ? 'ADVERTENCIA' : 'OK';
   }
 
   guardar(): void {
@@ -222,12 +327,19 @@ export class PedidosVentaComponent implements OnInit {
         (l) =>
           !Number.isFinite(l.cantidad) ||
           l.cantidad <= 0 ||
-          Math.round(l.cantidad * 1000) !== l.cantidad * 1000,
+          !/^\d{1,12}(\.\d{1,3})?$/.test(String(l.cantidad)),
       )
     ) {
       this.mostrarAdvertencia(
         'Revise las cantidades',
         'Cada cantidad debe ser mayor que cero y tener máximo tres decimales.',
+      );
+      return;
+    }
+    if (this.productosConFaltante()) {
+      this.mostrarAdvertencia(
+        'Revise los lotes',
+        'Cada línea debe tener un lote y bodega elegidos, con cantidad disponible suficiente.',
       );
       return;
     }
@@ -265,10 +377,10 @@ export class PedidosVentaComponent implements OnInit {
 
     const confirmacion = await Swal.fire({
       title: `¿Confirmar ${pedido.numero}?`,
-      text: 'El pedido quedará confirmado. Esta acción no reserva stock ni genera movimientos de inventario.',
+      text: 'Se descontarán las cantidades del inventario y se guardarán los lotes y bodegas de salida. Se despacharán exclusivamente los lotes y bodegas que seleccionaste.',
       icon: 'question',
       showCancelButton: true,
-      confirmButtonText: 'Sí, confirmar pedido',
+      confirmButtonText: 'Confirmar y despachar',
       cancelButtonText: 'Volver',
       confirmButtonColor: '#c53633',
     });
@@ -278,7 +390,8 @@ export class PedidosVentaComponent implements OnInit {
     this.service.confirmar(pedido.id).subscribe({
       next: (response) => {
         this.guardando.set(false);
-        this.abrir(response.data);
+        this.nuevo();
+        this.pestana.set(1);
         this.mostrarExito(`Pedido ${response.data.numero} confirmado`);
         this.cargar();
       },
@@ -293,8 +406,7 @@ export class PedidosVentaComponent implements OnInit {
     });
   }
 
-  async cancelar(): Promise<void> {
-    const pedido = this.seleccionado();
+  async cancelar(pedido: PedidoVenta | null = this.seleccionado()): Promise<void> {
     if (
       !pedido ||
       pedido.estado === 'CANCELADO' ||
@@ -324,7 +436,7 @@ export class PedidosVentaComponent implements OnInit {
     this.service.cancelar(pedido.id, String(confirmacion.value).trim()).subscribe({
       next: (response) => {
         this.guardando.set(false);
-        this.abrir(response.data);
+        if (this.seleccionado()?.id === response.data.id) this.nuevo();
         this.mostrarExito(`Pedido ${response.data.numero} cancelado`);
         this.cargar();
       },

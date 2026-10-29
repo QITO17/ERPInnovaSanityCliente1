@@ -6,7 +6,8 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "test:session": "ng test --watch=false --ts-config=tsconfig.session.spec.json --include=src/app/core/guards/auth.guard.spec.ts"
   },
   "prettier": {
     "printWidth": 100,
