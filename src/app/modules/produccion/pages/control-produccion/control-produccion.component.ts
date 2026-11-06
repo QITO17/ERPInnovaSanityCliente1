@@ -1,3 +1,4 @@
+import { tonoEstado, textoEstado } from '../../../../shared/estado';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
@@ -49,6 +50,8 @@ const alertasProduccion = Swal.mixin({
   styleUrl: './control-produccion.component.scss',
 })
 export class ControlProduccionComponent implements OnInit, OnDestroy {
+  readonly tonoEstado = tonoEstado;
+  readonly textoEstado = textoEstado;
   private readonly api = inject(ControlProduccionService);
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);

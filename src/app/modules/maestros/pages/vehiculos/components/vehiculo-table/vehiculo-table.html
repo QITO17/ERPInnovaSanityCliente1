@@ -1,12 +1,10 @@
 <div class="table-container">
   <div class="table-toolbar">
-    <mat-form-field appearance="outline" class="search">
-      <mat-label> Buscar vehículo </mat-label>
-
-      <input matInput (keyup)="applyFilter($event)" placeholder="Código, placa, propietario..." />
-
-      <mat-icon matPrefix> search </mat-icon>
-    </mat-form-field>
+    <app-maestro-filtros
+      entidad="vehículos"
+      placeholder="Código, placa, tipo o marca"
+      (filtroChange)="applyFilter($event)"
+    />
   </div>
 
   <div class="table-wrapper">
@@ -75,7 +73,7 @@
         <th mat-header-cell *matHeaderCellDef>Estado</th>
 
         <td mat-cell *matCellDef="let vehiculo">
-          <span class="estado" [class.activo]="vehiculo.estado" [class.inactivo]="!vehiculo.estado">
+          <span class="app-status" [attr.data-tone]="vehiculo.estado ? 'success' : 'danger'">
             <span class="estado-dot"></span>
 
             {{ vehiculo.estado ? 'Activo' : 'Inactivo' }}
@@ -91,8 +89,9 @@
         <td mat-cell *matCellDef="let vehiculo">
           <div class="actions">
             <button
+              aria-label="Editar"
+              class="app-action app-action--edit"
               mat-icon-button
-              class="edit-button"
               matTooltip="Editar"
               (click)="onEdit(vehiculo)"
             >
@@ -100,8 +99,9 @@
             </button>
 
             <button
+              aria-label="Eliminar"
+              class="app-action app-action--delete"
               mat-icon-button
-              class="delete-button"
               matTooltip="Eliminar"
               (click)="onDelete(vehiculo)"
             >
@@ -125,7 +125,7 @@
 
   <mat-paginator
     [pageSize]="10"
-    [pageSizeOptions]="[5, 10, 25]"
+    [pageSizeOptions]="[5, 10, 25, 50]"
     showFirstLastButtons
     aria-label="Paginación de vehículos"
   >

@@ -1,4 +1,11 @@
 export interface ResumenCalidad {
+  serie_semanal: { fecha: string; programadas: number; ejecutadas: number }[];
+  acciones_por_estado: {
+    pendientes: number;
+    en_proceso: number;
+    por_aprobar: number;
+    cerradas: number;
+  };
   programadas: number;
   ejecutadas: number;
   pendientes: number;

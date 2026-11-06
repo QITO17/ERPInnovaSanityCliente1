@@ -1,3 +1,7 @@
+@use '../buscador-catalogo';
+
+@include buscador-catalogo.estilos;
+
 .tab-content {
   padding: 24px;
 }
@@ -15,31 +19,8 @@
   margin: 5px 0 0;
   color: #777;
 }
-.filters {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 22px 0 14px;
-}
 .filters mat-form-field {
   width: 250px;
-}
-.search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 14px;
-  height: 54px;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  background: #fafafa;
-  flex: 1;
-}
-.search input {
-  border: 0;
-  outline: 0;
-  background: transparent;
-  width: 100%;
 }
 .table-wrap {
   overflow: auto;

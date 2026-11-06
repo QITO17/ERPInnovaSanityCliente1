@@ -47,7 +47,7 @@
         <header>
           <div>
             <h2>Órdenes registradas</h2>
-            <p>Consulte las órdenes activas o cambie el filtro para ver las canceladas.</p>
+            <p>Combine los filtros para consultar sus órdenes de producción.</p>
           </div>
           <div class="history-tools">
             <mat-form-field appearance="outline" class="orders-filter" subscriptSizing="dynamic">
@@ -56,13 +56,57 @@
                 [value]="filtroBandeja()"
                 (selectionChange)="cambiarFiltroBandeja($event.value)"
               >
-                <mat-option value="ACTIVAS">Órdenes activas</mat-option>
-                <mat-option value="CANCELADA">Órdenes canceladas</mat-option>
+                @for (estado of estadosOrden; track estado.valor) {
+                  <mat-option [value]="estado.valor">{{ estado.nombre }}</mat-option>
+                }
               </mat-select>
             </mat-form-field>
             <span>{{ ordenes().length }} órdenes</span>
           </div>
         </header>
+        <div class="orders-search" role="search" aria-label="Filtrar órdenes registradas">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic"
+            ><mat-label>Número de orden</mat-label
+            ><input
+              matInput
+              placeholder="Buscar por número"
+              [value]="busquedaOrden()"
+              (input)="busquedaOrden.set($any($event.target).value)"
+              (keyup.enter)="cambiarFiltroBandeja(filtroBandeja())"
+              maxlength="50"
+          /></mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic"
+            ><mat-label>Desde</mat-label
+            ><input
+              matInput
+              type="date"
+              [value]="fechaDesde()"
+              (input)="fechaDesde.set($any($event.target).value)"
+          /></mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic"
+            ><mat-label>Hasta</mat-label
+            ><input
+              matInput
+              type="date"
+              [value]="fechaHasta()"
+              (input)="fechaHasta.set($any($event.target).value)"
+          /></mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic"
+            ><mat-label>Producto</mat-label
+            ><mat-select
+              [value]="productoFiltro()"
+              (selectionChange)="productoFiltro.set($event.value)"
+              ><mat-option value="">Todos</mat-option>
+              @for (producto of productosTerminados(); track producto.id) {
+                <mat-option [value]="producto.id">{{ producto.nombre }}</mat-option>
+              }
+            </mat-select></mat-form-field
+          >
+          <button mat-flat-button type="button" (click)="cambiarFiltroBandeja(filtroBandeja())">
+            Filtrar
+          </button>
+          <button mat-stroked-button type="button" (click)="limpiarFiltros()">Limpiar</button>
+        </div>
         <div class="orders-strip">
           @for (orden of ordenes(); track orden.id) {
             <button
@@ -78,6 +122,13 @@
                 >
               </span>
               <em
+                [attr.data-tone]="
+                  orden.estado === 'CANCELADA'
+                    ? 'danger'
+                    : orden.estado === 'FINALIZADA' || orden.estado === 'LISTA_PRODUCCION'
+                      ? 'success'
+                      : 'warning'
+                "
                 [class.simulated]="orden.estado === 'SIMULADA'"
                 [class.in-production]="orden.estado === 'EN_PRODUCCION'"
                 [class.cancelled]="orden.estado === 'CANCELADA'"
@@ -86,7 +137,9 @@
               </em>
             </button>
           } @empty {
-            <div class="empty-inline">Todavía no hay órdenes de producción.</div>
+            <div class="empty-inline">
+              No hay órdenes que coincidan con los filtros seleccionados.
+            </div>
           }
         </div>
       </section>
@@ -111,6 +164,7 @@
             @if (ordenActual()) {
               <span
                 class="order-status"
+                [attr.data-tone]="tonoEstado(ordenActual()!.estado)"
                 [class.simulated]="ordenActual()!.estado === 'SIMULADA'"
                 [class.in-production]="ordenActual()!.estado === 'EN_PRODUCCION'"
                 [class.cancelled]="ordenActual()!.estado === 'CANCELADA'"

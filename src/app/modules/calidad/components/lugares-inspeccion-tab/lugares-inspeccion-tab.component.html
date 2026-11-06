@@ -2,12 +2,12 @@
   <header class="toolbar">
     <div>
       <h2>Lugares de inspección</h2>
-      <p>Crea una categoría, selecciónala y administra sus lugares.</p>
+      <p>Crea un punto de muestreo, selecciónalo y administra sus lugares.</p>
     </div>
     @if (puede('crear')) {
       <button mat-flat-button color="primary" type="button" (click)="abrirCategoria()">
         <mat-icon>add</mat-icon>
-        Nueva categoría
+        Nuevo punto de muestreo
       </button>
     }
   </header>
@@ -19,8 +19,8 @@
       <aside class="categories-panel">
         <header>
           <div>
-            <b>Categorías</b>
-            <small>Selecciona una para ver sus lugares</small>
+            <b>Puntos de muestreo</b>
+            <small>Selecciona uno para ver sus lugares</small>
           </div>
           <span>{{ categorias().length }}</span>
         </header>
@@ -35,13 +35,13 @@
               <span class="order">{{ categoria.orden }}</span>
               <button class="category-name" type="button">
                 <b>{{ categoria.nombre }}</b>
-                <small>{{ categoria.estado ? 'Activa' : 'Inactiva' }}</small>
+                <small>{{ categoria.estado ? 'Activo' : 'Inactivo' }}</small>
               </button>
               @if (puede('editar')) {
                 <button
                   mat-icon-button
                   type="button"
-                  aria-label="Editar categoría"
+                  aria-label="Editar punto de muestreo"
                   (click)="$event.stopPropagation(); abrirCategoria(categoria)"
                 >
                   <mat-icon>edit</mat-icon>
@@ -49,7 +49,9 @@
                 <button
                   mat-icon-button
                   type="button"
-                  [attr.aria-label]="categoria.estado ? 'Inactivar categoría' : 'Activar categoría'"
+                  [attr.aria-label]="
+                    categoria.estado ? 'Inactivar punto de muestreo' : 'Activar punto de muestreo'
+                  "
                   (click)="$event.stopPropagation(); cambiarEstadoCategoria(categoria)"
                 >
                   <mat-icon>{{ categoria.estado ? 'toggle_on' : 'toggle_off' }}</mat-icon>
@@ -57,7 +59,7 @@
               }
             </article>
           } @empty {
-            <div class="empty">Crea la primera categoría para comenzar.</div>
+            <div class="empty">Crea el primer punto de muestreo para comenzar.</div>
           }
         </div>
       </aside>
@@ -66,11 +68,10 @@
         @if (categoriaSeleccionada(); as categoria) {
           <header>
             <div>
-              <span>LUGARES DE</span>
-              <h3>{{ categoria.nombre }}</h3>
+              <h3>Lugares de inspección en {{ categoria.nombre }}</h3>
               @if (!categoria.estado) {
                 <small class="inactive-message">
-                  Esta categoría está inactiva y no aparece al iniciar inspecciones.
+                  Este punto de muestreo está inactivo y no aparece al iniciar inspecciones.
                 </small>
               }
             </div>
@@ -108,13 +109,13 @@
                 </span>
               </div>
             } @empty {
-              <div class="empty">Esta categoría todavía no tiene lugares.</div>
+              <div class="empty">Este punto de muestreo todavía no tiene lugares.</div>
             }
           </div>
         } @else {
           <div class="empty full">
             <mat-icon>location_off</mat-icon>
-            <b>No hay una categoría seleccionada.</b>
+            <b>No hay un punto de muestreo seleccionado.</b>
           </div>
         }
       </section>

@@ -1,4 +1,10 @@
 import {
+  MaestroFiltros,
+  FiltroMaestro,
+  fuenteMaestros,
+  aplicarFiltroMaestro,
+} from '../../../../shared/maestro-filtros';
+import {
   AfterViewInit,
   Component,
   Input,
@@ -8,11 +14,9 @@ import {
   SimpleChanges,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MatTableModule } from '@angular/material/table';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { Proveedor } from '../../models/proveedor.model';
@@ -23,12 +27,11 @@ import { Proveedor } from '../../models/proveedor.model';
   templateUrl: './proveedor-table.html',
   styleUrl: './proveedor-table.scss',
   imports: [
+    MaestroFiltros,
     CommonModule,
     MatTableModule,
     MatPaginatorModule,
     MatSortModule,
-    MatFormFieldModule,
-    MatInputModule,
     MatIconModule,
     MatButtonModule,
   ],
@@ -50,7 +53,14 @@ export class ProveedorTableComponent implements AfterViewInit {
 
   displayedColumns = ['razonSocial', 'documento', 'roles', 'estado', 'acciones'];
 
-  dataSource = new MatTableDataSource<Proveedor>();
+  dataSource = fuenteMaestros<Proveedor>((fila) => [
+    fila.razonSocial,
+    fila.nombreComercial,
+    fila.tipoDocumento,
+    fila.numeroDocumento,
+    fila.esCliente ? 'Cliente' : '',
+    fila.esProveedor ? 'Proveedor' : '',
+  ]);
 
   @ViewChild(MatPaginator)
   paginator!: MatPaginator;
@@ -69,14 +79,8 @@ export class ProveedorTableComponent implements AfterViewInit {
     this.dataSource.sort = this.sort;
   }
 
-  applyFilter(event: Event): void {
-    const value = (event.target as HTMLInputElement).value.trim().toLowerCase();
-
-    this.dataSource.filter = value;
-
-    if (this.dataSource.paginator) {
-      this.dataSource.paginator.firstPage();
-    }
+  applyFilter(filtro: FiltroMaestro): void {
+    aplicarFiltroMaestro(this.dataSource, filtro);
   }
 
   onEdit(proveedor: Proveedor): void {

@@ -1,14 +1,25 @@
 .page {
   max-width: 1250px;
   margin: auto;
-  padding: 30px 24px 70px;
+  padding: 30px 26px 60px;
+  color: var(--data-text);
+  font-weight: 400;
 }
-.page > header span,
-.action-card header span {
+b,
+strong {
+  font-weight: 500;
+}
+.page > header > span {
   color: #c53633;
   font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
+}
+.action-card > header > div > span,
+.task-block > header > div > span {
+  color: var(--data-muted);
+  font-size: 12px;
+  font-weight: 500;
 }
 .page > header h1 {
   margin: 5px 0;
@@ -18,38 +29,54 @@
 }
 .guide {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
-  background: #fff5e4;
-  border: 1px solid #f1d7a3;
-  border-radius: 12px;
-  padding: 14px 16px;
-  margin: 24px 0;
+  background: #eef5ff;
+  color: #234f85;
+  border-radius: 10px;
+  padding: 13px 16px;
+  margin: 22px 0;
 }
 .guide div {
   display: grid;
   gap: 3px;
 }
-.guide span {
-  color: #765f3a;
+.guide b {
+  font-weight: 400;
+}
+.guide > mat-icon {
+  flex-shrink: 0;
 }
 .columns,
 .inspection-summary {
   display: grid;
-  grid-template-columns: 2fr 0.85fr 0.7fr 1.3fr 1.15fr 0.8fr;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 0.85fr) minmax(0, 0.7fr) minmax(0, 1.3fr) minmax(
+      0,
+      1.15fr
+    ) minmax(0, 0.8fr);
   gap: 14px;
   align-items: center;
 }
 .columns {
-  padding: 0 52px 9px 24px;
-  color: #666;
-  font-size: 11px;
-  font-weight: 800;
+  padding: 16px 52px 16px 24px;
+  border: 1px solid var(--data-border);
+  border-radius: 14px;
+  background: var(--data-header);
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.045em;
   text-transform: uppercase;
+  margin-bottom: 10px;
 }
 .inspection-summary {
   width: 100%;
   min-width: 0;
+  margin: 0;
+  color: var(--data-text);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
 }
 .inspection-summary > span {
   display: grid;
@@ -64,6 +91,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-weight: 400;
 }
 .inspection-summary small {
   color: #777;
@@ -71,28 +99,49 @@
 .inspection-status,
 .action-count {
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 600;
+}
+.inspection-summary > .inspection-status {
+  display: inline-flex;
+  justify-self: start;
+}
+.action-status,
+.task-status {
+  align-self: start;
+  flex-shrink: 0;
 }
 .action-count {
-  color: #a33;
+  color: var(--data-muted);
+  font-weight: 400;
 }
 mat-accordion {
   display: block;
 }
 mat-expansion-panel {
   margin-bottom: 10px !important;
-  border: 1px solid #e7dfdf;
-  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.04) !important;
+  border: 1px solid #e6dfdf;
+  border-radius: 14px !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04) !important;
+}
+mat-expansion-panel-header,
+mat-expansion-panel-header.mat-expanded {
+  height: auto;
+  min-height: 64px;
+  padding: 12px 24px;
 }
 .inspection-detail {
   padding: 8px 4px 18px;
+  font-family: var(--app-font);
+  font-weight: 400;
+  line-height: 1.5;
 }
 .context {
   display: flex;
   gap: 10px;
   align-items: center;
   padding: 12px 14px;
-  background: #f6f7fb;
+  background: var(--data-surface-muted);
+  border: 1px solid var(--data-border);
   border-radius: 10px;
 }
 .context div {
@@ -106,10 +155,10 @@ mat-expansion-panel {
   flex-direction: column;
   margin-top: 16px;
   padding: 18px;
-  border: 1px solid #e7dddd;
-  border-left: 4px solid #c53633;
-  border-radius: 12px;
+  border: 1px solid #e6dfdf;
+  border-radius: 14px;
   background: #fff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
 }
 .action-card header {
   display: flex;
@@ -117,7 +166,9 @@ mat-expansion-panel {
   gap: 16px;
 }
 .action-card h3 {
-  margin: 3px 0;
+  margin: 4px 0;
+  font-size: 1rem;
+  font-weight: 500;
 }
 .action-status {
   font-size: 12px;
@@ -125,7 +176,7 @@ mat-expansion-panel {
 }
 .trace {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin: 14px 0;
 }
@@ -133,13 +184,13 @@ mat-expansion-panel {
   display: grid;
   gap: 3px;
   padding: 10px;
-  background: #faf8f8;
+  background: var(--data-surface-muted);
   border-radius: 8px;
+  overflow-wrap: anywhere;
 }
 .trace b {
-  font-size: 11px;
-  text-transform: uppercase;
-  color: #785;
+  font-size: 12px;
+  color: var(--data-muted);
 }
 .trace .wide {
   grid-column: 1/-1;
@@ -159,7 +210,6 @@ mat-expansion-panel {
   gap: 7px;
   color: #295985;
   font-size: 12px;
-  letter-spacing: 0.08em;
 }
 .production-context-title mat-icon {
   width: 18px;
@@ -178,8 +228,7 @@ mat-expansion-panel {
 }
 .production-context-data b {
   color: #657284;
-  font-size: 11px;
-  text-transform: uppercase;
+  font-size: 12px;
 }
 .production-context-summary {
   margin: 18px 26px 0;
@@ -201,7 +250,7 @@ mat-expansion-panel {
   gap: 4px;
 }
 .requirements span:not(.done) {
-  font-weight: 700;
+  font-weight: 400;
   color: #a13b35;
 }
 .requirements mat-icon {
@@ -213,7 +262,7 @@ mat-expansion-panel {
   display: grid;
   gap: 7px;
   padding: 12px;
-  background: #faf8f8;
+  background: var(--data-surface-muted);
   border-radius: 8px;
 }
 .history b:not(:first-child) {
@@ -271,7 +320,7 @@ mat-expansion-panel {
 }
 .task-grid label > span {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
 }
 .task-grid .wide {
   grid-column: 1 / -1;
@@ -336,10 +385,11 @@ mat-expansion-panel {
   min-height: 40px;
   padding: 0 16px;
   border: 1px solid #315e91;
-  border-radius: 20px;
+  border-radius: 10px;
   color: #244f7d;
   background: #fff;
-  font-weight: 700;
+  font-family: inherit;
+  font-weight: 500;
   cursor: pointer;
   transition:
     background-color 0.2s ease,
@@ -390,6 +440,7 @@ mat-expansion-panel {
   border-radius: 7px;
   padding: 10px;
   background: #fff;
+  font: inherit;
 }
 .close-action {
   justify-self: end;
@@ -415,10 +466,16 @@ mat-expansion-panel {
   }
   .inspection-summary,
   .trace {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .inspection-summary span:nth-child(n + 3) {
-    display: none;
+  .inspection-summary > .format-summary {
+    grid-column: 1 / -1;
+  }
+  .inspection-summary > span[data-label]::before {
+    content: attr(data-label);
+    color: var(--data-muted);
+    font-size: 11px;
+    font-weight: 400;
   }
   .tools label {
     grid-template-columns: 1fr;
@@ -438,8 +495,18 @@ mat-expansion-panel {
   .trace {
     grid-template-columns: 1fr;
   }
-  .inspection-summary span:nth-child(2) {
-    display: none;
+  .action-card > header,
+  .task-block > header {
+    flex-wrap: wrap;
+  }
+  .inspection-detail {
+    padding-inline: 0;
+  }
+  .action-card {
+    padding: 16px;
+  }
+  .empty {
+    padding: 32px 16px;
   }
 }
 .measurement-result {
@@ -581,10 +648,6 @@ mat-expansion-panel {
   text-transform: uppercase;
   color: #666;
 }
-.history-table td:first-child {
-  display: grid;
-  gap: 3px;
-}
 .history-table small {
   color: #777;
 }
@@ -594,7 +657,7 @@ mat-expansion-panel {
   border-radius: 20px;
   padding: 5px 9px;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .history-empty {
   text-align: center !important;
@@ -628,8 +691,7 @@ mat-expansion-panel {
 .action-summary > header span {
   color: #c53633;
   font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
+  font-weight: 500;
 }
 .action-summary > header h2 {
   margin: 5px 0;
@@ -653,7 +715,7 @@ mat-expansion-panel {
 }
 .summary-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   padding: 18px 26px;
 }
@@ -661,13 +723,13 @@ mat-expansion-panel {
   display: grid;
   gap: 4px;
   padding: 12px;
-  background: #faf8f8;
+  background: var(--data-surface-muted);
   border-radius: 9px;
+  overflow-wrap: anywhere;
 }
 .summary-grid b {
-  font-size: 11px;
-  text-transform: uppercase;
-  color: #765;
+  font-size: 12px;
+  color: var(--data-muted);
 }
 .summary-grid .wide {
   grid-column: 1/-1;
@@ -697,7 +759,7 @@ mat-expansion-panel {
   padding: 3px 7px;
   border-radius: 12px;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .treatment-summary p span.complies {
   background: #e8f5eb;

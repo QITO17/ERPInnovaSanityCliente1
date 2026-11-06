@@ -77,8 +77,8 @@ export class LugaresInspeccionTabComponent implements OnInit {
 
   abrirCategoria(categoria?: CategoriaLugarInspeccion): void {
     const data: NombreLugarDialogData = {
-      titulo: categoria ? 'Editar categoría' : 'Nueva categoría',
-      etiqueta: 'Nombre de la categoría',
+      titulo: categoria ? 'Editar punto de muestreo' : 'Nuevo punto de muestreo',
+      etiqueta: 'Nombre del punto de muestreo',
       nombre: categoria?.nombre,
     };
     this.dialog
@@ -134,7 +134,7 @@ export class LugaresInspeccionTabComponent implements OnInit {
   async cambiarEstadoCategoria(categoria: CategoriaLugarInspeccion): Promise<void> {
     if (categoria.estado) {
       const confirmacion = await Swal.fire({
-        title: '¿Inactivar categoría?',
+        title: '¿Inactivar punto de muestreo?',
         text: 'Sus lugares dejarán de estar disponibles para iniciar inspecciones.',
         icon: 'warning',
         showCancelButton: true,

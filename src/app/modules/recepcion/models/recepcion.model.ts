@@ -61,6 +61,7 @@ export interface RecepcionProducto {
 }
 
 export interface DetalleRecepcion {
+  bodegaId: string;
   id: string;
   recepcionId: string;
   productoId: string;
@@ -78,6 +79,7 @@ export interface DetalleRecepcion {
 }
 
 export interface DetalleRecepcionPayload {
+  bodegaId: string;
   productoId: string;
   unidadMedidaId: string;
   cantidadSolicitada?: number | null;
@@ -241,7 +243,7 @@ export interface Recepcion {
   numero: string;
   fechaRecepcion: string;
   proveedorId: string;
-  bodegaId: string;
+  bodegaId: string | null;
   lugarAreaId?: string | null;
   estado: EstadoRecepcion;
   tieneNovedades?: boolean;
@@ -257,13 +259,13 @@ export interface Recepcion {
   condicionAmbiental?: CondicionAmbientalRecepcion | null;
   resultado?: ResultadoRecepcion | null;
   accionesMejora?: AccionMejoraRecepcion[];
-  movimientoInventario?: MovimientoInventario | null;
+  movimientosInventario?: MovimientoInventario[];
 }
 
 export interface CrearRecepcionPayload {
   fechaRecepcion: string;
   proveedorId: string;
-  bodegaId: string;
+  bodegaId: string | null;
   lugarAreaId?: string | null;
   observaciones?: string | null;
   detalles: DetalleRecepcionPayload[];
@@ -274,7 +276,7 @@ export interface CrearRecepcionPayload {
 export interface ActualizarRecepcionPayload {
   fechaRecepcion?: string;
   proveedorId?: string;
-  bodegaId?: string;
+  bodegaId?: string | null;
   lugarAreaId?: string | null;
   observaciones?: string | null;
 }

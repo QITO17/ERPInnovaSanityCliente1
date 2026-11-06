@@ -1,3 +1,4 @@
+import { finalize } from 'rxjs';
 import { Component, Input, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -86,12 +87,14 @@ export class MaestroTabComponent implements OnInit {
   }
   cargar(): void {
     this.cargando.set(true);
-    this.api.listar<MaestroCalidad>(this.config.key).subscribe({
-      next: (r) => this.registros.set(r.data),
-      error: () =>
-        this.snack.open('No fue posible cargar los registros.', 'Cerrar', { duration: 4000 }),
-      complete: () => this.cargando.set(false),
-    });
+    this.api
+      .listar<MaestroCalidad>(this.config.key)
+      .pipe(finalize(() => this.cargando.set(false)))
+      .subscribe({
+        next: (r) => this.registros.set(r.data),
+        error: () =>
+          this.snack.open('No fue posible cargar los registros.', 'Cerrar', { duration: 4000 }),
+      });
   }
   buscar(value: string): void {
     this.filtro.set(value);

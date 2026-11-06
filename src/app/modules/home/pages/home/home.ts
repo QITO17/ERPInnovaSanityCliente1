@@ -31,6 +31,46 @@ export class HomeComponent {
     ),
   );
 
+  readonly maximoSemanal = computed(() =>
+    Math.max(
+      1,
+      ...(this.resumen()?.serie_semanal ?? []).flatMap((d) => [d.programadas, d.ejecutadas]),
+    ),
+  );
+  readonly totalSemanal = computed(() =>
+    (this.resumen()?.serie_semanal ?? []).reduce(
+      (total, d) => total + d.programadas + d.ejecutadas,
+      0,
+    ),
+  );
+  readonly segmentosAcciones = computed(() => {
+    const a = this.resumen()?.acciones_por_estado;
+    return [
+      { nombre: 'Pendientes', cantidad: a?.pendientes ?? 0, color: 'var(--chart-danger)' },
+      { nombre: 'En proceso', cantidad: a?.en_proceso ?? 0, color: 'var(--chart-warning)' },
+      { nombre: 'Por aprobar', cantidad: a?.por_aprobar ?? 0, color: 'var(--chart-warning)' },
+      { nombre: 'Cerradas', cantidad: a?.cerradas ?? 0, color: 'var(--chart-success)' },
+    ];
+  });
+  readonly totalAcciones = computed(() =>
+    this.segmentosAcciones().reduce((total, a) => total + a.cantidad, 0),
+  );
+  readonly fondoAcciones = computed(() => {
+    if (!this.totalAcciones()) return 'var(--data-border)';
+    let porcentaje = 0;
+    return (
+      'conic-gradient(' +
+      this.segmentosAcciones()
+        .map((a) => {
+          const inicio = porcentaje;
+          porcentaje += (a.cantidad / this.totalAcciones()) * 100;
+          return `${a.color} ${inicio}% ${porcentaje}%`;
+        })
+        .join(', ') +
+      ')'
+    );
+  });
+
   private resumenSolicitado = false;
 
   constructor() {

@@ -65,8 +65,6 @@ export class CategoriaProductoFormDialogComponent {
   ];
 
   readonly form = this.fb.nonNullable.group({
-    codigo: ['', [Validators.required, Validators.maxLength(50)]],
-
     nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(150)]],
 
     descripcion: [null as string | null, [Validators.maxLength(500)]],
@@ -86,8 +84,6 @@ export class CategoriaProductoFormDialogComponent {
     }
 
     this.form.patchValue({
-      codigo: this.categoria.codigo,
-
       nombre: this.categoria.nombre,
 
       descripcion: this.categoria.descripcion ?? null,
@@ -101,7 +97,7 @@ export class CategoriaProductoFormDialogComponent {
   guardar(): void {
     this.form.markAllAsTouched();
 
-    if (this.form.invalid) {
+    if (this.form.invalid || this.loading) {
       return;
     }
 
@@ -110,8 +106,6 @@ export class CategoriaProductoFormDialogComponent {
     const formValue = this.form.getRawValue();
 
     const body: CrearCategoriaProductoDto = {
-      codigo: formValue.codigo.trim(),
-
       nombre: formValue.nombre.trim(),
 
       descripcion: formValue.descripcion ? formValue.descripcion.trim() : null,
@@ -123,8 +117,6 @@ export class CategoriaProductoFormDialogComponent {
 
     if (this.editando) {
       const updateBody: ActualizarCategoriaProductoDto = {
-        codigo: body.codigo,
-
         nombre: body.nombre,
 
         descripcion: body.descripcion,

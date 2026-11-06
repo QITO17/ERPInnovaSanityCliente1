@@ -1,3 +1,4 @@
+import { describirCondicion } from '../../utils/condiciones';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -360,7 +361,7 @@ export class ReglasEditorDialog implements OnInit {
   readonly condicionEditando = signal<CondicionRegla | null>(null);
   readonly accionEditando = signal<AccionRegla | null>(null);
   readonly reglaForm = this.fb.group({
-    codigo: ['', [Validators.required, Validators.pattern(/^[A-Z0-9_-]{2,30}$/)]],
+    codigo: [''],
     nombre: ['', Validators.required],
     descripcion: [''],
     nivelSeveridadId: [null as string | null],
@@ -402,28 +403,7 @@ export class ReglasEditorDialog implements OnInit {
     'VACIO',
     'NO_VACIO',
   ];
-  describirCondicion(c: CondicionRegla): string {
-    const etiquetas: Record<CondicionRegla['operador'], string> = {
-      IGUAL: 'es igual a',
-      DIFERENTE: 'es diferente de',
-      MAYOR_QUE: 'es mayor que',
-      MAYOR_IGUAL: 'es mayor o igual que',
-      MENOR_QUE: 'es menor que',
-      MENOR_IGUAL: 'es menor o igual que',
-      ENTRE: 'está entre',
-      FUERA_DE_RANGO: 'está fuera del rango',
-      EN_LISTA: 'está en la lista',
-      NO_EN_LISTA: 'no está en la lista',
-      VACIO: 'está vacío',
-      NO_VACIO: 'tiene un valor',
-    };
-    const valor = (v: string | null | undefined) =>
-      v === 'true' ? 'Sí' : v === 'false' ? 'No' : (v ?? '');
-    if (['VACIO', 'NO_VACIO'].includes(c.operador)) return etiquetas[c.operador];
-    if (['ENTRE', 'FUERA_DE_RANGO'].includes(c.operador))
-      return `${etiquetas[c.operador]} ${valor(c.valor1)} y ${valor(c.valor2)}`;
-    return `${etiquetas[c.operador]} ${valor(c.valor1)}`;
-  }
+  readonly describirCondicion = describirCondicion;
   accionesActivas(r: ReglaCalidad): AccionRegla[] {
     return (r.acciones ?? []).filter((a) => a.estado);
   }
@@ -482,7 +462,6 @@ export class ReglasEditorDialog implements OnInit {
     const actual = this.seleccionada();
     const raw = this.reglaForm.getRawValue();
     const body: Partial<ReglaCalidad> = {
-      codigo: raw.codigo!.toUpperCase(),
       nombre: raw.nombre!,
       descripcion: raw.descripcion || null,
       nivelSeveridadId: raw.nivelSeveridadId,

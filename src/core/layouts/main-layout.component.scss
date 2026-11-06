@@ -60,6 +60,7 @@ a:hover, a.active, .nav-group-toggle:hover, .nav-group-toggle.expanded, .sidebar
   display: grid; flex: 0 0 auto; gap: 4px; margin-top: auto; padding-top: 15px;
   border-top: 1px solid rgba(255, 255, 255, .18);
 }
+.sidebar-bottom .nav-label { white-space: normal; line-height: 1.3; }
 .route-content {
   min-height: 100vh; margin-left: 238px; overflow: hidden;
   transition: margin-left .25s ease;
@@ -85,7 +86,14 @@ a:hover, a.active, .nav-group-toggle:hover, .nav-group-toggle.expanded, .sidebar
   .global-sidebar, .sidebar-collapsed .global-sidebar {
     position: sticky; top: 0; width: 100%; height: auto; padding: 8px 12px;
   }
-  .brand, .sidebar-bottom, .sidebar-toggle { display: none; }
+  .brand, .sidebar-toggle { display: none; }
+  .sidebar-bottom {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 8px;
+  }
+  .sidebar-bottom a, .sidebar-bottom button,
+  .sidebar-collapsed .sidebar-bottom a, .sidebar-collapsed .sidebar-bottom button {
+    width: auto; min-height: 39px; gap: 8px; padding: 8px 11px;
+  }
   nav { display: flex; gap: 6px; margin: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
   .nav-group, .nav-submenu { display: contents; }
   nav a, .sidebar-collapsed nav a {

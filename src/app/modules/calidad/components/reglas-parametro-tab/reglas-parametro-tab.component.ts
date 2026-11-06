@@ -1,3 +1,4 @@
+import { describirCondicion } from '../../utils/condiciones';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { forkJoin, of, switchMap } from 'rxjs';
@@ -74,8 +75,8 @@ export class ReglasParametroTabComponent implements OnInit {
     { value: 'MAYOR_IGUAL', label: 'Mayor o igual que' },
     { value: 'IGUAL', label: 'Igual a' },
   ];
+  readonly describirCondicion = describirCondicion;
   readonly form = this.fb.group({
-    codigo: ['', [Validators.required, Validators.pattern(/^[A-Z0-9_-]{2,30}$/)]],
     nombre: ['', Validators.required],
     resultado: ['NO_CUMPLE' as 'CUMPLE' | 'NO_CUMPLE', Validators.required],
     operador: ['MENOR_QUE' as OperadorCondicion, Validators.required],
@@ -132,7 +133,6 @@ export class ReglasParametroTabComponent implements OnInit {
     this.reglaActual.set(null);
     const p = this.parametro();
     this.form.reset({
-      codigo: '',
       nombre: '',
       resultado: 'NO_CUMPLE',
       operador: this.esSiNo() ? 'IGUAL' : 'MENOR_QUE',
@@ -149,7 +149,6 @@ export class ReglasParametroTabComponent implements OnInit {
     this.reglaActual.set(regla);
     const condicion = regla.condiciones?.find((c) => c.estado) ?? regla.condiciones?.[0];
     this.form.reset({
-      codigo: regla.codigo,
       nombre: regla.nombre,
       resultado: regla.resultado ?? 'NO_CUMPLE',
       operador: condicion?.operador ?? 'IGUAL',
@@ -183,7 +182,6 @@ export class ReglasParametroTabComponent implements OnInit {
     const reglaBody: Partial<ReglaCalidad> = {
       parametroCalidadId: parametro.id,
       campoFormatoId: null,
-      codigo: raw.codigo!.trim().toUpperCase(),
       nombre: raw.nombre!.trim(),
       resultado: raw.resultado!,
       nivelSeveridadId: raw.resultado === 'CUMPLE' ? null : raw.nivelSeveridadId,

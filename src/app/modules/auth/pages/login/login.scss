@@ -1,360 +1,335 @@
 :host {
-  --primary: #c53633;
-  --primary-dark: #a62a28;
-
-  --secondary: #fcef51;
-
-  --white: #ffffff;
-
-  --text: #222;
-
-  --border: #d9d9d9;
-
-  --shadow: 0 20px 45px rgba(0, 0, 0, 0.12);
-
+  --login-primary: var(--color-primary, #c53633);
+  --login-primary-dark: var(--color-primary-hover, #a92b29);
   display: block;
+  color: var(--color-text, #202124);
 }
 
-/*****************************
-FONDO
-******************************/
+:host,
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
 .login-container {
-  min-height: 100vh;
-
   display: grid;
-
-  grid-template-columns: 1fr 1fr;
-
-  background: #fafafa;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  min-block-size: 100vh;
+  min-block-size: 100svh;
+  background: var(--color-background, #f7f8fa);
 }
-
-/*****************************
-PANEL IZQUIERDO
-******************************/
 
 .brand-panel {
   position: relative;
-
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
   overflow: hidden;
-
-  display: flex;
-
-  justify-content: center;
-
-  align-items: center;
-
-  background: linear-gradient(135deg, #fcef51 0%, #ffd93c 45%, #c53633 100%);
+  padding: clamp(32px, 5vw, 80px);
+  color: #fff;
+  background: linear-gradient(145deg, #a62a28, #c53633 58%, #8f2422);
 }
 
-/* Curva blanca */
-
+/* Decorative shapes remain inside the brand panel at every screen size. */
+.brand-panel::before,
 .brand-panel::after {
   content: '';
-
   position: absolute;
-
-  right: -180px;
-
-  top: -80px;
-
-  width: 450px;
-
-  height: 120%;
-
-  background: white;
-
+  z-index: -1;
+  inline-size: clamp(240px, 36vw, 560px);
+  aspect-ratio: 1;
   border-radius: 50%;
+  pointer-events: none;
+}
+.brand-panel::before {
+  inset: -18% auto auto -26%;
+  background: radial-gradient(circle, rgb(252 239 81 / 25%), transparent 70%);
+}
+.brand-panel::after {
+  inset: auto -30% -32% auto;
+  border: 1px solid rgb(255 255 255 / 18%);
+  box-shadow:
+    0 0 0 52px rgb(255 255 255 / 4%),
+    0 0 0 104px rgb(255 255 255 / 3%);
 }
 
 .brand-content {
-  position: relative;
-
-  z-index: 2;
-
+  inline-size: min(100%, 440px);
+  min-inline-size: 0;
   text-align: center;
-
-  color: white;
-
-  padding: 40px;
-
-  margin-right: 130px;
 }
-
 .brand-content img {
-  width: 220px;
-
-  margin-bottom: 30px;
+  display: block;
+  inline-size: clamp(144px, 16vw, 208px);
+  block-size: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  margin: 0 auto 28px;
 }
-
-.brand-content h1 {
-  font-size: 42px;
-
-  margin-bottom: 10px;
-
-  font-weight: 700;
+.brand-copy h1 {
+  margin: 0;
+  font-size: clamp(32px, 3.2vw, 46px);
+  line-height: 1.15;
 }
-
-.brand-content p {
-  font-size: 24px;
-
-  font-weight: 600;
-
-  margin-bottom: 20px;
+.brand-copy p {
+  margin: 18px 0;
+  font-size: clamp(18px, 1.8vw, 24px);
+  line-height: 1.5;
+  font-weight: 500;
 }
-
-.brand-content span {
+.brand-copy span {
+  display: block;
+  color: #fff4d2;
   font-size: 16px;
-
-  opacity: 0.9;
+  line-height: 1.5;
 }
-
-/*****************************
-PANEL DERECHO
-******************************/
 
 .login-panel {
   display: flex;
-
-  justify-content: center;
-
   align-items: center;
-
-  background: #f6f6f6;
+  justify-content: center;
+  min-inline-size: 0;
+  padding: clamp(24px, 4vw, 64px);
 }
-
 .login-card {
-  width: 420px;
-
-  max-width: 90%;
-
-  background: white;
-
-  border-radius: 18px;
-
-  padding: 45px;
-
-  box-shadow: var(--shadow);
+  inline-size: min(100%, 448px);
+  min-inline-size: 0;
+  padding: clamp(24px, 3vw, 40px);
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 36px rgb(32 36 42 / 7%);
+  overflow-wrap: anywhere;
 }
-
 .login-card h2 {
+  margin: 0;
   text-align: center;
-
-  color: var(--text);
-
-  font-size: 34px;
-
-  margin-bottom: 10px;
+  font-size: clamp(26px, 2.5vw, 34px);
+  line-height: 1.2;
 }
-
 .subtitle {
+  margin: 12px 0 28px;
   text-align: center;
-
-  color: #777;
-
-  margin-bottom: 35px;
+  color: #667085;
+  font-size: 15px;
+  line-height: 1.5;
 }
-
-/*****************************
-FORMULARIO
-******************************/
-
+form {
+  display: grid;
+  gap: 22px;
+  min-inline-size: 0;
+}
 .field {
-  margin-bottom: 22px;
+  min-inline-size: 0;
 }
-
 label {
   display: block;
-
   margin-bottom: 8px;
-
-  font-weight: 600;
-
-  color: #333;
-}
-
-.form-control {
-  width: 100%;
-
-  height: 52px;
-
-  border-radius: 12px;
-
-  border: 1px solid var(--border);
-
-  padding: 0 16px;
-
+  color: #344054;
   font-size: 15px;
-
-  transition: 0.25s;
-
-  outline: none;
+  font-weight: 600;
 }
-
+.form-control {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: 52px;
+  padding: 0 14px;
+  border: 1px solid #cdd2da;
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
+}
 .form-control:focus {
-  border-color: var(--primary);
-
-  box-shadow: 0 0 0 4px rgba(197, 54, 51, 0.15);
+  outline: none;
+  border-color: var(--login-primary);
+  box-shadow: 0 0 0 3px rgb(197 54 51 / 15%);
 }
-
 .form-control.ng-invalid.ng-touched {
-  border-color: #c53633;
+  border-color: var(--status-danger, #b42318);
 }
-
-.form-control.ng-valid.ng-touched {
-  border-color: #30b34b;
-}
-
-/*****************************
-PASSWORD
-******************************/
-
 .password-wrapper {
   position: relative;
 }
-
 .password-wrapper input {
-  padding-right: 55px;
+  padding-right: 52px;
 }
-
 .toggle-password {
   position: absolute;
-
-  right: 12px;
-
-  top: 50%;
-
-  transform: translateY(-50%);
-
-  border: none;
-
-  background: none;
-
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #667085;
   cursor: pointer;
-
-  font-size: 22px;
-
-  transition: 0.2s;
 }
-
+.toggle-password svg {
+  inline-size: 22px;
+  block-size: 22px;
+}
 .toggle-password:hover {
-  transform: translateY(-50%) scale(1.1);
+  background: #f2f4f7;
+  color: #344054;
 }
-
-/*****************************
-ERROR
-******************************/
-
+.toggle-password:focus-visible,
+.btn-login:focus-visible {
+  outline: 3px solid var(--login-primary);
+  outline-offset: 3px;
+}
 .error {
   display: block;
-
-  margin-top: 6px;
-
-  color: #c53633;
-
+  margin-top: 8px;
+  color: var(--status-danger, #b42318);
   font-size: 13px;
-
-  font-weight: 600;
+  line-height: 1.45;
 }
-
-/*****************************
-BOTÓN
-******************************/
-
+.login-error {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #f3c6c1;
+  border-radius: 10px;
+  color: var(--status-danger, #b42318);
+  background: var(--status-danger-bg, #fef0ee);
+  font-size: 14px;
+  line-height: 1.5;
+}
 .btn-login {
-  width: 100%;
-
-  height: 54px;
-
-  border: none;
-
-  border-radius: 12px;
-
-  background: var(--primary);
-
-  color: white;
-
-  font-size: 17px;
-
+  inline-size: 100%;
+  min-block-size: 52px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--login-primary);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
   font-weight: 600;
-
   cursor: pointer;
-
-  transition: 0.25s;
+  transition: background-color 150ms;
 }
-
 .btn-login:hover:not(:disabled) {
-  background: var(--primary-dark);
-
-  transform: translateY(-3px);
-
-  box-shadow: 0 10px 25px rgba(197, 54, 51, 0.35);
+  background: var(--login-primary-dark);
 }
-
-.btn-login:active {
-  transform: scale(0.98);
-}
-
 .btn-login:disabled {
   opacity: 0.7;
-
-  cursor: not-allowed;
+  cursor: wait;
 }
 
-/*****************************
-RESPONSIVE
-******************************/
-
-@media (max-width: 992px) {
+/* Tablets in both orientations use the same compact, stacked composition. */
+@media (max-width: 1199px) {
   .login-container {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
   }
-
   .brand-panel {
-    min-height: 280px;
+    padding: 24px clamp(20px, 5vw, 48px);
   }
-
-  .brand-panel::after {
+  .brand-content {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    inline-size: min(100%, 640px);
+    text-align: start;
+  }
+  .brand-content img {
+    flex: 0 0 88px;
+    inline-size: 88px;
+    margin: 0;
+  }
+  .brand-copy {
+    min-inline-size: 0;
+  }
+  .brand-copy h1 {
+    font-size: 30px;
+  }
+  .brand-copy p {
+    margin: 6px 0;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+  .brand-copy p br {
     display: none;
   }
-
-  .brand-content img {
-    width: 160px;
+  .brand-copy span {
+    font-size: 14px;
   }
-
-  .brand-content h1 {
-    font-size: 34px;
-  }
-
-  .brand-content p {
-    font-size: 20px;
-  }
-
   .login-panel {
-    padding: 30px 15px;
-  }
-
-  .login-card {
-    width: 100%;
-
-    padding: 35px 25px;
+    padding: 32px 24px;
   }
 }
 
-@media (max-width: 576px) {
+@media (max-width: 599px) {
+  .brand-panel {
+    padding: 20px;
+  }
+  .brand-content {
+    gap: 16px;
+  }
   .brand-content img {
-    width: 120px;
+    flex-basis: 64px;
+    inline-size: 64px;
   }
-
-  .brand-content h1 {
-    font-size: 28px;
+  .brand-copy h1 {
+    font-size: 26px;
   }
-
-  .brand-content p {
-    font-size: 18px;
+  .brand-copy p {
+    font-size: 14px;
   }
+  .brand-copy span {
+    font-size: 12px;
+  }
+  .login-panel {
+    padding: 24px 16px;
+  }
+  .login-card {
+    padding: 28px 24px;
+    border-radius: 16px;
+  }
+}
 
-  .login-card h2 {
-    font-size: 28px;
+/* Keep the form reachable in landscape and when the on-screen keyboard reduces height. */
+@media (max-width: 1199px) and (max-height: 600px) {
+  .brand-panel {
+    padding-block: 12px;
+  }
+  .brand-content {
+    gap: 16px;
+  }
+  .brand-content img {
+    flex-basis: 52px;
+    inline-size: 52px;
+  }
+  .brand-copy h1 {
+    font-size: 22px;
+  }
+  .brand-copy p {
+    margin-bottom: 0;
+    font-size: 13px;
+  }
+  .brand-copy span {
+    display: none;
+  }
+  .login-panel {
+    padding-block: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form-control,
+  .btn-login {
+    transition: none;
   }
 }

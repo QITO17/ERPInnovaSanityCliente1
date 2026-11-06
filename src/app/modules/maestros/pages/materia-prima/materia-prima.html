@@ -1,38 +1,15 @@
-<app-header></app-header>
-
-<main class="page-container app-page">
-  <section class="page-header app-page-header">
-    <div class="title-container">
-      <div class="title-icon">
-        <mat-icon> inventory </mat-icon>
-      </div>
-
-      <div>
-        <h1>Materias primas</h1>
-
-        <p>Administración de las Materias primas del sistema.</p>
-      </div>
-    </div>
-    <button mat-icon-button type="button" (click)="volverAdministracion()" aria-label="Volver a Maestros" title="Volver a Maestros">
-      <mat-icon>arrow_back</mat-icon>
+<app-header />
+<main class="app-page maestro-page">
+  <app-maestro-encabezado
+    titulo="Materias primas"
+    icono="science"
+    descripcion="Administre las materias primas utilizadas en producción."
+  >
+    <button mat-flat-button class="app-primary-action" type="button" (click)="createMateriaPrima()">
+      <mat-icon>add</mat-icon>Nueva materia prima
     </button>
-  </section>
-
-  <section class="content-card">
-    <div class="toolbar">
-      <div>
-        <h2>Materias primas</h2>
-
-        <span> Gestiona las materias primas disponibles. </span>
-      </div>
-
-      <button mat-flat-button color="primary" type="button" (click)="createMateriaPrima()">
-        <mat-icon> add </mat-icon>
-
-        Nueva Materia Prima
-      </button>
-    </div>
-
+  </app-maestro-encabezado>
+  <section class="app-content-card">
     <app-materia-prima-table
       [materiasPrimas]="materiasPrimas()"
       (edit)="editMateriaPrima($event)"
@@ -41,5 +18,4 @@
     </app-materia-prima-table>
   </section>
 </main>
-
-<app-footer></app-footer>
+<app-footer />

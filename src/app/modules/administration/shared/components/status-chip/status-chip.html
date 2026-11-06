@@ -1,3 +1,13 @@
-<span class="chip" [ngClass]="status.toLowerCase()">
+<span
+  class="chip"
+  [ngClass]="status.toLowerCase()"
+  [attr.data-tone]="
+    status.toLowerCase() === 'activo'
+      ? 'success'
+      : status.toLowerCase() === 'inactivo'
+        ? 'danger'
+        : 'warning'
+  "
+>
   {{ status }}
 </span>

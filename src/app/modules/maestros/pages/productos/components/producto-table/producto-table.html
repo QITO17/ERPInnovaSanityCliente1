@@ -3,13 +3,11 @@
   <!-- BUSCADOR -->
   <!-- ===================================================== -->
 
-  <mat-form-field class="mover-input" appearance="outline" class="search-field">
-    <mat-label>  Buscar productos </mat-label>
-
-    <input   matInput placeholder="Código, nombre, categoría..." (keyup)="applyFilter($event)" />
-
-    <mat-icon matPrefix> search </mat-icon>
-  </mat-form-field>
+  <app-maestro-filtros
+    entidad="productos"
+    placeholder="Código, nombre, tipo, categoría o unidad"
+    (filtroChange)="applyFilter($event)"
+  />
 
   <!-- ===================================================== -->
   <!-- TABLA -->
@@ -80,8 +78,6 @@
 
         <td mat-cell *matCellDef="let producto">
           @if (obtenerCategoria(producto); as categoria) {
-            {{ categoria.codigo }}
-            -
             {{ categoria.nombre }}
           } @else {
             <span> Sin categoría </span>
@@ -133,9 +129,9 @@
 
         <td mat-cell *matCellDef="let producto">
           @if (producto.estado) {
-            <span class="estado activo"> Activo </span>
+            <span class="app-status" data-tone="success"> Activo </span>
           } @else {
-            <span class="estado inactivo"> Inactivo </span>
+            <span class="app-status" data-tone="danger"> Inactivo </span>
           }
         </td>
       </ng-container>
@@ -149,6 +145,8 @@
 
         <td mat-cell *matCellDef="let producto">
           <button
+            aria-label="Editar"
+            class="app-action app-action--edit"
             mat-icon-button
             matTooltip="Editar producto"
             type="button"
@@ -158,6 +156,8 @@
           </button>
 
           <button
+            aria-label="Eliminar"
+            class="app-action app-action--delete"
             mat-icon-button
             matTooltip="Eliminar producto"
             type="button"

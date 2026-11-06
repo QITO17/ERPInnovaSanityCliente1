@@ -12,7 +12,6 @@ export interface CategoriaProducto {
 }
 
 export interface CrearCategoriaProductoDto {
-  codigo: string;
   nombre: string;
   descripcion?: string | null;
   clasificacionMp: ClasificacionMp;

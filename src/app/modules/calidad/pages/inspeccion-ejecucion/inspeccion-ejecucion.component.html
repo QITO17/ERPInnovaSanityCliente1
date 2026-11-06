@@ -11,7 +11,6 @@
 
     <header class="inspection-header">
       <div>
-        <span>{{ actual.version?.formato?.codigo }}</span>
         <h1>{{ actual.version?.formato?.nombre }}</h1>
         <p>Versión {{ actual.version?.numeroVersion }}</p>
       </div>
@@ -42,9 +41,6 @@
         <div>
           <small>Producto terminado</small>
           <b>{{ actual.producto?.nombre || 'Inspección general de la OT' }}</b>
-          @if (actual.producto?.codigo) {
-            <span>{{ actual.producto?.codigo }}</span>
-          }
         </div>
         <div>
           <small>Lote</small><b>{{ actual.lote || 'Aún no generado' }}</b>

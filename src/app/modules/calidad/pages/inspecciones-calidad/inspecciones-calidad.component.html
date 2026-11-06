@@ -48,7 +48,6 @@
         @for (f of formatos(); track f.id) {
           <article>
             <div>
-              <small>{{ f.codigo }}</small>
               <h3>{{ f.nombre }}</h3>
               <p>Versión publicada {{ f.versiones?.[0]?.numeroVersion }}</p>
             </div>
@@ -86,7 +85,13 @@
                   <span class="estado">{{ i.estado }}</span>
                 </td>
                 <td class="actions">
-                  <button mat-icon-button class="app-action app-action--view" title="Ver detalles" aria-label="Ver detalles de la inspección" (click)="abrir(i.id)">
+                  <button
+                    mat-icon-button
+                    class="app-action app-action--view"
+                    title="Ver detalles"
+                    aria-label="Ver detalles de la inspección"
+                    (click)="abrir(i.id)"
+                  >
                     <mat-icon>visibility</mat-icon>
                   </button>
                 </td>

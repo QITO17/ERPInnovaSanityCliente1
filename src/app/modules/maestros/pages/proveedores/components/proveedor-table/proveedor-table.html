@@ -1,12 +1,11 @@
 <div class="table-container">
   <div class="table-toolbar">
-    <mat-form-field appearance="outline" class="search">
-      <mat-label> Buscar tercero </mat-label>
-
-      <input matInput (keyup)="applyFilter($event)" placeholder="Nombre o documento" />
-
-      <mat-icon matPrefix> search </mat-icon>
-    </mat-form-field>
+    <app-maestro-filtros
+      entidad="terceros"
+      placeholder="Nombre o documento"
+      [conRoles]="true"
+      (filtroChange)="applyFilter($event)"
+    />
   </div>
 
   <div class="table-wrapper">
@@ -45,7 +44,11 @@
 
       <ng-container matColumnDef="estado">
         <th mat-header-cell *matHeaderCellDef>Estado</th>
-        <td mat-cell *matCellDef="let proveedor">{{ proveedor.estado ? 'Activo' : 'Inactivo' }}</td>
+        <td mat-cell *matCellDef="let proveedor">
+          <span class="app-status" [attr.data-tone]="proveedor.estado ? 'success' : 'danger'">{{
+            proveedor.estado ? 'Activo' : 'Inactivo'
+          }}</span>
+        </td>
       </ng-container>
 
       <ng-container matColumnDef="acciones">
@@ -54,13 +57,23 @@
         <td mat-cell *matCellDef="let proveedor">
           <div class="actions">
             @if (puedeEditar) {
-              <button mat-icon-button class="edit-button" (click)="onEdit(proveedor)">
+              <button
+                aria-label="Editar"
+                class="app-action app-action--edit"
+                mat-icon-button
+                (click)="onEdit(proveedor)"
+              >
                 <mat-icon> edit </mat-icon>
               </button>
             }
 
             @if (puedeEliminar) {
-              <button mat-icon-button class="delete-button" (click)="onDelete(proveedor)">
+              <button
+                aria-label="Eliminar"
+                class="app-action app-action--delete"
+                mat-icon-button
+                (click)="onDelete(proveedor)"
+              >
                 <mat-icon> delete </mat-icon>
               </button>
             }
@@ -80,5 +93,6 @@
     </table>
   </div>
 
-  <mat-paginator [pageSizeOptions]="[5, 10, 25]" showFirstLastButtons> </mat-paginator>
+  <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25, 50]" showFirstLastButtons>
+  </mat-paginator>
 </div>

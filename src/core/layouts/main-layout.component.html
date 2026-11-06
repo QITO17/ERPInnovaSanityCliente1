@@ -20,10 +20,6 @@
       <a routerLink="/home" routerLinkActive="active" title="Inicio">
         <span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-label">Inicio</span>
       </a>
-      <a routerLink="/administracion" routerLinkActive="active" title="Administración">
-        <span class="nav-icon" aria-hidden="true">⚙</span
-        ><span class="nav-label">Administración</span>
-      </a>
       <a routerLink="/maestros" routerLinkActive="active" title="Maestros">
         <span class="nav-icon" aria-hidden="true">◆</span><span class="nav-label">Maestros</span>
       </a>
@@ -122,9 +118,8 @@
           </div>
         }
       </div>
-      <a routerLink="/ventas/pedidos" routerLinkActive="active" title="Ventas y pedidos">
-        <span class="nav-icon" aria-hidden="true">▤</span
-        ><span class="nav-label">Ventas y pedidos</span>
+      <a routerLink="/ventas/pedidos" routerLinkActive="active" title="Salida PT">
+        <span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Salida PT</span>
       </a>
       @if (
         session.hasAnyPermission(['reportes.trazabilidad.ver', 'reportes.trazabilidad_calidad.ver'])
@@ -172,9 +167,9 @@
     </nav>
 
     <div class="sidebar-bottom">
-      <a routerLink="/administracion" routerLinkActive="active" title="Configuración">
+      <a routerLink="/administracion" routerLinkActive="active" title="Panel de administración">
         <span class="nav-icon" aria-hidden="true">⚙</span
-        ><span class="nav-label">Configuración</span>
+        ><span class="nav-label">Panel de administración</span>
       </a>
       <a href="mailto:sistemas@elprincipe.com" title="Ayuda">
         <span class="nav-icon" aria-hidden="true">?</span><span class="nav-label">Ayuda</span>

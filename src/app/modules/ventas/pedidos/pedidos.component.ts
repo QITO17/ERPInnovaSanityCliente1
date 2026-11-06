@@ -1,3 +1,4 @@
+import { tonoEstado, textoEstado } from '../../../shared/estado';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -42,6 +43,8 @@ import { PedidosService } from './pedidos.service';
   styleUrl: './pedidos.component.scss',
 })
 export class PedidosVentaComponent implements OnInit {
+  readonly tonoEstado = tonoEstado;
+  readonly textoEstado = textoEstado;
   private readonly service = inject(PedidosService);
   readonly session = inject(SessionService);
   private readonly dialog = inject(MatDialog);

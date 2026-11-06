@@ -21,7 +21,9 @@
     </div>
     <div>
       <dt>Estado</dt>
-      <dd>{{ pedido.estado }}</dd>
+      <dd>
+        <span [attr.data-tone]="tonoEstado(pedido.estado)">{{ textoEstado(pedido.estado) }}</span>
+      </dd>
     </div>
   </dl>
   @if (pedido.observaciones) {

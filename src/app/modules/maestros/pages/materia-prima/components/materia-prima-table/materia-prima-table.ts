@@ -1,16 +1,18 @@
+import {
+  MaestroFiltros,
+  FiltroMaestro,
+  fuenteMaestros,
+  aplicarFiltroMaestro,
+} from '../../../../shared/maestro-filtros';
 import { AfterViewInit, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
 
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MatTableModule } from '@angular/material/table';
 
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 
 import { MatSort, MatSortModule } from '@angular/material/sort';
-
-import { MatFormFieldModule } from '@angular/material/form-field';
-
-import { MatInputModule } from '@angular/material/input';
 
 import { MatIconModule } from '@angular/material/icon';
 
@@ -27,12 +29,11 @@ import { MateriaPrima } from '../../models/materia-prima.model';
   styleUrl: './materia-prima-table.scss',
 
   imports: [
+    MaestroFiltros,
     CommonModule,
     MatTableModule,
     MatPaginatorModule,
     MatSortModule,
-    MatFormFieldModule,
-    MatInputModule,
     MatIconModule,
     MatButtonModule,
   ],
@@ -97,7 +98,12 @@ export class MateriaPrimaTable implements AfterViewInit {
    * ============================================================
    */
 
-  dataSource = new MatTableDataSource<MateriaPrima>([]);
+  dataSource = fuenteMaestros<MateriaPrima>((fila) => [
+    fila.codigo,
+    fila.nombre,
+    fila.descripcion,
+    fila.unidadMedida,
+  ]);
 
   /*
    * ============================================================
@@ -135,14 +141,8 @@ export class MateriaPrimaTable implements AfterViewInit {
    * ============================================================
    */
 
-  applyFilter(event: Event): void {
-    const value = (event.target as HTMLInputElement).value.trim().toLowerCase();
-
-    this.dataSource.filter = value;
-
-    if (this.dataSource.paginator) {
-      this.dataSource.paginator.firstPage();
-    }
+  applyFilter(filtro: FiltroMaestro): void {
+    aplicarFiltroMaestro(this.dataSource, filtro);
   }
 
   /*

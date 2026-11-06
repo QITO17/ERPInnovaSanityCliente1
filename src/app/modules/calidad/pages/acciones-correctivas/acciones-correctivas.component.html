@@ -45,20 +45,29 @@
           <mat-expansion-panel-header>
             <mat-panel-title class="inspection-summary">
               <span class="format-summary">
-                <b
+                <span
                   class="format-name"
                   [matTooltip]="grupo.inspeccion.version?.formato?.nombre || 'Sin formato'"
                   matTooltipPosition="above"
                 >
                   {{ grupo.inspeccion.version?.formato?.nombre || 'Sin formato' }}
-                </b>
-                <small>{{ grupo.inspeccion.version?.formato?.codigo }}</small>
+                </span>
               </span>
-              <span>{{ grupo.inspeccion.fechaInspeccion }}</span>
-              <span>{{ grupo.inspeccion.fechaInicio | date: 'shortTime' }}</span>
-              <span>{{ grupo.inspeccion.iniciador?.nombre || 'Sin responsable' }}</span>
-              <span class="inspection-status">{{ grupo.inspeccion.estado }}</span>
-              <span class="action-count">{{ grupo.acciones.length }} activa(s)</span>
+              <span data-label="Fecha">{{ grupo.inspeccion.fechaInspeccion }}</span>
+              <span data-label="Inicio">{{
+                grupo.inspeccion.fechaInicio | date: 'shortTime'
+              }}</span>
+              <span data-label="Responsable">{{
+                grupo.inspeccion.iniciador?.nombre || 'Sin responsable'
+              }}</span>
+              <span
+                class="inspection-status"
+                [attr.data-tone]="tonoEstado(grupo.inspeccion.estado)"
+                >{{ textoEstado(grupo.inspeccion.estado) }}</span
+              >
+              <span class="action-count" data-label="Acciones"
+                >{{ grupo.acciones.length }} activa(s)</span
+              >
             </mat-panel-title>
           </mat-expansion-panel-header>
 
@@ -81,7 +90,9 @@
                     <span>ACCIÓN CORRECTIVA</span>
                     <h3>{{ a.desviacion?.regla?.nombre || nombreOrigen(a) }}</h3>
                   </div>
-                  <b class="action-status">{{ etiquetaEstado(a) }}</b>
+                  <span class="action-status" [attr.data-tone]="tonoEstado(a.estado)">{{
+                    textoEstado(a.estado)
+                  }}</span>
                 </header>
 
                 <div class="trace">
@@ -112,21 +123,16 @@
                   <section class="production-context">
                     <div class="production-context-title">
                       <mat-icon>precision_manufacturing</mat-icon>
-                      <b>CONTEXTO PRODUCCIÓN</b>
+                      <b>Contexto de producción</b>
                     </div>
                     <div class="production-context-data">
                       @if (a.contextoProduccion?.numeroOt) {
                         <span><b>OT</b>{{ a.contextoProduccion?.numeroOt }}</span>
                       }
-                      @if (
-                        a.contextoProduccion?.nombreProducto || a.contextoProduccion?.codigoProducto
-                      ) {
+                      @if (a.contextoProduccion?.nombreProducto) {
                         <span>
                           <b>Producto</b>
                           {{ a.contextoProduccion?.nombreProducto }}
-                          @if (a.contextoProduccion?.codigoProducto) {
-                            ({{ a.contextoProduccion?.codigoProducto }})
-                          }
                         </span>
                       }
                       @if (a.contextoProduccion?.lote) {
@@ -150,9 +156,7 @@
                   }}</b>
                   @if (camposDe(a).length) {
                     <span [class.done]="camposObligatoriosOk(a)">
-                      <mat-icon>{{
-                        camposObligatoriosOk(a) ? 'check_circle' : 'radio_button_unchecked'
-                      }}</mat-icon>
+                      <mat-icon>{{ camposObligatoriosOk(a) ? 'check_circle' : 'cancel' }}</mat-icon>
                       Campos del tratamiento
                     </span>
                   }
@@ -168,7 +172,7 @@
                       tieneObservacion(a) ||
                       !!comentarios[a.id]?.trim()
                         ? 'check_circle'
-                        : 'radio_button_unchecked'
+                        : 'cancel'
                     }}</mat-icon>
                     Comentario {{ a.requisitos?.requiereObservacion ? 'obligatorio' : 'opcional' }}
                   </span>
@@ -184,7 +188,7 @@
                       tieneMedicion(a) ||
                       resultadoMedicion(a) === true
                         ? 'check_circle'
-                        : 'radio_button_unchecked'
+                        : 'cancel'
                     }}</mat-icon>
                     Nueva medición
                     {{ a.requisitos?.requiereNuevaMedicion ? 'obligatoria' : 'no requerida' }}
@@ -197,7 +201,7 @@
                     <mat-icon>{{
                       !a.requisitos?.requiereEvidencia || (a.evidencias?.length || 0) > 0
                         ? 'check_circle'
-                        : 'radio_button_unchecked'
+                        : 'cancel'
                     }}</mat-icon>
                     Evidencia {{ a.requisitos?.requiereEvidencia ? 'obligatoria' : 'opcional' }}
                   </span>
@@ -234,8 +238,12 @@
                       <h4>{{ a.tarea ? 'Tarea asignada' : 'Asignación opcional' }}</h4>
                     </div>
                     @if (a.tarea) {
-                      <b class="task-status" [class.completed]="a.tarea.estado === 'COMPLETADA'">
-                        {{ a.tarea.vencida ? 'VENCIDA' : a.tarea.estado }}
+                      <b
+                        class="task-status"
+                        [attr.data-tone]="tonoEstado(a.tarea.vencida ? 'VENCIDA' : a.tarea.estado)"
+                        [class.completed]="a.tarea.estado === 'COMPLETADA'"
+                      >
+                        {{ textoEstado(a.tarea.vencida ? 'VENCIDA' : a.tarea.estado) }}
                       </b>
                     }
                   </header>
@@ -579,8 +587,7 @@
               @for (a of historial(); track a.id) {
                 <tr>
                   <td>
-                    <b>{{ a.desviacion?.inspeccion?.version?.formato?.nombre || 'Sin formato' }}</b>
-                    <small>{{ a.desviacion?.inspeccion?.version?.formato?.codigo }}</small>
+                    {{ a.desviacion?.inspeccion?.version?.formato?.nombre || 'Sin formato' }}
                   </td>
                   <td>{{ a.desviacion?.inspeccion?.fechaInspeccion || 'Sin fecha' }}</td>
                   <td>{{ nombreOrigen(a) }}</td>
@@ -592,9 +599,15 @@
                     }}
                   </td>
                   <td>{{ a.fechaCierre | date: 'short' }}</td>
-                  <td><span class="closed-status">CERRADA</span></td>
+                  <td><span class="closed-status" data-tone="success">Cerrada</span></td>
                   <td class="actions">
-                    <button mat-icon-button class="app-action app-action--view" matTooltip="Ver detalles" aria-label="Ver detalles de la acción" (click)="accionSeleccionada.set(a)">
+                    <button
+                      mat-icon-button
+                      class="app-action app-action--view"
+                      matTooltip="Ver detalles"
+                      aria-label="Ver detalles de la acción"
+                      (click)="accionSeleccionada.set(a)"
+                    >
                       <mat-icon>visibility</mat-icon>
                     </button>
                   </td>
@@ -648,7 +661,7 @@
         <section class="production-context production-context-summary">
           <div class="production-context-title">
             <mat-icon>precision_manufacturing</mat-icon>
-            <b>CONTEXTO PRODUCCIÓN</b>
+            <b>Contexto de producción</b>
           </div>
           <div class="production-context-data">
             @if (a.contextoProduccion?.numeroOt) {
@@ -658,9 +671,6 @@
               <span>
                 <b>Producto</b>
                 {{ a.contextoProduccion?.nombreProducto }}
-                @if (a.contextoProduccion?.codigoProducto) {
-                  ({{ a.contextoProduccion?.codigoProducto }})
-                }
               </span>
             }
             @if (a.contextoProduccion?.lote) {

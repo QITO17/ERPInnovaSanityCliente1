@@ -1,0 +1,45 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.table-container {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+.table-toolbar,
+.toolbar {
+  padding: 0;
+  margin: 0;
+  display: block;
+}
+.table-wrapper {
+  border: 1px solid var(--data-border);
+  border-radius: var(--data-radius);
+  overflow-x: auto;
+}
+table {
+  min-width: 640px;
+}
+.name-cell,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.name-cell .icon {
+  display: none;
+}
+.no-data {
+  padding: 32px 16px !important;
+  text-align: center;
+  color: var(--data-muted);
+}
+.no-data mat-icon {
+  display: block;
+  margin: 0 auto 8px;
+}
+mat-paginator {
+  background: var(--data-surface);
+}

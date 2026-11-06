@@ -1,9 +1,10 @@
+import { tonoEstado, textoEstado } from '../../../../shared/estado';
 import { Component, Input } from '@angular/core';
 
 @Component({
   selector: 'app-calidad-estado-chip',
   standalone: true,
-  template: `<span class="estado" [class.inactivo]="esInactivo">{{ texto }}</span>`,
+  template: `<span class="estado" [attr.data-tone]="tono">{{ texto }}</span>`,
   styles: [
     `
       .estado {
@@ -26,9 +27,9 @@ import { Component, Input } from '@angular/core';
 export class EstadoChipComponent {
   @Input({ required: true }) valor: boolean | string = true;
   get texto(): string {
-    return typeof this.valor === 'boolean' ? (this.valor ? 'Activo' : 'Inactivo') : this.valor;
+    return textoEstado(this.valor);
   }
-  get esInactivo(): boolean {
-    return this.valor === false || this.valor === 'OBSOLETO';
+  get tono(): string {
+    return tonoEstado(this.valor);
   }
 }

@@ -19,14 +19,16 @@
     para nuevas asignaciones.
   </aside>
 
-  <div class="search">
-    <mat-icon>search</mat-icon>
-    <input
-      #q
-      [value]="filtro()"
-      (input)="buscar(q.value)"
-      placeholder="Buscar por nombre o descripción..."
-    />
+  <div class="filters">
+    <div class="search">
+      <mat-icon>search</mat-icon>
+      <input
+        #q
+        [value]="filtro()"
+        (input)="buscar(q.value)"
+        placeholder="Buscar por nombre o descripción..."
+      />
+    </div>
   </div>
 
   @if (cargando()) {

@@ -103,7 +103,11 @@
               <span>{{ orden.usuario.nombre }}</span>
               <span>{{ orden.fechaSalidaMp | date: 'dd/MM/yyyy HH:mm' }}</span>
               <span>
-                <span class="status-badge" [class.finalized]="orden.estado === 'FINALIZADA'">
+                <span
+                  class="status-badge"
+                  [attr.data-tone]="tonoEstado(orden.estado)"
+                  [class.finalized]="orden.estado === 'FINALIZADA'"
+                >
                   {{
                     orden.estado === 'FINALIZADA'
                       ? 'Finalizada'
@@ -161,7 +165,11 @@
         }
       </div>
       <div class="header-actions">
-        <span class="status-badge large" [class.finalized]="control.orden.estado === 'FINALIZADA'">
+        <span
+          class="status-badge large"
+          [attr.data-tone]="tonoEstado(control.orden.estado)"
+          [class.finalized]="control.orden.estado === 'FINALIZADA'"
+        >
           {{
             control.orden.estado === 'FINALIZADA'
               ? 'Finalizada'
@@ -741,7 +749,11 @@
                         <small>{{ inspeccion.iniciador?.nombre }}</small>
                       </span>
                       <span>
-                        <b class="execution-status">{{ inspeccion.estado.replace('_', ' ') }}</b>
+                        <b
+                          class="execution-status"
+                          [attr.data-tone]="tonoEstado(inspeccion.estado)"
+                          >{{ inspeccion.estado.replace('_', ' ') }}</b
+                        >
                         <small>{{ inspeccion.resultado || 'Sin resultado final' }}</small>
                       </span>
                       <mat-icon>chevron_right</mat-icon>

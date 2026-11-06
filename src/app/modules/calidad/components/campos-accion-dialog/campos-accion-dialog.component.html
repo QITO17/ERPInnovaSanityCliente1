@@ -43,7 +43,7 @@
             </div>
             <div class="field-info">
               <b>{{ item.campo.nombre }}</b>
-              <small>{{ item.campo.descripcion || item.campo.codigo }}</small>
+              <small>{{ item.campo.descripcion || 'Sin descripción' }}</small>
             </div>
             <mat-checkbox
               [checked]="item.obligatorio"

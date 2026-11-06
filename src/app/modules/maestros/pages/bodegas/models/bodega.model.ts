@@ -13,7 +13,6 @@ export interface Bodega {
 }
 
 export interface CreateBodega {
-  codigo: string;
   nombre: string;
   tipo: string;
   descripcion?: string;
@@ -24,7 +23,6 @@ export interface CreateBodega {
 }
 
 export interface UpdateBodega {
-  codigo?: string;
   nombre?: string;
   tipo?: string;
   descripcion?: string;

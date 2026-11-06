@@ -331,9 +331,12 @@
                   }
                 </td>
                 <td>
-                  <span class="stock-status" [attr.data-status]="estadoFamilia(row)">{{
-                    etiquetaEstadoStock(estadoFamilia(row))
-                  }}</span>
+                  <span
+                    class="stock-status"
+                    [attr.data-tone]="tonoEstado(estadoFamilia(row))"
+                    [attr.data-status]="estadoFamilia(row)"
+                    >{{ etiquetaEstadoStock(estadoFamilia(row)) }}</span
+                  >
                   @if (row.stockMinimo !== null) {
                     <small>Mín. {{ row.stockMinimo }} · Reorden {{ row.puntoReorden }}</small>
                   }
@@ -359,14 +362,23 @@
                   {{ mostrar(row.lote) }}<small>{{ mostrar(row.fechaVencimiento) }}</small>
                 </td>
                 <td>
-                  <span class="lot-availability" [class.frozen]="loteCongelado(row)">
+                  <span
+                    class="lot-availability"
+                    [attr.data-tone]="tonoEstado(loteCongelado(row) ? 'CONGELADO' : 'DISPONIBLE')"
+                    [class.frozen]="loteCongelado(row)"
+                  >
                     <mat-icon>{{ loteCongelado(row) ? 'ac_unit' : 'check_circle' }}</mat-icon>
                     {{ loteCongelado(row) ? 'Congelado' : 'Disponible' }}
                   </span>
                   @if (row.bloqueoActivo; as bloqueo) {
                     <small>{{ bloqueo.notaCongelacion }}</small>
                     <small>
-                      {{ bloqueo.congeladoPor?.nombre || bloqueo.congeladoPor?.correo || bloqueo.congeladoPorId }} ·
+                      {{
+                        bloqueo.congeladoPor?.nombre ||
+                          bloqueo.congeladoPor?.correo ||
+                          bloqueo.congeladoPorId
+                      }}
+                      ·
                       {{ bloqueo.congeladoEn | date: 'dd/MM/yyyy HH:mm' : '-0500' }}
                     </small>
                   }
@@ -383,24 +395,47 @@
                       !session.hasPermission('Inventario.Contar')
                     "
                     (click)="precargar(row, 'conteos')"
-                  ><mat-icon>fact_check</mat-icon></button
-                  ><button mat-icon-button class="app-action app-action--view" matTooltip="Ver kardex" aria-label="Ver kardex" (click)="precargar(row, 'kardex')">
+                  >
+                    <mat-icon>fact_check</mat-icon></button
+                  ><button
+                    mat-icon-button
+                    class="app-action app-action--view"
+                    matTooltip="Ver kardex"
+                    aria-label="Ver kardex"
+                    (click)="precargar(row, 'kardex')"
+                  >
                     <mat-icon>history</mat-icon>
                   </button>
                   @if (session.hasPermission('Inventario.Ajustar')) {
-                    <button mat-icon-button class="app-action" matTooltip="Configurar stock" aria-label="Configurar stock" (click)="configurarStock(row)">
+                    <button
+                      mat-icon-button
+                      class="app-action"
+                      matTooltip="Configurar stock"
+                      aria-label="Configurar stock"
+                      (click)="configurarStock(row)"
+                    >
                       <mat-icon>tune</mat-icon>
                     </button>
                   }
-                  @if (session.hasAnyPermission(['Inventario.VerBloqueos', 'Inventario.CongelarLote', 'Inventario.LiberarLote'])) {
+                  @if (
+                    session.hasAnyPermission([
+                      'Inventario.VerBloqueos',
+                      'Inventario.CongelarLote',
+                      'Inventario.LiberarLote',
+                    ])
+                  ) {
                     <button
                       mat-icon-button
                       class="app-action"
                       [class.app-action--delete]="loteCongelado(row)"
                       [matTooltip]="loteCongelado(row) ? 'Ver o liberar lote' : 'Congelar lote'"
-                      [attr.aria-label]="loteCongelado(row) ? 'Ver o liberar lote' : 'Congelar lote'"
+                      [attr.aria-label]="
+                        loteCongelado(row) ? 'Ver o liberar lote' : 'Congelar lote'
+                      "
                       (click)="gestionarBloqueo(row)"
-                    ><mat-icon>{{ loteCongelado(row) ? 'lock_open' : 'ac_unit' }}</mat-icon></button>
+                    >
+                      <mat-icon>{{ loteCongelado(row) ? 'lock_open' : 'ac_unit' }}</mat-icon>
+                    </button>
                   }
                 </td>
               } @else if (vista() === 'conteos') {
@@ -408,7 +443,17 @@
                 <td>{{ bodegaNombre(row) }}</td>
                 <td>{{ row.estado }}</td>
                 <td>{{ row.nota || '—' }}</td>
-                <td class="actions"><button mat-icon-button class="app-action app-action--view" matTooltip="Ver detalles" aria-label="Ver detalles del conteo" (click)="abrirConteo(row)"><mat-icon>visibility</mat-icon></button></td>
+                <td class="actions">
+                  <button
+                    mat-icon-button
+                    class="app-action app-action--view"
+                    matTooltip="Ver detalles"
+                    aria-label="Ver detalles del conteo"
+                    (click)="abrirConteo(row)"
+                  >
+                    <mat-icon>visibility</mat-icon>
+                  </button>
+                </td>
               } @else if (vista() === 'traslados') {
                 <td>{{ row.createdAt | date: 'dd/MM/yyyy HH:mm' : '-0500' }}</td>
                 <td>{{ bodegaNombre(row) }}</td>
@@ -424,7 +469,17 @@
                     }
                   </div>
                 </td>
-                <td class="actions"><button mat-icon-button class="app-action app-action--view" matTooltip="Ver detalles" aria-label="Ver detalles del traslado" (click)="abrirTraslado(row)"><mat-icon>visibility</mat-icon></button></td>
+                <td class="actions">
+                  <button
+                    mat-icon-button
+                    class="app-action app-action--view"
+                    matTooltip="Ver detalles"
+                    aria-label="Ver detalles del traslado"
+                    (click)="abrirTraslado(row)"
+                  >
+                    <mat-icon>visibility</mat-icon>
+                  </button>
+                </td>
               } @else if (vista() === 'kardex') {
                 <td>{{ row.fecha | date: 'dd/MM/yyyy HH:mm' : '-0500' }}</td>
                 <td>{{ tipoDcto(row.tipoDocumento) }}</td>
@@ -539,7 +594,9 @@
                       aria-label="Quitar producto"
                       [disabled]="conteoForm.disabled || saving() || processing()"
                       (click)="quitarConteo(i)"
-                    ><mat-icon>delete</mat-icon></button>
+                    >
+                      <mat-icon>delete</mat-icon>
+                    </button>
                   </td>
                 </tr>
               } @empty {
