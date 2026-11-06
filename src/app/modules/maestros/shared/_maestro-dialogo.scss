@@ -1,0 +1,214 @@
+@mixin estructura {
+  :host {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-height: 92vh;
+    max-height: 92dvh;
+    padding: 0;
+    overflow: hidden;
+  }
+  .dialog-header {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--data-border);
+  }
+  .title-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    border-radius: 12px;
+    background: var(--data-accent-soft);
+    color: var(--data-accent);
+    box-shadow: none;
+  }
+  .title-icon mat-icon {
+    color: inherit;
+    width: 24px;
+    height: 24px;
+    font-size: 24px;
+  }
+  .title-content {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+  .title-content h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.3;
+    color: var(--data-text);
+  }
+  .title-content p {
+    margin: 4px 0 0;
+    font-size: 0.875rem;
+    color: var(--data-muted);
+  }
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+  }
+  .header-actions button {
+    min-height: 44px;
+    border-radius: 10px;
+  }
+  .form {
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  :host > .form {
+    flex: 1 1 auto;
+    padding: 24px;
+    margin: 0;
+    overflow-y: auto;
+  }
+  mat-dialog-content {
+    min-height: 0;
+    max-height: none;
+  }
+  mat-dialog-content .form {
+    margin: 0;
+    padding: 0;
+  }
+  .form-row,
+  .fields-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 20px;
+  }
+  .span-2 {
+    grid-column: 1 / -1;
+  }
+  mat-form-field {
+    width: 100%;
+    min-width: 0;
+  }
+  .estado-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px;
+    margin: 12px 0;
+    border: 1px solid var(--data-border);
+    border-radius: 12px;
+    background: var(--data-surface-muted);
+  }
+  .estado-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .estado-info mat-icon {
+    flex-shrink: 0;
+    color: var(--data-accent);
+  }
+  .estado-info div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .estado-info strong {
+    font-size: 0.875rem;
+    color: var(--data-text);
+  }
+  .estado-info span {
+    font-size: 0.8rem;
+    color: var(--data-muted);
+  }
+  .info-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0 0;
+    padding: 12px;
+    border: 1px solid var(--data-border);
+    border-radius: 10px;
+    background: var(--data-surface-muted);
+    color: var(--data-muted);
+    font-size: 0.875rem;
+  }
+  .info-box mat-icon {
+    color: var(--data-muted);
+    flex-shrink: 0;
+  }
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    min-width: 46px;
+    height: 28px;
+  }
+  .switch input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    z-index: 1;
+    cursor: pointer;
+  }
+  .switch .slider {
+    position: absolute;
+    inset: 0;
+    background: #94a3b8;
+    border-radius: 28px;
+    pointer-events: none;
+  }
+  .switch .slider::before {
+    content: '';
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    left: 3px;
+    bottom: 3px;
+    background: #fff;
+    border-radius: 50%;
+  }
+  .switch input:checked + .slider {
+    background: #15803d;
+  }
+  .switch input:checked + .slider::before {
+    transform: translateX(18px);
+  }
+  .switch input:focus-visible + .slider {
+    outline: 3px solid var(--data-edit);
+    outline-offset: 3px;
+  }
+  .switch input:disabled + .slider {
+    opacity: 0.5;
+  }
+  @media (max-width: 600px) {
+    .dialog-header {
+      padding: 18px;
+    }
+    .header-actions {
+      flex-basis: 100%;
+    }
+    .header-actions button {
+      flex: 1;
+    }
+    :host > .form {
+      padding: 18px;
+    }
+    .form-row,
+    .fields-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { MaestroEncabezado } from '../../shared/maestro-encabezado';
 import { Component, OnInit, inject, signal } from '@angular/core';
 
 import { MatDialog } from '@angular/material/dialog';
@@ -28,7 +29,14 @@ import { Router } from '@angular/router';
 
   standalone: true,
 
-  imports: [VehiculoTableComponent, AppHeader, AppFooter, MatButtonModule, MatIconModule],
+  imports: [
+    MaestroEncabezado,
+    VehiculoTableComponent,
+    AppHeader,
+    AppFooter,
+    MatButtonModule,
+    MatIconModule,
+  ],
 
   templateUrl: './vehiculos.html',
 
@@ -80,7 +88,8 @@ export class VehiculosComponent implements OnInit {
   nuevoVehiculo(): void {
     const dialogRef = this.dialog.open(VehiculoFormDialogComponent, {
       width: '900px',
-      maxWidth: '95vw',
+      maxWidth: '96vw',
+      maxHeight: '92dvh',
       disableClose: true,
     });
 
@@ -94,7 +103,8 @@ export class VehiculosComponent implements OnInit {
   editarVehiculo(vehiculo: Vehiculo): void {
     const dialogRef = this.dialog.open(VehiculoFormDialogComponent, {
       width: '900px',
-      maxWidth: '95vw',
+      maxWidth: '96vw',
+      maxHeight: '92dvh',
       disableClose: true,
       data: vehiculo,
     });

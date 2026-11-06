@@ -1,0 +1,27 @@
+@mixin estilos {
+  .filters {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 22px 0 14px;
+  }
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    height: 54px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    background: #fafafa;
+    flex: 1;
+    min-width: 0;
+  }
+  .search input {
+    border: 0;
+    outline: 0;
+    background: transparent;
+    width: 100%;
+    min-width: 0;
+  }
+}

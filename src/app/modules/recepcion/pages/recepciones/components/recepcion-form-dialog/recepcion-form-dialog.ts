@@ -40,6 +40,7 @@ import {
 import { RecepcionService } from '../../../../services/recepcion';
 
 type DetalleForm = FormGroup<{
+  bodegaId: FormControl<string>;
   productoId: FormControl<string>;
   unidadMedidaId: FormControl<string>;
   cantidadSolicitada: FormControl<number | null>;
@@ -99,7 +100,7 @@ export class RecepcionFormDialog implements OnInit {
   readonly form = this.fb.group({
     fechaRecepcion: this.fb.nonNullable.control(fechaLocalActual(), [Validators.required]),
     proveedorId: this.fb.nonNullable.control('', [Validators.required]),
-    bodegaId: this.fb.nonNullable.control('', [Validators.required]),
+    bodegaId: this.fb.nonNullable.control(''),
     lugarAreaId: this.fb.control<string | null>(null),
     observaciones: this.fb.nonNullable.control('', [Validators.maxLength(5000)]),
     detalles: this.fb.array<DetalleForm>([], [Validators.required, Validators.minLength(1)]),
@@ -153,7 +154,6 @@ export class RecepcionFormDialog implements OnInit {
     ]);
     this.form.controls.proveedorId.updateValueAndValidity({ emitEvent: false });
     this.form.controls.bodegaId.setValidators([
-      Validators.required,
       this.seleccionCatalogoValidator(() => this.bodegas),
     ]);
     this.form.controls.bodegaId.updateValueAndValidity({ emitEvent: false });
@@ -210,6 +210,10 @@ export class RecepcionFormDialog implements OnInit {
     }
 
     const detalle = this.fb.group({
+      bodegaId: this.fb.nonNullable.control(this.form.controls.bodegaId.value, [
+        Validators.required,
+        this.seleccionCatalogoValidator(() => this.bodegas),
+      ]),
       productoId: this.fb.nonNullable.control('', [Validators.required]),
       unidadMedidaId: this.fb.nonNullable.control('', [Validators.required]),
       cantidadSolicitada: this.fb.control<number | null>(null, [this.optionalPositiveValidator()]),
@@ -228,6 +232,12 @@ export class RecepcionFormDialog implements OnInit {
 
     this.detalles.push(detalle);
     this.configurarValidadoresDetalle(detalle);
+  }
+
+  asignarBodegaATodos(): void {
+    const bodegaId = this.form.controls.bodegaId.value;
+    if (!bodegaId || this.loading()) return;
+    this.detalles.controls.forEach((detalle) => detalle.controls.bodegaId.setValue(bodegaId));
   }
 
   eliminarDetalle(index: number): void {
@@ -353,6 +363,7 @@ export class RecepcionFormDialog implements OnInit {
     const value = this.form.getRawValue();
     const detalles: DetalleRecepcionPayload[] = value.detalles.map((detalle) => {
       const base: DetalleRecepcionPayload = {
+        bodegaId: detalle.bodegaId,
         productoId: detalle.productoId,
         unidadMedidaId: detalle.unidadMedidaId,
         cantidadSolicitada:
@@ -370,7 +381,7 @@ export class RecepcionFormDialog implements OnInit {
     return {
       fechaRecepcion: value.fechaRecepcion,
       proveedorId: value.proveedorId,
-      bodegaId: value.bodegaId,
+      bodegaId: value.bodegaId || null,
       lugarAreaId: value.lugarAreaId || null,
       observaciones: value.observaciones.trim() || null,
       detalles,

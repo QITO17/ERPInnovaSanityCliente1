@@ -50,6 +50,7 @@ const recepcion = (estado: Recepcion['estado'] = 'EN_PROCESO'): Recepcion => ({
     {
       id: 'detalle-1',
       recepcionId: ID,
+      bodegaId: 'bodega-1',
       productoId: PRODUCTO_ID,
       unidadMedidaId: UNIDAD_ID,
       cantidadRecibida: 98,

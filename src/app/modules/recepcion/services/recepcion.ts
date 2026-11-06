@@ -65,6 +65,14 @@ export class RecepcionService {
     );
   }
 
+  asignarBodega(id: string, bodegaId: string): Observable<ApiResponse<Recepcion>> {
+    return this.http.put<ApiResponse<Recepcion>>(
+      `${this.recepcionesUrl}/${id}/bodegas`,
+      { bodegaId },
+      this.options(),
+    );
+  }
+
   finalizar(id: string): Observable<ApiResponse<Recepcion>> {
     return this.http.patch<ApiResponse<Recepcion>>(
       `${this.recepcionesUrl}/${id}/finalizar`,

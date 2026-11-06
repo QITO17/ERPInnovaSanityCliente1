@@ -1,130 +1,132 @@
 <app-header />
 <main class="report-page app-page">
-  <section class="app-page-header">
-    <div class="app-page-header__title">
-      <div class="app-page-header__icon"><mat-icon>badge</mat-icon></div>
-      <div>
-        <h1>Cargos</h1>
-        <p>Puestos laborales. El rol determina los permisos; el cargo no concede acceso.</p>
-      </div>
-    </div>
-    <div class="app-page-header__actions">
-      <button
-        mat-icon-button
-        class="app-back-button"
-        type="button"
-        (click)="volverMaestros()"
-        aria-label="Volver a Maestros"
-        title="Volver a Maestros"
-      >
-        <mat-icon>arrow_back</mat-icon>
+  <app-maestro-encabezado
+    titulo="Cargos"
+    icono="badge"
+    descripcion="Administre los puestos laborales. El cargo no concede permisos de acceso."
+  >
+    @if (session.hasPermission('Cargos.Crear')) {
+      <button mat-flat-button class="app-primary-action" (click)="editar(null)">
+        <mat-icon>add</mat-icon>Nuevo cargo
       </button>
-      @if (session.hasPermission('Cargos.Crear')) {
-        <button mat-flat-button class="app-primary-action" (click)="editar(null)">
-          <mat-icon>add</mat-icon>Nuevo cargo
-        </button>
-      }
-    </div>
-  </section>
+    }
+  </app-maestro-encabezado>
   <section class="content-card app-content-card">
-  <div class="toolbar app-filter-bar">
-    <mat-form-field appearance="outline"
-      ><mat-label>Buscar cargo</mat-label
-      ><mat-icon matPrefix>search</mat-icon
-      ><input matInput [ngModel]="buscando()" (ngModelChange)="buscando.set($event)"
-    /></mat-form-field>
-  </div>
-  @if (error()) {
-    <p role="alert" class="app-feedback app-feedback--error">
-      <mat-icon>error_outline</mat-icon>{{ error() }}
-    </p>
-  }
-  @if (loading()) {
-    <p role="status" class="app-feedback app-feedback--loading">
-      <mat-icon>hourglass_top</mat-icon>Cargando cargos…
-    </p>
-  } @else {
-    <div class="table-wrap app-table-container">
-      <table>
-        <thead>
-          <tr>
-            <th>Nombre</th>
-            <th>Descripción</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (c of visibles(); track c.id) {
+    <app-maestro-filtros entidad="cargos" (filtroChange)="filtro.set($event); pagina.set(0)" />
+    @if (error()) {
+      <p role="alert" class="app-feedback app-feedback--error">
+        <mat-icon>error_outline</mat-icon>{{ error() }}
+      </p>
+    }
+    @if (loading()) {
+      <p role="status" class="app-feedback app-feedback--loading">
+        <mat-icon>hourglass_top</mat-icon>Cargando cargos…
+      </p>
+    } @else {
+      <div class="table-wrap app-table-container">
+        <table>
+          <thead>
             <tr>
-              <td>{{ c.nombre }}</td>
-              <td>{{ c.descripcion }}</td>
-              <td>{{ c.estado ? 'Activo' : 'Inactivo' }}</td>
-              <td class="actions">
-                @if (session.hasPermission('Cargos.Editar')) {
-                  <button
-                    mat-icon-button
-                    class="app-action app-action--edit"
-                    matTooltip="Editar"
-                    aria-label="Editar cargo"
-                    (click)="editar(c)"
-                  ><mat-icon>edit</mat-icon></button>
-                  @if (c.estado) {
+              <th>Nombre</th>
+              <th>Descripción</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of paginadas(); track c.id) {
+              <tr>
+                <td>{{ c.nombre }}</td>
+                <td>{{ c.descripcion || '—' }}</td>
+                <td>
+                  <span class="app-status" [attr.data-tone]="c.estado ? 'success' : 'danger'">{{
+                    c.estado ? 'Activo' : 'Inactivo'
+                  }}</span>
+                </td>
+                <td class="actions">
+                  @if (session.hasPermission('Cargos.Editar')) {
                     <button
                       mat-icon-button
-                      class="app-action app-action--disable"
-                      matTooltip="Desactivar"
-                      aria-label="Desactivar cargo"
-                      (click)="inactivar(c)"
-                    ><mat-icon>toggle_off</mat-icon></button>
+                      class="app-action app-action--edit"
+                      matTooltip="Editar"
+                      aria-label="Editar cargo"
+                      (click)="editar(c)"
+                    >
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                    @if (c.estado) {
+                      <button
+                        mat-icon-button
+                        class="app-action app-action--disable"
+                        matTooltip="Desactivar"
+                        aria-label="Desactivar cargo"
+                        (click)="inactivar(c)"
+                      >
+                        <mat-icon>toggle_off</mat-icon>
+                      </button>
+                    }
                   }
-                }
-                @if (session.hasPermission('Cargos.Eliminar')) {
-                  <button
-                    mat-icon-button
-                    class="app-action app-action--delete"
-                    matTooltip="Eliminar"
-                    aria-label="Eliminar cargo"
-                    (click)="eliminar(c)"
-                  ><mat-icon>delete</mat-icon></button>
-                }
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="4" class="empty">Sin resultados.</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  }
-  @if (abierto()) {
-    <section class="editor app-form-panel">
-      <h2>{{ seleccionado() ? 'Editar' : 'Crear' }} cargo</h2>
-      <form [formGroup]="form" (ngSubmit)="guardar()">
-        <div class="filters">
-          <mat-form-field appearance="outline"
-            ><mat-label>Nombre</mat-label><input matInput formControlName="nombre" /><mat-error
-              >El nombre debe tener entre 2 y 100 caracteres.</mat-error
-            ></mat-form-field
-          ><mat-form-field appearance="outline"
-            ><mat-label>Descripción</mat-label
-            ><textarea matInput formControlName="descripcion"></textarea
-            ><mat-error>M?ximo 255 caracteres.</mat-error></mat-form-field
-          ><label><input type="checkbox" formControlName="estado" /> Activo</label>
-        </div>
-        <div class="app-form-actions">
-          <button mat-stroked-button type="button" [disabled]="saving()" (click)="abierto.set(false)">
-            <mat-icon>close</mat-icon>Cancelar
-          </button>
-          <button mat-flat-button class="app-primary-action" [disabled]="saving()" type="submit">
-            <mat-icon>save</mat-icon>Guardar
-          </button>
-        </div>
-      </form>
-    </section>
-  }
+                  @if (session.hasPermission('Cargos.Eliminar')) {
+                    <button
+                      mat-icon-button
+                      class="app-action app-action--delete"
+                      matTooltip="Eliminar"
+                      aria-label="Eliminar cargo"
+                      (click)="eliminar(c)"
+                    >
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="empty">Sin resultados.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <mat-paginator
+        [length]="visibles().length"
+        [pageIndex]="pagina()"
+        [pageSize]="tamanoPagina()"
+        [pageSizeOptions]="[5, 10, 25, 50]"
+        (page)="cambiarPagina($event)"
+        showFirstLastButtons
+      />
+    }
+    @if (abierto()) {
+      <section class="editor app-form-panel">
+        <h2>{{ seleccionado() ? 'Editar' : 'Crear' }} cargo</h2>
+        <form [formGroup]="form" (ngSubmit)="guardar()">
+          <div class="filters">
+            <mat-form-field appearance="outline"
+              ><mat-label>Nombre</mat-label><input matInput formControlName="nombre" /><mat-error
+                >El nombre debe tener entre 2 y 100 caracteres.</mat-error
+              ></mat-form-field
+            ><mat-form-field appearance="outline"
+              ><mat-label>Descripción</mat-label
+              ><textarea matInput formControlName="descripcion"></textarea
+              ><mat-error>Máximo 255 caracteres.</mat-error></mat-form-field
+            ><label><input type="checkbox" formControlName="estado" /> Activo</label>
+          </div>
+          <div class="app-form-actions">
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="saving()"
+              (click)="abierto.set(false)"
+            >
+              <mat-icon>close</mat-icon>Cancelar
+            </button>
+            <button mat-flat-button class="app-primary-action" [disabled]="saving()" type="submit">
+              <mat-icon>save</mat-icon>Guardar
+            </button>
+          </div>
+        </form>
+      </section>
+    }
   </section>
 </main>
 <app-footer />

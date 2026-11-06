@@ -1,96 +1,114 @@
-<div class="login-container">
-  <!-- Panel Izquierdo -->
-  <div class="brand-panel">
+<main class="login-container">
+  <section class="brand-panel" aria-label="Productos de Pollo El Príncipe">
     <div class="brand-content">
-      <img [src]="logoUrl" alt="Productos de Pollo El Príncipe" />
-
-      <h1>Bienvenido</h1>
-
-      <p>
-        Sistema de Gestión<br />
-        Productos de Pollo El Príncipe
-      </p>
-
-      <span> Calidad, tradición y confianza. </span>
+      <img [src]="logoUrl" alt="Productos de Pollo El Príncipe" width="208" height="208" />
+      <div class="brand-copy">
+        <h1>Bienvenido</h1>
+        <p>Sistema de gestión <br />Productos de Pollo El Príncipe</p>
+        <span>Calidad, tradición y confianza.</span>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <!-- Panel Derecho -->
-  <div class="login-panel">
+  <section class="login-panel" aria-labelledby="login-title">
     <div class="login-card">
-      <h2>Iniciar Sesión</h2>
-
+      <h2 id="login-title">Iniciar sesión</h2>
       <p class="subtitle">Ingresa tus credenciales para continuar</p>
 
-      <form [formGroup]="form" (ngSubmit)="login()">
-        <!-- Usuario -->
+      <form [formGroup]="form" (ngSubmit)="login()" [attr.aria-busy]="loading()" novalidate>
+        @if (errorMessage()) {
+          <p class="login-error" role="alert">{{ errorMessage() }}</p>
+        }
 
         <div class="field">
-          <label>Usuario</label>
-
+          <label for="login-usuario">Usuario</label>
           <input
+            id="login-usuario"
             type="text"
             class="form-control"
             formControlName="usuario"
             autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
             placeholder="Ingrese su usuario"
+            required
+            [attr.aria-invalid]="usuario.invalid && usuario.touched ? 'true' : null"
+            [attr.aria-describedby]="
+              usuario.invalid && usuario.touched ? 'login-usuario-error' : null
+            "
           />
-
           @if (usuario.invalid && usuario.touched) {
-            <small class="error">
+            <small id="login-usuario-error" class="error">
               @if (usuario.errors?.['required']) {
-                El usuario es obligatorio
-              }
-
-              @if (usuario.errors?.['pattern'] || usuario.errors?.['maxlength']) {
-                Usuario: 3?100 caracteres; letras a-z, n?meros, punto, guion o guion bajo.
-              }
-              @if (usuario.errors?.['minlength']) {
-                Debe contener mínimo 3 caracteres
+                El usuario es obligatorio.
+              } @else if (usuario.errors?.['pattern'] || usuario.errors?.['maxlength']) {
+                Usa entre 3 y 100 caracteres: letras a-z, números, punto, guion o guion bajo.
+              } @else if (usuario.errors?.['minlength']) {
+                Debe contener mínimo 3 caracteres.
               }
             </small>
           }
         </div>
 
-        <!-- Contraseña -->
-
         <div class="field">
-          <label>Contraseña</label>
-
+          <label for="login-password">Contraseña</label>
           <div class="password-wrapper">
             <input
+              id="login-password"
               [type]="hidePassword() ? 'password' : 'text'"
               class="form-control"
               formControlName="password"
+              autocomplete="current-password"
               placeholder="Ingrese su contraseña"
+              required
+              [attr.aria-invalid]="password.invalid && password.touched ? 'true' : null"
+              [attr.aria-describedby]="
+                password.invalid && password.touched ? 'login-password-error' : null
+              "
             />
-
-            <button type="button" class="toggle-password" (click)="togglePassword()">
-              {{ hidePassword() ? '👁' : '🙈' }}
+            <button
+              type="button"
+              class="toggle-password"
+              (click)="togglePassword()"
+              [attr.aria-label]="hidePassword() ? 'Mostrar contraseña' : 'Ocultar contraseña'"
+              [attr.aria-pressed]="!hidePassword()"
+              aria-controls="login-password"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                <circle cx="12" cy="12" r="3" />
+                @if (!hidePassword()) {
+                  <path d="m3 3 18 18" />
+                }
+              </svg>
             </button>
           </div>
-
           @if (password.invalid && password.touched) {
-            <small class="error">
+            <small id="login-password-error" class="error">
               @if (password.errors?.['required']) {
-                La contraseña es obligatoria
-              }
-
-              @if (password.errors?.['minlength']) {
-                Debe contener mínimo 6 caracteres
+                La contraseña es obligatoria.
+              } @else if (password.errors?.['minlength']) {
+                Debe contener mínimo 4 caracteres.
               }
             </small>
           }
         </div>
 
-        <button class="btn-login" [disabled]="loading()">
+        <button type="submit" class="btn-login" [disabled]="loading()">
           @if (loading()) {
             Ingresando...
           } @else {
-            Iniciar Sesión
+            Iniciar sesión
           }
         </button>
       </form>
     </div>
-  </div>
-</div>
+  </section>
+</main>

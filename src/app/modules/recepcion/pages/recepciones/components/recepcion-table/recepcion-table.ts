@@ -1,3 +1,4 @@
+import { tonoEstado, textoEstado } from '../../../../../../shared/estado';
 import { CommonModule } from '@angular/common';
 import {
   AfterViewInit,
@@ -38,6 +39,8 @@ import { Recepcion } from '../../../../models/recepcion.model';
   ],
 })
 export class RecepcionTable implements AfterViewInit, OnChanges {
+  readonly tonoEstado = tonoEstado;
+  readonly textoEstado = textoEstado;
   @Input() recepciones: Recepcion[] = [];
   @Output() open = new EventEmitter<Recepcion>();
 

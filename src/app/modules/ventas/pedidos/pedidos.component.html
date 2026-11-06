@@ -3,8 +3,8 @@
 <main class="pedidos-page app-page">
   <header class="page-heading">
     <div>
-      <span class="eyebrow">VENTAS</span>
-      <h1>Pedidos</h1>
+      <span class="eyebrow">SALIDA PT</span>
+      <h1>Salida PT</h1>
       <p>Arma pedidos de productos terminados y consulta el stock actual por lote.</p>
     </div>
     <button
@@ -50,8 +50,12 @@
           <div class="order-meta">
             <span><b>Número</b> {{ seleccionado()?.numero || 'Se asigna al guardar' }}</span>
             <span><b>Fecha</b> {{ seleccionado()?.fecha || fechaHoy | date: 'dd/MM/yyyy' }}</span>
-            <span class="status" [class.confirmed]="seleccionado()?.estado === 'CONFIRMADO'">
-              {{ seleccionado()?.estado || 'NUEVO' }}
+            <span
+              class="status"
+              [attr.data-tone]="tonoEstado(seleccionado()?.estado)"
+              [class.confirmed]="seleccionado()?.estado === 'CONFIRMADO'"
+            >
+              {{ textoEstado(seleccionado()?.estado || 'NUEVO') }}
             </span>
           </div>
 

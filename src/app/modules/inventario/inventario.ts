@@ -1,3 +1,4 @@
+import { tonoEstado, textoEstado } from '../../shared/estado';
 import { MatDialog } from '@angular/material/dialog';
 import { ProductoOperacionDialog, LineaCapturada } from './producto-operacion.dialog';
 import { ConfiguracionStockDialog } from './configuracion-stock.dialog';
@@ -60,6 +61,8 @@ const CANTIDAD_POSITIVA =
   styleUrl: './inventario.scss',
 })
 export class Inventario {
+  readonly tonoEstado = tonoEstado;
+  readonly textoEstado = textoEstado;
   private service = inject(InventarioService);
   private dialog = inject(MatDialog);
   readonly editorConteo = signal(false);
@@ -349,17 +352,16 @@ export class Inventario {
     if (!pagina?.filas || this.vista() !== 'existencias') return [row];
     const clave = this.claveFamilia(row);
     return pagina.filas.filter(
-      (item) =>
-        this.claveFamilia(item) === clave && item.unidadMedidaId === row.unidadMedidaId,
+      (item) => this.claveFamilia(item) === clave && item.unidadMedidaId === row.unidadMedidaId,
     );
   }
   disponibleFamilia(row: Existencia): string | null {
     if (row.inventarioDisponibleFamilia !== undefined) return row.inventarioDisponibleFamilia;
-    const cantidades = this.existenciasMismaFamilia(row).map((item) => mil(item.inventarioDisponible));
-    if (cantidades.some((cantidad) => cantidad === null)) return null;
-    return decimal(
-      cantidades.reduce<bigint>((total, cantidad) => total + (cantidad ?? 0n), 0n),
+    const cantidades = this.existenciasMismaFamilia(row).map((item) =>
+      mil(item.inventarioDisponible),
     );
+    if (cantidades.some((cantidad) => cantidad === null)) return null;
+    return decimal(cantidades.reduce<bigint>((total, cantidad) => total + (cantidad ?? 0n), 0n));
   }
   estadoFamilia(row: Existencia): EstadoStock {
     if (row.estadoStockFamilia) return row.estadoStockFamilia;

@@ -13,9 +13,9 @@ body {
 
   height: 100%;
 
-  background: var(--color-background); 
+  background: var(--color-background);
 
-  font-family: Inter, Arial, sans-serif;
+  font-family: Roboto, Arial, sans-serif;
 }
 
 /*
@@ -100,4 +100,88 @@ body {
 /* Sobre los diálogos de Control de Producción (z-index: 2000). */
 .swal2-container.produccion-alert-container {
   z-index: 2100 !important;
+}
+
+/* Shared input behavior, including Angular Material and SweetAlert dialogs. */
+input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input,
+textarea,
+select,
+button,
+.swal2-popup {
+  font-family: inherit;
+}
+:root {
+  --chart-danger: #c53633;
+  --chart-warning: #e0ad21;
+  --chart-success: #218657;
+  --status-success: #18743b;
+  --status-success-bg: #e7f6ec;
+  --status-warning: #946200;
+  --status-warning-bg: #fff4cc;
+  --status-danger: #b42318;
+  --status-danger-bg: #fef0ee;
+  --app-font: Roboto, Arial, sans-serif;
+}
+[data-tone='success'] {
+  color: var(--status-success) !important;
+  background: var(--status-success-bg) !important;
+}
+[data-tone='warning'] {
+  color: var(--status-warning) !important;
+  background: var(--status-warning-bg) !important;
+}
+[data-tone='danger'] {
+  color: var(--status-danger) !important;
+  background: var(--status-danger-bg) !important;
+}
+.route-content > app-home > main,
+.route-content
+  > :is(
+    app-formatos-calidad,
+    app-formato-detalle,
+    app-version-editor,
+    app-inspecciones-calidad,
+    app-inspeccion-ejecucion,
+    app-configuracion-calidad,
+    app-acciones-correctivas
+  )
+  > main {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+  padding: var(--page-padding);
+}
+.route-content {
+  min-width: 0;
+}
+.mat-mdc-dialog-content {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .form-grid,
+  .form-grid.detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+[data-tone] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  border-radius: 999px;
+  padding: 4px 9px;
+  line-height: 1.3;
+  font-size: 0.75rem;
+  font-weight: 600;
 }

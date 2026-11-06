@@ -13,7 +13,6 @@ import { Maestros } from './modules/maestros/pages/maestros/maestros';
 import { MateriaPrima } from './modules/maestros/pages/materia-prima/materia-prima';
 import { Proveedores } from './modules/maestros/pages/proveedores/proveedores';
 import { Productos } from './modules/maestros/pages/productos/productos';
-import { LugarAreaComponent } from './modules/maestros/pages/lugar-area/lugar-area';
 import { VehiculosComponent } from './modules/maestros/pages/vehiculos/vehiculos';
 import { Recepciones } from './modules/recepcion/pages/recepciones/recepciones';
 import { RecepcionDetalle } from './modules/recepcion/pages/recepcion-detalle/recepcion-detalle';
@@ -178,13 +177,7 @@ export const routes: Routes = [
             component: CategoriaProductos,
           },
 
-          {
-            path: 'lugar-area',
-            loadComponent: () =>
-              import('./modules/maestros/pages/lugar-area/lugar-area').then(
-                (m) => m.LugarAreaComponent,
-              ),
-          },
+          { path: 'lugar-area', redirectTo: '/maestros', pathMatch: 'full' },
 
           {
             path: 'vehiculos',

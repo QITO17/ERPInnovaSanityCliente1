@@ -16,8 +16,16 @@
     <button mat-stroked-button type="button" [disabled]="loading()" (click)="cancelar()">
       <mat-icon>close</mat-icon> Cancelar
     </button>
-    <button mat-flat-button color="primary" type="button" [disabled]="loading()" (click)="guardar()">
-      @if (loading()) { <mat-spinner diameter="20"></mat-spinner> } @else {
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      [disabled]="loading()"
+      (click)="guardar()"
+    >
+      @if (loading()) {
+        <mat-spinner diameter="20"></mat-spinner>
+      } @else {
         <mat-icon>save</mat-icon>
       }
       {{ editando ? 'Actualizar' : 'Guardar' }}
@@ -113,8 +121,6 @@
           } @else {
             @for (categoria of categorias(); track categoria.id) {
               <mat-option [value]="categoria.id">
-                {{ categoria.codigo }}
-                -
                 {{ categoria.nombre }}
               </mat-option>
             }
@@ -280,7 +286,7 @@
         </div>
       </div>
 
-      <mat-slide-toggle formControlName="estado">
+      <mat-slide-toggle formControlName="estado" aria-label="Activo">
         {{ form.controls.estado.value ? 'Activo' : 'Inactivo' }}
       </mat-slide-toggle>
     </div>

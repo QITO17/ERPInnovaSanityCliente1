@@ -172,4 +172,24 @@ describe('RecepcionFormDialog', () => {
     expect('verificacion' in payload).toBe(false);
     expect('condicionAmbiental' in payload).toBe(false);
   });
+
+  it('permite asignar una bodega a todos y cambiar cada producto después', () => {
+    component.agregarDetalle();
+    component.asignarBodegaATodos();
+    expect(component.detalles.controls.every((d) => d.controls.bodegaId.value === BODEGA_ID)).toBe(
+      true,
+    );
+    component.bodegas.push({ id: 'otra-bodega', codigo: 'B2', nombre: 'Secundaria', estado: true });
+    component.detalles.at(1).controls.bodegaId.setValue('otra-bodega');
+    component.form.controls.bodegaId.setValue('');
+    const payload = component.construirPayload();
+    expect(payload.bodegaId).toBe(null);
+    expect(payload.detalles.map((d) => d.bodegaId)).toEqual([BODEGA_ID, 'otra-bodega']);
+  });
+
+  it('exige bodega por producto aunque la asignación general sea opcional', () => {
+    expect(component.detalles.at(0).controls.bodegaId.hasError('required')).toBe(true);
+    component.form.controls.bodegaId.setValue('');
+    expect(component.form.controls.bodegaId.valid).toBe(true);
+  });
 });

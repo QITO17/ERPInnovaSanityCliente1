@@ -27,7 +27,17 @@
   @if (parametro(); as p) {
     <div class="summary">
       <span><b>Unidad</b>{{ p.unidadMedida?.simbolo || 'Sin unidad' }}</span
-      ><span><b>Rango de referencia</b>{{ p.valorMinimo ?? '—' }} a {{ p.valorMaximo ?? '—' }}</span
+      ><span
+        ><b>Rango de referencia</b
+        >{{
+          p.valorMinimo == null && p.valorMaximo == null
+            ? 'Sin rango definido'
+            : p.valorMinimo == null
+              ? 'Hasta ' + p.valorMaximo
+              : p.valorMaximo == null
+                ? 'Desde ' + p.valorMinimo
+                : p.valorMinimo + ' a ' + p.valorMaximo
+        }}</span
       ><span><b>Escenarios</b>{{ reglas().length }}</span>
     </div>
     <div class="layout">
@@ -38,10 +48,7 @@
               r.resultado === 'CUMPLE' ? 'Cumple' : 'No cumple'
             }}</span>
             <b>{{ r.nombre }}</b
-            ><small
-              >{{ r.condiciones?.[0]?.operador }} {{ r.condiciones?.[0]?.valor1 }}
-              {{ r.condiciones?.[0]?.valor2 || '' }}</small
-            >
+            ><small>{{ describirCondicion(r.condiciones?.[0]) }}</small>
             <app-calidad-estado-chip [valor]="r.estado" />
           </button>
         } @empty {
@@ -58,10 +65,7 @@
             >help_outline</mat-icon
           >
         </div>
-        <mat-form-field appearance="outline"
-          ><mat-label>Código</mat-label
-          ><input matInput formControlName="codigo" placeholder="PH_BAJO"
-        /></mat-form-field>
+
         <mat-form-field appearance="outline"
           ><mat-label>Nombre visible</mat-label
           ><input matInput formControlName="nombre" placeholder="Valor por debajo del rango"

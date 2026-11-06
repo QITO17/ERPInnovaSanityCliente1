@@ -1,54 +1,52 @@
 <app-header></app-header>
 
 <main class="maestros-page app-page">
-  <section class="page-header app-page-header">
-    <div class="header-content">
-      <div class="icon-wrapper">
-        <mat-icon> inventory_2 </mat-icon>
-      </div>
-
-      <div>
-        <h1>Maestros</h1>
-
-        <p>Administre la información principal del sistema.</p>
-      </div>
-    </div>
-
-    <button mat-icon-button type="button" (click)="volverAdministracion()" aria-label="Volver a Administración" title="Volver a Administración">
-      <mat-icon>arrow_back</mat-icon>
-    </button>
-  </section>
+  <app-maestro-encabezado
+    titulo="Maestros"
+    icono="inventory_2"
+    descripcion="Administre la información principal del sistema."
+    volver="/administracion"
+    etiquetaVolver="Volver a Administración"
+  />
 
   <section class="masters-container">
     @if (session.hasPermission('Cargos.Ver')) {
-      <button class="master-card" (click)="goTo('/cargos')">
+      <button type="button" class="master-card" (click)="goTo('/cargos')">
         <div class="card-icon"><mat-icon>badge</mat-icon></div>
         <div class="card-content">
           <h2>Cargos</h2>
           <p>Administre los puestos laborales.</p>
         </div>
+        <div class="card-action">
+          <span>Administrar</span>
+          <mat-icon>arrow_forward</mat-icon>
+        </div>
       </button>
     }
 
-    <article class="master-card proveedores" (click)="goTo('/maestros/terceros')">
-        <div class="card-icon">
-          <mat-icon> local_shipping </mat-icon>
-        </div>
+    <button type="button" class="master-card proveedores" (click)="goTo('/maestros/terceros')">
+      <div class="card-icon">
+        <mat-icon> local_shipping </mat-icon>
+      </div>
 
-        <div class="card-content">
-          <h2>Terceros</h2>
+      <div class="card-content">
+        <h2>Terceros</h2>
 
-          <p>Gestione clientes, proveedores y sus datos generales.</p>
-        </div>
+        <p>Gestione clientes, proveedores y sus datos generales.</p>
+      </div>
 
-        <div class="card-action">
-          <span> Administrar </span>
+      <div class="card-action">
+        <span> Administrar </span>
 
-          <mat-icon> arrow_forward </mat-icon>
-        </div>
-    </article>
+        <mat-icon> arrow_forward </mat-icon>
+      </div>
+    </button>
 
-    <article class="master-card materia-prima" (click)="goTo('/maestros/materia-prima')">
+    <button
+      type="button"
+      class="master-card materia-prima"
+      (click)="goTo('/maestros/materia-prima')"
+    >
       <div class="card-icon">
         <mat-icon>science</mat-icon>
       </div>
@@ -64,9 +62,9 @@
 
         <mat-icon>arrow_forward</mat-icon>
       </div>
-    </article>
+    </button>
 
-    <article class="master-card productos" (click)="goTo('/maestros/productos')">
+    <button type="button" class="master-card productos" (click)="goTo('/maestros/productos')">
       <div class="card-icon">
         <mat-icon> inventory </mat-icon>
       </div>
@@ -82,9 +80,10 @@
 
         <mat-icon> arrow_forward </mat-icon>
       </div>
-    </article>
+    </button>
 
-    <article
+    <button
+      type="button"
       class="master-card categorias-productos"
       (click)="goTo('/maestros/categoria-productos')"
     >
@@ -103,9 +102,9 @@
 
         <mat-icon> arrow_forward </mat-icon>
       </div>
-    </article>
+    </button>
 
-    <article class="master-card vehiculos" (click)="goTo('/maestros/vehiculos')">
+    <button type="button" class="master-card vehiculos" (click)="goTo('/maestros/vehiculos')">
       <div class="card-icon">
         <mat-icon> local_shipping </mat-icon>
       </div>
@@ -121,27 +120,9 @@
 
         <mat-icon> arrow_forward </mat-icon>
       </div>
-    </article>
+    </button>
 
-    <article class="master-card lugar-area" (click)="goTo('/maestros/lugar-area')">
-      <div class="card-icon">
-        <mat-icon>location_on</mat-icon>
-      </div>
-
-      <div class="card-content">
-        <h2>Lugares y áreas</h2>
-
-        <p>Administre los lugares y áreas utilizados por la operación.</p>
-      </div>
-
-      <div class="card-action">
-        <span>Administrar</span>
-
-        <mat-icon>arrow_forward</mat-icon>
-      </div>
-    </article>
-
-    <article class="master-card bodegas" (click)="goTo('/maestros/bodegas')">
+    <button type="button" class="master-card bodegas" (click)="goTo('/maestros/bodegas')">
       <div class="card-icon">
         <mat-icon> warehouse </mat-icon>
       </div>
@@ -157,7 +138,7 @@
 
         <mat-icon> arrow_forward </mat-icon>
       </div>
-    </article>
+    </button>
   </section>
 </main>
 

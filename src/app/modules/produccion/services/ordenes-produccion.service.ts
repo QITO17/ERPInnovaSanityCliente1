@@ -22,10 +22,16 @@ export class OrdenesProduccionService {
     return this.http.get<ApiResponse<ProductoTerminadoOrden[]>>(`${this.url}/catalogos`);
   }
 
-  listar(estado?: string, buscar?: string): Observable<ApiResponse<OrdenProduccion[]>> {
+  listar(
+    estado?: string,
+    buscar?: string,
+    filtros: { fechaDesde?: string; fechaHasta?: string; productoId?: string } = {},
+  ): Observable<ApiResponse<OrdenProduccion[]>> {
     let params = new HttpParams();
     if (estado) params = params.set('estado', estado);
     if (buscar) params = params.set('buscar', buscar);
+    for (const [clave, valor] of Object.entries(filtros))
+      if (valor) params = params.set(clave, valor);
     return this.http.get<ApiResponse<OrdenProduccion[]>>(this.url, { params });
   }
 

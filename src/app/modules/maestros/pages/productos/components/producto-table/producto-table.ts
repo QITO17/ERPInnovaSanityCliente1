@@ -1,4 +1,10 @@
 import {
+  MaestroFiltros,
+  FiltroMaestro,
+  fuenteMaestros,
+  aplicarFiltroMaestro,
+} from '../../../../shared/maestro-filtros';
+import {
   AfterViewInit,
   Component,
   EventEmitter,
@@ -11,15 +17,11 @@ import {
 
 import { CommonModule } from '@angular/common';
 
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MatTableModule } from '@angular/material/table';
 
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 
 import { MatSort, MatSortModule } from '@angular/material/sort';
-
-import { MatFormFieldModule } from '@angular/material/form-field';
-
-import { MatInputModule } from '@angular/material/input';
 
 import { MatIconModule } from '@angular/material/icon';
 
@@ -43,12 +45,11 @@ import {
   styleUrl: './producto-table.scss',
 
   imports: [
+    MaestroFiltros,
     CommonModule,
     MatTableModule,
     MatPaginatorModule,
     MatSortModule,
-    MatFormFieldModule,
-    MatInputModule,
     MatIconModule,
     MatButtonModule,
     MatTooltipModule,
@@ -83,7 +84,17 @@ export class ProductoTableComponent implements AfterViewInit, OnChanges {
     'acciones',
   ];
 
-  dataSource = new MatTableDataSource<Producto>([]);
+  dataSource = fuenteMaestros<Producto>((fila) => [
+    fila.codigo,
+    fila.nombre,
+    fila.descripcion,
+    this.obtenerTipoProducto(fila.tipoProducto),
+    this.obtenerCategoria(fila)?.nombre,
+    this.obtenerUnidadMedida(fila)?.nombre,
+    this.obtenerUnidadMedida(fila)?.codigo,
+    this.obtenerCondicionTermica(fila),
+    this.obtenerFamiliaCarnica(fila),
+  ]);
 
   @ViewChild(MatPaginator)
   paginator!: MatPaginator;
@@ -103,14 +114,8 @@ export class ProductoTableComponent implements AfterViewInit, OnChanges {
     this.dataSource.sort = this.sort;
   }
 
-  applyFilter(event: Event): void {
-    const value = (event.target as HTMLInputElement).value.trim().toLowerCase();
-
-    this.dataSource.filter = value;
-
-    if (this.dataSource.paginator) {
-      this.dataSource.paginator.firstPage();
-    }
+  applyFilter(filtro: FiltroMaestro): void {
+    aplicarFiltroMaestro(this.dataSource, filtro);
   }
 
   onEdit(producto: Producto): void {

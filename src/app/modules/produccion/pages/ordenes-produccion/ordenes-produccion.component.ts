@@ -1,3 +1,4 @@
+import { tonoEstado, textoEstado } from '../../../../shared/estado';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -46,6 +47,8 @@ import { OrdenesProduccionService } from '../../services/ordenes-produccion.serv
   styleUrl: './ordenes-produccion.component.scss',
 })
 export class OrdenesProduccionComponent implements OnInit {
+  readonly tonoEstado = tonoEstado;
+  readonly textoEstado = textoEstado;
   private readonly api = inject(OrdenesProduccionService);
   private readonly session = inject(SessionService);
 
@@ -61,7 +64,21 @@ export class OrdenesProduccionComponent implements OnInit {
   readonly ordenActual = signal<OrdenProduccion | null>(null);
   readonly detallesEditor = signal<DetalleEditorOrden[]>([]);
   readonly busquedaPt = signal('');
-  readonly filtroBandeja = signal<'ACTIVAS' | 'CANCELADA'>('ACTIVAS');
+  readonly filtroBandeja = signal<string>('ACTIVAS');
+  readonly busquedaOrden = signal('');
+  readonly fechaDesde = signal('');
+  readonly fechaHasta = signal('');
+  readonly productoFiltro = signal('');
+  readonly estadosOrden = [
+    { valor: 'ACTIVAS', nombre: 'Activas' },
+    { valor: 'TODAS', nombre: 'Todas' },
+    { valor: 'BORRADOR', nombre: 'Borrador' },
+    { valor: 'SIMULADA', nombre: 'Simulada' },
+    { valor: 'LISTA_PRODUCCION', nombre: 'Lista para producción' },
+    { valor: 'EN_PRODUCCION', nombre: 'En producción' },
+    { valor: 'FINALIZADA', nombre: 'Finalizada' },
+    { valor: 'CANCELADA', nombre: 'Cancelada' },
+  ];
   readonly lotesPorAsignacion = signal<Record<string, LoteDisponible[]>>({});
   readonly observaciones = new FormControl<string>('', { nonNullable: true });
 
@@ -134,14 +151,21 @@ export class OrdenesProduccionComponent implements OnInit {
     this.lotesPorAsignacion.set({});
   }
 
-  cambiarFiltroBandeja(filtro: 'ACTIVAS' | 'CANCELADA'): void {
+  cambiarFiltroBandeja(filtro: string): void {
+    if (this.fechaDesde() && this.fechaHasta() && this.fechaDesde() > this.fechaHasta()) {
+      this.mostrarError(
+        { error: { message: 'La fecha final debe ser igual o posterior a la inicial.' } },
+        'Revisa las fechas',
+      );
+      return;
+    }
     this.filtroBandeja.set(filtro);
     this.ordenActual.set(null);
     this.detallesEditor.set([]);
     this.observaciones.setValue('');
     this.lotesPorAsignacion.set({});
     this.cargando.set(true);
-    this.api.listar(filtro === 'CANCELADA' ? 'CANCELADA' : undefined).subscribe({
+    this.consultarOrdenes().subscribe({
       next: (response) => {
         this.ordenes.set(response.data);
         this.cargando.set(false);
@@ -151,6 +175,22 @@ export class OrdenesProduccionComponent implements OnInit {
         this.mostrarError(error, 'No fue posible filtrar las órdenes de producción');
       },
     });
+  }
+
+  private consultarOrdenes() {
+    return this.api.listar(this.filtroBandeja(), this.busquedaOrden().trim(), {
+      fechaDesde: this.fechaDesde(),
+      fechaHasta: this.fechaHasta(),
+      productoId: this.productoFiltro(),
+    });
+  }
+
+  limpiarFiltros(): void {
+    this.busquedaOrden.set('');
+    this.fechaDesde.set('');
+    this.fechaHasta.set('');
+    this.productoFiltro.set('');
+    this.cambiarFiltroBandeja('ACTIVAS');
   }
 
   abrirOrden(id: string): void {
@@ -187,7 +227,8 @@ export class OrdenesProduccionComponent implements OnInit {
     if (!this.editable || this.estaAgregado(producto.id)) return;
     const resultado = await Swal.fire({
       title: `Agregar ${producto.nombre}`,
-      text: 'Indique cuántas unidades del producto terminado desea fabricar.',
+      text: `Indique la cantidad en ${producto.unidadMedida?.nombre || producto.unidadMedida?.simbolo || 'la unidad configurada del producto'}.`,
+      inputLabel: `Cantidad (${producto.unidadMedida?.simbolo || producto.unidadMedida?.nombre || 'unidad configurada'})`,
       input: 'number',
       inputValue: '1',
       inputAttributes: { min: '0.000001', step: 'any' },
@@ -480,9 +521,7 @@ export class OrdenesProduccionComponent implements OnInit {
   }
 
   private async refrescarLista(): Promise<void> {
-    const response = await firstValueFrom(
-      this.api.listar(this.filtroBandeja() === 'CANCELADA' ? 'CANCELADA' : undefined),
-    );
+    const response = await firstValueFrom(this.consultarOrdenes());
     this.ordenes.set(response.data);
   }
 

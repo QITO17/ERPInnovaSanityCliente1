@@ -156,25 +156,11 @@ export class CriterioDialogComponent {
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
     const value = this.form.getRawValue();
-    const codigo = this.data.criterio?.codigo || this.codigoDesde(value.nombre || 'CRITERIO');
     this.ref.close({
       ...value,
-      codigo,
       nombre: value.nombre?.trim(),
       pregunta: value.pregunta?.trim(),
       mensajeIncumplimiento: value.mensajeIncumplimiento?.trim() || null,
     });
-  }
-
-  private codigoDesde(nombre: string): string {
-    return (
-      nombre
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toUpperCase()
-        .replace(/[^A-Z0-9]+/g, '_')
-        .replace(/^_|_$/g, '')
-        .slice(0, 80) || 'CRITERIO'
-    );
   }
 }

@@ -29,9 +29,6 @@ export interface FormatoDialogData {
     <mat-dialog-content
       ><form class="grid" [formGroup]="form">
         <mat-form-field appearance="outline"
-          ><mat-label>Código</mat-label><input matInput formControlName="codigo"
-        /></mat-form-field>
-        <mat-form-field appearance="outline"
           ><mat-label>Nombre</mat-label><input matInput formControlName="nombre"
         /></mat-form-field>
         <mat-form-field appearance="outline" class="full"
@@ -95,10 +92,6 @@ export class FormatoDialogComponent {
   private readonly ref = inject(MatDialogRef<FormatoDialogComponent>);
   private readonly fb = inject(FormBuilder);
   readonly form = this.fb.group({
-    codigo: [
-      this.data.formato?.codigo ?? '',
-      [Validators.required, Validators.pattern(/^[A-Z0-9_-]{2,30}$/)],
-    ],
     nombre: [this.data.formato?.nombre ?? '', [Validators.required, Validators.minLength(2)]],
     descripcion: [this.data.formato?.descripcion ?? ''],
     tipoInspeccionId: [this.data.formato?.tipoInspeccionId ?? '', Validators.required],
@@ -116,7 +109,6 @@ export class FormatoDialogComponent {
     const b = this.form.getRawValue();
     this.ref.close({
       ...b,
-      codigo: b.codigo?.trim().toUpperCase(),
       descripcion: b.descripcion?.trim() || null,
     });
   }

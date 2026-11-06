@@ -1,3 +1,4 @@
+import { MaestroEncabezado } from '../../shared/maestro-encabezado';
 import { Component, inject, signal } from '@angular/core';
 
 import { MatDialog } from '@angular/material/dialog';
@@ -23,7 +24,14 @@ import { Router } from '@angular/router';
 
   standalone: true,
 
-  imports: [MatIconModule, MatButtonModule, AppFooter, AppHeader, MateriaPrimaTableComponent],
+  imports: [
+    MaestroEncabezado,
+    MatIconModule,
+    MatButtonModule,
+    AppFooter,
+    AppHeader,
+    MateriaPrimaTableComponent,
+  ],
 
   templateUrl: './materia-prima.html',
 
@@ -70,8 +78,9 @@ export class MateriaPrima {
    */
   createMateriaPrima(): void {
     const dialogRef = this.dialog.open(MateriaPrimaFormDialogComponent, {
-      width: '850px',
-      maxWidth: '95vw',
+      width: '900px',
+      maxWidth: '96vw',
+      maxHeight: '92dvh',
       disableClose: true,
 
       data: null,
@@ -91,8 +100,9 @@ export class MateriaPrima {
    */
   editMateriaPrima(materiaPrima: MateriaPrimaModelo): void {
     const dialogRef = this.dialog.open(MateriaPrimaFormDialogComponent, {
-      width: '850px',
-      maxWidth: '95vw',
+      width: '900px',
+      maxWidth: '96vw',
+      maxHeight: '92dvh',
       disableClose: true,
 
       data: materiaPrima,

@@ -1,3 +1,4 @@
+import { MaestroEncabezado } from '../../shared/maestro-encabezado';
 import { SessionService } from '../../../../core/auth/session.service';
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
@@ -10,7 +11,7 @@ import { AppFooter } from '../../../../layouts/components/app-footer/app-footer'
 @Component({
   selector: 'app-maestros',
   standalone: true,
-  imports: [MatIconModule, MatButtonModule, AppHeader, AppFooter],
+  imports: [MaestroEncabezado, MatIconModule, MatButtonModule, AppHeader, AppFooter],
   templateUrl: './maestros.html',
   styleUrl: './maestros.scss',
 })
@@ -24,7 +25,6 @@ export class Maestros {
   }
 
   goTo(route: string): void {
-    console.log('voy a ', route);
     this.router.navigate([route]);
   }
 }

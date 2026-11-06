@@ -12,7 +12,7 @@
         <mat-select formControlName="parametroCalidadId">
           @for (parametro of data.parametros; track parametro.id) {
             <mat-option [value]="parametro.id">
-              {{ parametro.nombre }} ({{ parametro.codigo }})
+              {{ parametro.nombre }}
             </mat-option>
           }
         </mat-select>
@@ -36,7 +36,7 @@
         <mat-select formControlName="parametroCalidadId">
           @for (parametro of parametrosNumericos; track parametro.id) {
             <mat-option [value]="parametro.id">
-              {{ parametro.nombre }} ({{ parametro.codigo }})
+              {{ parametro.nombre }}
             </mat-option>
           }
         </mat-select>

@@ -17,7 +17,7 @@
         #q
         [value]="filtro()"
         (input)="buscar(q.value)"
-        placeholder="Buscar por código, nombre o descripción..."
+        placeholder="Buscar por nombre o descripción..."
       />
     </div>
     @if (config.camposExtra.includes('categoriaElementoId')) {
@@ -41,7 +41,6 @@
       <table>
         <thead>
           <tr>
-            <th (click)="ordenar('codigo')">Código</th>
             <th (click)="ordenar('nombre')">Nombre</th>
             @if (config.camposExtra.includes('categoriaElementoId')) {
               <th>Categoría</th>
@@ -63,9 +62,6 @@
         <tbody>
           @for (r of visibles(); track r.id) {
             <tr [class.selected]="seleccionado() === r.id" (click)="seleccionado.set(r.id)">
-              <td>
-                <strong>{{ r.codigo }}</strong>
-              </td>
               <td>{{ r.nombre }}</td>
               @if (config.camposExtra.includes('categoriaElementoId')) {
                 <td>{{ r.categoria?.nombre || '—' }}</td>
@@ -120,7 +116,18 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="8" class="empty">No hay registros para mostrar.</td>
+              <td
+                [attr.colspan]="
+                  4 +
+                  (config.camposExtra.includes('categoriaElementoId') ? 1 : 0) +
+                  (config.camposExtra.includes('simbolo') ? 1 : 0) +
+                  (config.camposExtra.includes('orden') ? 1 : 0) +
+                  (config.camposExtra.includes('obligatorio') ? 1 : 0)
+                "
+                class="empty"
+              >
+                No hay registros para mostrar.
+              </td>
             </tr>
           }
         </tbody>

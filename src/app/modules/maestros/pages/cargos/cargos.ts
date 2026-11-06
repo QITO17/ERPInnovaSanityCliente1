@@ -1,3 +1,6 @@
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MaestroEncabezado } from '../../shared/maestro-encabezado';
+import { MaestroFiltros, filtroMaestroVacio, coincideMaestro } from '../../shared/maestro-filtros';
 import { Component, inject, signal, computed } from '@angular/core';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -15,6 +18,9 @@ import Swal from 'sweetalert2';
 @Component({
   standalone: true,
   imports: [
+    MatPaginatorModule,
+    MaestroEncabezado,
+    MaestroFiltros,
     FormsModule,
     ReactiveFormsModule,
     MatButtonModule,
@@ -26,7 +32,7 @@ import Swal from 'sweetalert2';
     AppFooter,
   ],
   templateUrl: './cargos.html',
-  styleUrl: '../../../inventario/inventario.scss',
+  styleUrl: './cargos.scss',
 })
 export class Cargos {
   readonly session = inject(SessionService);
@@ -37,16 +43,26 @@ export class Cargos {
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly error = signal('');
-  readonly buscando = signal('');
+  readonly filtro = signal(filtroMaestroVacio());
   readonly abierto = signal(false);
   readonly seleccionado = signal<Cargo | null>(null);
   readonly visibles = computed(() =>
-    this.filas().filter((c) =>
-      (c.nombre + ' ' + (c.descripcion ?? ''))
-        .toLowerCase()
-        .includes(this.buscando().toLowerCase()),
+    this.filas().filter((cargo) =>
+      coincideMaestro(cargo, this.filtro(), [cargo.nombre, cargo.descripcion]),
     ),
   );
+  readonly pagina = signal(0);
+  readonly tamanoPagina = signal(10);
+  readonly paginadas = computed(() =>
+    this.visibles().slice(
+      this.pagina() * this.tamanoPagina(),
+      (this.pagina() + 1) * this.tamanoPagina(),
+    ),
+  );
+  cambiarPagina(evento: PageEvent): void {
+    this.pagina.set(evento.pageIndex);
+    this.tamanoPagina.set(evento.pageSize);
+  }
   readonly form = this.fb.nonNullable.group({
     nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
     descripcion: ['', Validators.maxLength(255)],
@@ -65,7 +81,10 @@ export class Cargos {
       .getAll()
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-        next: (r) => this.filas.set(r.data),
+        next: (r) => {
+          this.filas.set(r.data);
+          this.pagina.set(0);
+        },
         error: (e) => this.error.set(e.error?.message ?? 'No fue posible cargar los cargos.'),
       });
   }
@@ -109,7 +128,7 @@ export class Cargos {
   async eliminar(c: Cargo) {
     if (!this.session.hasPermission('Cargos.Eliminar')) return;
     const a = await Swal.fire({
-      title: '?Eliminar cargo?',
+      title: '¿Eliminar cargo?',
       text: c.nombre,
       showCancelButton: true,
       confirmButtonText: 'Eliminar',

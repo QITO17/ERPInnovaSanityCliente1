@@ -21,7 +21,9 @@
       <mat-icon>close</mat-icon> Cancelar
     </button>
     <button mat-flat-button color="primary" type="button" [disabled]="loading" (click)="guardar()">
-      @if (loading) { <mat-spinner diameter="20"></mat-spinner> } @else {
+      @if (loading) {
+        <mat-spinner diameter="20"></mat-spinner>
+      } @else {
         <mat-icon>{{ editando ? 'save' : 'add' }}</mat-icon>
       }
       {{ editando ? 'Actualizar' : 'Guardar' }}
@@ -148,7 +150,7 @@
     </div>
 
     <label class="switch">
-      <input type="checkbox" formControlName="estado" />
+      <input type="checkbox" formControlName="estado" aria-label="Activo" />
 
       <span class="slider"></span>
     </label>
@@ -161,5 +163,4 @@
 
     <span> Los campos código y nombre son obligatorios. </span>
   </div>
-
 </form>

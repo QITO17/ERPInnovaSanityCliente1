@@ -1,3 +1,5 @@
+import { describirCondicion } from '../../utils/condiciones';
+import { tonoEstado, textoEstado } from '../../../../shared/estado';
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -48,6 +50,8 @@ interface FormularioTarea {
   styleUrl: './acciones-correctivas.component.scss',
 })
 export class AccionesCorrectivasComponent implements OnInit {
+  readonly tonoEstado = tonoEstado;
+  readonly textoEstado = textoEstado;
   private readonly api = inject(CalidadApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly snack = inject(MatSnackBar);
@@ -138,11 +142,6 @@ export class AccionesCorrectivasComponent implements OnInit {
       'Elemento inspeccionado'
     );
   }
-  etiquetaEstado(accion: AccionCorrectiva): string {
-    if (accion.estado === 'PENDIENTE_APROBACION') return 'PENDIENTE DE APROBACIÓN';
-    if (accion.estado === 'EN_PROCESO') return 'EN PROCESO';
-    return accion.estado;
-  }
   valorOriginal(accion: AccionCorrectiva): string {
     const respuesta = accion.desviacion?.respuesta;
     if (respuesta) {
@@ -164,10 +163,7 @@ export class AccionesCorrectivasComponent implements OnInit {
     const condicion = accion.desviacion?.regla?.condiciones?.find((c) => c.estado);
     if (!condicion)
       return accion.desviacion?.respuestaChecklist?.criterio?.resultadoEsperado ?? 'Según criterio';
-    if (['ENTRE', 'FUERA_DE_RANGO'].includes(condicion.operador)) {
-      return `${condicion.valor1}–${condicion.valor2} ${this.unidad(accion)}`.trim();
-    }
-    return `${condicion.operador} ${condicion.valor1 ?? ''}`.trim();
+    return `${describirCondicion(condicion)} ${this.unidad(accion)}`.trim();
   }
   tieneObservacion(accion: AccionCorrectiva): boolean {
     return !!accion.seguimientos?.some(

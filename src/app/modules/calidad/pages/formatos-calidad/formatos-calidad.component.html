@@ -24,7 +24,6 @@
         <table>
           <thead>
             <tr>
-              <th>Código</th>
               <th>Nombre</th>
               <th>Tipo de inspección</th>
               <th>Programa</th>
@@ -36,9 +35,6 @@
           <tbody>
             @for (f of visibles(); track f.id) {
               <tr>
-                <td>
-                  <strong>{{ f.codigo }}</strong>
-                </td>
                 <td>{{ f.nombre }}</td>
                 <td>{{ f.tipoInspeccion?.nombre || '—' }}</td>
                 <td>
@@ -80,7 +76,7 @@
               </tr>
             } @empty {
               <tr>
-                <td colspan="7" class="empty">No hay formatos.</td>
+                <td colspan="6" class="empty">No hay formatos.</td>
               </tr>
             }
           </tbody>

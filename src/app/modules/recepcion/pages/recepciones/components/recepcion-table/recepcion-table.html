@@ -46,7 +46,10 @@
       <ng-container matColumnDef="estado">
         <th mat-header-cell *matHeaderCellDef>Estado</th>
         <td mat-cell *matCellDef="let recepcion">
-          <span class="estado" [ngClass]="obtenerEstadoClase(recepcion.estado)"
+          <span
+            class="estado"
+            [attr.data-tone]="tonoEstado(recepcion.estado)"
+            [ngClass]="obtenerEstadoClase(recepcion.estado)"
             ><span class="estado-dot"></span>{{ obtenerEstadoTexto(recepcion.estado) }}</span
           >
         </td>

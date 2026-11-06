@@ -1,11 +1,10 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { MaestroEncabezado } from '../../shared/maestro-encabezado';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { finalize } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { ProveedoresService } from './services/proveedores';
 import { Proveedor } from './models/proveedor.model';
 import { ProveedorTableComponent } from './components/proveedor-table/proveedor-table';
@@ -21,13 +20,12 @@ import { SessionService } from '../../../../core/auth/session.service';
   standalone: true,
 
   imports: [
+    MaestroEncabezado,
     ProveedorTableComponent,
     AppFooter,
     AppHeader,
     MatIconModule,
     MatButtonModule,
-    MatFormFieldModule,
-    MatSelectModule,
   ],
 
   templateUrl: './proveedores.html',
@@ -43,26 +41,6 @@ export class Proveedores implements OnInit {
   readonly session = inject(SessionService);
 
   readonly proveedores = signal<Proveedor[]>([]);
-  readonly filtroRol = signal('todos');
-  readonly filtroEstado = signal('todos');
-
-  readonly tercerosFiltrados = computed(() =>
-    this.proveedores().filter((tercero) => {
-      const rol = this.filtroRol();
-      const estado = this.filtroEstado();
-      const cumpleRol =
-        rol === 'todos' ||
-        (rol === 'clientes' && tercero.esCliente) ||
-        (rol === 'proveedores' && tercero.esProveedor) ||
-        (rol === 'ambos' && tercero.esCliente && tercero.esProveedor);
-      const cumpleEstado =
-        estado === 'todos' ||
-        (estado === 'activos' && tercero.estado) ||
-        (estado === 'inactivos' && !tercero.estado);
-      return cumpleRol && cumpleEstado;
-    }),
-  );
-
   readonly loading = signal(false);
 
   ngOnInit(): void {
@@ -72,17 +50,20 @@ export class Proveedores implements OnInit {
   obtenerProveedores(): void {
     this.loading.set(true);
 
-    this.proveedoresService.getAll().pipe(finalize(() => this.loading.set(false))).subscribe({
-      next: (response) => {
-        this.proveedores.set(response.data);
-      },
+    this.proveedoresService
+      .getAll()
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (response) => {
+          this.proveedores.set(response.data);
+        },
 
-      error: (error) => {
-        this.snackBar.open(error?.error?.message ?? 'Error cargando terceros', 'Cerrar', {
-          duration: 3000,
-        });
-      },
-    });
+        error: (error) => {
+          this.snackBar.open(error?.error?.message ?? 'Error cargando terceros', 'Cerrar', {
+            duration: 3000,
+          });
+        },
+      });
   }
 
   private readonly router = inject(Router);
@@ -96,7 +77,8 @@ export class Proveedores implements OnInit {
 
     const dialogRef = this.dialog.open(ProveedorFormDialogComponent, {
       width: '900px',
-      maxWidth: '95vw',
+      maxWidth: '96vw',
+      maxHeight: '92dvh',
       disableClose: true,
     });
 
@@ -112,7 +94,8 @@ export class Proveedores implements OnInit {
 
     const dialogRef = this.dialog.open(ProveedorFormDialogComponent, {
       width: '900px',
-      maxWidth: '95vw',
+      maxWidth: '96vw',
+      maxHeight: '92dvh',
       disableClose: true,
       data: proveedor,
     });

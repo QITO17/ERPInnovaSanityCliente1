@@ -39,13 +39,26 @@ export interface MaestroDialogData {
 })
 export class MaestroDialogComponent {
   readonly data = inject<MaestroDialogData>(MAT_DIALOG_DATA);
+  get tituloFormulario(): string {
+    const nombres: Record<string, [string, string]> = {
+      'tipos-inspeccion': ['tipo de inspección', 'Nuevo'],
+      'unidades-medida': ['unidad de medida', 'Nueva'],
+      parametros: ['parámetro', 'Nuevo'],
+      'campos-accion-correctiva': ['campo de acción correctiva', 'Nuevo'],
+      'categorias-elemento': ['categoría de elementos', 'Nueva'],
+      'elementos-inspeccion': ['elemento de inspección', 'Nuevo'],
+      'niveles-severidad': ['nivel de severidad', 'Nuevo'],
+      'tipos-accion': ['tipo de acción', 'Nuevo'],
+    };
+    const [nombre, nuevo] = nombres[this.data.config.key] ?? [
+      this.data.config.titulo.toLocaleLowerCase('es'),
+      'Nuevo',
+    ];
+    return `${this.data.registro ? 'Editar' : nuevo} ${nombre}`;
+  }
   private readonly dialogRef = inject(MatDialogRef<MaestroDialogComponent>);
   private readonly fb = inject(FormBuilder);
   readonly form = this.fb.group({
-    codigo: [
-      this.data.registro?.codigo ?? '',
-      [Validators.required, Validators.minLength(2), Validators.pattern(/^[A-Z0-9_-]+$/)],
-    ],
     nombre: [this.data.registro?.nombre ?? '', [Validators.required, Validators.minLength(2)]],
     descripcion: [this.data.registro?.descripcion ?? ''],
     simbolo: [this.data.registro?.simbolo ?? ''],
@@ -101,7 +114,6 @@ export class MaestroDialogComponent {
         ]
       : [];
     const permitido = new Set([
-      'codigo',
       'nombre',
       'descripcion',
       'estado',
@@ -111,7 +123,6 @@ export class MaestroDialogComponent {
     const body = Object.fromEntries(
       Object.entries(raw).filter(([key]) => permitido.has(key)),
     ) as Partial<MaestroCalidad>;
-    body.codigo = body.codigo?.trim().toUpperCase();
     body.nombre = body.nombre?.trim();
     body.descripcion = body.descripcion?.trim() || null;
     if (

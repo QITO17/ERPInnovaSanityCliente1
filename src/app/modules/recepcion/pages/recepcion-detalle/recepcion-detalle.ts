@@ -1,3 +1,4 @@
+import { tonoEstado, textoEstado } from '../../../../shared/estado';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
@@ -63,6 +64,7 @@ import { RecepcionService } from '../../services/recepcion';
 
 type DetalleForm = FormGroup<{
   id: FormControl<string | null>;
+  bodegaId: FormControl<string>;
   productoId: FormControl<string>;
   unidadMedidaId: FormControl<string>;
   cantidadSolicitada: FormControl<number | null>;
@@ -120,6 +122,8 @@ type TemperaturaForm = FormGroup<{
   styleUrl: './recepcion-detalle.scss',
 })
 export class RecepcionDetalle implements OnInit {
+  readonly tonoEstado = tonoEstado;
+  readonly textoEstado = textoEstado;
   private readonly fb = inject(FormBuilder);
   private readonly service = inject(RecepcionService);
   private readonly bodegaService = inject(BodegaService);
@@ -160,7 +164,7 @@ export class RecepcionDetalle implements OnInit {
   readonly resumenForm = this.fb.group({
     fechaRecepcion: this.fb.nonNullable.control('', [Validators.required]),
     proveedorId: this.fb.nonNullable.control('', [Validators.required]),
-    bodegaId: this.fb.nonNullable.control('', [Validators.required]),
+    bodegaId: this.fb.nonNullable.control(''),
     lugarAreaId: this.fb.control<string | null>(null),
     observaciones: this.fb.nonNullable.control('', [Validators.maxLength(5000)]),
   });
@@ -308,7 +312,7 @@ export class RecepcionDetalle implements OnInit {
     this.resumenForm.patchValue({
       fechaRecepcion: this.fechaInput(recepcion.fechaRecepcion),
       proveedorId: recepcion.proveedorId,
-      bodegaId: recepcion.bodegaId,
+      bodegaId: recepcion.bodegaId ?? '',
       lugarAreaId: recepcion.lugarAreaId ?? null,
       observaciones: recepcion.observaciones ?? '',
     });
@@ -318,7 +322,6 @@ export class RecepcionDetalle implements OnInit {
       this.seleccionCatalogoValidator(() => this.proveedores),
     ]);
     this.resumenForm.controls.bodegaId.setValidators([
-      Validators.required,
       this.seleccionCatalogoValidator(() => this.bodegas),
     ]);
     this.resumenForm.controls.lugarAreaId.setValidators([
@@ -414,6 +417,10 @@ export class RecepcionDetalle implements OnInit {
   private crearDetalleForm(detalle?: DetalleRecepcion): DetalleForm {
     const form = this.fb.group({
       id: this.fb.control<string | null>(detalle?.id ?? null),
+      bodegaId: this.fb.nonNullable.control(
+        detalle?.bodegaId ?? this.resumenForm.controls.bodegaId.value,
+        [Validators.required, this.seleccionCatalogoValidator(() => this.bodegas)],
+      ),
       productoId: this.fb.nonNullable.control(detalle?.productoId ?? '', [Validators.required]),
       unidadMedidaId: this.fb.nonNullable.control(detalle?.unidadMedidaId ?? '', [
         Validators.required,
@@ -551,6 +558,7 @@ export class RecepcionDetalle implements OnInit {
 
     const value = form.getRawValue();
     const payload: DetalleRecepcionPayload = {
+      bodegaId: value.bodegaId,
       productoId: value.productoId,
       unidadMedidaId: value.unidadMedidaId,
       cantidadSolicitada:
@@ -633,7 +641,7 @@ export class RecepcionDetalle implements OnInit {
     const payload: ActualizarRecepcionPayload = {
       fechaRecepcion: value.fechaRecepcion,
       proveedorId: value.proveedorId,
-      bodegaId: value.bodegaId,
+      bodegaId: value.bodegaId || null,
       lugarAreaId: value.lugarAreaId || null,
       observaciones: value.observaciones.trim() || null,
     };
@@ -642,6 +650,26 @@ export class RecepcionDetalle implements OnInit {
       this.resumenForm,
       'Recepción actualizada',
       'No fue posible actualizar la recepción.',
+    );
+  }
+
+  async asignarBodegaATodos(): Promise<void> {
+    const bodegaId = this.resumenForm.controls.bodegaId.value;
+    if (!bodegaId || !this.puedeEditar || this.saving()) return;
+    const confirmacion = await Swal.fire({
+      title: 'Asignar bodega a todos',
+      text: 'Se actualizará la bodega de todos los productos guardados de esta recepción.',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Asignar',
+      cancelButtonText: 'Cancelar',
+    });
+    if (!confirmacion.isConfirmed) return;
+    this.ejecutarGuardado(
+      this.service.asignarBodega(this.id, bodegaId),
+      this.resumenForm,
+      'Bodega asignada',
+      'No fue posible asignar la bodega.',
     );
   }
 

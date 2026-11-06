@@ -17,7 +17,7 @@
   } @else {
     <div class="fields">
       <mat-form-field appearance="outline">
-        <mat-label>Categoría *</mat-label>
+        <mat-label>Punto de muestreo *</mat-label>
         <mat-select [ngModel]="categoriaId" (ngModelChange)="cambiarCategoria($event)">
           @for (categoria of categorias(); track categoria.id) {
             <mat-option [value]="categoria.id">
@@ -35,7 +35,7 @@
           }
         </mat-select>
         @if (categoriaId && !lugares().length) {
-          <mat-hint>Esta categoría no tiene lugares asignados.</mat-hint>
+          <mat-hint>Este punto de muestreo no tiene lugares asignados.</mat-hint>
         }
       </mat-form-field>
     </div>

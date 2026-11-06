@@ -15,7 +15,6 @@
     </div>
     <section class="hero">
       <div>
-        <span>{{ v.formato?.codigo }}</span>
         <h1>{{ v.formato?.nombre }}</h1>
         <p>Versión {{ v.numeroVersion }} · Vigente desde {{ v.fechaVigenciaDesde }}</p>
       </div>
@@ -107,8 +106,7 @@
                         @if (c.estado) {
                           <tr>
                             <td>
-                              <strong>{{ c.etiqueta }}</strong
-                              ><small>{{ c.codigo }}</small>
+                              <strong>{{ c.etiqueta }}</strong>
                             </td>
                             <td>{{ c.tipoCampo?.nombre }}</td>
                             <td>
@@ -230,7 +228,7 @@
             <div>
               <span>VISTA EFECTIVA DEL INSPECTOR</span>
               <h2>{{ v.formato?.nombre }}</h2>
-              <p>{{ v.formato?.codigo }} · Versión {{ v.numeroVersion }}</p>
+              <p>Versión {{ v.numeroVersion }}</p>
             </div>
             <mat-icon>visibility</mat-icon>
           </header>

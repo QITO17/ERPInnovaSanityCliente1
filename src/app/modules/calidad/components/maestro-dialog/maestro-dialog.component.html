@@ -1,11 +1,8 @@
 <h2 mat-dialog-title>
-  {{ data.registro ? 'Editar' : 'Nuevo' }} {{ data.config.titulo.toLowerCase() }}
+  {{ tituloFormulario }}
 </h2>
 <mat-dialog-content>
   <form class="form-grid" [formGroup]="form">
-    <mat-form-field appearance="outline"
-      ><mat-label>Código</mat-label><input matInput formControlName="codigo"
-    /></mat-form-field>
     <mat-form-field appearance="outline"
       ><mat-label>Nombre</mat-label><input matInput formControlName="nombre"
     /></mat-form-field>

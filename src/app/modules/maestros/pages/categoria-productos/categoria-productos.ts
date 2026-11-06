@@ -1,3 +1,4 @@
+import { MaestroEncabezado } from '../../shared/maestro-encabezado';
 import { Component, inject, signal } from '@angular/core';
 
 import { MatDialog } from '@angular/material/dialog';
@@ -25,7 +26,14 @@ import { SessionService } from '../../../../core/auth/session.service';
 
   standalone: true,
 
-  imports: [MatIconModule, MatButtonModule, AppFooter, AppHeader, CategoriaProductoTableComponent],
+  imports: [
+    MaestroEncabezado,
+    MatIconModule,
+    MatButtonModule,
+    AppFooter,
+    AppHeader,
+    CategoriaProductoTableComponent,
+  ],
 
   templateUrl: './categoria-productos.html',
 
@@ -87,7 +95,7 @@ export class CategoriaProductos {
     const dialogRef = this.dialog.open(CategoriaProductoFormDialogComponent, {
       width: '900px',
       maxWidth: '96vw',
-      maxHeight: '94vh',
+      maxHeight: '92dvh',
       disableClose: true,
 
       data: null,
@@ -106,75 +114,23 @@ export class CategoriaProductos {
    * Ver detalles de categoría
    */
   viewCategoria(categoria: CategoriaProductoModelo): void {
-    const clasificacionLabel = this.getClasificacionMpLabel(categoria.clasificacionMp);
-
-    const estadoLabel = categoria.estado ? 'Activo' : 'Inactivo';
-
-    let htmlContent = `
-      <div style="text-align: left; display: flex; flex-direction: column; gap: 12px;">
-        <div>
-          <strong style="color: #666;">Código:</strong>
-          <span style="margin-left: 8px; font-family: 'Courier New', monospace; color: #1976d2;">
-            ${categoria.codigo}
-          </span>
-        </div>
-    `;
-
-    if (categoria.descripcion) {
-      htmlContent += `
-        <div>
-          <strong style="color: #666;">Descripción:</strong>
-          <p style="margin: 4px 0 0 0; color: #333;">
-            ${categoria.descripcion}
-          </p>
-        </div>
-      `;
-    }
-
-    const isActivo = estadoLabel === 'Activo';
-    const bgColor = isActivo ? '#d4edda' : '#f8d7da';
-    const textColor = isActivo ? '#155724' : '#721c24';
-
-    htmlContent += `
-        <div>
-          <strong style="color: #666;">Clasificación MP:</strong>
-          <span style="margin-left: 8px; color: #666;">
-            ${clasificacionLabel}
-          </span>
-        </div>
-        <div>
-          <strong style="color: #666;">Estado:</strong>
-          <span style="margin-left: 8px; padding: 2px 8px; border-radius: 4px; background-color: ${bgColor}; color: ${textColor};">
-            ${estadoLabel}
-          </span>
-        </div>
-    `;
-
-    if (categoria.createdAt) {
-      htmlContent += `
-        <div style="font-size: 12px; color: #999; margin-top: 8px; border-top: 1px solid #e0e0e0; padding-top: 8px;">
-          Creado: ${new Date(categoria.createdAt).toLocaleString()}
-      `;
-
-      if (categoria.updatedAt) {
-        htmlContent += `<br/>Actualizado: ${new Date(categoria.updatedAt).toLocaleString()}`;
-      }
-
-      htmlContent += `</div>`;
-    }
-
-    htmlContent += `</div>`;
-
-    Swal.fire({
-      title: categoria.nombre,
-
-      html: htmlContent,
-
+    const detalles = [
+      categoria.descripcion || 'Sin descripción',
+      'Clasificación MP: ' + this.getClasificacionMpLabel(categoria.clasificacionMp),
+      'Estado: ' + (categoria.estado ? 'Activo' : 'Inactivo'),
+      categoria.createdAt ? 'Creado: ' + new Date(categoria.createdAt).toLocaleString('es-CO') : '',
+      categoria.updatedAt
+        ? 'Actualizado: ' + new Date(categoria.updatedAt).toLocaleString('es-CO')
+        : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+    void Swal.fire({
+      titleText: categoria.nombre,
+      text: detalles,
       icon: 'info',
-
       confirmButtonText: 'Cerrar',
-
-      showConfirmButton: true,
+      confirmButtonColor: '#c53633',
     });
   }
 
@@ -185,7 +141,7 @@ export class CategoriaProductos {
     const dialogRef = this.dialog.open(CategoriaProductoFormDialogComponent, {
       width: '900px',
       maxWidth: '96vw',
-      maxHeight: '94vh',
+      maxHeight: '92dvh',
       disableClose: true,
 
       data: categoria,

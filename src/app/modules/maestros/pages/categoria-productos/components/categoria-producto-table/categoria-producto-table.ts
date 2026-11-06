@@ -1,4 +1,10 @@
 import {
+  MaestroFiltros,
+  FiltroMaestro,
+  fuenteMaestros,
+  aplicarFiltroMaestro,
+} from '../../../../shared/maestro-filtros';
+import {
   AfterViewInit,
   Component,
   EventEmitter,
@@ -10,15 +16,11 @@ import {
 
 import { CommonModule } from '@angular/common';
 
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MatTableModule } from '@angular/material/table';
 
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 
 import { MatSort, MatSortModule } from '@angular/material/sort';
-
-import { MatFormFieldModule } from '@angular/material/form-field';
-
-import { MatInputModule } from '@angular/material/input';
 
 import { MatIconModule } from '@angular/material/icon';
 
@@ -37,12 +39,11 @@ import { SessionService } from '../../../../../../core/auth/session.service';
   styleUrl: './categoria-producto-table.scss',
 
   imports: [
+    MaestroFiltros,
     CommonModule,
     MatTableModule,
     MatPaginatorModule,
     MatSortModule,
-    MatFormFieldModule,
-    MatInputModule,
     MatIconModule,
     MatButtonModule,
   ],
@@ -106,7 +107,7 @@ export class CategoriaProductoTable implements AfterViewInit {
    * ============================================================
    */
 
-  displayedColumns: string[] = ['codigo', 'nombre', 'clasificacionMp', 'estado', 'acciones'];
+  displayedColumns: string[] = ['nombre', 'clasificacionMp', 'estado', 'acciones'];
 
   /*
    * ============================================================
@@ -114,7 +115,11 @@ export class CategoriaProductoTable implements AfterViewInit {
    * ============================================================
    */
 
-  dataSource = new MatTableDataSource<CategoriaProducto>([]);
+  dataSource = fuenteMaestros<CategoriaProducto>((fila) => [
+    fila.nombre,
+    fila.descripcion,
+    this.getClasificacionMpLabel(fila.clasificacionMp),
+  ]);
 
   /*
    * ============================================================
@@ -152,14 +157,8 @@ export class CategoriaProductoTable implements AfterViewInit {
    * ============================================================
    */
 
-  applyFilter(event: Event): void {
-    const value = (event.target as HTMLInputElement).value.trim().toLowerCase();
-
-    this.dataSource.filter = value;
-
-    if (this.dataSource.paginator) {
-      this.dataSource.paginator.firstPage();
-    }
+  applyFilter(filtro: FiltroMaestro): void {
+    aplicarFiltroMaestro(this.dataSource, filtro);
   }
 
   /*

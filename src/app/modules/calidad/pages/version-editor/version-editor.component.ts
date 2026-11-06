@@ -1,3 +1,4 @@
+import { describirCondicion } from '../../utils/condiciones';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -416,28 +417,7 @@ export class VersionEditorComponent implements OnInit {
   criterioTieneAccion(c: ChecklistSeccion, codigo: string): boolean {
     return this.accionesCriterioVisibles(c).some((a) => a.tipoAccion?.codigo === codigo);
   }
-  describirCondicion(c: CondicionRegla): string {
-    const etiquetas: Record<CondicionRegla['operador'], string> = {
-      IGUAL: 'es igual a',
-      DIFERENTE: 'es diferente de',
-      MAYOR_QUE: 'es mayor que',
-      MAYOR_IGUAL: 'es mayor o igual que',
-      MENOR_QUE: 'es menor que',
-      MENOR_IGUAL: 'es menor o igual que',
-      ENTRE: 'está entre',
-      FUERA_DE_RANGO: 'está fuera del rango',
-      EN_LISTA: 'está en la lista',
-      NO_EN_LISTA: 'no está en la lista',
-      VACIO: 'está vacío',
-      NO_VACIO: 'tiene un valor',
-    };
-    const valor = (v: string | null | undefined) =>
-      v === 'true' ? 'Sí' : v === 'false' ? 'No' : (v ?? '');
-    if (['VACIO', 'NO_VACIO'].includes(c.operador)) return etiquetas[c.operador];
-    if (['ENTRE', 'FUERA_DE_RANGO'].includes(c.operador))
-      return `${etiquetas[c.operador]} ${valor(c.valor1)} y ${valor(c.valor2)}`;
-    return `${etiquetas[c.operador]} ${valor(c.valor1)}`;
-  }
+  readonly describirCondicion = describirCondicion;
   tipoRespuesta(c: CampoFormato): string {
     if (c.esCalculado) {
       return `Porcentaje calculado: ${c.campoNumerador?.etiqueta || 'numerador'} ÷ ${c.campoDenominador?.etiqueta || 'denominador'} × ${c.multiplicador ?? 100}`;

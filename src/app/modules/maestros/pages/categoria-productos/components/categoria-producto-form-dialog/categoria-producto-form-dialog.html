@@ -21,7 +21,9 @@
       Cancelar
     </button>
     <button type="button" mat-flat-button color="primary" (click)="guardar()" [disabled]="loading">
-      @if (loading) { <mat-spinner diameter="20"></mat-spinner> }
+      @if (loading) {
+        <mat-spinner diameter="20"></mat-spinner>
+      }
       {{ editando ? 'Actualizar' : 'Guardar' }}
     </button>
   </div>
@@ -29,34 +31,6 @@
 
 <form [formGroup]="form" (ngSubmit)="guardar()" class="form">
   <div class="fields-grid">
-    <!-- CODIGO -->
-
-    <mat-form-field appearance="outline" class="full-width">
-      <mat-label> Código </mat-label>
-
-      <input
-        matInput
-        type="text"
-        formControlName="codigo"
-        placeholder="Ej. CAT-001"
-        autocomplete="off"
-      />
-
-      <mat-icon matPrefix> qr_code </mat-icon>
-
-      @if (form.controls.codigo.invalid && form.controls.codigo.touched) {
-        <mat-error>
-          @if (form.controls.codigo.errors?.['required']) {
-            El código es obligatorio.
-          }
-
-          @if (form.controls.codigo.errors?.['maxlength']) {
-            El código no puede superar los 50 caracteres.
-          }
-        </mat-error>
-      }
-    </mat-form-field>
-
     <!-- NOMBRE -->
 
     <mat-form-field appearance="outline" class="full-width">
@@ -140,7 +114,7 @@
     </div>
 
     <label class="switch">
-      <input type="checkbox" formControlName="estado" />
+      <input type="checkbox" formControlName="estado" aria-label="Activo" />
 
       <span class="slider"></span>
     </label>
@@ -151,7 +125,6 @@
   <div class="info-box">
     <mat-icon> info </mat-icon>
 
-    <span> Los campos código y nombre son obligatorios. </span>
+    <span> Complete el nombre y la clasificación de materia prima. </span>
   </div>
-
 </form>

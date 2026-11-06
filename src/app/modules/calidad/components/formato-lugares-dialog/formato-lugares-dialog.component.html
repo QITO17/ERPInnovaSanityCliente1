@@ -11,13 +11,15 @@
   <div class="summary">
     <div>
       <mat-icon>check_circle</mat-icon>
-      <span><strong>{{ seleccionados().size }}</strong> lugares asignados</span>
+      <span
+        ><strong>{{ seleccionados().size }}</strong> lugares asignados</span
+      >
     </div>
     <label class="search">
       <mat-icon>search</mat-icon>
       <input
         type="search"
-        placeholder="Buscar categoría o lugar..."
+        placeholder="Buscar punto de muestreo o lugar..."
         [ngModel]="filtro()"
         (ngModelChange)="filtro.set($event)"
       />
@@ -54,7 +56,9 @@
             <span>{{ categoria.lugares.length }} lugares</span>
           </header>
           @if (!categoria.estado) {
-            <p class="inactive-message">Categoría inactiva: no estará disponible al inspeccionar.</p>
+            <p class="inactive-message">
+              Punto de muestreo inactiva: no estará disponible al inspeccionar.
+            </p>
           }
           <div class="places">
             @for (lugar of categoria.lugares; track lugar.id) {
@@ -70,7 +74,7 @@
                 <small>{{ lugar.estado ? 'Disponible' : 'Lugar inactivo' }}</small>
               </label>
             } @empty {
-              <p class="no-places">Esta categoría no tiene lugares.</p>
+              <p class="no-places">Este punto de muestreo no tiene lugares.</p>
             }
           </div>
         </article>
@@ -80,8 +84,8 @@
 
   <aside>
     <mat-icon>info</mat-icon>
-    Al iniciar una inspección, el usuario solo verá estas categorías y lugares, reduciendo errores
-    de selección.
+    Al iniciar una inspección, el usuario solo verá estas puntos de muestreo y lugares, reduciendo
+    errores de selección.
   </aside>
 </mat-dialog-content>
 

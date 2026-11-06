@@ -1,3 +1,4 @@
+import { MaestroEncabezado } from '../../shared/maestro-encabezado';
 import { Component, OnInit, inject, signal } from '@angular/core';
 
 import { MatDialog } from '@angular/material/dialog';
@@ -29,7 +30,14 @@ import { Router } from '@angular/router';
 
   standalone: true,
 
-  imports: [ProductoTableComponent, AppHeader, AppFooter, MatIconModule, MatButtonModule],
+  imports: [
+    MaestroEncabezado,
+    ProductoTableComponent,
+    AppHeader,
+    AppFooter,
+    MatIconModule,
+    MatButtonModule,
+  ],
 
   templateUrl: './productos.html',
 
@@ -99,8 +107,9 @@ export class Productos implements OnInit {
 
   nuevoProducto(): void {
     const dialogRef = this.dialog.open(ProductoFormDialogComponent, {
-      width: '850px',
-      maxWidth: '95vw',
+      width: '900px',
+      maxWidth: '96vw',
+      maxHeight: '92dvh',
       disableClose: true,
     });
 
@@ -113,8 +122,9 @@ export class Productos implements OnInit {
 
   editarProducto(producto: Producto): void {
     const dialogRef = this.dialog.open(ProductoFormDialogComponent, {
-      width: '850px',
-      maxWidth: '95vw',
+      width: '900px',
+      maxWidth: '96vw',
+      maxHeight: '92dvh',
       disableClose: true,
       data: producto,
     });

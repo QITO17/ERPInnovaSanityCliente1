@@ -3,7 +3,7 @@ import { ModuleCard } from '../interfaces/moduleCard.interface';
 
 export const modulesCards: ModuleCard[] = [
   {
-    title: 'Administración',
+    title: 'Panel de administración',
     description: 'Usuarios y permisos',
     icon: '⚙',
     route: '/administracion',
@@ -40,7 +40,7 @@ export const modulesCards: ModuleCard[] = [
     color: '#27854a',
   },
   {
-    title: 'Ventas · Pedidos',
+    title: 'Salida PT',
     description: 'Pedidos de clientes y disponibilidad PT',
     icon: '🛒',
     route: '/ventas/pedidos',
@@ -86,12 +86,5 @@ export const modulesCards2: AdminModule[] = [
     icon: '🔐',
     color: '#ff9800',
     route: '/administracion/permisos',
-  },
-  {
-    title: 'Maestros',
-    description: 'Configurar maestros',
-    icon: '🔧',
-    color: '#b02737',
-    route: '/maestros',
   },
 ];
