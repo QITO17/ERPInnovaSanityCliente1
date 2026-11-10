@@ -42,6 +42,7 @@
                   mat-icon-button
                   type="button"
                   aria-label="Editar punto de muestreo"
+                  matTooltip="Editar punto de muestreo"
                   (click)="$event.stopPropagation(); abrirCategoria(categoria)"
                 >
                   <mat-icon>edit</mat-icon>
@@ -50,6 +51,9 @@
                   mat-icon-button
                   type="button"
                   [attr.aria-label]="
+                    categoria.estado ? 'Inactivar punto de muestreo' : 'Activar punto de muestreo'
+                  "
+                  [matTooltip]="
                     categoria.estado ? 'Inactivar punto de muestreo' : 'Activar punto de muestreo'
                   "
                   (click)="$event.stopPropagation(); cambiarEstadoCategoria(categoria)"
@@ -84,33 +88,72 @@
           </header>
 
           <div class="places-table">
-            <div class="table-header">
-              <span>Orden</span>
-              <span>Lugar</span>
-              <span>Estado</span>
-              <span>Acciones</span>
-            </div>
-            @for (lugar of lugaresSeleccionados(); track lugar.id) {
-              <div class="place-row" [class.inactive]="!lugar.estado">
-                <span class="order">{{ lugar.orden }}</span>
-                <b>{{ lugar.nombre }}</b>
-                <span class="status" [class.active]="lugar.estado">
-                  {{ lugar.estado ? 'Activo' : 'Inactivo' }}
-                </span>
-                <span class="row-actions">
-                  @if (puede('editar')) {
-                    <button mat-icon-button type="button" (click)="abrirLugar(lugar)">
-                      <mat-icon>edit</mat-icon>
-                    </button>
-                    <button mat-icon-button type="button" (click)="cambiarEstadoLugar(lugar)">
-                      <mat-icon>{{ lugar.estado ? 'toggle_on' : 'toggle_off' }}</mat-icon>
-                    </button>
-                  }
-                </span>
-              </div>
-            } @empty {
-              <div class="empty">Este punto de muestreo todavía no tiene lugares.</div>
-            }
+            <table>
+              <thead>
+                <tr>
+                  <th>Orden</th>
+                  <th>Lugar</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (lugar of lugaresSeleccionados(); track lugar.id) {
+                  <tr [class.inactive]="!lugar.estado">
+                    <td>
+                      <span class="order">{{ lugar.orden }}</span>
+                    </td>
+                    <td>{{ lugar.nombre }}</td>
+                    <td>
+                      <span class="status" [attr.data-tone]="lugar.estado ? 'success' : 'danger'">{{
+                        lugar.estado ? 'Activo' : 'Inactivo'
+                      }}</span>
+                    </td>
+                    <td class="actions">
+                      @if (puede('editar')) {
+                        <button
+                          mat-icon-button
+                          class="app-action app-action--edit"
+                          type="button"
+                          aria-label="Editar lugar de inspección"
+                          matTooltip="Editar lugar de inspección"
+                          (click)="abrirLugar(lugar)"
+                        >
+                          <mat-icon>edit</mat-icon>
+                        </button>
+                        <button
+                          mat-icon-button
+                          class="app-action app-action--disable"
+                          type="button"
+                          [attr.aria-label]="
+                            lugar.estado
+                              ? 'Inactivar lugar de inspección'
+                              : 'Activar lugar de inspección'
+                          "
+                          [disabled]="!lugar.estado && !categoria.estado"
+                          [matTooltip]="
+                            !lugar.estado && !categoria.estado
+                              ? 'Activa primero el punto de muestreo'
+                              : lugar.estado
+                                ? 'Inactivar lugar de inspección'
+                                : 'Activar lugar de inspección'
+                          "
+                          (click)="cambiarEstadoLugar(lugar)"
+                        >
+                          <mat-icon>{{ lugar.estado ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="4" class="empty">
+                      Este punto de muestreo todavía no tiene lugares.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
           </div>
         } @else {
           <div class="empty full">

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Inject, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { CommonModule } from '@angular/common';
@@ -70,6 +70,24 @@ export class RoleFormDialogComponent {
   permissions: Permission[] = [];
   selectedPermissionIds = new Set<string>();
   permissionModules: string[] = [];
+  readonly busquedaPermisos = signal('');
+
+  private moduloPermiso(permission: Permission): string {
+    const codigo = permission.codigo?.trim();
+    return codigo ? codigo.split('.')[0].trim() || 'General' : 'General';
+  }
+
+  private normalizarBusqueda(valor: string): string {
+    return valor
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  }
+
+  get modulosVisibles(): string[] {
+    return this.permissionModules.filter((modulo) => this.getPermissionsByModule(modulo).length);
+  }
 
   loadingPermissions = false;
   saving = false;
@@ -115,37 +133,14 @@ export class RoleFormDialogComponent {
       complete: () => {
         this.loadingPermissions = false;
         this.cdr.detectChanges();
-        console.log('termine');
       },
     });
   }
 
   private buildPermissionModules(): void {
-    const modules = new Set<string>();
-
-    for (const permission of this.permissions) {
-      const codigo = permission.codigo?.trim();
-
-      if (!codigo) {
-        modules.add('General');
-        continue;
-      }
-
-      const separatorIndex = codigo.indexOf('.');
-
-      if (separatorIndex === -1) {
-        modules.add(codigo);
-        continue;
-      }
-
-      const modulo = codigo.substring(0, separatorIndex).trim();
-
-      if (modulo) {
-        modules.add(modulo);
-      }
-    }
-
-    this.permissionModules = Array.from(modules).sort();
+    this.permissionModules = [
+      ...new Set(this.permissions.map((permission) => this.moduloPermiso(permission))),
+    ].sort();
   }
 
   private loadRolePermissions(): void {
@@ -161,18 +156,15 @@ export class RoleFormDialogComponent {
   }
 
   getPermissionsByModule(modulo: string): Permission[] {
+    const terminos = this.normalizarBusqueda(this.busquedaPermisos()).split(/\s+/).filter(Boolean);
     return this.permissions.filter((permission) => {
-      const codigo = permission.codigo?.trim();
-
-      if (!codigo) return modulo === 'General';
-
-      const separatorIndex = codigo.indexOf('.');
-
-      if (separatorIndex === -1) {
-        return codigo === modulo;
-      }
-
-      return codigo.substring(0, separatorIndex).trim() === modulo;
+      if (this.moduloPermiso(permission) !== modulo) return false;
+      const texto = this.normalizarBusqueda(
+        [permission.nombre, permission.codigo, permission.descripcion, modulo]
+          .filter(Boolean)
+          .join(' '),
+      );
+      return terminos.every((termino) => texto.includes(termino));
     });
   }
 
