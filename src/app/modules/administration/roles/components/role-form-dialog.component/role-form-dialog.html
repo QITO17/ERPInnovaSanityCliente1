@@ -185,8 +185,32 @@
       <!-- ================================================= -->
 
       @if (!loadingPermissions && permissions.length) {
+        <mat-form-field appearance="outline" class="permission-search">
+          <mat-label>Buscar permisos disponibles</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input
+            matInput
+            type="search"
+            data-conservar-formato
+            #buscarPermisos
+            [value]="busquedaPermisos()"
+            (input)="busquedaPermisos.set(buscarPermisos.value)"
+            placeholder="Nombre, código, descripción o módulo"
+          />
+          @if (busquedaPermisos()) {
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              aria-label="Limpiar búsqueda de permisos"
+              (click)="busquedaPermisos.set('')"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </mat-form-field>
         <div class="permission-modules">
-          @for (modulo of permissionModules; track modulo) {
+          @for (modulo of modulosVisibles; track modulo) {
             <article class="permission-module">
               <!-- ================================= -->
               <!-- CABECERA DEL MÓDULO -->
@@ -221,7 +245,7 @@
                     [checked]="areAllModulePermissionsSelected(modulo)"
                     (change)="selectAllModulePermissions(modulo, $event.checked)"
                   >
-                    Seleccionar todos
+                    {{ busquedaPermisos().trim() ? 'Seleccionar visibles' : 'Seleccionar todos' }}
                   </mat-checkbox>
                 </div>
               </div>
@@ -264,6 +288,8 @@
                 }
               </div>
             </article>
+          } @empty {
+            <p class="empty-state" role="status">No hay permisos que coincidan con la búsqueda.</p>
           }
         </div>
       }

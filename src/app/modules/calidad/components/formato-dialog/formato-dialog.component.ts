@@ -28,6 +28,17 @@ export interface FormatoDialogData {
   template: `<h2 mat-dialog-title>{{ data.formato ? 'Editar' : 'Nuevo' }} formato</h2>
     <mat-dialog-content
       ><form class="grid" [formGroup]="form">
+        <mat-form-field appearance="outline">
+          <mat-label>Código</mat-label>
+          <input matInput formControlName="codigo" maxlength="30" placeholder="Ej. F-CAL-001" />
+          @if (form.controls.codigo.hasError('required')) {
+            <mat-error>El código es obligatorio.</mat-error>
+          } @else if (form.controls.codigo.invalid) {
+            <mat-error
+              >Usa entre 2 y 30 caracteres: mayúsculas, números, guiones o guiones bajos.</mat-error
+            >
+          }
+        </mat-form-field>
         <mat-form-field appearance="outline"
           ><mat-label>Nombre</mat-label><input matInput formControlName="nombre"
         /></mat-form-field>
@@ -67,9 +78,9 @@ export interface FormatoDialogData {
     `
       .grid {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px 16px;
-        min-width: 620px;
+        min-width: 0;
         padding-top: 8px;
       }
       .full {
@@ -92,6 +103,15 @@ export class FormatoDialogComponent {
   private readonly ref = inject(MatDialogRef<FormatoDialogComponent>);
   private readonly fb = inject(FormBuilder);
   readonly form = this.fb.group({
+    codigo: [
+      this.data.formato?.codigo ?? '',
+      [
+        Validators.required,
+        Validators.minLength(2),
+        Validators.maxLength(30),
+        Validators.pattern(/^[A-Z0-9_-]+$/),
+      ],
+    ],
     nombre: [this.data.formato?.nombre ?? '', [Validators.required, Validators.minLength(2)]],
     descripcion: [this.data.formato?.descripcion ?? ''],
     tipoInspeccionId: [this.data.formato?.tipoInspeccionId ?? '', Validators.required],
@@ -104,6 +124,7 @@ export class FormatoDialogComponent {
     );
   }
   guardar(): void {
+    this.form.controls.codigo.setValue(this.form.controls.codigo.value?.trim() ?? '');
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
     const b = this.form.getRawValue();

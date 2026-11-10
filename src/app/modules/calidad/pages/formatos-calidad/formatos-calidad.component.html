@@ -15,7 +15,11 @@
   <section class="card">
     <div class="search">
       <mat-icon>search</mat-icon
-      ><input #q (input)="buscar(q.value)" placeholder="Buscar formatos..." />
+      ><input
+        #q
+        (input)="buscar(q.value)"
+        placeholder="Buscar por código, nombre, tipo o programa..."
+      />
     </div>
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="42" /></div>
@@ -24,6 +28,7 @@
         <table>
           <thead>
             <tr>
+              <th>Código</th>
               <th>Nombre</th>
               <th>Tipo de inspección</th>
               <th>Programa</th>
@@ -35,6 +40,7 @@
           <tbody>
             @for (f of visibles(); track f.id) {
               <tr>
+                <td>{{ f.codigo }}</td>
                 <td>{{ f.nombre }}</td>
                 <td>{{ f.tipoInspeccion?.nombre || '—' }}</td>
                 <td>
@@ -76,7 +82,7 @@
               </tr>
             } @empty {
               <tr>
-                <td colspan="6" class="empty">No hay formatos.</td>
+                <td colspan="7" class="empty">No hay formatos.</td>
               </tr>
             }
           </tbody>

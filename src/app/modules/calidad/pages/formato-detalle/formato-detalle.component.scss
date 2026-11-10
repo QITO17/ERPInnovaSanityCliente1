@@ -35,6 +35,7 @@
 .summary dl {
   grid-column: 1/-1;
   display: flex;
+  flex-wrap: wrap;
   gap: 50px;
   margin: 0;
   padding-top: 15px;

@@ -4,6 +4,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { forkJoin } from 'rxjs';
 import Swal from 'sweetalert2';
 import { SessionService } from '../../../../core/auth/session.service';
@@ -14,7 +15,7 @@ import { NombreLugarDialogComponent, NombreLugarDialogData } from './nombre-luga
 @Component({
   selector: 'app-lugares-inspeccion-tab',
   standalone: true,
-  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatTooltipModule],
   templateUrl: './lugares-inspeccion-tab.component.html',
   styleUrl: './lugares-inspeccion-tab.component.scss',
 })
@@ -76,6 +77,7 @@ export class LugaresInspeccionTabComponent implements OnInit {
   }
 
   abrirCategoria(categoria?: CategoriaLugarInspeccion): void {
+    if (!this.puede(categoria ? 'editar' : 'crear')) return;
     const data: NombreLugarDialogData = {
       titulo: categoria ? 'Editar punto de muestreo' : 'Nuevo punto de muestreo',
       etiqueta: 'Nombre del punto de muestreo',
@@ -103,8 +105,9 @@ export class LugaresInspeccionTabComponent implements OnInit {
   }
 
   abrirLugar(lugar?: LugarInspeccion): void {
+    if (!this.puede(lugar ? 'editar' : 'crear')) return;
     const categoria = this.categoriaSeleccionada();
-    if (!categoria) return;
+    if (!categoria || (!lugar && !categoria.estado)) return;
     const data: NombreLugarDialogData = {
       titulo: lugar ? 'Editar lugar' : `Nuevo lugar en ${categoria.nombre}`,
       etiqueta: 'Nombre del lugar',
@@ -132,6 +135,7 @@ export class LugaresInspeccionTabComponent implements OnInit {
   }
 
   async cambiarEstadoCategoria(categoria: CategoriaLugarInspeccion): Promise<void> {
+    if (!this.puede('editar')) return;
     if (categoria.estado) {
       const confirmacion = await Swal.fire({
         title: '¿Inactivar punto de muestreo?',
@@ -154,6 +158,8 @@ export class LugaresInspeccionTabComponent implements OnInit {
   }
 
   async cambiarEstadoLugar(lugar: LugarInspeccion): Promise<void> {
+    if (!this.puede('editar')) return;
+    if (!lugar.estado && !this.categoriaSeleccionada()?.estado) return;
     if (lugar.estado) {
       const confirmacion = await Swal.fire({
         title: '¿Inactivar lugar?',
