@@ -8,7 +8,7 @@ import { InformesService } from './informes.service';
 describe('InformesService', () => {
   let service: InformesService;
   let http: { get: ReturnType<typeof vi.fn> };
-  const base = 'http://localhost:3000/api/trazabilidad/lotes';
+  const base = 'https://back-bombones-elprincipe.onrender.com/api/trazabilidad/lotes';
 
   beforeEach(() => {
     http = { get: vi.fn(() => of({ data: [] })) };
@@ -45,7 +45,7 @@ describe('InformesService', () => {
   it('consulta trazabilidad inversa codificando producto y lote de materia prima', () => {
     service.consultarMateriaPrima('MP 01', 'LOTE/ORIGEN').subscribe();
     expect(http.get).toHaveBeenCalledWith(
-      'http://localhost:3000/api/trazabilidad/materias-primas/MP%2001/lotes/LOTE%2FORIGEN',
+      'https://back-bombones-elprincipe.onrender.com/api/trazabilidad/materias-primas/MP%2001/lotes/LOTE%2FORIGEN',
       expect.objectContaining({ context: expect.anything() }),
     );
   });

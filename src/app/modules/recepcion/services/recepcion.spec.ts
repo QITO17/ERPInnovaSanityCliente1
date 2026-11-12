@@ -32,7 +32,7 @@ describe('RecepcionService', () => {
   it('usa PATCH sin payload funcional para finalizar', () => {
     service.finalizar(RECEPCION_ID).subscribe();
     expect(http.patch).toHaveBeenCalledWith(
-      `http://localhost:3000/api/recepciones/${RECEPCION_ID}/finalizar`,
+      `https://back-bombones-elprincipe.onrender.com/api/recepciones/${RECEPCION_ID}/finalizar`,
       {},
       expect.objectContaining({ context: expect.anything() }),
     );
@@ -41,7 +41,7 @@ describe('RecepcionService', () => {
   it('usa los endpoints anidados de detalles', () => {
     service.getDetalles(RECEPCION_ID).subscribe();
     expect(http.get).toHaveBeenCalledWith(
-      `http://localhost:3000/api/recepciones/${RECEPCION_ID}/detalles`,
+      `https://back-bombones-elprincipe.onrender.com/api/recepciones/${RECEPCION_ID}/detalles`,
       expect.objectContaining({ context: expect.anything() }),
     );
   });
