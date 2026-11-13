@@ -84,11 +84,19 @@ export interface DocumentoTercero {
       /></mat-form-field>
       <section class="documents full">
         <strong>Documentos opcionales</strong
-        ><small>Selecciona uno o varios archivos; máximo 10 MB por archivo.</small>
+        ><small
+          >Máximo dos archivos y 10 MB por archivo. El primero corresponde a Cámara de Comercio y
+          el segundo al RUT.</small
+        >
         <label class="file-picker">
           <span>Escoger archivos</span>
-          <input type="file" multiple (change)="seleccionar($event)" />
-          <small>Puedes volver a escoger para agregar más archivos.</small>
+          <input
+            type="file"
+            multiple
+            accept="application/pdf,image/jpeg,image/png"
+            (change)="seleccionar($event)"
+          />
+          <small>Formatos permitidos: PDF, JPEG y PNG.</small>
         </label>
         @if (archivosSeleccionados.length) {
           <div class="document-list" aria-label="Archivos seleccionados">
@@ -230,7 +238,7 @@ export class TerceroCamposComponent {
         .join(', ')}.`;
     }
     const validos = archivos.filter((archivo) => archivo.size <= 10 * 1024 * 1024);
-    this.archivosSeleccionados = [...this.archivosSeleccionados, ...validos];
+    this.archivosSeleccionados = [...this.archivosSeleccionados, ...validos].slice(0, 2);
     input.value = '';
     this.documentosSeleccionados.emit([...this.archivosSeleccionados]);
   }
