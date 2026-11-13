@@ -14,6 +14,9 @@ export const AuthGuard: CanActivateFn = () => {
   const session = inject(SessionService);
 
   if (!jwtService.hasValidToken()) {
+    // No reutilizar en cada recarga un access token vencido o malformado.
+    // El refresh token se reemplazará al iniciar sesión nuevamente.
+    jwtService.clearInvalidSession();
     session.clear();
     return router.createUrlTree([AUTH_CONSTANTS.LOGIN_ROUTE]);
   }
