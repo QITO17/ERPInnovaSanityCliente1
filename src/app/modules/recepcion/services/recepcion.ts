@@ -14,6 +14,7 @@ import {
   CrearRecepcionPayload,
   DetalleRecepcion,
   DetalleRecepcionPayload,
+  DocumentoRecepcion,
   Producto,
   Proveedor,
   Recepcion,
@@ -47,6 +48,20 @@ export class RecepcionService {
 
   getAll(): Observable<ApiResponse<Recepcion[]>> {
     return this.http.get<ApiResponse<Recepcion[]>>(this.recepcionesUrl, this.options());
+  }
+
+  adjuntarDocumento(id: string, archivo: File): Observable<ApiResponse<DocumentoRecepcion>> {
+    const body = new FormData();
+    body.append('archivo', archivo);
+    return this.http.post<ApiResponse<DocumentoRecepcion>>(
+      `${this.recepcionesUrl}/${id}/documentos`, body, this.options(),
+    );
+  }
+
+  descargarDocumento(id: string, documentoId: string): Observable<Blob> {
+    return this.http.get(`${this.recepcionesUrl}/${id}/documentos/${documentoId}/descarga`, {
+      ...this.options(), responseType: 'blob',
+    });
   }
 
   getById(id: string): Observable<ApiResponse<Recepcion>> {

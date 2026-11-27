@@ -1,10 +1,54 @@
 import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
+import { FormBuilder, Validators } from '@angular/forms';
+import { TerceroCamposComponent } from '../pages/terceros/tercero-campos.component';
 import { CategoriaProductoFormDialogComponent } from '../pages/categoria-productos/components/categoria-producto-form-dialog/categoria-producto-form-dialog';
 import { CategoriaProductoService } from '../pages/categoria-productos/services/categoria-producto';
 import { BodegaFormDialogComponent } from '../pages/bodegas/components/bodega-form-dialog/bodega-form-dialog';
 import { BodegaService } from '../pages/bodegas/services/bodega';
+
+describe('Indicadores de campos obligatorios de terceros', () => {
+  it('marca solamente los campos requeridos y actualiza la facturación según el rol', () => {
+    const form = new FormBuilder().group({
+      tipoDocumento: ['NIT', Validators.required],
+      numeroDocumento: ['', Validators.required],
+      razonSocial: [''],
+      nombreComercial: [''],
+      telefono: [''],
+      nombreContactoTelefono: [''],
+      email: ['', Validators.email],
+      emailFacturacionElectronica: ['', Validators.email],
+      direccion: [''],
+      ciudad: [''],
+      estado: [true],
+    });
+    const fixture = TestBed.createComponent(TerceroCamposComponent);
+    fixture.componentRef.setInput('form', form);
+    fixture.componentRef.setInput('mostrarFacturacion', true);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.textContent?.toLowerCase()).not.toContain('opcional');
+    expect(element.querySelectorAll('.mat-mdc-form-field-required-marker').length).toBe(2);
+    expect(
+      element.querySelector<HTMLInputElement>('[formControlName="numeroDocumento"]')?.required,
+    ).toBe(true);
+    expect(
+      element.querySelector<HTMLInputElement>('[formControlName="razonSocial"]')?.required,
+    ).toBe(false);
+    form.controls.emailFacturacionElectronica.setValidators([
+      Validators.required,
+      Validators.email,
+    ]);
+    form.controls.emailFacturacionElectronica.updateValueAndValidity();
+    fixture.detectChanges();
+    expect(element.querySelectorAll('.mat-mdc-form-field-required-marker').length).toBe(3);
+    expect(
+      element.querySelector<HTMLInputElement>('[formControlName="emailFacturacionElectronica"]')
+        ?.required,
+    ).toBe(true);
+  });
+});
 
 describe('Formularios con códigos internos automáticos', () => {
   it('crea una categoría sin mostrar ni enviar código y bloquea el envío repetido', () => {

@@ -540,6 +540,38 @@ small,
   margin-bottom: 0;
 }
 
+.merma-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 80px);
+}
+
+.merma-dialog > header,
+.merma-dialog footer {
+  flex-shrink: 0;
+}
+
+.loss-dialog.merma-dialog form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.merma-content {
+  overflow-y: auto;
+  padding: 22px 24px;
+  min-height: 0;
+}
+
+.merma-dialog footer {
+  margin: 0;
+  padding: 16px 24px;
+  border-top: 1px solid #e8e4df;
+  background: #fff;
+}
+
 .close-production-dialog {
   width: min(1040px, 100%);
   max-height: calc(100vh - 48px);

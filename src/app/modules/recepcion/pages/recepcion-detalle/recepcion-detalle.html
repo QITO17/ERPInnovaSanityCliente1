@@ -556,15 +556,36 @@
               </section>
             }
 
-            <section class="notice pending">
-              <mat-icon>attach_file</mat-icon>
-              <div>
-                <strong>Documentos adjuntos</strong
-                ><span
-                  >Pendiente de configuración. No se enviarán archivos hasta que exista un contrato
-                  backend.</span
+            <section class="row-card">
+              <h3>Documentos adjuntos</h3>
+              <p>Adjunta fotos JPG, PNG o documentos PDF.</p>
+              @if (puedeCrear) {
+                <input
+                  #archivoRecepcion
+                  type="file"
+                  hidden
+                  accept="image/jpeg,image/png,application/pdf"
+                  (change)="adjuntarDocumento($event)"
+                />
+                <button
+                  mat-stroked-button
+                  type="button"
+                  [disabled]="saving()"
+                  (click)="archivoRecepcion.click()"
                 >
-              </div>
+                  <mat-icon>attach_file</mat-icon> Adjuntar foto o PDF
+                </button>
+              }
+              @for (documento of recepcion()?.documentos ?? []; track documento.id) {
+                <div class="document-row">
+                  <span>{{ documento.nombreArchivo }}</span>
+                  <button mat-button type="button" (click)="descargarDocumento(documento)">
+                    <mat-icon>download</mat-icon> Descargar
+                  </button>
+                </div>
+              } @empty {
+                <p>No hay documentos adjuntos.</p>
+              }
             </section>
           </div>
         </mat-tab>
@@ -575,10 +596,7 @@
             <div class="section-heading">
               <div>
                 <h2>Vehículos de transporte</h2>
-                <p>
-                  Selecciona uno registrado para este proveedor o registra el transporte ocasional
-                  utilizado hoy.
-                </p>
+                <p>Busca la placa para cargar sus datos o agregar un vehículo nuevo.</p>
               </div>
               @if (puedeCrear) {
                 <button
@@ -640,131 +658,80 @@
                     </div>
                   </div>
 
-                  <div class="vehicle-mode">
-                    <strong>¿Cómo deseas agregarlo?</strong>
-                    <mat-button-toggle-group
-                      formControlName="modo"
-                      aria-label="Origen del vehículo"
-                      (change)="cambiarModoVehiculo(vehiculoForm, $event.value)"
+                  <div class="vehicle-option-panel">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Buscar por placa</mat-label>
+                      <input
+                        matInput
+                        formControlName="placa"
+                        maxlength="20"
+                        placeholder="Ej. ABC123"
+                        (input)="placaModificada(vehiculoForm)"
+                        (keydown.enter)="$event.preventDefault(); buscarVehiculo(vehiculoForm)"
+                      />
+                      @if (errorControl(vehiculoForm.controls.placa); as error) {
+                        <mat-error>{{ error }}</mat-error>
+                      }
+                    </mat-form-field>
+                    <button
+                      mat-stroked-button
+                      type="button"
+                      (click)="buscarVehiculo(vehiculoForm)"
+                      [disabled]="
+                        saving() ||
+                        buscandoPlaca() ||
+                        !puedeGuardarRelacionado(vehiculoForm.controls.id.value)
+                      "
                     >
-                      <mat-button-toggle
-                        value="REGISTRADO"
-                        matTooltip="Usa un vehículo activo que ya pertenece al proveedor de esta recepción."
-                      >
-                        <mat-icon>fact_check</mat-icon>
-                        Seleccionar registrado
-                      </mat-button-toggle>
-                      <mat-button-toggle
-                        value="OCASIONAL"
-                        matTooltip="Registra únicamente los datos del transporte utilizado en esta recepción."
-                      >
-                        <mat-icon>edit_road</mat-icon>
-                        Registrar ocasional
-                      </mat-button-toggle>
-                    </mat-button-toggle-group>
-                  </div>
-
-                  @if (vehiculoForm.controls.id.value) {
-                    <div
-                      class="vehicle-snapshot"
-                      matTooltip="Información conservada de la recepción de este día."
-                    >
-                      <strong>Datos históricos utilizados</strong>
-                      <span><b>Placa:</b> {{ vehiculoForm.controls.placa.value }}</span>
-                      <span>
-                        <b>Tipo:</b> {{ vehiculoForm.controls.tipoVehiculo.value || 'No indicado' }}
-                      </span>
-                      <span
-                        ><b>Marca:</b>
-                        {{ vehiculoForm.controls.marca.value || 'No indicada' }}</span
-                      >
-                      <span>
-                        <b>Modelo:</b> {{ vehiculoForm.controls.modelo.value || 'No indicado' }}
-                      </span>
-                    </div>
-                  }
-
-                  @if (vehiculoForm.controls.modo.value === 'REGISTRADO') {
-                    <div class="vehicle-option-panel">
-                      <div class="option-help">
-                        <mat-icon>info</mat-icon>
-                        <span
-                          >Se muestran los vehículos activos asociados al proveedor actual.</span
-                        >
-                      </div>
+                      <mat-icon>search</mat-icon> Buscar placa
+                    </button>
+                    @if (vehiculoForm.controls.vehiculoId.value) {
+                      <p role="status">
+                        Vehículo encontrado. Sus datos se cargaron automáticamente.
+                      </p>
+                    }
+                    <div class="form-grid">
                       <mat-form-field appearance="outline">
-                        <mat-label>Vehículo registrado *</mat-label>
-                        <mat-select formControlName="vehiculoId">
-                          @for (vehiculo of vehiculosDisponibles(vehiculoForm); track vehiculo.id) {
-                            <mat-option [value]="vehiculo.id">
-                              {{ vehiculo.placa }} · {{ vehiculo.tipoVehiculo }} ·
-                              {{ vehiculo.codigo }}
-                            </mat-option>
-                          } @empty {
-                            <mat-option disabled>
-                              No hay vehículos activos disponibles para este proveedor
-                            </mat-option>
-                          }
-                        </mat-select>
-                        @if (errorControl(vehiculoForm.controls.vehiculoId); as error) {
+                        <mat-label>Tipo de vehículo</mat-label>
+                        <input
+                          matInput
+                          formControlName="tipoVehiculo"
+                          maxlength="50"
+                          [readonly]="!!vehiculoForm.controls.vehiculoId.value"
+                        />
+                        @if (errorControl(vehiculoForm.controls.tipoVehiculo); as error) {
                           <mat-error>{{ error }}</mat-error>
                         }
                       </mat-form-field>
+                      <mat-form-field appearance="outline">
+                        <mat-label>Marca</mat-label>
+                        <input
+                          matInput
+                          formControlName="marca"
+                          maxlength="80"
+                          [readonly]="!!vehiculoForm.controls.vehiculoId.value"
+                        />
+                      </mat-form-field>
+                      <mat-form-field appearance="outline">
+                        <mat-label>Modelo</mat-label>
+                        <input
+                          matInput
+                          formControlName="modelo"
+                          maxlength="80"
+                          [readonly]="!!vehiculoForm.controls.vehiculoId.value"
+                        />
+                      </mat-form-field>
                     </div>
-                  } @else {
-                    <div class="vehicle-option-panel">
-                      <div class="option-help">
-                        <mat-icon>info</mat-icon>
-                        <span>
-                          Estos datos quedarán guardados como histórico de esta recepción, aunque el
-                          maestro cambie después.
-                        </span>
-                      </div>
-                      <div class="form-grid">
-                        <mat-form-field appearance="outline">
-                          <mat-label>Placa *</mat-label>
-                          <input
-                            matInput
-                            formControlName="placa"
-                            maxlength="20"
-                            placeholder="Ej. ABC123"
-                          />
-                          @if (errorControl(vehiculoForm.controls.placa); as error) {
-                            <mat-error>{{ error }}</mat-error>
-                          }
-                        </mat-form-field>
-                        <mat-form-field appearance="outline">
-                          <mat-label>Tipo de vehículo</mat-label>
-                          <input
-                            matInput
-                            formControlName="tipoVehiculo"
-                            maxlength="50"
-                            placeholder="Ej. Furgón refrigerado"
-                          />
-                          @if (errorControl(vehiculoForm.controls.tipoVehiculo); as error) {
-                            <mat-error>{{ error }}</mat-error>
-                          }
-                        </mat-form-field>
-                        <mat-form-field appearance="outline">
-                          <mat-label>Marca</mat-label>
-                          <input matInput formControlName="marca" maxlength="80" />
-                        </mat-form-field>
-                        <mat-form-field appearance="outline">
-                          <mat-label>Modelo</mat-label>
-                          <input matInput formControlName="modelo" maxlength="80" />
-                        </mat-form-field>
-                      </div>
-                      <mat-checkbox
-                        formControlName="guardarEnMaestro"
-                        matTooltip="Al guardar, se creará en el maestro y quedará asociado al proveedor actual."
-                      >
-                        Guardar este vehículo para futuras recepciones
-                      </mat-checkbox>
-                      <small class="save-master-help">
-                        Si no lo marcas, el vehículo solo se utilizará en esta recepción.
-                      </small>
-                    </div>
-                  }
+                    @if (!vehiculoForm.controls.vehiculoId.value) {
+                      <mat-form-field appearance="outline">
+                        <mat-label>Uso del vehículo</mat-label>
+                        <mat-select formControlName="guardarEnMaestro">
+                          <mat-option [value]="false">Ocasional: solo esta recepción</mat-option>
+                          <mat-option [value]="true">Guardar para futuras recepciones</mat-option>
+                        </mat-select>
+                      </mat-form-field>
+                    }
+                  </div>
 
                   <div class="vehicle-operational-data">
                     <h3>Datos del transporte en esta recepción</h3>

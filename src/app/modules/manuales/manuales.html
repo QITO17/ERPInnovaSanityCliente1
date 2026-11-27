@@ -1,0 +1,264 @@
+<div class="manuales-page">
+  <header class="help-hero">
+    <div class="hero-copy">
+      <span class="eyebrow"><mat-icon>auto_stories</mat-icon> TU GUÍA DE TRABAJO</span>
+      <h1>Manuales y ayuda</h1>
+      <p>Encuentra una respuesta y sigue con tu trabajo.</p>
+      @if (documento(); as doc) {
+        <div class="hero-meta">
+          <span>{{ doc.chapters.length }} capítulos</span
+          ><span>{{ todos().length }} guías prácticas</span><span>Versión {{ doc.version }}</span>
+        </div>
+      }
+    </div>
+    @if (documento()) {
+      <a class="pdf-button" href="/manuales/manual-usuario.pdf" download
+        ><mat-icon>picture_as_pdf</mat-icon> Manual completo PDF</a
+      >
+    }
+  </header>
+
+  @if (cargando()) {
+    <div class="load-state" role="status">
+      <mat-icon>hourglass_top</mat-icon> Cargando las guías…
+    </div>
+  } @else if (error()) {
+    <section class="empty-state" role="alert">
+      <mat-icon>cloud_off</mat-icon>
+      <h2>No pudimos cargar los manuales</h2>
+      <p>Intenta nuevamente en un momento.</p>
+      <button type="button" class="primary-button" (click)="cargar()">Reintentar</button>
+    </section>
+  } @else if (documento(); as doc) {
+    <section class="search-area" aria-label="Buscar en los manuales">
+      <label for="buscar-manuales">¿En qué te podemos ayudar?</label>
+      <div class="search-box">
+        <mat-icon>search</mat-icon
+        ><input
+          id="buscar-manuales"
+          type="search"
+          autocomplete="off"
+          placeholder="Busca una tarea: recepción, conteo, merma…"
+          [value]="busqueda()"
+          (input)="buscar($any($event.target).value)"
+        />
+        @if (busqueda()) {
+          <button type="button" (click)="buscar('')" aria-label="Borrar búsqueda">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </div>
+      <p>Busca por nombre, botón o pregunta. También puedes explorar un capítulo.</p>
+    </section>
+
+    <div class="help-layout">
+      <aside class="chapters-panel">
+        <nav aria-label="Capítulos del manual">
+          <h2>Explora por módulo</h2>
+          <button
+            type="button"
+            [class.selected]="!capituloId()"
+            [attr.aria-pressed]="!capituloId()"
+            (click)="elegirCapitulo('')"
+          >
+            <span class="chapter-number"><mat-icon>apps</mat-icon></span
+            ><span>Todos los capítulos</span><small>{{ todos().length }}</small>
+          </button>
+          @for (chapter of doc.chapters; track chapter.id) {
+            <button
+              type="button"
+              [class.selected]="capituloId() === chapter.id"
+              [attr.aria-pressed]="capituloId() === chapter.id"
+              (click)="elegirCapitulo(chapter.id)"
+            >
+              <span class="chapter-number">{{ chapter.number | number: '2.0-0' }}</span
+              ><span>{{ chapter.title }}</span
+              ><small>{{ chapter.articles.length }}</small>
+            </button>
+          }
+        </nav>
+        <details class="glossary">
+          <summary><mat-icon>translate</mat-icon> Palabras del sistema</summary>
+          <dl>
+            @for (palabra of doc.glossary; track palabra.term) {
+              <dt>{{ palabra.term }}</dt>
+              <dd>{{ palabra.definition }}</dd>
+            }
+          </dl>
+        </details>
+        <p class="edition">
+          Revisado el {{ doc.updatedAt | date: 'dd/MM/yyyy' : 'UTC' }}<br />{{ doc.organization }}
+        </p>
+      </aside>
+
+      <section class="help-content" aria-label="Guías de ayuda">
+        @if (articulo(); as actual) {
+          <article class="article-sheet">
+            <div class="article-tools">
+              <button type="button" class="back-button" (click)="volver()">
+                <mat-icon>arrow_back</mat-icon> Volver a las guías</button
+              ><a [href]="pdfCapitulo(actual.chapter.number, actual.chapter.id)" download
+                ><mat-icon>download</mat-icon> PDF del capítulo</a
+              >
+            </div>
+            <span class="article-chapter"
+              >CAPÍTULO {{ actual.chapter.number }} · {{ actual.chapter.title }}</span
+            >
+            <h2 #tituloArticulo tabindex="-1">{{ actual.article.title }}</h2>
+            <p class="article-summary">{{ actual.article.summary }}</p>
+            <section class="before-box">
+              <mat-icon>lightbulb</mat-icon>
+              <div>
+                <h3>Antes de comenzar</h3>
+                <p>{{ actual.article.before }}</p>
+              </div>
+            </section>
+            <h3 class="steps-title">Cómo hacerlo</h3>
+            <ol class="steps-list">
+              @for (paso of actual.article.steps; track $index) {
+                <li>
+                  <span>{{ $index + 1 }}</span>
+                  <p>{{ paso }}</p>
+                </li>
+              }
+            </ol>
+            <section class="result-box">
+              <mat-icon>task_alt</mat-icon>
+              <div>
+                <h3>Qué debes ver al terminar</h3>
+                <p>{{ actual.article.result }}</p>
+              </div>
+            </section>
+            <section class="article-faq">
+              <h3>Si tienes una duda</h3>
+              @for (faq of actual.article.faq; track faq.question) {
+                <details>
+                  <summary>{{ faq.question }}</summary>
+                  <p>{{ faq.answer }}</p>
+                </details>
+              }
+            </section>
+            <div class="module-action">
+              @if (puedeAbrir(actual.article)) {
+                <a class="primary-button" [routerLink]="actual.article.route"
+                  >Ir al módulo <mat-icon>arrow_outward</mat-icon></a
+                >
+              } @else {
+                <p>
+                  <mat-icon>info</mat-icon> El acceso al módulo depende de los permisos de tu
+                  usuario.
+                </p>
+              }
+            </div>
+          </article>
+          @if (relacionados().length) {
+            <section class="related-section">
+              <h3>También te puede servir</h3>
+              <div class="related-grid">
+                @for (relacionado of relacionados(); track relacionado.article.id) {
+                  <button type="button" (click)="abrirArticulo(relacionado.article.id)">
+                    <span>{{ relacionado.chapter.title }}</span
+                    ><strong>{{ relacionado.article.title }}</strong
+                    ><mat-icon>arrow_forward</mat-icon>
+                  </button>
+                }
+              </div>
+            </section>
+          }
+        } @else if (articuloId()) {
+          <section class="empty-state">
+            <mat-icon>find_in_page</mat-icon>
+            <h2>No encontramos esa guía</h2>
+            <p>El enlace puede haber cambiado. Explora los capítulos o busca la tarea.</p>
+            <button type="button" class="primary-button" (click)="limpiar()">
+              Ver todas las guías
+            </button>
+          </section>
+        } @else {
+          @if (!capituloId() && !busqueda()) {
+            <section class="start-note">
+              <span class="note-label">PARA EMPEZAR</span>
+              <h2>Una ayuda en cada paso</h2>
+              <p>{{ doc.introduction }}</p>
+              <details>
+                <summary>Consejos para usar el sistema</summary>
+                <ul>
+                  @for (consejo of doc.gettingStarted; track consejo) {
+                    <li>{{ consejo }}</li>
+                  }
+                </ul>
+              </details>
+            </section>
+            <section class="quick-guides">
+              <h3>Consultas frecuentes</h3>
+              <div>
+                @for (destacado of destacados(); track destacado.article.id) {
+                  <button type="button" (click)="abrirArticulo(destacado.article.id)">
+                    <mat-icon>{{ destacado.chapter.icon }}</mat-icon
+                    ><span>{{ destacado.article.title }}</span
+                    ><mat-icon>arrow_forward</mat-icon>
+                  </button>
+                }
+              </div>
+            </section>
+          }
+          <div class="results-heading">
+            <div>
+              <span class="note-label">{{
+                busqueda() ? 'RESULTADOS DE BÚSQUEDA' : 'GUÍAS PASO A PASO'
+              }}</span>
+              <h2>{{ capitulo()?.title || 'Todos los capítulos' }}</h2>
+              @if (capitulo(); as chapter) {
+                <p>{{ chapter.description }}</p>
+              }
+            </div>
+            @if (capitulo(); as chapter) {
+              <a class="chapter-download" [href]="pdfCapitulo(chapter.number, chapter.id)" download
+                ><mat-icon>download</mat-icon> PDF del capítulo</a
+              >
+            }
+          </div>
+          <p class="results-count" role="status" aria-live="polite">
+            {{ resultados().length }}
+            {{ resultados().length === 1 ? 'guía disponible' : 'guías disponibles' }}
+            @if (busqueda()) {
+              para “{{ busqueda() }}”
+            }
+          </p>
+          <div class="guide-grid">
+            @for (resultado of resultados(); track resultado.article.id) {
+              <button
+                type="button"
+                class="guide-card"
+                (click)="abrirArticulo(resultado.article.id)"
+              >
+                <span class="guide-chapter"
+                  ><mat-icon>{{ resultado.chapter.icon }}</mat-icon
+                  >{{ resultado.chapter.title }}</span
+                >
+                <h3>{{ resultado.article.title }}</h3>
+                <p>{{ resultado.article.summary }}</p>
+                <span class="guide-link">Ver paso a paso <mat-icon>arrow_forward</mat-icon></span>
+              </button>
+            } @empty {
+              <section class="empty-state">
+                <mat-icon>search_off</mat-icon>
+                <h3>
+                  {{
+                    filtroInvalido()
+                      ? 'Ese capítulo no está disponible'
+                      : 'No encontramos una guía con esos términos'
+                  }}
+                </h3>
+                <p>Prueba con una palabra más corta, como placa, ajuste o inspección.</p>
+                <button type="button" class="primary-button" (click)="limpiar()">
+                  Ver todas las guías
+                </button>
+              </section>
+            }
+          </div>
+        }
+      </section>
+    </div>
+  }
+</div>

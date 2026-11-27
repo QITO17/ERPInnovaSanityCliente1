@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { capituloDesdeRuta } from '../../app/modules/manuales/manuales.utils';
 import { AuthService } from '../../app/core/auth/auth.service';
 import { SessionService } from '../../app/core/auth/session.service';
 import { AppFooter } from '../../app/layouts/components/app-footer/app-footer';
@@ -13,6 +14,7 @@ import { AppFooter } from '../../app/layouts/components/app-footer/app-footer';
 })
 export class MainLayoutComponent {
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
   readonly session = inject(SessionService);
   readonly sidebarCollapsed = signal(false);
   readonly calidadExpanded = signal(false);
@@ -33,6 +35,10 @@ export class MainLayoutComponent {
 
   cerrarSesion(): void {
     this.auth.logout();
+  }
+
+  capituloAyuda(): string | null {
+    return capituloDesdeRuta(this.router.url);
   }
 
   puedeCalidad(): boolean {

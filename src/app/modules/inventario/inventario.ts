@@ -3,9 +3,19 @@ import { MatDialog } from '@angular/material/dialog';
 import { ProductoOperacionDialog, LineaCapturada } from './producto-operacion.dialog';
 import { ConfiguracionStockDialog } from './configuracion-stock.dialog';
 import { BloqueoLoteDialog } from './bloqueo-lote.dialog';
-import { mil, decimal, tipoDcto } from './inventario.utils';
+import { mil, decimal, tipoDcto, cantidadSinCeros } from './inventario.utils';
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
@@ -68,6 +78,10 @@ export class Inventario {
   readonly editorConteo = signal(false);
   readonly editorTraslado = signal(false);
   readonly tipoDcto = tipoDcto;
+  readonly cantidadSinCeros = cantidadSinCeros;
+  private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly injector = inject(Injector);
+  private readonly formularioConteo = viewChild<ElementRef<HTMLElement>>('formularioConteo');
   puedeGuardarConteo() {
     return ['Inventario.Ver', 'Inventario.Contar', 'Inventario.Ajustar'].every((permiso) =>
       this.session.hasPermission(permiso),
@@ -154,7 +168,10 @@ export class Inventario {
           lote: l.lote,
           fechaVencimiento: l.fechaVencimiento,
           unidad: l.unidad,
-          cantidadContada: [l.cantidad, [Validators.required, Validators.pattern(CANTIDAD)]],
+          cantidadContada: [
+            cantidadSinCeros(l.cantidad),
+            [Validators.required, Validators.pattern(CANTIDAD)],
+          ],
           cantidadSistema: l.disponible,
         }),
       );
@@ -162,6 +179,7 @@ export class Inventario {
     form.markAsDirty();
     arr.updateValueAndValidity({ emitEvent: true });
     form.updateValueAndValidity({ emitEvent: true });
+    this.changeDetector.markForCheck();
     return null;
   }
   cambiarBodega(tipo: 'conteos' | 'traslados') {
@@ -208,6 +226,7 @@ export class Inventario {
     bodegaId: [''],
     productoId: [''],
     categoriaProductoId: [''],
+    tipoProducto: [''],
     codigo: [''],
     estado: [''],
     estadoStock: [''],
@@ -270,6 +289,13 @@ export class Inventario {
     return this.trasladoForm.controls.detalles as FormArray;
   }
   ngOnInit() {
+    // El diálogo de captura modifica estos formularios desde otra vista.
+    this.conteoForm.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.changeDetector.markForCheck());
+    this.trasladoForm.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.changeDetector.markForCheck());
     this.service
       .catalogos()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -299,6 +325,7 @@ export class Inventario {
         bodegaId: f.bodegaId,
         productoId: f.productoId,
         categoriaProductoId: f.categoriaProductoId,
+        tipoProducto: f.tipoProducto,
         codigo: f.codigo,
         estadoStock: f.estadoStock,
         estadoLote: f.estadoLote,
@@ -310,6 +337,7 @@ export class Inventario {
       bodegaId: f.bodegaId,
       productoId: f.productoId,
       categoriaProductoId: f.categoriaProductoId,
+      tipoProducto: this.vista() === 'informes' ? f.tipoProducto : undefined,
       codigo: f.codigo,
       fechaDesde: f.fechaDesde,
       fechaHasta: f.fechaHasta,
@@ -468,7 +496,7 @@ export class Inventario {
       this.abrirCaptura('conteos', row.productoId);
     }
   }
-  nuevoConteo(agregar = false) {
+  nuevoConteo(desplazar = true) {
     if (this.saving() || this.processing()) return;
     this.seleccionado.set(null);
     this.editorConteo.set(true);
@@ -479,6 +507,16 @@ export class Inventario {
     this.conteoForm.reset({ id: '', bodegaId: '', nota: '' });
     this.detallesConteo.clear();
     this.conteoForm.markAsPristine();
+    if (desplazar) {
+      afterNextRender(
+        () => {
+          const formulario = this.formularioConteo()?.nativeElement;
+          formulario?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          formulario?.focus({ preventScroll: true });
+        },
+        { injector: this.injector },
+      );
+    }
   }
   agregarConteo(e?: Existencia) {
     if (this.detallesConteo.length >= 500) return;
@@ -559,7 +597,10 @@ export class Inventario {
         this.fb.group({
           productoId: [d.productoId, Validators.required],
           cantidadSistema: [d.cantidadSistema],
-          cantidadContada: [d.cantidadContada, [Validators.required, Validators.pattern(CANTIDAD)]],
+          cantidadContada: [
+            cantidadSinCeros(d.cantidadContada),
+            [Validators.required, Validators.pattern(CANTIDAD)],
+          ],
           unidad: [this.unidadProducto(d.productoId)],
           lote: [d.lote],
           fechaVencimiento: [d.fechaVencimiento],
@@ -848,11 +889,11 @@ export class Inventario {
           ['nombre', 'Producto'],
           ['descripcion', 'Descripción'],
           ['categoria', 'Categoría'],
+          ['tipoProducto', 'Tipo MP/PT'],
           ['clasificacion', 'Clasificación'],
           ['unidad', 'Unidad'],
           ['frecuencia', 'Frecuencia'],
           ['inventarioDisponible', 'Disponible'],
-          ['movimientosSinSentido', 'Sin clasificar'],
           ['entradas', 'Entradas'],
           ['salidas', 'Salidas'],
           ['movimientoNeto', 'Movimiento neto'],
@@ -869,9 +910,8 @@ export class Inventario {
           ['unidad', 'Unidad'],
           ['lote', 'Lote'],
           ['origen', 'Origen'],
-          ['entradas', 'Entradas'],
-          ['salidas', 'Salidas'],
-          ['saldo', 'Saldo'],
+          ['sentido', 'Sentido'],
+          ['cantidad', 'Cantidad'],
         ];
   }
   valorInforme(row: any, key: string) {

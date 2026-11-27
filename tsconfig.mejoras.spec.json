@@ -15,6 +15,9 @@
     "src/app/modules/maestros/shared/maestros-formularios.spec.ts",
     "src/app/modules/administration/roles/components/role-form-dialog.component/role-permission-search.spec.ts",
     "src/app/modules/calidad/components/formato-dialog/formato-dialog.component.spec.ts",
-    "src/app/modules/calidad/components/lugares-inspeccion-tab/lugares-inspeccion-tab.component.spec.ts"
+    "src/app/modules/calidad/components/lugares-inspeccion-tab/lugares-inspeccion-tab.component.spec.ts",
+    "src/app/shared/searchable-select/searchable-select.spec.ts",
+    "src/app/modules/inventario/inventario.spec.ts",
+    "src/app/modules/manuales/manuales.spec.ts"
   ]
 }

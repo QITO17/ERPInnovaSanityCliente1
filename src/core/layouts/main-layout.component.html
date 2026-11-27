@@ -171,8 +171,14 @@
         <span class="nav-icon" aria-hidden="true">⚙</span
         ><span class="nav-label">Panel de administración</span>
       </a>
-      <a href="mailto:sistemas@elprincipe.com" title="Ayuda">
-        <span class="nav-icon" aria-hidden="true">?</span><span class="nav-label">Ayuda</span>
+      <a
+        routerLink="/manuales"
+        [queryParams]="{ capitulo: capituloAyuda() }"
+        routerLinkActive="active"
+        title="Manuales y ayuda"
+      >
+        <span class="nav-icon" aria-hidden="true">?</span
+        ><span class="nav-label">Manuales y ayuda</span>
       </a>
       <button type="button" (click)="cerrarSesion()" title="Cerrar sesión">
         <span class="nav-icon" aria-hidden="true">↪</span

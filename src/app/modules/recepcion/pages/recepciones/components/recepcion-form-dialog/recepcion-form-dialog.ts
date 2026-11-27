@@ -38,6 +38,7 @@ import {
   UnidadMedida,
 } from '../../../../models/recepcion.model';
 import { RecepcionService } from '../../../../services/recepcion';
+import { SearchableSelect } from '../../../../../../shared/searchable-select/searchable-select';
 
 type DetalleForm = FormGroup<{
   bodegaId: FormControl<string>;
@@ -65,6 +66,7 @@ const fechaLocalActual = (): string => {
   templateUrl: './recepcion-form-dialog.html',
   styleUrl: './recepcion-form-dialog.scss',
   imports: [
+    SearchableSelect,
     ReactiveFormsModule,
     MatDialogModule,
     MatFormFieldModule,
@@ -96,6 +98,18 @@ export class RecepcionFormDialog implements OnInit {
   bodegas: Bodega[] = [];
   lugaresArea: LugarArea[] = [];
   categorias: CategoriaProducto[] = [];
+
+  get opcionesProveedores() {
+    return this.proveedores.map((p) => ({
+      id: p.id,
+      label: p.razonSocial || p.nombreComercial || 'Proveedor sin nombre',
+      search: `${p.nombreComercial ?? ''} ${p.numeroDocumento}`,
+    }));
+  }
+
+  get opcionesProductos() {
+    return this.productos.map((p) => ({ id: p.id, label: `${p.codigo} · ${p.nombre}` }));
+  }
 
   readonly form = this.fb.group({
     fechaRecepcion: this.fb.nonNullable.control(fechaLocalActual(), [Validators.required]),

@@ -9,6 +9,10 @@ export function decimal(valor: bigint): string {
   const n = valor < 0n ? -valor : valor;
   return `${valor < 0n ? '-' : ''}${n / 1000n}.${String(n % 1000n).padStart(3, '0')}`;
 }
+export function cantidadSinCeros(valor: unknown): string {
+  if (valor === null || valor === undefined || valor === '') return '';
+  return String(valor).replace(/(\.\d*?[1-9])0+$|\.0+$/, '$1');
+}
 export function tipoDcto(tipo: unknown): string {
   const codigo = String(tipo ?? '')
     .trim()

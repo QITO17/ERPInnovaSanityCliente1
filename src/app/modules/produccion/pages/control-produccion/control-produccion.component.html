@@ -774,7 +774,7 @@
 @if (modalMerma() && detalle(); as control) {
   <div class="modal-backdrop" (mousedown)="cerrarModalMerma()">
     <section
-      class="loss-dialog"
+      class="loss-dialog merma-dialog"
       role="dialog"
       aria-modal="true"
       (mousedown)="$event.stopPropagation()"
@@ -790,96 +790,100 @@
       </header>
 
       <form [formGroup]="formularioMerma" (ngSubmit)="guardarMerma()">
-        <div class="form-help">
-          <mat-icon>info</mat-icon>
-          <p>
-            La merma es trazabilidad de producción. No descontará nuevamente la materia prima ni
-            generará entrada o salida de inventario.
-          </p>
-        </div>
+        <div class="merma-content">
+          <div class="form-help">
+            <mat-icon>info</mat-icon>
+            <p>
+              La merma es trazabilidad de producción. No descontará nuevamente la materia prima ni
+              generará entrada o salida de inventario.
+            </p>
+          </div>
 
-        <mat-form-field appearance="outline">
-          <mat-label>Tipo de merma</mat-label>
-          <mat-select formControlName="tipoMerma">
-            <mat-option value="MP">Materia prima consumida</mat-option>
-            <mat-option value="PT">Producto terminado</mat-option>
-          </mat-select>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>{{ tipoMerma() === 'MP' ? 'Materia prima' : 'Producto terminado' }}</mat-label>
-          <mat-select formControlName="productoId">
-            @for (producto of productosMerma(); track producto.id) {
-              <mat-option
-                [value]="producto.id"
-                [disabled]="tipoMerma() === 'PT' && !producto.registrado"
-              >
-                {{ producto.codigo }} · {{ producto.nombre }} —
-                {{ tipoMerma() === 'MP' ? 'enviado a producción' : 'planeado (referencia)' }}
-                {{ producto.limite | number: '1.0-6' }} {{ producto.unidad }}
-                @if (tipoMerma() === 'PT' && !producto.registrado) {
-                  (guarda primero la producción real)
-                }
-              </mat-option>
-            }
-          </mat-select>
-          @if (
-            formularioMerma.controls.productoId.touched &&
-            formularioMerma.controls.productoId.invalid
-          ) {
-            <mat-error>Selecciona un producto válido.</mat-error>
-          }
-        </mat-form-field>
-
-        @if (estadoMermaPt(); as estado) {
-          <section class="pt-loss-limits">
-            <div>
-              <span>Planeado</span>
-              <strong>{{ estado.planeado | number: '1.0-6' }} {{ estado.unidad }}</strong>
-            </div>
-            <div>
-              <span>Producido bueno</span>
-              <strong>{{ estado.producido | number: '1.0-6' }} {{ estado.unidad }}</strong>
-            </div>
-            <div>
-              <span>Merma ya registrada</span>
-              <strong>{{ estado.mermaRegistrada | number: '1.0-6' }} {{ estado.unidad }}</strong>
-            </div>
-          </section>
-        }
-
-        <div class="form-grid">
           <mat-form-field appearance="outline">
-            <mat-label>Cantidad de merma</mat-label>
-            <input matInput type="number" min="0.000001" step="any" formControlName="cantidad" />
-            @if (
-              formularioMerma.controls.cantidad.touched && formularioMerma.controls.cantidad.invalid
-            ) {
-              <mat-error>Ingresa una cantidad mayor que cero.</mat-error>
-            }
+            <mat-label>Tipo de merma</mat-label>
+            <mat-select formControlName="tipoMerma">
+              <mat-option value="MP">Materia prima consumida</mat-option>
+              <mat-option value="PT">Producto terminado</mat-option>
+            </mat-select>
           </mat-form-field>
 
           <mat-form-field appearance="outline">
-            <mat-label>Motivo</mat-label>
-            <mat-select formControlName="motivoMermaId">
-              @for (motivo of control.motivos; track motivo.id) {
-                <mat-option [value]="motivo.id">{{ motivo.nombre }}</mat-option>
+            <mat-label>{{
+              tipoMerma() === 'MP' ? 'Materia prima' : 'Producto terminado'
+            }}</mat-label>
+            <mat-select formControlName="productoId">
+              @for (producto of productosMerma(); track producto.id) {
+                <mat-option
+                  [value]="producto.id"
+                  [disabled]="tipoMerma() === 'PT' && !producto.registrado"
+                >
+                  {{ producto.codigo }} · {{ producto.nombre }} —
+                  {{ tipoMerma() === 'MP' ? 'enviado a producción' : 'planeado (referencia)' }}
+                  {{ producto.limite | number: '1.0-6' }} {{ producto.unidad }}
+                  @if (tipoMerma() === 'PT' && !producto.registrado) {
+                    (guarda primero la producción real)
+                  }
+                </mat-option>
               }
             </mat-select>
             @if (
-              formularioMerma.controls.motivoMermaId.touched &&
-              formularioMerma.controls.motivoMermaId.invalid
+              formularioMerma.controls.productoId.touched &&
+              formularioMerma.controls.productoId.invalid
             ) {
-              <mat-error>Selecciona el motivo.</mat-error>
+              <mat-error>Selecciona un producto válido.</mat-error>
             }
           </mat-form-field>
+
+          @if (estadoMermaPt(); as estado) {
+            <section class="pt-loss-limits">
+              <div>
+                <span>Planeado</span>
+                <strong>{{ estado.planeado | number: '1.0-6' }} {{ estado.unidad }}</strong>
+              </div>
+              <div>
+                <span>Producido bueno</span>
+                <strong>{{ estado.producido | number: '1.0-6' }} {{ estado.unidad }}</strong>
+              </div>
+              <div>
+                <span>Merma ya registrada</span>
+                <strong>{{ estado.mermaRegistrada | number: '1.0-6' }} {{ estado.unidad }}</strong>
+              </div>
+            </section>
+          }
+
+          <div class="form-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Cantidad de merma</mat-label>
+              <input matInput type="number" min="0.000001" step="any" formControlName="cantidad" />
+              @if (
+                formularioMerma.controls.cantidad.touched &&
+                formularioMerma.controls.cantidad.invalid
+              ) {
+                <mat-error>Ingresa una cantidad mayor que cero.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Motivo</mat-label>
+              <mat-select formControlName="motivoMermaId">
+                @for (motivo of control.motivos; track motivo.id) {
+                  <mat-option [value]="motivo.id">{{ motivo.nombre }}</mat-option>
+                }
+              </mat-select>
+              @if (
+                formularioMerma.controls.motivoMermaId.touched &&
+                formularioMerma.controls.motivoMermaId.invalid
+              ) {
+                <mat-error>Selecciona el motivo.</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Observación (opcional)</mat-label>
+            <textarea matInput rows="3" maxlength="2000" formControlName="observacion"></textarea>
+          </mat-form-field>
         </div>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Observación (opcional)</mat-label>
-          <textarea matInput rows="3" maxlength="2000" formControlName="observacion"></textarea>
-        </mat-form-field>
-
         <footer>
           <button mat-stroked-button type="button" (click)="cerrarModalMerma()">Cancelar</button>
           <button mat-flat-button color="primary" type="submit" [disabled]="guardando()">
