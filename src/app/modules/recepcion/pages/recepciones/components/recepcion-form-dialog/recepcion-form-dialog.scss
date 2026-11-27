@@ -293,3 +293,9 @@ button mat-icon {
     grid-template-columns: 1fr;
   }
 }
+:host .field-error {
+  display: block;
+  color: var(--mat-sys-error, #b3261e);
+  font-size: 12px;
+  margin: -12px 16px 12px;
+}

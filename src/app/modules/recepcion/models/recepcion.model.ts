@@ -16,6 +16,7 @@ export type TipoProducto = 'MP' | 'INSUMO' | 'EMPAQUE' | 'PT';
 export interface RecepcionProveedor {
   id: string;
   razonSocial?: string;
+  nombreComercial?: string | null;
   numeroDocumento?: string;
 }
 
@@ -238,6 +239,13 @@ export interface MovimientoInventario {
   detalles: DetalleMovimientoInventario[];
 }
 
+export interface DocumentoRecepcion {
+  id: string;
+  nombreArchivo: string;
+  tipoArchivo: string;
+  createdAt: string;
+}
+
 export interface Recepcion {
   id: string;
   numero: string;
@@ -260,6 +268,7 @@ export interface Recepcion {
   resultado?: ResultadoRecepcion | null;
   accionesMejora?: AccionMejoraRecepcion[];
   movimientosInventario?: MovimientoInventario[];
+  documentos?: DocumentoRecepcion[];
 }
 
 export interface CrearRecepcionPayload {
@@ -286,6 +295,7 @@ export interface Proveedor {
   tipoDocumento: string;
   numeroDocumento: string;
   razonSocial: string;
+  nombreComercial?: string | null;
   estado: boolean;
 }
 

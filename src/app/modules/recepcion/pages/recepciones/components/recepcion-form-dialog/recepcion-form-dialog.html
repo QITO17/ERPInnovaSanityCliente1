@@ -36,28 +36,17 @@
           }
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label>Proveedor</mat-label>
-          <mat-select formControlName="proveedorId" [disabled]="loadingCatalogos()">
-            <mat-option disabled>
-              <input
-                matInput
-                placeholder="Buscar proveedor..."
-                (keyup)="filtrarProveedores($event)"
-                (click)="$event.stopPropagation()"
-                (keydown)="$event.stopPropagation()"
-              />
-            </mat-option>
-            @for (proveedor of proveedoresFiltrados; track proveedor.id) {
-              <mat-option [value]="proveedor.id">
-                {{ proveedor.razonSocial }} - {{ proveedor.numeroDocumento }}
-              </mat-option>
-            }
-          </mat-select>
+        <div>
+          <app-searchable-select
+            label="Proveedor"
+            formControlName="proveedorId"
+            [options]="opcionesProveedores"
+            placeholder="Buscar por nombre o NIT..."
+          />
           @if (errorControl(form.controls.proveedorId); as error) {
-            <mat-error>{{ error }}</mat-error>
+            <span class="field-error" role="alert">{{ error }}</span>
           }
-        </mat-form-field>
+        </div>
 
         <mat-form-field appearance="outline">
           <mat-label>Bodega para todos (opcional)</mat-label>
@@ -134,32 +123,18 @@
             </div>
 
             <div class="detail-layout">
-              <mat-form-field appearance="outline" class="product-selector">
-                <mat-label>Producto</mat-label>
-                <mat-select
+              <div class="product-selector">
+                <app-searchable-select
+                  label="Producto"
                   formControlName="productoId"
+                  [options]="opcionesProductos"
+                  placeholder="Buscar por código o nombre..."
                   (selectionChange)="onProductoSeleccionado(i)"
-                >
-                  <mat-option disabled>
-                    <input
-                      matInput
-                      placeholder="Buscar producto..."
-                      (keyup)="filtrarProductos($event)"
-                      (click)="$event.stopPropagation()"
-                      (keydown)="$event.stopPropagation()"
-                    />
-                  </mat-option>
-                  @for (producto of productosFiltrados; track producto.id) {
-                    <mat-option [value]="producto.id">
-                      {{ producto.codigo }} - {{ producto.nombre }} ·
-                      {{ obtenerClasificacionProducto(producto) }}
-                    </mat-option>
-                  }
-                </mat-select>
+                />
                 @if (errorControl(detalle.controls.productoId); as error) {
-                  <mat-error>{{ error }}</mat-error>
+                  <span class="field-error" role="alert">{{ error }}</span>
                 }
-              </mat-form-field>
+              </div>
 
               @if (productoSeleccionado(i); as producto) {
                 <input type="hidden" formControlName="unidadMedidaId" />

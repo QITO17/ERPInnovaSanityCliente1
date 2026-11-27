@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -29,22 +29,24 @@ export interface DocumentoTercero {
   ],
   template: `
     <div class="fields" [formGroup]="form">
+      <p class="full required-help">Los campos marcados con * son obligatorios.</p>
       <mat-form-field appearance="outline"
         ><mat-label>Tipo de documento</mat-label
-        ><mat-select formControlName="tipoDocumento"
+        ><mat-select formControlName="tipoDocumento" [required]="esObligatorio('tipoDocumento')"
           ><mat-option value="NIT">NIT</mat-option><mat-option value="CC">Cédula</mat-option
           ><mat-option value="CE">Cédula de extranjería</mat-option></mat-select
         ><mat-error>Campo obligatorio.</mat-error></mat-form-field
       >
       <mat-form-field appearance="outline"
         ><mat-label>Número de documento</mat-label
-        ><input matInput formControlName="numeroDocumento" /><mat-error
-          >Campo obligatorio.</mat-error
-        ></mat-form-field
+        ><input
+          matInput
+          formControlName="numeroDocumento"
+          [required]="esObligatorio('numeroDocumento')"
+        /><mat-error>Campo obligatorio.</mat-error></mat-form-field
       >
       <mat-form-field appearance="outline"
-        ><mat-label>Razón social (opcional)</mat-label
-        ><input matInput formControlName="razonSocial"
+        ><mat-label>Razón social</mat-label><input matInput formControlName="razonSocial"
       /></mat-form-field>
       <mat-form-field appearance="outline"
         ><mat-label>Nombre comercial</mat-label><input matInput formControlName="nombreComercial"
@@ -69,9 +71,12 @@ export interface DocumentoTercero {
       @if (mostrarFacturacion) {
         <mat-form-field appearance="outline" class="full billing"
           ><mat-label>Correo de facturación electrónica</mat-label
-          ><input matInput type="email" formControlName="emailFacturacionElectronica" /><mat-icon
-            matPrefix
-            >receipt_long</mat-icon
+          ><input
+            matInput
+            type="email"
+            formControlName="emailFacturacionElectronica"
+            [required]="esObligatorio('emailFacturacionElectronica')"
+          /><mat-icon matPrefix>receipt_long</mat-icon
           ><mat-hint>No se completa automáticamente con el correo general.</mat-hint
           ><mat-error>Ingrese un correo de facturación válido.</mat-error></mat-form-field
         >
@@ -146,6 +151,11 @@ export interface DocumentoTercero {
       }
       .full {
         grid-column: 1/-1;
+      }
+      .required-help {
+        margin: 0;
+        color: #555;
+        font-size: 13px;
       }
       .documents,
       .status {
@@ -226,6 +236,10 @@ export class TerceroCamposComponent {
   @Output() descargar = new EventEmitter<DocumentoTercero>();
   archivoError = '';
   archivosSeleccionados: File[] = [];
+
+  esObligatorio(campo: string): boolean {
+    return this.form.get(campo)?.hasValidator(Validators.required) ?? false;
+  }
 
   seleccionar(event: Event) {
     const input = event.target as HTMLInputElement;

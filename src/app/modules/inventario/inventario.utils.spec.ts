@@ -1,6 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { decimal, mil, tipoDcto } from './inventario.utils';
+import { cantidadSinCeros, decimal, mil, tipoDcto } from './inventario.utils';
 describe('Cantidades y etiquetas de inventario', () => {
+  it('quita los ceros sobrantes conservando las fracciones y toda la precisión', () => {
+    expect(cantidadSinCeros('12.000')).toBe('12');
+    expect(cantidadSinCeros('12.500')).toBe('12.5');
+    expect(cantidadSinCeros('0.000')).toBe('0');
+    expect(cantidadSinCeros('-0.010')).toBe('-0.01');
+    expect(cantidadSinCeros('999999999999.999')).toBe('999999999999.999');
+    expect(cantidadSinCeros(null)).toBe('');
+  });
   it('calcula aumentos, disminuciones y cero sin redondeo binario', () => {
     expect(decimal(mil('0.300')! - mil('0.100')!)).toBe('0.200');
     expect(decimal(mil('0')! - mil('12.500')!)).toBe('-12.500');

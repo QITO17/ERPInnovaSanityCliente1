@@ -9,7 +9,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, catchError, of, switchMap, timer, map } from 'rxjs';
 import { Catalogos, Existencia, InventarioService, mensajeError } from './inventario.service';
-import { mil } from './inventario.utils';
+import { mil, cantidadSinCeros } from './inventario.utils';
 type Lote = {
   lote: string | null;
   fechaVencimiento: string | null;
@@ -254,9 +254,10 @@ export class ProductoOperacionDialog {
     );
   }
   cantidadSistema() {
-    return this.form.controls.nuevoLote.value
+    const cantidad = this.form.controls.nuevoLote.value
       ? '0.000'
       : (this.saldo()?.inventarioDisponible ?? 'Pendiente de clasificación');
+    return this.data.tipo === 'conteos' ? cantidadSinCeros(cantidad) : cantidad;
   }
   capturaValida() {
     return this.form.controls.nuevoLote.value

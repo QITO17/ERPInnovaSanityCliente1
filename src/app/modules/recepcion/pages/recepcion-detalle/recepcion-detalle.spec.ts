@@ -38,7 +38,7 @@ const producto = {
   estado: true,
 };
 
-const api = <T>(data: T, message = 'OK') => ({ success: true, message, data });
+const api = <T,>(data: T, message = 'OK') => ({ success: true, message, data });
 const recepcion = (estado: Recepcion['estado'] = 'EN_PROCESO'): Recepcion => ({
   id: ID,
   numero: 'REC-000001',
@@ -140,5 +140,114 @@ describe('RecepcionDetalle', () => {
     expect(component.temperaturas.length).toBe(1);
     expect(component.temperaturas.at(0).controls.detalleRecepcionId.value).toBe('detalle-1');
     expect(component.temperaturas.at(0).controls.productoId.value).toBe(PRODUCTO_ID);
+  });
+
+  it('busca una placa sin distinguir mayúsculas y carga todos los datos del vehículo', async () => {
+    const component = crear();
+    component.vehiculosCatalogo = [
+      {
+        id: 'vehiculo-1',
+        codigo: 'V1',
+        placa: 'ABC123',
+        tipoVehiculo: 'Furgón',
+        marca: 'Marca',
+        modelo: '2024',
+        estado: true,
+        proveedorId: 'otro-proveedor',
+      },
+    ];
+    component.agregarVehiculo();
+    const form = component.vehiculos.at(0);
+    form.controls.placa.setValue(' abc123 ');
+    expect(await component.buscarVehiculo(form)).toBe(true);
+    expect(form.getRawValue()).toMatchObject({
+      modo: 'REGISTRADO',
+      vehiculoId: 'vehiculo-1',
+      placa: 'ABC123',
+      tipoVehiculo: 'Furgón',
+      marca: 'Marca',
+      modelo: '2024',
+    });
+    expect(form.valid).toBe(true);
+    expect(Swal.fire).not.toHaveBeenCalled();
+    form.controls.placa.setValue('DEF456');
+    component.placaModificada(form);
+    expect(form.controls.vehiculoId.value).toBe('');
+    expect(form.controls.marca.value).toBe('');
+  });
+
+  it('pregunta si se debe guardar una placa nueva en el maestro', async () => {
+    const component = crear();
+    component.agregarVehiculo();
+    const form = component.vehiculos.at(0);
+    form.controls.placa.setValue('DEF456');
+    expect(await component.buscarVehiculo(form)).toBe(true);
+    expect(form.controls.guardarEnMaestro.value).toBe(true);
+    expect(form.controls.modo.value).toBe('OCASIONAL');
+    await component.buscarVehiculo(form);
+    expect(Swal.fire).toHaveBeenCalledTimes(1);
+  });
+
+  it('permite usar una placa nueva como ocasional y respeta cancelar la búsqueda', async () => {
+    const component = crear();
+    component.agregarVehiculo();
+    const form = component.vehiculos.at(0);
+    form.controls.placa.setValue('DEF456');
+    vi.mocked(Swal.fire).mockResolvedValueOnce({
+      isConfirmed: false,
+      isDenied: true,
+      isDismissed: false,
+    });
+    expect(await component.buscarVehiculo(form)).toBe(true);
+    expect(form.controls.guardarEnMaestro.value).toBe(false);
+    form.controls.placa.setValue('XYZ987');
+    component.placaModificada(form);
+    vi.mocked(Swal.fire).mockResolvedValueOnce({
+      isConfirmed: false,
+      isDenied: false,
+      isDismissed: true,
+    });
+    expect(await component.buscarVehiculo(form)).toBe(false);
+  });
+
+  it('impide seleccionar una placa inactiva', async () => {
+    const component = crear();
+    component.vehiculosCatalogo = [
+      {
+        id: 'vehiculo-1',
+        codigo: 'V1',
+        placa: 'ABC123',
+        tipoVehiculo: 'Furgón',
+        estado: false,
+        proveedorId: 'proveedor-1',
+      },
+    ];
+    component.agregarVehiculo();
+    const form = component.vehiculos.at(0);
+    form.controls.placa.setValue('ABC123');
+    expect(await component.buscarVehiculo(form)).toBe(false);
+    expect(form.controls.vehiculoId.value).toBe('');
+  });
+
+  it('guarda el vehículo nuevo y permite volver a buscarlo sin recargar la página', async () => {
+    const component = crear();
+    const createVehiculo = vi.fn(() => of(api({
+      id: 'registro-1', recepcionId: ID, vehiculoId: 'vehiculo-nuevo',
+      placaSnapshot: 'DEF456', tipoVehiculoSnapshot: 'Furgón',
+      vehiculo: { id: 'vehiculo-nuevo', codigo: 'V2' },
+    })));
+    Object.assign(TestBed.inject(RecepcionService), { createVehiculo });
+    component.agregarVehiculo();
+    component.vehiculos.at(0).patchValue({ placa: 'DEF456', tipoVehiculo: 'Furgón' });
+    await component.guardarVehiculo(0);
+    expect(createVehiculo).toHaveBeenCalledWith(ID, expect.objectContaining({
+      placa: 'DEF456', guardarEnMaestro: true,
+    }));
+    expect(component.vehiculosCatalogo.some(v => v.id === 'vehiculo-nuevo')).toBe(true);
+    component.agregarVehiculo();
+    const nuevo = component.vehiculos.at(0);
+    nuevo.controls.placa.setValue('DEF456');
+    expect(await component.buscarVehiculo(nuevo)).toBe(true);
+    expect(nuevo.controls.vehiculoId.value).toBe('vehiculo-nuevo');
   });
 });

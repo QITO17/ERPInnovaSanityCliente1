@@ -75,6 +75,12 @@ export const routes: Routes = [
         component: HomeComponent,
       },
 
+      {
+        path: 'manuales',
+        loadComponent: () => import('./modules/manuales/manuales').then((m) => m.Manuales),
+        title: 'Manuales y ayuda | El Príncipe',
+      },
+
       // =================================================
       // ADMINISTRACIÓN
       // =================================================

@@ -1,0 +1,47 @@
+{
+  "version": "1.0",
+  "updatedAt": "2026-11-26",
+  "sourceSha256": "23c3bff3a06da3035db4767c2e41b3cbd73fb135f29dfa21c6fadcdd54001bf0",
+  "documents": [
+    {
+      "file": "manual-usuario.pdf",
+      "pages": 22,
+      "sha256": "c4cc81782ab52e02c051af774031dca729ef48ef326217b4a45da7fbbce878e5"
+    },
+    {
+      "file": "capitulo-01-administracion.pdf",
+      "pages": 2,
+      "sha256": "4758830b8ab60f29bbb05228d5916bc2e497123fc6c4550e45dd32afd790ddae"
+    },
+    {
+      "file": "capitulo-02-maestros.pdf",
+      "pages": 3,
+      "sha256": "1fe8913b6e70e01adbb36bce34572d11c848dc906985a617d61c3ecc91748b96"
+    },
+    {
+      "file": "capitulo-03-calidad.pdf",
+      "pages": 3,
+      "sha256": "9b5e0bddfb9c6d30ec90f50c1278d4f4cf6664c32272478f035b3ff4248577a0"
+    },
+    {
+      "file": "capitulo-04-recepcion.pdf",
+      "pages": 2,
+      "sha256": "b36a002fe286d1babd5a11decc02e4eea76ad990ed1a71535abe78ee3501423e"
+    },
+    {
+      "file": "capitulo-05-inventario.pdf",
+      "pages": 2,
+      "sha256": "0dca689fe3dc75da56dae641b09a484373290a56d21c8b10dcef5cf5c10e2804"
+    },
+    {
+      "file": "capitulo-06-produccion.pdf",
+      "pages": 4,
+      "sha256": "230c630c74f76815333cefe92cf7827aea39e28d293b74dd1888b6d5fedf0b2e"
+    },
+    {
+      "file": "capitulo-07-informes.pdf",
+      "pages": 3,
+      "sha256": "cd44163701c7e0cbe4b175de811e0224c596811caf8d2b8872991df83a683236"
+    }
+  ]
+}

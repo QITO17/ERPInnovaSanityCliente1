@@ -118,9 +118,13 @@
       }
       <mat-form-field appearance="outline"
         ><mat-label>Tipo MP/PT</mat-label
-        ><mat-select disabled
-          ><mat-option>Pendiente de integración del maestro</mat-option></mat-select
-        ><mat-hint>Pendiente de integración del maestro</mat-hint></mat-form-field
+        ><mat-select formControlName="tipoProducto">
+          <mat-option value="">Todos</mat-option>
+          <mat-option value="MP">Materia prima (MP)</mat-option>
+          <mat-option value="PT">Producto terminado (PT)</mat-option>
+          <mat-option value="INSUMO">Insumo</mat-option>
+          <mat-option value="EMPAQUE">Empaque</mat-option>
+        </mat-select></mat-form-field
       >
     }
     @if (vista() === 'conteos') {
@@ -173,6 +177,13 @@
   }
   @if (loading()) {
     <p role="status">Cargando…</p>
+  }
+  @if (vista() === 'informes' && informeTipo() === 'control-estadistico') {
+    <p class="report-criteria">
+      Entradas y salidas corresponden al rango seleccionado; disponible muestra el saldo actual.
+      Frecuencia cuenta documentos de salida. Promedio mensual = salidas ÷ (días del rango ÷ 30).
+      Stock de seguridad = promedio mensual ÷ 0,5.
+    </p>
   }
 
   @if (resumenAlertas(); as resumen) {
@@ -535,8 +546,13 @@
   }
 
   @if (vista() === 'conteos' && editorConteo()) {
-    <section class="editor">
-      <h2>Conteo físico</h2>
+    <section
+      #formularioConteo
+      class="editor conteo-editor"
+      tabindex="-1"
+      aria-labelledby="titulo-conteo"
+    >
+      <h2 id="titulo-conteo">Conteo físico</h2>
       <form [formGroup]="conteoForm" (ngSubmit)="guardarConteo()">
         <div class="filters">
           <mat-form-field
@@ -576,7 +592,9 @@
                   <td>{{ d.value.lote || 'Sin lote' }}</td>
                   <td>{{ d.value.fechaVencimiento || '—' }}</td>
                   <td>{{ d.value.unidad }}</td>
-                  <td>{{ d.value.cantidadSistema ?? 'Pendiente de clasificación' }}</td>
+                  <td>
+                    {{ cantidadSinCeros(d.value.cantidadSistema) || 'Pendiente de clasificación' }}
+                  </td>
                   <td>
                     <input
                       aria-label="Cantidad contada"
@@ -584,7 +602,7 @@
                       inputmode="decimal"
                     />
                   </td>
-                  <td>{{ ajusteLinea(i) ?? 'Pendiente de clasificación' }}</td>
+                  <td>{{ cantidadSinCeros(ajusteLinea(i)) || 'Pendiente de clasificación' }}</td>
                   <td class="actions">
                     <button
                       mat-icon-button
@@ -740,7 +758,12 @@
         <p>
           <strong>Aplicado:</strong>
           {{ $any(item).aplicadoEn | date: 'dd/MM/yyyy HH:mm' : '-0500' }} · <strong>Por:</strong>
-          {{ $any(item).aplicadoPor }}
+          {{
+            $any(item).usuarioAplicacion?.usuario ||
+              $any(item).usuarioAplicacion?.nombre ||
+              $any(item).usuarioAplicacion?.correo ||
+              'Usuario no disponible'
+          }}
         </p>
       }
       <div class="table-wrap">
@@ -774,11 +797,11 @@
                     {{
                       d.cantidadSistema === null || d.cantidadSistema === undefined
                         ? 'Pendiente de clasificación'
-                        : d.cantidadSistema
+                        : cantidadSinCeros(d.cantidadSistema)
                     }}
                   </td>
-                  <td>{{ d.cantidadContada }}</td>
-                  <td>{{ d.diferencia ?? d.cantidad }}</td>
+                  <td>{{ cantidadSinCeros(d.cantidadContada) }}</td>
+                  <td>{{ cantidadSinCeros(d.diferencia ?? d.cantidad) }}</td>
                   <td>
                     {{
                       sentidoAjuste(
@@ -835,7 +858,7 @@
               <tr>
                 <td>{{ d.producto.codigo }} · {{ d.producto.nombre }}</td>
                 <td>{{ d.unidadMedida.nombre }}</td>
-                <td>{{ d.cantidad }}</td>
+                <td>{{ vista() === 'conteos' ? cantidadSinCeros(d.cantidad) : d.cantidad }}</td>
                 <td>{{ d['lote'] || '—' }}</td>
                 <td>{{ d['fechaVencimiento'] || '—' }}</td>
               </tr>

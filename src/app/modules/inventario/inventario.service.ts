@@ -11,6 +11,7 @@ export interface Catalogo {
   id: string;
   nombre: string;
   codigo?: string;
+  tipoProducto?: 'MP' | 'PT' | 'INSUMO' | 'EMPAQUE';
   estado?: boolean;
   categoriaProductoId?: string;
   unidadMedidaId?: string;
@@ -86,6 +87,7 @@ export interface Existencia {
 }
 export type EstadoDisponibilidadLote = 'DISPONIBLE' | 'CONGELADO';
 export interface UsuarioAuditoria {
+  usuario?: string;
   id: string;
   nombre?: string;
   correo?: string;
@@ -139,6 +141,7 @@ export interface Conteo {
   usuarioId: string;
   nota: string | null;
   aplicadoPor: string | null;
+  usuarioAplicacion?: UsuarioAuditoria | null;
   aplicadoEn: string | null;
   createdAt: string;
   updatedAt: string;

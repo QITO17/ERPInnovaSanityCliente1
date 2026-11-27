@@ -25,7 +25,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { forkJoin, tap } from 'rxjs';
 import Swal from 'sweetalert2';
 
 import { AppFooter } from '../../../../layouts/components/app-footer/app-footer';
@@ -45,6 +45,7 @@ import {
   CondicionTermicaConfigurada,
   DetalleRecepcion,
   DetalleRecepcionPayload,
+  DocumentoRecepcion,
   DecisionAccionMejora,
   LugarArea,
   Producto,
@@ -136,6 +137,8 @@ export class RecepcionDetalle implements OnInit {
 
   readonly loading = signal(true);
   readonly saving = signal(false);
+  readonly buscandoPlaca = signal(false);
+  private readonly placasConsultadas = new WeakMap<VehiculoForm, string>();
   readonly detalleEnEdicion = signal<number | null>(null);
   readonly recepcion = signal<Recepcion | null>(null);
 
@@ -825,11 +828,11 @@ export class RecepcionDetalle implements OnInit {
       vehiculoConductorOk: this.fb.nonNullable.control(registro?.vehiculoConductorOk ?? false),
     });
     this.configurarModoVehiculo(form, modo, false);
+    if (registro) this.placasConsultadas.set(form, form.controls.placa.value.trim().toUpperCase());
     return form;
   }
 
   vehiculosDisponibles(form: VehiculoForm): Vehiculo[] {
-    const proveedorId = this.recepcion()?.proveedorId;
     const seleccionado = form.controls.vehiculoId.value;
     const usados = new Set(
       this.vehiculos.controls
@@ -838,15 +841,116 @@ export class RecepcionDetalle implements OnInit {
         .filter(Boolean),
     );
     return this.vehiculosCatalogo.filter(
-      (vehiculo) =>
-        (vehiculo.id === seleccionado ||
-          (vehiculo.estado && (!proveedorId || vehiculo.proveedorId === proveedorId))) &&
-        !usados.has(vehiculo.id),
+      (vehiculo) => (vehiculo.id === seleccionado || vehiculo.estado) && !usados.has(vehiculo.id),
     );
   }
 
   cambiarModoVehiculo(form: VehiculoForm, modo: 'REGISTRADO' | 'OCASIONAL'): void {
     this.configurarModoVehiculo(form, modo, true);
+  }
+
+  placaModificada(form: VehiculoForm): void {
+    this.placasConsultadas.delete(form);
+    this.configurarModoVehiculo(form, 'OCASIONAL', false);
+    form.patchValue({
+      vehiculoId: '',
+      tipoVehiculo: '',
+      marca: '',
+      modelo: '',
+      guardarEnMaestro: false,
+    });
+  }
+
+  async buscarVehiculo(form: VehiculoForm): Promise<boolean> {
+    const placa = form.controls.placa.value.trim().toUpperCase();
+    form.controls.placa.markAsTouched();
+    if (!placa || this.saving() || this.buscandoPlaca() || form.disabled) return false;
+    form.controls.placa.setValue(placa);
+    if (this.placasConsultadas.get(form) === placa) return true;
+    const existente = this.vehiculosCatalogo.find((v) => v.placa.trim().toUpperCase() === placa);
+    const duplicado = this.vehiculos.controls.some(
+      (v) => v !== form && v.controls.placa.value.trim().toUpperCase() === placa,
+    );
+    if (duplicado || (existente && !existente.estado)) {
+      await Swal.fire({
+        icon: 'warning',
+        title: duplicado ? 'Vehículo ya agregado' : 'Vehículo inactivo',
+        text: duplicado
+          ? 'Esta placa ya está en la recepción.'
+          : 'Activa el vehículo en el maestro para utilizarlo.',
+      });
+      return false;
+    }
+    if (existente) {
+      this.configurarModoVehiculo(form, 'REGISTRADO', false);
+      form.patchValue({
+        vehiculoId: existente.id,
+        placa: existente.placa,
+        tipoVehiculo: existente.tipoVehiculo ?? '',
+        marca: existente.marca ?? '',
+        modelo: existente.modelo ?? '',
+        guardarEnMaestro: false,
+      });
+    } else {
+      this.buscandoPlaca.set(true);
+      const decision = await Swal.fire({
+        title: 'Placa sin registrar',
+        text: `¿Deseas guardar el vehículo ${placa} para futuras recepciones o utilizarlo como ocasional?`,
+        icon: 'question',
+        showDenyButton: true,
+        showCancelButton: true,
+        confirmButtonText: 'Guardar vehículo',
+        denyButtonText: 'Usar como ocasional',
+        cancelButtonText: 'Cancelar',
+      });
+      this.buscandoPlaca.set(false);
+      if (!decision.isConfirmed && !decision.isDenied) return false;
+      this.configurarModoVehiculo(form, 'OCASIONAL', false);
+      form.patchValue({ vehiculoId: '', guardarEnMaestro: decision.isConfirmed });
+    }
+    this.placasConsultadas.set(form, placa);
+    return true;
+  }
+
+  adjuntarDocumento(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+    input.value = '';
+    if (!archivo || !this.puedeCrear || this.saving()) return;
+    this.saving.set(true);
+    this.service
+      .adjuntarDocumento(this.id, archivo)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ data }) => {
+          this.recepcion.update((r) =>
+            r ? { ...r, documentos: [...(r.documentos ?? []), data] } : r,
+          );
+          this.saving.set(false);
+        },
+        error: (error: HttpErrorResponse) => {
+          this.saving.set(false);
+          this.mostrarErrorHttp(error, null, 'No fue posible adjuntar el archivo.');
+        },
+      });
+  }
+
+  descargarDocumento(documento: DocumentoRecepcion): void {
+    this.service
+      .descargarDocumento(this.id, documento.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (blob) => {
+          const url = URL.createObjectURL(blob);
+          const enlace = document.createElement('a');
+          enlace.href = url;
+          enlace.download = documento.nombreArchivo;
+          enlace.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        },
+        error: (error: HttpErrorResponse) =>
+          this.mostrarErrorHttp(error, null, 'No fue posible descargar el archivo.'),
+      });
   }
 
   private configurarModoVehiculo(
@@ -889,9 +993,10 @@ export class RecepcionDetalle implements OnInit {
     this.vehiculos.push(this.crearVehiculoForm());
   }
 
-  guardarVehiculo(index: number): void {
+  async guardarVehiculo(index: number): Promise<void> {
     const form = this.vehiculos.at(index);
     if (!this.puedeGuardarRelacionado(form.controls.id.value) || this.saving()) return;
+    if (!(await this.buscarVehiculo(form))) return;
     this.limpiarErroresServidor(form);
     form.markAllAsTouched();
     const value = form.getRawValue();
@@ -916,9 +1021,34 @@ export class RecepcionDetalle implements OnInit {
       hora: value.hora || null,
       vehiculoConductorOk: value.vehiculoConductorOk,
     };
-    const request = value.id
-      ? this.service.updateVehiculo(this.id, value.id, payload)
-      : this.service.createVehiculo(this.id, payload);
+    const request = (
+      value.id
+        ? this.service.updateVehiculo(this.id, value.id, payload)
+        : this.service.createVehiculo(this.id, payload)
+    ).pipe(
+      tap(({ data }) => {
+        // El vehículo recién creado debe poder buscarse de nuevo sin recargar la página.
+        if (
+          data.vehiculoId &&
+          data.vehiculo &&
+          !this.vehiculosCatalogo.some((v) => v.id === data.vehiculoId)
+        ) {
+          this.vehiculosCatalogo = [
+            ...this.vehiculosCatalogo,
+            {
+              id: data.vehiculoId,
+              codigo: data.vehiculo.codigo ?? '',
+              placa: data.placaSnapshot,
+              tipoVehiculo: data.tipoVehiculoSnapshot ?? '',
+              marca: data.marcaSnapshot,
+              modelo: data.modeloSnapshot,
+              proveedorId: this.recepcion()?.proveedorId ?? '',
+              estado: true,
+            },
+          ];
+        }
+      }),
+    );
     this.ejecutarGuardado(
       request,
       form,

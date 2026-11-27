@@ -3,6 +3,13 @@ import { ModuleCard } from '../interfaces/moduleCard.interface';
 
 export const modulesCards: ModuleCard[] = [
   {
+    title: 'Manuales y ayuda',
+    description: 'Guías rápidas y preguntas frecuentes',
+    icon: '?',
+    route: '/manuales',
+    color: '#9d302c',
+  },
+  {
     title: 'Panel de administración',
     description: 'Usuarios y permisos',
     icon: '⚙',
