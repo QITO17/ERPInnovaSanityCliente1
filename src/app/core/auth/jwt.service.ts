@@ -57,4 +57,8 @@ export class JwtService {
   hasValidToken(): boolean {
     return !this.isExpired();
   }
+
+  clearInvalidSession(): void {
+    this.tokenStorage.clear();
+  }
 }

@@ -43,6 +43,7 @@ export const refreshInterceptor: HttpInterceptorFn = (req, next) => {
         }),
 
         catchError((refreshError) => {
+          tokenStorage.clear();
           sessionService.clear();
 
           return throwError(() => refreshError);
