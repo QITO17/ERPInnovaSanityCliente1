@@ -1,8 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -12,14 +12,13 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
 
-import Swal from 'sweetalert2';
+import { finalize } from 'rxjs';
 
 import { CategoriaProductoService } from '../../services/categoria-producto';
 
 import {
   CategoriaProducto,
   CrearCategoriaProductoDto,
-  ActualizarCategoriaProductoDto,
   ClasificacionMp,
 } from '../../models/categoria-producto.model';
 
@@ -51,7 +50,8 @@ export class CategoriaProductoFormDialogComponent {
 
   readonly categoria = inject<CategoriaProducto | null>(MAT_DIALOG_DATA);
 
-  loading = false;
+  readonly loading = signal(false);
+  readonly erroresGuardado = signal<string[]>([]);
 
   readonly clasificacionesMp = [
     {
@@ -65,7 +65,15 @@ export class CategoriaProductoFormDialogComponent {
   ];
 
   readonly form = this.fb.nonNullable.group({
-    nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(150)]],
+    nombre: [
+      '',
+      [
+        Validators.required,
+        (control: AbstractControl) =>
+          !control.value || control.value.trim().length >= 2 ? null : { minlength: true },
+        Validators.maxLength(150),
+      ],
+    ],
 
     descripcion: [null as string | null, [Validators.maxLength(500)]],
 
@@ -97,11 +105,12 @@ export class CategoriaProductoFormDialogComponent {
   guardar(): void {
     this.form.markAllAsTouched();
 
-    if (this.form.invalid || this.loading) {
+    if (this.form.invalid || this.loading()) {
       return;
     }
 
-    this.loading = true;
+    this.loading.set(true);
+    this.erroresGuardado.set([]);
 
     const formValue = this.form.getRawValue();
 
@@ -115,84 +124,40 @@ export class CategoriaProductoFormDialogComponent {
       estado: formValue.estado,
     };
 
-    if (this.editando) {
-      const updateBody: ActualizarCategoriaProductoDto = {
-        nombre: body.nombre,
-
-        descripcion: body.descripcion,
-
-        clasificacionMp: body.clasificacionMp,
-
-        estado: body.estado,
-      };
-
-      this.service.update(this.categoria!.id, updateBody).subscribe({
-        next: (response) => {
-          this.loading = false;
-
-          Swal.fire({
-            title: 'Categoría actualizada',
-            text: response.message,
-            icon: 'success',
-            timer: 1800,
-            showConfirmButton: false,
-          });
-
-          this.dialogRef.close(true);
-        },
-
+    const request = this.editando
+      ? this.service.update(this.categoria!.id, body)
+      : this.service.create(body);
+    this.form.disable({ emitEvent: false });
+    request
+      .pipe(
+        finalize(() => {
+          this.loading.set(false);
+          this.form.enable({ emitEvent: false });
+        }),
+      )
+      .subscribe({
+        next: () => this.dialogRef.close(true),
         error: (error) => {
-          this.loading = false;
-
-          let errorMessage = error?.error?.message ?? 'Error al actualizar la categoría.';
-
-          if (error?.error?.errors) {
-            console.error('Errores de validación:', error.error.errors);
-          }
-
-          Swal.fire({
-            title: 'Error',
-            text: errorMessage,
-            icon: 'error',
-          });
+          const detalles = Array.isArray(error?.error?.errors)
+            ? error.error.errors
+                .map((e: { msg?: string }) => e.msg)
+                .filter((m: unknown): m is string => typeof m === 'string')
+            : [];
+          this.erroresGuardado.set([
+            ...new Set<string>([
+              error?.error?.message ||
+                (error?.status === 0
+                  ? 'No hay conexión con el servidor. Intenta guardar de nuevo.'
+                  : 'No fue posible guardar la categoría.'),
+              ...detalles,
+            ]),
+          ]);
         },
       });
-    } else {
-      this.service.create(body).subscribe({
-        next: (response) => {
-          this.loading = false;
-
-          Swal.fire({
-            title: 'Categoría creada',
-            text: response.message,
-            icon: 'success',
-            timer: 1800,
-            showConfirmButton: false,
-          });
-
-          this.dialogRef.close(true);
-        },
-
-        error: (error) => {
-          this.loading = false;
-
-          let errorMessage = error?.error?.message ?? 'Error al crear la categoría.';
-
-          if (error?.error?.errors) {
-            console.error('Errores de validación:', error.error.errors);
-          }
-
-          Swal.fire({
-            title: 'Error',
-            text: errorMessage,
-            icon: 'error',
-          });
-        },
-      });
-    }
   }
 
   cerrar(): void {
+    if (this.loading()) return;
     this.dialogRef.close(false);
   }
 }

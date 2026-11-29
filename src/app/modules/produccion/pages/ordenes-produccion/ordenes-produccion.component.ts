@@ -53,6 +53,7 @@ export class OrdenesProduccionComponent implements OnInit {
   private readonly session = inject(SessionService);
 
   readonly vista = signal<'ordenes' | 'solicitudes'>('ordenes');
+  readonly tipoOrden = signal<'OP' | 'OS'>('OP');
   readonly solicitudesPendientes = signal(0);
   readonly cargando = signal(false);
   readonly guardando = signal(false);
@@ -84,8 +85,10 @@ export class OrdenesProduccionComponent implements OnInit {
 
   readonly productosFiltrados = computed(() => {
     const termino = this.busquedaPt().trim().toLocaleLowerCase();
-    return this.productosTerminados().filter((producto) =>
-      `${producto.codigo} ${producto.nombre}`.toLocaleLowerCase().includes(termino),
+    return this.productosTerminados().filter(
+      (producto) =>
+        (producto.tipoProducto || 'PT') === (this.tipoOrden() === 'OS' ? 'SE' : 'PT') &&
+        `${producto.codigo} ${producto.nombre}`.toLocaleLowerCase().includes(termino),
     );
   });
 
@@ -101,6 +104,15 @@ export class OrdenesProduccionComponent implements OnInit {
 
   get editable(): boolean {
     return !this.ordenActual() || this.ordenActual()?.estado === 'BORRADOR';
+  }
+  get ocupada(): boolean {
+    return (
+      this.cargando() ||
+      this.guardando() ||
+      this.simulando() ||
+      this.confirmandoSalida() ||
+      this.cancelando()
+    );
   }
 
   get puedeGuardarBorrador(): boolean {
@@ -127,7 +139,7 @@ export class OrdenesProduccionComponent implements OnInit {
 
   private cargarInicial(): void {
     this.cargando.set(true);
-    forkJoin({ catalogos: this.api.catalogos(), ordenes: this.api.listar() }).subscribe({
+    forkJoin({ catalogos: this.api.catalogos(), ordenes: this.consultarOrdenes() }).subscribe({
       next: ({ catalogos, ordenes }) => {
         this.productosTerminados.set(catalogos.data);
         this.ordenes.set(ordenes.data);
@@ -141,6 +153,7 @@ export class OrdenesProduccionComponent implements OnInit {
   }
 
   nuevaOrden(): void {
+    if (this.ocupada) return;
     this.vista.set('ordenes');
     if (this.filtroBandeja() === 'CANCELADA') {
       this.cambiarFiltroBandeja('ACTIVAS');
@@ -149,6 +162,33 @@ export class OrdenesProduccionComponent implements OnInit {
     this.detallesEditor.set([]);
     this.observaciones.setValue('');
     this.lotesPorAsignacion.set({});
+  }
+  async cambiarTipoOrden(tipo: 'OP' | 'OS'): Promise<void> {
+    if (
+      tipo === this.tipoOrden() ||
+      this.guardando() ||
+      this.simulando() ||
+      this.confirmandoSalida() ||
+      this.cancelando() ||
+      this.cargando()
+    )
+      return;
+    if (!this.ordenActual() && this.detallesEditor().length) {
+      const r = await Swal.fire({
+        title: '¿Cambiar de tipo de orden?',
+        text: 'Los productos agregados sin guardar se retirarán. OP y OS se registran por separado.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Cambiar',
+        cancelButtonText: 'Continuar aquí',
+      });
+      if (!r.isConfirmed) return;
+    }
+    this.tipoOrden.set(tipo);
+    this.productoFiltro.set('');
+    this.busquedaPt.set('');
+    this.nuevaOrden();
+    this.cambiarFiltroBandeja('ACTIVAS');
   }
 
   cambiarFiltroBandeja(filtro: string): void {
@@ -182,6 +222,7 @@ export class OrdenesProduccionComponent implements OnInit {
       fechaDesde: this.fechaDesde(),
       fechaHasta: this.fechaHasta(),
       productoId: this.productoFiltro(),
+      tipoOrden: this.tipoOrden(),
     });
   }
 
@@ -194,6 +235,7 @@ export class OrdenesProduccionComponent implements OnInit {
   }
 
   abrirOrden(id: string): void {
+    if (this.ocupada) return;
     this.cargando.set(true);
     this.api.obtener(id).subscribe({
       next: (response) => {
@@ -208,6 +250,7 @@ export class OrdenesProduccionComponent implements OnInit {
   }
 
   private aplicarOrden(orden: OrdenProduccion): void {
+    this.tipoOrden.set(orden.tipoOrden || 'OP');
     this.ordenActual.set(orden);
     this.detallesEditor.set(
       orden.detalles.map((detalle) => ({
@@ -224,7 +267,12 @@ export class OrdenesProduccionComponent implements OnInit {
   }
 
   async agregarProducto(producto: ProductoTerminadoOrden): Promise<void> {
-    if (!this.editable || this.estaAgregado(producto.id)) return;
+    if (
+      !this.editable ||
+      this.estaAgregado(producto.id) ||
+      (producto.tipoProducto || 'PT') !== (this.tipoOrden() === 'OS' ? 'SE' : 'PT')
+    )
+      return;
     const resultado = await Swal.fire({
       title: `Agregar ${producto.nombre}`,
       text: `Indique la cantidad en ${producto.unidadMedida?.nombre || producto.unidadMedida?.simbolo || 'la unidad configurada del producto'}.`,
@@ -273,12 +321,13 @@ export class OrdenesProduccionComponent implements OnInit {
     ) {
       void Swal.fire({
         title: 'Orden incompleta',
-        text: 'Agrega al menos un PT y verifica que todas las cantidades sean mayores que cero.',
+        text: `Agrega al menos un ${this.tipoOrden() === 'OS' ? 'semielaborado (SE)' : 'producto terminado (PT)'} y verifica las cantidades.`,
         icon: 'warning',
       });
       return null;
     }
     return {
+      tipoOrden: this.tipoOrden(),
       observaciones: this.observaciones.value.trim() || null,
       detalles: this.detallesEditor().map((detalle) => ({
         productoTerminadoId: detalle.producto.id,
@@ -401,7 +450,7 @@ export class OrdenesProduccionComponent implements OnInit {
       await this.refrescarLista();
       void Swal.fire({
         title: 'Salida confirmada',
-        text: `Se generó el movimiento ${response.data.movimientoSalida?.numeroDocumento}.`,
+        text: `Salida registrada: ${(response.data.movimientosSalida?.length ? response.data.movimientosSalida : [response.data.movimientoSalida]).map((m) => m?.numeroDocumento).join(', ')}.`,
         icon: 'success',
       });
     } catch (error) {
@@ -523,6 +572,18 @@ export class OrdenesProduccionComponent implements OnInit {
   private async refrescarLista(): Promise<void> {
     const response = await firstValueFrom(this.consultarOrdenes());
     this.ordenes.set(response.data);
+  }
+  async actualizarTrasSolicitud(): Promise<void> {
+    const id = this.ordenActual()?.id;
+    try {
+      await this.refrescarLista();
+      if (id && id === this.ordenActual()?.id) {
+        const respuesta = await firstValueFrom(this.api.obtener(id));
+        if (id === this.ordenActual()?.id) this.aplicarOrden(respuesta.data);
+      }
+    } catch (error) {
+      this.mostrarError(error, 'No fue posible actualizar los movimientos de MP');
+    }
   }
 
   private mostrarError(error: unknown, titulo: string): void {

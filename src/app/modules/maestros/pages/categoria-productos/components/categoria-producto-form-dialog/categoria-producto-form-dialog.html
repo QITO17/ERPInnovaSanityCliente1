@@ -17,17 +17,32 @@
     </p>
   </div>
   <div class="header-actions">
-    <button type="button" mat-stroked-button (click)="cerrar()" [disabled]="loading">
+    <button type="button" mat-stroked-button (click)="cerrar()" [disabled]="loading()">
       Cancelar
     </button>
-    <button type="button" mat-flat-button color="primary" (click)="guardar()" [disabled]="loading">
-      @if (loading) {
+    <button
+      type="button"
+      mat-flat-button
+      color="primary"
+      (click)="guardar()"
+      [disabled]="loading()"
+    >
+      @if (loading()) {
         <mat-spinner diameter="20"></mat-spinner>
       }
-      {{ editando ? 'Actualizar' : 'Guardar' }}
+      {{ loading() ? 'Guardando…' : editando ? 'Actualizar' : 'Guardar' }}
     </button>
   </div>
 </div>
+@if (erroresGuardado().length) {
+  <section class="save-error" role="alert" aria-live="assertive">
+    <strong>No se pudo guardar la categoría</strong>
+    @for (mensaje of erroresGuardado(); track mensaje) {
+      <p>{{ mensaje }}</p>
+    }
+    <small>Los datos se conservan. Revisa el mensaje y vuelve a guardar.</small>
+  </section>
+}
 
 <form [formGroup]="form" (ngSubmit)="guardar()" class="form">
   <div class="fields-grid">

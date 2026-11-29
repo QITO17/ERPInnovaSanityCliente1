@@ -59,6 +59,7 @@ export class BodegaFormDialogComponent {
     estado: [true, [Validators.required]],
 
     esBodegaPtDefault: [false, []],
+    esBodegaSeDefault: [false, []],
   });
 
   get editando(): boolean {
@@ -69,7 +70,14 @@ export class BodegaFormDialogComponent {
     this.form.controls.estado.valueChanges.subscribe((estado) => {
       if (!estado) {
         this.form.controls.esBodegaPtDefault.setValue(false);
+        this.form.controls.esBodegaSeDefault.setValue(false);
       }
+    });
+    this.form.controls.esBodegaSeDefault.valueChanges.subscribe((v) => {
+      if (v) this.form.controls.esBodegaPtDefault.setValue(false, { emitEvent: false });
+    });
+    this.form.controls.esBodegaPtDefault.valueChanges.subscribe((v) => {
+      if (v) this.form.controls.esBodegaSeDefault.setValue(false, { emitEvent: false });
     });
 
     if (!this.bodega) {
@@ -84,6 +92,7 @@ export class BodegaFormDialogComponent {
       // responsableId: this.bodega.responsableId ?? '',
       estado: this.bodega.estado,
       esBodegaPtDefault: this.bodega.esBodegaPtDefault,
+      esBodegaSeDefault: this.bodega.esBodegaSeDefault ?? false,
     });
   }
 
@@ -107,6 +116,7 @@ export class BodegaFormDialogComponent {
       //   formValue.responsableId.trim() || null,
       estado: formValue.estado,
       esBodegaPtDefault: formValue.esBodegaPtDefault,
+      esBodegaSeDefault: formValue.esBodegaSeDefault,
     };
 
     if (this.editando) {
@@ -118,6 +128,7 @@ export class BodegaFormDialogComponent {
         // responsableId: body.responsableId,
         estado: body.estado,
         esBodegaPtDefault: body.esBodegaPtDefault,
+        esBodegaSeDefault: body.esBodegaSeDefault,
       };
 
       this.service.update(this.bodega!.id, updateBody).subscribe({

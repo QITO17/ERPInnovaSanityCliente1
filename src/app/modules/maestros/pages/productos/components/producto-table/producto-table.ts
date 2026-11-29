@@ -148,6 +148,7 @@ export class ProductoTableComponent implements AfterViewInit, OnChanges {
       INSUMO: 'Insumo',
       EMPAQUE: 'Material de empaque',
       PT: 'Producto terminado',
+      SE: 'Semielaborado',
     };
 
     return etiquetas[tipo];

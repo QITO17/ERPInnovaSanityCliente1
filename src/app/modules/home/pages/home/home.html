@@ -60,10 +60,22 @@
               <span>Inspecciones pendientes</span><strong>{{ datos.pendientes }}</strong>
             </div>
           </article>
-          <article class="kpi-card" [class.success]="datos.programadas > 0 && datos.cumplimiento_porcentaje >= 100" [class.warning]="datos.cumplimiento_porcentaje > 0 && datos.cumplimiento_porcentaje < 100" [class.attention]="datos.programadas > 0 && datos.cumplimiento_porcentaje === 0"><span class="kpi-icon">%</span>
+          <article
+            class="kpi-card"
+            [class.success]="datos.programadas > 0 && datos.cumplimiento_porcentaje >= 100"
+            [class.warning]="
+              datos.cumplimiento_porcentaje > 0 && datos.cumplimiento_porcentaje < 100
+            "
+            [class.attention]="datos.programadas > 0 && datos.cumplimiento_porcentaje === 0"
+          >
+            <span class="kpi-icon">%</span>
             <div>
               <span>Cumplimiento</span
-              ><strong>{{ datos.programadas > 0 ? (datos.cumplimiento_porcentaje | number: '1.0-2') + '%' : '—' }}</strong>
+              ><strong>{{
+                datos.programadas > 0
+                  ? (datos.cumplimiento_porcentaje | number: '1.0-2') + '%'
+                  : '—'
+              }}</strong>
             </div>
           </article>
           <article class="kpi-card attention">
@@ -81,116 +93,234 @@
             </div>
           </article>
         </div>
-        <div class="analytics-grid">
-          <article class="chart-card">
-            <header>
-              <div>
-                <h3>Inspecciones de los últimos 7 días</h3>
-                <span>Programadas y ejecutadas</span>
-              </div>
-              <div class="chart-legend">
-                <span><i class="legend-dot scheduled"></i>Programadas</span
-                ><span><i class="legend-dot executed"></i>Ejecutadas</span>
-              </div>
-            </header>
-            @if (totalSemanal() > 0) {
-              <div
-                class="bar-chart"
-                role="img"
-                aria-label="Inspecciones programadas y ejecutadas por día"
-              >
-                @for (dia of datos.serie_semanal; track dia.fecha) {
-                  <div
-                    class="bar-pair"
-                    [attr.title]="
-                      (dia.fecha | date: 'dd/MM') +
-                      ': ' +
-                      dia.programadas +
-                      ' programadas, ' +
-                      dia.ejecutadas +
-                      ' ejecutadas'
-                    "
-                  >
-                    <div>
-                      <i [style.height.%]="(dia.programadas / maximoSemanal()) * 100"
-                        ><span>{{ dia.programadas }}</span></i
-                      ><b [style.height.%]="(dia.ejecutadas / maximoSemanal()) * 100"
-                        ><span>{{ dia.ejecutadas }}</span></b
-                      >
-                    </div>
-                    <small>{{ dia.fecha | date: 'dd/MM' }}</small>
-                  </div>
-                }
-              </div>
-            } @else {
-              <div class="chart-empty">No hay inspecciones programadas en los últimos 7 días.</div>
-            }
-          </article>
-          <article class="chart-card corrective-card">
-            <header>
-              <div>
-                <h3>Estado de acciones correctivas</h3>
-                <span>Seguimiento actual</span>
-              </div>
-            </header>
-            @if (totalAcciones() > 0) {
-              <div class="donut-row">
-                <div
-                  class="donut"
-                  [style.background]="
-                    'radial-gradient(circle, white 0 52%, transparent 53%), ' + fondoAcciones()
-                  "
-                  role="img"
-                  [attr.aria-label]="totalAcciones() + ' acciones correctivas'"
-                >
-                  <span>{{ totalAcciones() }}</span
-                  ><small>acciones</small>
-                </div>
-                <ul>
-                  @for (estado of segmentosAcciones(); track estado.nombre) {
-                    <li>
-                      <i [style.background]="estado.color"></i>{{ estado.nombre
-                      }}<strong>{{ estado.cantidad }}</strong>
-                    </li>
-                  }
-                </ul>
-              </div>
-            } @else {
-              <div class="chart-empty">No hay acciones correctivas registradas.</div>
-            }
-          </article>
-        </div>
-        @if (datos.tareas_pendientes_total > 0) {
-          <section class="pending-tasks">
-            <header>
-              <div>
-                <span>TAREAS DE ACCIONES CORRECTIVAS</span>
-                <h3>
-                  {{
-                    datos.tareas_visibilidad_global ? 'Tareas pendientes' : 'Mis tareas pendientes'
-                  }}
-                </h3>
-                <p>{{ datos.tareas_pendientes_total }} tarea(s) requieren seguimiento.</p>
-              </div>
-              <button type="button" (click)="verTareas()">Ver tareas</button>
-            </header>
-            <div class="task-preview-list">
-              @for (tarea of datos.tareas_pendientes; track tarea.id) {
-                <article [class.overdue]="tarea.vencida" [class.due-soon]="tarea.proximaVencer">
-                  <div>
-                    <b>{{ tarea.descripcion }}</b
-                    ><span>{{ tarea.usuarioAsignado?.nombre || 'Sin responsable' }}</span>
-                  </div>
-                  <time [attr.datetime]="tarea.fechaLimite"
-                    >{{ tarea.vencida ? 'Vencida' : 'Límite' }}: {{ tarea.fechaLimite }}</time
-                  >
-                </article>
-              }
-            </div>
-          </section>
-        }
       }
     </section>
+  }
+
+  @if (graficosCalidad() || puedeVerProduccion()) {
+    <section
+      class="analytics-grid"
+      aria-label="Indicadores de la operación"
+      [class.with-production]="puedeVerProduccion()"
+      [class.production-only]="!graficosCalidad()"
+    >
+      @if (graficosCalidad(); as datos) {
+        <article class="chart-card">
+          <header>
+            <div>
+              <h3>Inspecciones de los últimos 7 días</h3>
+              <span>Programadas y ejecutadas</span>
+            </div>
+            <div class="chart-legend">
+              <span><i class="legend-dot scheduled"></i>Programadas</span
+              ><span><i class="legend-dot executed"></i>Ejecutadas</span>
+            </div>
+          </header>
+          @if (totalSemanal() > 0) {
+            <div
+              class="bar-chart"
+              role="img"
+              aria-label="Inspecciones programadas y ejecutadas por día"
+            >
+              @for (dia of datos.serie_semanal; track dia.fecha) {
+                <div
+                  class="bar-pair"
+                  [attr.title]="
+                    (dia.fecha | date: 'dd/MM') +
+                    ': ' +
+                    dia.programadas +
+                    ' programadas, ' +
+                    dia.ejecutadas +
+                    ' ejecutadas'
+                  "
+                >
+                  <div>
+                    <i [style.height.%]="(dia.programadas / maximoSemanal()) * 100"
+                      ><span>{{ dia.programadas }}</span></i
+                    ><b [style.height.%]="(dia.ejecutadas / maximoSemanal()) * 100"
+                      ><span>{{ dia.ejecutadas }}</span></b
+                    >
+                  </div>
+                  <small>{{ dia.fecha | date: 'dd/MM' }}</small>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="chart-empty">No hay inspecciones programadas en los últimos 7 días.</div>
+          }
+        </article>
+        <article class="chart-card corrective-card">
+          <header>
+            <div>
+              <h3>Estado de acciones correctivas</h3>
+              <span>Seguimiento actual</span>
+            </div>
+          </header>
+          @if (totalAcciones() > 0) {
+            <div class="donut-row">
+              <div
+                class="donut"
+                [style.background]="
+                  'radial-gradient(circle, white 0 52%, transparent 53%), ' + fondoAcciones()
+                "
+                role="img"
+                [attr.aria-label]="totalAcciones() + ' acciones correctivas'"
+              >
+                <span>{{ totalAcciones() }}</span
+                ><small>acciones</small>
+              </div>
+              <ul>
+                @for (estado of segmentosAcciones(); track estado.nombre) {
+                  <li>
+                    <i [style.background]="estado.color"></i>{{ estado.nombre
+                    }}<strong>{{ estado.cantidad }}</strong>
+                  </li>
+                }
+              </ul>
+            </div>
+          } @else {
+            <div class="chart-empty">No hay acciones correctivas registradas.</div>
+          }
+        </article>
+      }
+
+      @if (puedeVerProduccion()) {
+        <article
+          class="chart-card production-card"
+          aria-labelledby="production-title"
+          [attr.aria-busy]="cargandoProduccion()"
+        >
+          <header>
+            <div>
+              <h3 id="production-title">Órdenes de producción</h3>
+              <span>OP · Productos terminados / OS · Semielaborados</span>
+            </div>
+          </header>
+          <div class="production-period" aria-label="Período de producción">
+            <button
+              type="button"
+              aria-label="Mes anterior"
+              (click)="moverMesProduccion(-1)"
+              [disabled]="periodoProduccion().anio === 1900 && periodoProduccion().mes === 1"
+            >
+              ‹
+            </button>
+            <label
+              >Mes
+              <select
+                #mesProduccion
+                [value]="periodoProduccion().mes"
+                (change)="cambiarPeriodoProduccion(periodoProduccion().anio, +mesProduccion.value)"
+              >
+                @for (mes of meses; track $index) {
+                  <option [value]="$index + 1" [selected]="periodoProduccion().mes === $index + 1">
+                    {{ mes }}
+                  </option>
+                }
+              </select>
+            </label>
+            <label
+              >Año
+              <select
+                #anioProduccion
+                [value]="periodoProduccion().anio"
+                (change)="cambiarPeriodoProduccion(+anioProduccion.value, periodoProduccion().mes)"
+              >
+                @for (anio of aniosProduccion(); track anio) {
+                  <option [value]="anio" [selected]="periodoProduccion().anio === anio">
+                    {{ anio }}
+                  </option>
+                }
+              </select>
+            </label>
+            <button
+              type="button"
+              aria-label="Mes siguiente"
+              (click)="moverMesProduccion(1)"
+              [disabled]="periodoProduccion().anio === 2200 && periodoProduccion().mes === 12"
+            >
+              ›
+            </button>
+          </div>
+          <div aria-live="polite">
+            @if (cargandoProduccion()) {
+              <div class="production-loading" role="status">
+                Cargando indicadores de producción…
+              </div>
+            } @else if (errorProduccion()) {
+              <div class="production-error" role="alert">
+                <p>No pudimos cargar los indicadores de producción.</p>
+                <button class="retry-button" type="button" (click)="reintentarProduccion()">
+                  Reintentar
+                </button>
+              </div>
+            } @else if (resumenProduccion(); as produccion) {
+              <dl class="production-metrics">
+                <div class="production-metric op-metric">
+                  <dt>OP registradas en el mes</dt>
+                  <dd>{{ produccion.registradas.OP | number: '1.0-0' }}</dd>
+                  <small>Productos terminados</small>
+                </div>
+                <div class="production-metric os-metric">
+                  <dt>OS registradas en el mes</dt>
+                  <dd>{{ produccion.registradas.OS | number: '1.0-0' }}</dd>
+                  <small>Semielaborados</small>
+                </div>
+                <div class="production-metric process-metric">
+                  <dt>En producción ahora</dt>
+                  <dd>{{ produccion.enProduccion.total | number: '1.0-0' }}</dd>
+                  <small
+                    >{{ produccion.enProduccion.OP }} OP ·
+                    {{ produccion.enProduccion.OS }} OS</small
+                  >
+                </div>
+                <div class="production-metric finished-metric">
+                  <dt>Terminadas en el mes</dt>
+                  <dd>{{ produccion.terminadas.total | number: '1.0-0' }}</dd>
+                  <small
+                    >{{ produccion.terminadas.OP }} OP · {{ produccion.terminadas.OS }} OS</small
+                  >
+                </div>
+              </dl>
+            }
+          </div>
+          <p class="production-help">
+            El mes filtra la fecha de la orden y la fecha de cierre. En producción muestra todas las
+            órdenes que siguen activas, sin importar el mes.
+          </p>
+        </article>
+      }
+    </section>
+  }
+
+  @if (graficosCalidad(); as datos) {
+    @if (datos.tareas_pendientes_total > 0) {
+      <section class="pending-tasks">
+        <header>
+          <div>
+            <span>TAREAS DE ACCIONES CORRECTIVAS</span>
+            <h3>
+              {{ datos.tareas_visibilidad_global ? 'Tareas pendientes' : 'Mis tareas pendientes' }}
+            </h3>
+            <p>{{ datos.tareas_pendientes_total }} tarea(s) requieren seguimiento.</p>
+          </div>
+          <button type="button" (click)="verTareas()">Ver tareas</button>
+        </header>
+        <div class="task-preview-list">
+          @for (tarea of datos.tareas_pendientes; track tarea.id) {
+            <article [class.overdue]="tarea.vencida" [class.due-soon]="tarea.proximaVencer">
+              <div>
+                <b>{{ tarea.descripcion }}</b
+                ><span>{{ tarea.usuarioAsignado?.nombre || 'Sin responsable' }}</span>
+              </div>
+              <time [attr.datetime]="tarea.fechaLimite"
+                >{{ tarea.vencida ? 'Vencida' : 'Límite' }}: {{ tarea.fechaLimite }}</time
+              >
+            </article>
+          }
+        </div>
+      </section>
+    }
   }
 
   <section class="quick-access" aria-labelledby="quick-access-title">

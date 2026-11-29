@@ -11,7 +11,7 @@ export type DecisionAccionMejora = 'RECIBIR' | 'NO_RECIBIR';
 export type ClasificacionMp = 'PERECEDERA' | 'NO_PERECEDERA';
 export type TipoDocumentoInventario = 'EN' | 'SA' | 'AJ' | 'TR';
 export type CondicionTermica = 'REFRIGERADO' | 'CONGELADO';
-export type TipoProducto = 'MP' | 'INSUMO' | 'EMPAQUE' | 'PT';
+export type TipoProducto = 'MP' | 'INSUMO' | 'EMPAQUE' | 'PT' | 'SE';
 
 export interface RecepcionProveedor {
   id: string;

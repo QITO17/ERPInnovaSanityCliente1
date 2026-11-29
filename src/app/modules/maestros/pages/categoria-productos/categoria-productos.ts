@@ -107,6 +107,12 @@ export class CategoriaProductos {
       }
 
       this.loadCategorias();
+      void Swal.fire({
+        title: 'Categoría creada',
+        icon: 'success',
+        timer: 1800,
+        showConfirmButton: false,
+      });
     });
   }
 
@@ -153,6 +159,12 @@ export class CategoriaProductos {
       }
 
       this.loadCategorias();
+      void Swal.fire({
+        title: 'Categoría actualizada',
+        icon: 'success',
+        timer: 1800,
+        showConfirmButton: false,
+      });
     });
   }
 

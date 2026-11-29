@@ -1,5 +1,5 @@
 import { finalize } from 'rxjs';
-import { Component, Input, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, Input, OnInit, computed, inject, signal, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -48,6 +48,7 @@ export class MaestroTabComponent implements OnInit {
   @Input() unidades: UnidadMedida[] = [];
   @Input() tiposCampo: TipoCampo[] = [];
   @Input() categorias: CategoriaElemento[] = [];
+  readonly catalogoActualizado = output<{ key: string; registros: MaestroCalidad[] }>();
   private readonly api = inject(CalidadApiService);
   private readonly dialog = inject(MatDialog);
   private readonly snack = inject(MatSnackBar);
@@ -71,8 +72,11 @@ export class MaestroTabComponent implements OnInit {
       )
       .sort(
         (a, b) =>
-          String(a[this.ordenCampo()] ?? '').localeCompare(String(b[this.ordenCampo()] ?? '')) *
-          (this.ascendente() ? 1 : -1),
+          (this.ordenCampo() === 'orden'
+            ? Number(a.orden ?? 0) - Number(b.orden ?? 0)
+            : String(a[this.ordenCampo()] ?? '').localeCompare(
+                String(b[this.ordenCampo()] ?? ''),
+              )) * (this.ascendente() ? 1 : -1),
       );
   });
   readonly visibles = computed(() =>
@@ -80,6 +84,7 @@ export class MaestroTabComponent implements OnInit {
   );
 
   ngOnInit(): void {
+    if (this.config.key === 'elementos-inspeccion') this.ordenCampo.set('orden');
     this.cargar();
   }
   puede(accion: string): boolean {
@@ -91,7 +96,10 @@ export class MaestroTabComponent implements OnInit {
       .listar<MaestroCalidad>(this.config.key)
       .pipe(finalize(() => this.cargando.set(false)))
       .subscribe({
-        next: (r) => this.registros.set(r.data),
+        next: (r) => {
+          this.registros.set(r.data);
+          this.catalogoActualizado.emit({ key: this.config.key, registros: r.data });
+        },
         error: () =>
           this.snack.open('No fue posible cargar los registros.', 'Cerrar', { duration: 4000 }),
       });
@@ -112,6 +120,7 @@ export class MaestroTabComponent implements OnInit {
     this.tamano.set(e.pageSize);
   }
   abrir(registro?: MaestroCalidad): void {
+    if (this.cargando()) return;
     this.seleccionado.set(registro?.id ?? null);
     this.dialog
       .open(MaestroDialogComponent, {
@@ -124,16 +133,19 @@ export class MaestroTabComponent implements OnInit {
           unidades: this.unidades,
           tiposCampo: this.tiposCampo,
           categorias: this.categorias,
+          registros: this.registros(),
+          categoriaInicialId: this.filtroCategoria(),
         },
       })
       .afterClosed()
       .subscribe((body?: Partial<MaestroCalidad>) => {
         if (!body) return;
         const request = registro
-          ? this.api.actualizar(this.config.key, registro.id, body)
-          : this.api.crear(this.config.key, body);
+          ? this.api.actualizar<MaestroCalidad>(this.config.key, registro.id, body)
+          : this.api.crear<MaestroCalidad>(this.config.key, body);
         request.subscribe({
           next: (r) => {
+            this.sincronizarRegistro(r.data);
             this.snack.open(r.message || 'Registro guardado.', 'Cerrar', { duration: 2500 });
             this.cargar();
           },
@@ -143,6 +155,13 @@ export class MaestroTabComponent implements OnInit {
             }),
         });
       });
+  }
+  private sincronizarRegistro(registro: MaestroCalidad): void {
+    this.registros.update((registros) => [
+      ...registros.filter((r) => r.id !== registro.id),
+      registro,
+    ]);
+    this.catalogoActualizado.emit({ key: this.config.key, registros: this.registros() });
   }
   abrirEscenarios(registro: MaestroCalidad): void {
     this.dialog.open(ReglasParametroTabComponent, {
@@ -178,6 +197,7 @@ export class MaestroTabComponent implements OnInit {
       if (!result.isConfirmed) return;
       this.api.desactivar(this.config.key, registro.id).subscribe({
         next: (r) => {
+          this.sincronizarRegistro({ ...registro, estado: false });
           this.snack.open(r.message, 'Cerrar', { duration: 2500 });
           this.cargar();
         },
@@ -185,6 +205,7 @@ export class MaestroTabComponent implements OnInit {
     } else {
       this.api.actualizar(this.config.key, registro.id, { estado: true }).subscribe({
         next: (r) => {
+          this.sincronizarRegistro({ ...registro, estado: true });
           this.snack.open(r.message, 'Cerrar', { duration: 2500 });
           this.cargar();
         },

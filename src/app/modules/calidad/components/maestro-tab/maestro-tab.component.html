@@ -5,7 +5,7 @@
       <p>Administra este catálogo de calidad.</p>
     </div>
     @if (puede('crear')) {
-      <button mat-flat-button color="primary" (click)="abrir()">
+      <button mat-flat-button color="primary" [disabled]="cargando()" (click)="abrir()">
         <mat-icon>add</mat-icon>Nuevo
       </button>
     }
@@ -50,7 +50,12 @@
               <th>Símbolo</th>
             }
             @if (config.camposExtra.includes('orden')) {
-              <th>Orden</th>
+              <th
+                (click)="ordenar('orden')"
+                matTooltip="Posición del elemento dentro de su categoría"
+              >
+                Posición
+              </th>
             }
             @if (config.camposExtra.includes('obligatorio')) {
               <th>Obligatorio por defecto</th>

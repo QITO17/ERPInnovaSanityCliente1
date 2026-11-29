@@ -5,24 +5,30 @@
     <div>
       <span>PRODUCCIÓN</span>
       <h1>Fórmulas</h1>
-      <p>Construye visualmente la receta necesaria para fabricar una unidad del PT.</p>
+      <p>
+        Construye visualmente la receta necesaria para fabricar una unidad de PT o semielaborado
+        (SE).
+      </p>
     </div>
   </header>
 
   <section class="pt-selector">
     <div class="pt-selector-copy">
-      <strong>Producto terminado</strong>
-      <small>Solo se muestran productos activos clasificados como PT.</small>
+      <strong>Producto que vas a fabricar</strong>
+      <small
+        >PT: se fabrica mediante OP. SE: se fabrica mediante OS y luego se utiliza como materia
+        prima.</small
+      >
     </div>
 
     <mat-form-field appearance="outline">
-      <mat-label>Buscar producto terminado</mat-label>
+      <mat-label>Buscar PT o semielaborado</mat-label>
       <input
         matInput
         type="text"
         [formControl]="busquedaProductoTerminado"
         [matAutocomplete]="productosTerminados"
-        placeholder="Escriba el código o nombre del PT"
+        placeholder="Escriba el código o nombre del PT o SE"
       />
       <mat-autocomplete
         #productosTerminados="matAutocomplete"
@@ -46,12 +52,12 @@
               </mat-icon>
               <span class="pt-option-copy">
                 <strong>{{ producto.codigo }}</strong>
-                <small>{{ producto.nombre }}</small>
+                <small>{{ producto.nombre }} · {{ producto.tipoProducto || 'PT' }}</small>
               </span>
             </div>
           </mat-option>
         } @empty {
-          <mat-option disabled>No se encontraron productos terminados</mat-option>
+          <mat-option disabled>No se encontraron productos PT o SE</mat-option>
         }
       </mat-autocomplete>
       <mat-icon matPrefix>inventory_2</mat-icon>

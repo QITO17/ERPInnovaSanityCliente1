@@ -4,14 +4,58 @@
   <header class="page-heading">
     <div>
       <span>PRODUCCIÓN</span>
-      <h1>Órdenes de producción</h1>
-      <p>Prepare una orden y simule sus materias primas sin modificar el inventario.</p>
+      <h1>Órdenes OP y OS</h1>
+      <p>Selecciona qué vas a fabricar. Cada tipo tiene sus propias órdenes y documentos.</p>
     </div>
-    <button mat-flat-button color="primary" type="button" (click)="nuevaOrden()">
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      [disabled]="ocupada"
+      (click)="nuevaOrden()"
+    >
       <mat-icon>add</mat-icon>
-      Nueva orden
+      Nueva {{ tipoOrden() }}
     </button>
   </header>
+  <section class="order-kind" [class.is-os]="tipoOrden() === 'OS'" aria-label="Tipo de orden">
+    <div class="kind-buttons">
+      <button
+        mat-stroked-button
+        type="button"
+        [attr.aria-pressed]="tipoOrden() === 'OP'"
+        [disabled]="ocupada"
+        (click)="cambiarTipoOrden('OP')"
+      >
+        OP · Productos terminados
+      </button>
+      <button
+        mat-stroked-button
+        type="button"
+        [attr.aria-pressed]="tipoOrden() === 'OS'"
+        [disabled]="ocupada"
+        (click)="cambiarTipoOrden('OS')"
+      >
+        OS · Semielaborados
+      </button>
+    </div>
+    <strong>{{
+      tipoOrden() === 'OS'
+        ? 'Estás trabajando en una OS: Orden de Semielaborados'
+        : 'Estás trabajando en una OP: Orden de Producción'
+    }}</strong>
+    <p>
+      {{
+        tipoOrden() === 'OS'
+          ? 'Fabrica únicamente SE. Cada parcial genera una ES e ingresa a la bodega MP configurada; después puede consumirse en otras fórmulas.'
+          : 'Fabrica únicamente productos terminados. Sus parciales ingresan a la bodega de PT.'
+      }}
+    </p>
+    <small
+      >OP y OS no mezclan productos. Ambas utilizan simulación, inventario en proceso, calidad y
+      parciales.</small
+    >
+  </section>
 
   <nav class="requests-navigation" aria-label="Secciones de Órdenes de Producción">
     <button
@@ -35,6 +79,7 @@
     modo="ordenes"
     [hidden]="vista() !== 'solicitudes'"
     (pendientesChange)="solicitudesPendientes.set($event)"
+    (actualizada)="actualizarTrasSolicitud()"
   />
   @if (vista() === 'ordenes') {
     @if (cargando()) {
@@ -112,13 +157,15 @@
             <button
               type="button"
               class="order-chip"
+              [disabled]="ocupada"
               [class.selected]="ordenActual()?.id === orden.id"
               (click)="abrirOrden(orden.id)"
             >
               <span>
                 <strong>{{ orden.numero }}</strong>
                 <small
-                  >{{ orden.fecha | date: 'dd/MM/yyyy' }} · {{ orden.detalles.length }} PT</small
+                  >{{ orden.fecha | date: 'dd/MM/yyyy' }} ·
+                  {{ orden.detalles.length }} productos</small
                 >
               </span>
               <em
@@ -191,11 +238,11 @@
               <header>
                 <div>
                   <h3>Productos terminados disponibles</h3>
-                  <p>Busque los PT que desea fabricar.</p>
+                  <p>Busca los productos del tipo de orden seleccionado.</p>
                 </div>
               </header>
               <mat-form-field appearance="outline" class="search-field">
-                <mat-label>Buscar PT</mat-label>
+                <mat-label>Buscar producto a fabricar</mat-label>
                 <input
                   matInput
                   type="search"
@@ -248,9 +295,9 @@
               <header>
                 <div>
                   <h3>Productos de la orden</h3>
-                  <p>Indique las unidades de PT que desea fabricar.</p>
+                  <p>Indica la cantidad de cada producto que deseas fabricar.</p>
                 </div>
-                <span class="count-badge">{{ detallesEditor().length }} PT</span>
+                <span class="count-badge">{{ detallesEditor().length }} productos</span>
               </header>
               <div class="cart-list">
                 @for (detalle of detallesEditor(); track detalle.producto.id; let i = $index) {
@@ -388,7 +435,14 @@
               <div>
                 <strong>Salida de materias primas confirmada</strong>
                 <span>
-                  Movimiento {{ movimiento.numeroDocumento }} ·
+                  @for (
+                    salida of ordenActual()!.movimientosSalida?.length
+                      ? ordenActual()!.movimientosSalida!
+                      : [movimiento];
+                    track salida.id
+                  ) {
+                    {{ salida.numeroDocumento }} ·
+                  }
                   {{ ordenActual()!.fechaSalidaMp | date: 'dd/MM/yyyy HH:mm' }} ·
                   {{ ordenActual()!.usuarioSalidaMp?.nombre }}
                 </span>
@@ -411,17 +465,67 @@
           }
         </section>
 
+        @if (ordenActual()?.resumenMp?.length) {
+          <section class="simulation-section">
+            <header class="simulation-header">
+              <div>
+                <h2>Movimientos actuales de MP</h2>
+                <p>
+                  Incluye adicionales y devoluciones ejecutados. Las solicitudes pendientes no
+                  mueven inventario.
+                </p>
+              </div>
+              <button mat-stroked-button type="button" (click)="actualizarTrasSolicitud()">
+                Actualizar saldos
+              </button>
+            </header>
+            <div class="mp-summary-scroll">
+              <table class="mp-summary">
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th>Salida inicial</th>
+                    <th>Adicionales</th>
+                    <th>Devoluciones</th>
+                    <th>Disponible en PEP</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (mp of ordenActual()!.resumenMp!; track mp.productoId + mp.unidadMedidaId) {
+                    <tr>
+                      <td>{{ mp.codigo }} · {{ mp.nombre }}</td>
+                      <td>{{ formatearCantidad(mp.enviadoInicial) }} {{ mp.unidad }}</td>
+                      <td>{{ formatearCantidad(mp.adicional) }} {{ mp.unidad }}</td>
+                      <td>{{ formatearCantidad(mp.devuelto) }} {{ mp.unidad }}</td>
+                      <td>{{ formatearCantidad(mp.disponiblePep) }} {{ mp.unidad }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
         @if (ordenActual()?.simulacion; as simulacion) {
           <section class="simulation-section">
             <header class="simulation-header">
               <div>
                 <span class="step">2</span>
                 <div>
-                  <h2>Simulación de materias primas</h2>
+                  <h2>
+                    {{
+                      ordenActual()?.movimientoSalidaId
+                        ? 'Simulación inicial de materias primas'
+                        : 'Simulación de materias primas'
+                    }}
+                  </h2>
                   <p>
                     Sugerencia FEFO generada el
                     {{ simulacion.fechaSimulacion | date: 'dd/MM/yyyy HH:mm' }}. No reserva
                     inventario.
+                    @if (ordenActual()?.movimientoSalidaId) {
+                      Este es el plan inicial. Los adicionales y devoluciones se reflejan en
+                      Movimientos actuales de MP.
+                    }
                   </p>
                 </div>
               </div>
@@ -429,7 +533,7 @@
 
             <div class="summary-grid">
               <article>
-                <span>PT de la orden</span>
+                <span>Productos de la orden</span>
                 <strong>{{ resumenSimulacion().productosTerminados }}</strong>
               </article>
               <article>

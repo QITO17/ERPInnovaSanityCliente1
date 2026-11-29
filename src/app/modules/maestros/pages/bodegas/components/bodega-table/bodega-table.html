@@ -101,13 +101,17 @@
     <!-- ================================================= -->
 
     <ng-container matColumnDef="destinoPt">
-      <th mat-header-cell *matHeaderCellDef>Destino PT</th>
+      <th mat-header-cell *matHeaderCellDef>Destino de producción</th>
       <td mat-cell *matCellDef="let bodega">
         @if (bodega.esBodegaPtDefault) {
           <span class="app-status" data-tone="success">
             <mat-icon>inventory_2</mat-icon>
-            Predeterminada
+            PT · OP
           </span>
+        } @else if (bodega.esBodegaSeDefault) {
+          <span class="app-status" data-tone="success"
+            ><mat-icon>inventory</mat-icon>SE · OS → MP</span
+          >
         } @else {
           <span>-</span>
         }

@@ -88,7 +88,7 @@ export interface DocumentoTercero {
         ><mat-label>Ciudad</mat-label><input matInput formControlName="ciudad"
       /></mat-form-field>
       <section class="documents full">
-        <strong>Documentos opcionales</strong
+        <strong>Documentos</strong
         ><small
           >Máximo dos archivos y 10 MB por archivo. El primero corresponde a Cámara de Comercio y
           el segundo al RUT.</small

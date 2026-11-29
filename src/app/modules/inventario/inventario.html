@@ -73,7 +73,12 @@
             <mat-option disabled>No hay productos que coincidan con la búsqueda</mat-option>
           }
         </mat-autocomplete>
-        <mat-hint>Puede escribir para buscar o abrir la lista completa.</mat-hint>
+        <mat-icon
+          matSuffix
+          matTooltip="Puede escribir para buscar o abrir la lista completa."
+          aria-label="Ayuda para buscar productos"
+          >help_outline</mat-icon
+        >
       </mat-form-field>
     } @else if (vista() === 'kardex' || vista() === 'informes') {
       <mat-form-field appearance="outline"
@@ -117,11 +122,12 @@
         </label>
       }
       <mat-form-field appearance="outline"
-        ><mat-label>Tipo MP/PT</mat-label
+        ><mat-label>Tipo de producto</mat-label
         ><mat-select formControlName="tipoProducto">
           <mat-option value="">Todos</mat-option>
           <mat-option value="MP">Materia prima (MP)</mat-option>
           <mat-option value="PT">Producto terminado (PT)</mat-option>
+          <mat-option value="SE">Semielaborado (SE)</mat-option>
           <mat-option value="INSUMO">Insumo</mat-option>
           <mat-option value="EMPAQUE">Empaque</mat-option>
         </mat-select></mat-form-field
@@ -323,18 +329,18 @@
           @for (row of page.filas; track $index) {
             <tr>
               @if (vista() === 'existencias') {
-                <td [class.pending]="row.inventarioDisponible === null">
+                <td [class.pending]="cantidadFisica(row) === null">
                   {{
-                    row.inventarioDisponible === null
+                    cantidadFisica(row) === null
                       ? 'Pendiente de clasificación'
-                      : mostrar(row.inventarioDisponible)
+                      : cantidadSinCeros(cantidadFisica(row))
                   }}
                 </td>
                 <td [class.pending]="disponibleFamilia(row) === null">
                   {{
                     disponibleFamilia(row) === null
                       ? 'Pendiente de clasificación'
-                      : mostrar(disponibleFamilia(row))
+                      : cantidadSinCeros(disponibleFamilia(row))
                   }}
                   <small>Familia: {{ nombreFamilia(row) }}</small>
                   @if (row.movimientosSinSentido) {
@@ -599,11 +605,22 @@
                     <input
                       aria-label="Cantidad contada"
                       formControlName="cantidadContada"
+                      [readOnly]="saving() || processing()"
                       inputmode="decimal"
                     />
                   </td>
                   <td>{{ cantidadSinCeros(ajusteLinea(i)) || 'Pendiente de clasificación' }}</td>
                   <td class="actions">
+                    <button
+                      mat-icon-button
+                      type="button"
+                      matTooltip="Editar producto"
+                      aria-label="Editar producto"
+                      [disabled]="conteoForm.disabled || saving() || processing()"
+                      (click)="editarConteo(i)"
+                    >
+                      <mat-icon>edit</mat-icon>
+                    </button>
                     <button
                       mat-icon-button
                       class="app-action app-action--delete"
@@ -636,10 +653,25 @@
           Agregar producto
         </button>
         <button
+          mat-button
+          type="button"
+          [disabled]="conteoForm.disabled || saving() || processing() || !detallesConteo.length"
+          (click)="recargarConteo()"
+        >
+          {{ processing() ? 'Actualizando…' : 'Actualizar existencias' }}
+        </button>
+        @if (stockConflict()) {
+          <p role="alert">
+            El inventario cambió. Actualiza las existencias y revisa las diferencias; las cantidades
+            contadas se conservarán.
+          </p>
+        }
+        <button
           mat-flat-button
           type="submit"
           [disabled]="
             saving() ||
+            stockConflict() ||
             processing() ||
             conteoForm.disabled ||
             conteoForm.invalid ||

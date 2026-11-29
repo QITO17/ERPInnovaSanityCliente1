@@ -6,6 +6,7 @@ export interface UnidadFormula {
 }
 
 export interface ProductoTerminadoFormula {
+  tipoProducto?: 'PT' | 'SE';
   id: string;
   codigo: string;
   nombre: string;

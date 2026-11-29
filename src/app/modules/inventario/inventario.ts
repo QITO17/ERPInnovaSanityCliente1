@@ -3,7 +3,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ProductoOperacionDialog, LineaCapturada } from './producto-operacion.dialog';
 import { ConfiguracionStockDialog } from './configuracion-stock.dialog';
 import { BloqueoLoteDialog } from './bloqueo-lote.dialog';
-import { mil, decimal, tipoDcto, cantidadSinCeros } from './inventario.utils';
+import { mil, decimal, tipoDcto, cantidadSinCeros, cantidadFisica } from './inventario.utils';
 import { CommonModule } from '@angular/common';
 import {
   afterNextRender,
@@ -26,7 +26,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
-import { finalize, Observable, Subscription } from 'rxjs';
+import { finalize, forkJoin, Observable, Subscription } from 'rxjs';
 import { AppHeader } from '../../layouts/components/app-header/app-header';
 import { AppFooter } from '../../layouts/components/app-footer/app-footer';
 import { SessionService } from '../../core/auth/session.service';
@@ -79,6 +79,7 @@ export class Inventario {
   readonly editorTraslado = signal(false);
   readonly tipoDcto = tipoDcto;
   readonly cantidadSinCeros = cantidadSinCeros;
+  readonly cantidadFisica = cantidadFisica;
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly injector = inject(Injector);
   private readonly formularioConteo = viewChild<ElementRef<HTMLElement>>('formularioConteo');
@@ -91,7 +92,7 @@ export class Inventario {
     const p = this.catalogos().productos.find((p) => p.id === id);
     return p ? `${p.codigo ?? ''} · ${p.nombre}` : id;
   }
-  abrirCaptura(tipo: 'conteos' | 'traslados', productoId?: string) {
+  abrirCaptura(tipo: 'conteos' | 'traslados', productoId?: string, indice?: number) {
     if (
       !this.session.hasPermission(tipo === 'conteos' ? 'Inventario.Contar' : 'Inventario.Trasladar')
     )
@@ -99,23 +100,75 @@ export class Inventario {
     const form = tipo === 'conteos' ? this.conteoForm : this.trasladoForm;
     const bodegaId = form.controls.bodegaId.value;
     if (!bodegaId || this.saving() || this.processing() || form.disabled) return;
+    const detalle = indice !== undefined ? this.detallesConteo.at(indice)?.getRawValue() : null;
+    if (indice !== undefined && !detalle) return;
+    const producto = this.catalogos().productos.find((p) => p.id === detalle?.productoId);
     this.dialog.open(ProductoOperacionDialog, {
       width: '760px',
       maxWidth: '95vw',
+      maxHeight: '90vh',
       data: {
         tipo,
         bodegaId,
         bodegaNombre: this.bodegaNombre({ bodegaId }),
         catalogos: this.catalogos(),
         productoId,
-        agregar: (l: LineaCapturada) => this.capturar(tipo, l),
+        linea: detalle
+          ? {
+              productoId: detalle.productoId,
+              lote: detalle.lote,
+              fechaVencimiento: detalle.fechaVencimiento,
+              fechaVencimientoOriginal: detalle.fechaVencimiento,
+              unidadMedidaId: producto?.unidadMedidaId ?? '',
+              unidad: detalle.unidad,
+              cantidad: String(detalle.cantidadContada ?? ''),
+              disponible: detalle.cantidadSistema,
+              bodegaDestinoId: '',
+            }
+          : undefined,
+        agregar: (l: LineaCapturada) => this.capturar(tipo, l, indice),
       },
     });
   }
-  capturar(tipo: 'conteos' | 'traslados', l: LineaCapturada): string | null {
+  editarConteo(indice: number) {
+    this.abrirCaptura('conteos', undefined, indice);
+  }
+  private validarReglasConteo(linea: {
+    productoId: string;
+    lote?: string | null;
+    fechaVencimiento?: string | null;
+  }): string | null {
+    const producto = this.catalogos().productos.find(
+      (p) => p.id === linea.productoId && p.estado !== false,
+    );
+    if (!producto) return 'Selecciona un producto activo del catálogo.';
+    const categoria = this.catalogos().categorias.find(
+      (c) => c.id === producto.categoriaProductoId,
+    );
+    if ((categoria?.requiereLote ?? producto.requiereLote) && !linea.lote?.trim())
+      return `El producto ${producto.nombre} requiere lote.`;
+    if (
+      (categoria?.requiereFechaVencimiento ?? producto.requiereFechaVencimiento) &&
+      !linea.fechaVencimiento
+    )
+      return `El producto ${producto.nombre} requiere fecha de vencimiento.`;
+    return null;
+  }
+  capturar(tipo: 'conteos' | 'traslados', l: LineaCapturada, indice?: number): string | null {
     const arr = tipo === 'conteos' ? this.detallesConteo : this.detallesTraslado;
     const form = tipo === 'conteos' ? this.conteoForm : this.trasladoForm;
-    if (arr.length >= 500) return 'Máximo 500 productos.';
+    if (this.saving() || this.processing() || form.disabled)
+      return 'Espera a que termine la operación actual.';
+    if (indice !== undefined && !arr.at(indice))
+      return 'La línea que quieres editar ya no está disponible.';
+    if (indice === undefined && arr.length >= 500) return 'Máximo 500 productos.';
+    l = { ...l, lote: l.lote?.trim() || null };
+    if (tipo === 'conteos') {
+      const regla = this.validarReglasConteo(l);
+      if (regla) return regla;
+      if (mil(l.cantidad) === null || mil(l.cantidad)! < 0n)
+        return 'La cantidad contada debe ser cero o positiva, con máximo tres decimales.';
+    }
     const ds = arr.getRawValue() as any[];
     if (
       !this.catalogos().productos.some(
@@ -125,7 +178,8 @@ export class Inventario {
       return 'Seleccione una existencia en la unidad del producto activo.';
     if (
       ds.some(
-        (d) =>
+        (d, i) =>
+          i !== indice &&
           d.productoId === l.productoId &&
           (d.lote || null) === (l.lote || null) &&
           (d.fechaVencimiento || null) === (l.fechaVencimiento || null) &&
@@ -162,19 +216,19 @@ export class Inventario {
         }),
       );
     } else {
-      arr.push(
-        this.fb.group({
-          productoId: l.productoId,
-          lote: l.lote,
-          fechaVencimiento: l.fechaVencimiento,
-          unidad: l.unidad,
-          cantidadContada: [
-            cantidadSinCeros(l.cantidad),
-            [Validators.required, Validators.pattern(CANTIDAD)],
-          ],
-          cantidadSistema: l.disponible,
-        }),
-      );
+      const grupo = this.fb.group({
+        productoId: l.productoId,
+        lote: l.lote,
+        fechaVencimiento: l.fechaVencimiento,
+        unidad: l.unidad,
+        cantidadContada: [
+          cantidadSinCeros(l.cantidad),
+          [Validators.required, Validators.pattern(CANTIDAD)],
+        ],
+        cantidadSistema: l.disponible,
+      });
+      if (indice === undefined) arr.push(grupo);
+      else arr.setControl(indice, grupo);
     }
     form.markAsDirty();
     arr.updateValueAndValidity({ emitEvent: true });
@@ -231,7 +285,7 @@ export class Inventario {
     estado: [''],
     estadoStock: [''],
     estadoLote: [''],
-    soloConSaldo: [false],
+    soloConSaldo: [true],
     fechaDesde: [this.hoy.slice(0, 8) + '01'],
     fechaHasta: [this.hoy],
   });
@@ -523,7 +577,7 @@ export class Inventario {
     this.detallesConteo.push(
       this.fb.group({
         productoId: [e?.productoId ?? '', Validators.required],
-        cantidadSistema: [e?.inventarioDisponible ?? null],
+        cantidadSistema: [e ? cantidadFisica(e) : null],
         unidad: [e?.unidad ?? this.unidadProducto(e?.productoId)],
         cantidadContada: ['', [Validators.required, Validators.pattern(CANTIDAD)]],
         lote: [e?.lote ?? null],
@@ -579,7 +633,7 @@ export class Inventario {
         );
         linea.patchValue(
           {
-            cantidadSistema: fila?.inventarioDisponible ?? null,
+            cantidadSistema: fila ? cantidadFisica(fila) : '0',
             unidad: fila?.unidad ?? this.unidadProducto(v.productoId),
           },
           { emitEvent: false },
@@ -628,6 +682,7 @@ export class Inventario {
     }
     if (
       this.conteoForm.disabled ||
+      this.stockConflict() ||
       this.processing() ||
       !this.puedeGuardarConteo() ||
       this.conteoForm.invalid ||
@@ -636,6 +691,19 @@ export class Inventario {
     )
       return;
     const v = this.conteoForm.getRawValue();
+    for (const d of v.detalles as any[]) {
+      const regla = this.validarReglasConteo(d);
+      if (regla) {
+        this.error.set(regla);
+        return;
+      }
+      if (mil(d.cantidadSistema) === null) {
+        this.error.set(
+          'Actualiza las existencias antes de guardar: hay saldos pendientes de clasificación.',
+        );
+        return;
+      }
+    }
     if (
       v.detalles.some(
         (d: any, i: number) =>
@@ -668,40 +736,46 @@ export class Inventario {
     this.error.set('');
     this.exito.set('');
     this.saving.set(true);
+    this.conteoForm.disable({ emitEvent: false });
     const req = pendiente.conteoId
       ? this.service.editarConteo(pendiente.conteoId, pendiente.body)
       : this.service.crearConteo(pendiente.body);
-    req.pipe(finalize(() => this.saving.set(false))).subscribe({
-      next: (r) => {
-        if (r.data.estado !== 'APLICADO') {
-          this.error.set(r.message || 'El backend no confirmó que el conteo quedara aplicado.');
-          return;
-        }
-        this.conteoPendiente = null;
-        this.seleccionado.set(r.data);
-        this.stockConflict.set(false);
-        this.exito.set(r.message || 'Conteo guardado y aplicado correctamente.');
-        this.conteoForm.reset({ id: '', bodegaId: '', nota: '' });
-        this.detallesConteo.clear();
-        this.editorConteo.set(false);
-        this.consultar();
-        this.service.existencias({ bodegaId: r.data.bodegaId }, 1, this.limite()).subscribe({
-          error: () => undefined,
-        });
-      },
-      error: async (e) => {
-        this.stockConflict.set(e.status === 409);
-        const message = await mensajeError(e);
-        if (e.status === 409) {
+    req
+      .pipe(
+        finalize(() => {
+          this.saving.set(false);
+          this.conteoForm.enable({ emitEvent: false });
+          if (pendiente.conteoId) this.conteoForm.controls.bodegaId.disable({ emitEvent: false });
+        }),
+      )
+      .subscribe({
+        next: (r) => {
+          if (r.data.estado !== 'APLICADO') {
+            this.error.set(r.message || 'El backend no confirmó que el conteo quedara aplicado.');
+            return;
+          }
           this.conteoPendiente = null;
-          this.error.set(
-            `${message} Actualice las existencias y verifique el conteo antes de volver a guardar.`,
-          );
-        } else {
-          this.error.set(message);
-        }
-      },
-    });
+          this.seleccionado.set(r.data);
+          this.stockConflict.set(false);
+          this.exito.set(r.message || 'Conteo guardado y aplicado correctamente.');
+          this.conteoForm.reset({ id: '', bodegaId: '', nota: '' });
+          this.detallesConteo.clear();
+          this.editorConteo.set(false);
+          this.consultar();
+        },
+        error: async (e) => {
+          this.stockConflict.set(e.status === 409);
+          const message = await mensajeError(e);
+          if (e.status === 409) {
+            this.conteoPendiente = null;
+            this.error.set(
+              `${message} Actualice las existencias y verifique el conteo antes de volver a guardar.`,
+            );
+          } else {
+            this.error.set(message);
+          }
+        },
+      });
   }
   nuevoTraslado() {
     if (this.saving() || this.processing()) return;
@@ -839,20 +913,38 @@ export class Inventario {
     });
   }
   recargarConteo() {
-    const c = this.seleccionado();
-    if (!c || !('estado' in c)) return;
-    this.service.conteo(c.id).subscribe({
-      next: (r) => {
-        this.cargarFormularioConteo(r.data);
-        this.seleccionado.set(r.data);
-        this.conteoForm.markAsDirty();
-        this.detallesConteo.controls.forEach((_, i) => this.actualizarSistema(i));
-        this.stockConflict.set(false);
-        this.conteoPendiente = null;
-        this.error.set('Existencias actualizadas. Verifique el conteo antes de volver a guardar.');
-      },
-      error: async (e) => this.error.set(await mensajeError(e)),
-    });
+    const bodegaId = this.conteoForm.getRawValue().bodegaId;
+    if (!bodegaId || this.conteoForm.disabled || this.saving() || this.processing()) return;
+    const productos = [
+      ...new Set((this.detallesConteo.getRawValue() as any[]).map((d) => d.productoId as string)),
+    ];
+    if (!productos.length) return;
+    this.processing.set(true);
+    forkJoin(productos.map((id) => this.service.existenciasCompletas(bodegaId, id)))
+      .pipe(finalize(() => this.processing.set(false)))
+      .subscribe({
+        next: (resultados) => {
+          this.detallesConteo.controls.forEach((linea) => {
+            const d = linea.getRawValue();
+            const producto = this.catalogos().productos.find((p) => p.id === d.productoId);
+            const fila = resultados[productos.indexOf(d.productoId)].find(
+              (x) =>
+                x.unidadMedidaId === producto?.unidadMedidaId &&
+                (x.lote || '') === (d.lote || '') &&
+                (x.fechaVencimiento || '') === (d.fechaVencimiento || ''),
+            );
+            linea.patchValue({ cantidadSistema: fila ? cantidadFisica(fila) : '0' });
+          });
+          this.conteoForm.markAsDirty();
+          this.stockConflict.set(false);
+          this.conteoPendiente = null;
+          this.error.set(
+            'Existencias actualizadas. Verifique el conteo antes de volver a guardar.',
+          );
+          this.changeDetector.markForCheck();
+        },
+        error: async (e) => this.error.set(await mensajeError(e)),
+      });
   }
   abrirMovimiento(id: string) {
     this.service.movimiento(id).subscribe({

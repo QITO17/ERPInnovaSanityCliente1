@@ -1,7 +1,7 @@
 <section class="requests-panel">
   <header class="requests-heading">
     <div>
-      <h2>{{ modo === 'control' ? 'Solicitudes MP de la OT' : 'Solicitudes de MP' }}</h2>
+      <h2>{{ modo === 'control' ? 'Solicitudes MP de la orden' : 'Solicitudes de MP' }}</h2>
       <p>ADICIONAL: MP → PEP · DEVOLUCIÓN: PEP → bodega original.</p>
       <p>El inventario solo cambia al aprobar y ejecutar desde Órdenes de Producción.</p>
     </div>
@@ -9,7 +9,7 @@
       mat-stroked-button
       type="button"
       [disabled]="cargando() || guardando()"
-      (click)="cargar()"
+      (click)="actualizar()"
     >
       Actualizar
     </button>
@@ -20,18 +20,26 @@
       <button
         mat-flat-button
         type="button"
-        [disabled]="guardando()"
+        [disabled]="guardando() || cargandoCatalogos()"
         (click)="abrirSolicitud('ADICIONAL')"
       >
-        Solicitar MP adicional
+        {{
+          cargandoCatalogos() && tipoNuevo() === 'ADICIONAL'
+            ? 'Consultando MP…'
+            : 'Solicitar MP adicional'
+        }}
       </button>
       <button
         mat-stroked-button
         type="button"
-        [disabled]="guardando()"
+        [disabled]="guardando() || cargandoCatalogos()"
         (click)="abrirSolicitud('DEVOLUCION')"
       >
-        Solicitar devolución
+        {{
+          cargandoCatalogos() && tipoNuevo() === 'DEVOLUCION'
+            ? 'Consultando devoluciones…'
+            : 'Solicitar devolución'
+        }}
       </button>
     </div>
   }
@@ -82,36 +90,41 @@
   @if (tipoNuevo(); as tipo) {
     <form class="request-form" [formGroup]="formulario" (ngSubmit)="crear()">
       <h3>{{ tipo === 'ADICIONAL' ? 'Solicitar MP adicional' : 'Solicitar devolución' }}</h3>
-      @if (!lotes().length) {
+      <p>
+        {{
+          tipo === 'ADICIONAL'
+            ? 'Selecciona el producto y la bodega desde donde se enviará a producción.'
+            : 'Selecciona el sobrante de esta orden y su bodega original de retorno.'
+        }}
+      </p>
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="guardando() || cargandoCatalogos()"
+        (click)="actualizarLotes()"
+      >
+        Actualizar lotes y saldos
+      </button>
+      @if (cargandoCatalogos()) {
+        <p role="status">Consultando lotes y saldos actuales…</p>
+      } @else if (!lotes().length) {
         <p>No hay lotes con saldo disponible para este tipo de solicitud.</p>
       } @else {
         <div class="form-grid">
-          <mat-form-field appearance="outline">
-            <mat-label>Producto relacionado con la OT</mat-label>
-            <mat-select
-              [value]="productoId()"
-              [disabled]="guardando()"
-              (selectionChange)="seleccionarProducto($event.value)"
-            >
-              @for (producto of productos(); track producto.id) {
-                <mat-option [value]="producto.id"
-                  >{{ producto.codigo }} · {{ producto.nombre }}</mat-option
-                >
-              }
-            </mat-select>
-          </mat-form-field>
+          <app-searchable-select
+            label="Producto relacionado con la orden *"
+            formControlName="productoId"
+            [options]="opcionesProductos()"
+            placeholder="Busca por código o nombre"
+          />
           <mat-form-field appearance="outline">
             <mat-label
               >Lote y bodega
               {{ tipo === 'ADICIONAL' ? 'origen' : 'original de destino' }}</mat-label
             >
-            <mat-select
-              [value]="loteElegido()"
-              [disabled]="!productoId() || guardando()"
-              (selectionChange)="loteElegido.set($event.value)"
-            >
-              @for (lote of lotesProducto(); track $index) {
-                <mat-option [value]="lote">
+            <mat-select formControlName="loteId" (selectionChange)="seleccionarLote($event.value)">
+              @for (lote of lotesProducto(); track claveLote(lote)) {
+                <mat-option [value]="claveLote(lote)">
                   {{ lote.lote || 'Sin lote' }} · {{ lote.fechaVencimiento || 'Sin vencimiento' }} ·
                   {{ tipo === 'ADICIONAL' ? lote.bodegaOrigen : lote.bodegaDestino }} ·
                   {{ lote.disponible | number: '1.0-6' }} {{ lote.unidad }}
@@ -138,10 +151,13 @@
                 step="0.000001"
                 formControlName="cantidad"
               />
-              <mat-error>Ingresa una cantidad mayor que cero.</mat-error>
+              <mat-error
+                >Ingresa una cantidad mayor que cero, con máximo 6 decimales, sin superar
+                {{ lote.disponible | number: '1.0-6' }} {{ lote.unidad }}.</mat-error
+              >
             </mat-form-field>
             <mat-form-field appearance="outline">
-              <mat-label>Motivo obligatorio</mat-label>
+              <mat-label>Motivo</mat-label>
               <textarea matInput formControlName="motivo" rows="2" maxlength="2000"></textarea>
               <mat-error>Escribe el motivo de la solicitud.</mat-error>
             </mat-form-field>
@@ -153,7 +169,7 @@
           mat-stroked-button
           type="button"
           [disabled]="guardando()"
-          (click)="tipoNuevo.set(null)"
+          (click)="cancelarSolicitud()"
         >
           Volver
         </button>
@@ -162,12 +178,13 @@
           type="submit"
           [disabled]="
             guardando() ||
+            cargandoCatalogos() ||
             !loteElegido() ||
             formulario.invalid ||
             !formulario.controls.motivo.value.trim()
           "
         >
-          Crear solicitud pendiente
+          {{ guardando() ? 'Guardando solicitud…' : 'Guardar solicitud pendiente' }}
         </button>
       </div>
     </form>

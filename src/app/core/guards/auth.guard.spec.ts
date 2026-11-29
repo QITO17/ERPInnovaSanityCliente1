@@ -50,10 +50,14 @@ describe('Recuperación de la sesión después de recargar', () => {
   let http: HttpTestingController;
   let session: SessionService;
   let harness: RouterTestingHarness;
-  const tokenValido = { hasValidToken: vi.fn(() => true) };
+  const tokenValido = {
+    hasValidToken: vi.fn(() => true),
+    clearInvalidSession: vi.fn(),
+  };
 
   beforeEach(async () => {
     tokenValido.hasValidToken.mockReturnValue(true);
+    tokenValido.clearInvalidSession.mockClear();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
@@ -131,6 +135,7 @@ describe('Recuperación de la sesión después de recargar', () => {
     tokenValido.hasValidToken.mockReturnValue(false);
     await harness.navigateByUrl('/home');
 
+    expect(tokenValido.clearInvalidSession).toHaveBeenCalledOnce();
     expect(TestBed.inject(Router).url).toBe('/auth/login');
     expect(harness.routeNativeElement?.querySelector('.global-sidebar')).toBeFalsy();
     http.expectNone(perfilUrl);

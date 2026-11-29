@@ -25,7 +25,12 @@ export class OrdenesProduccionService {
   listar(
     estado?: string,
     buscar?: string,
-    filtros: { fechaDesde?: string; fechaHasta?: string; productoId?: string } = {},
+    filtros: {
+      fechaDesde?: string;
+      fechaHasta?: string;
+      productoId?: string;
+      tipoOrden?: 'OP' | 'OS';
+    } = {},
   ): Observable<ApiResponse<OrdenProduccion[]>> {
     let params = new HttpParams();
     if (estado) params = params.set('estado', estado);
