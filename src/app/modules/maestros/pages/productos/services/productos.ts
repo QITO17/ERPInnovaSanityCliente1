@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { ApiResponse } from '../../../../../core/interfaces/api-response.interface';
+import { SKIP_GLOBAL_ERROR_ALERT } from '../../../../../../core/interceptors/error.interceptor';
 import {
   Producto,
   CreateProducto,
@@ -42,11 +43,15 @@ export class ProductosService {
   }
 
   create(body: CreateProducto): Observable<ApiResponse<Producto>> {
-    return this.http.post<ApiResponse<Producto>>(this.url, body);
+    return this.http.post<ApiResponse<Producto>>(this.url, body, {
+      context: new HttpContext().set(SKIP_GLOBAL_ERROR_ALERT, true),
+    });
   }
 
   update(id: string, body: UpdateProducto): Observable<ApiResponse<Producto>> {
-    return this.http.put<ApiResponse<Producto>>(`${this.url}/${id}`, body);
+    return this.http.put<ApiResponse<Producto>>(`${this.url}/${id}`, body, {
+      context: new HttpContext().set(SKIP_GLOBAL_ERROR_ALERT, true),
+    });
   }
 
   delete(id: string): Observable<ApiResponse<void>> {

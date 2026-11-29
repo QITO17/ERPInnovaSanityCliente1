@@ -116,6 +116,12 @@ export class Productos implements OnInit {
     dialogRef.afterClosed().subscribe((result) => {
       if (result) {
         this.obtenerProductos();
+        void Swal.fire({
+          title: 'Producto creado',
+          icon: 'success',
+          timer: 1800,
+          showConfirmButton: false,
+        });
       }
     });
   }
@@ -132,6 +138,12 @@ export class Productos implements OnInit {
     dialogRef.afterClosed().subscribe((result) => {
       if (result) {
         this.obtenerProductos();
+        void Swal.fire({
+          title: 'Producto actualizado',
+          icon: 'success',
+          timer: 1800,
+          showConfirmButton: false,
+        });
       }
     });
   }
