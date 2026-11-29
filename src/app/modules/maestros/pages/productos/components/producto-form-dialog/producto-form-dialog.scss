@@ -1,5 +1,20 @@
 @use '../../../../shared/maestro-dialogo';
 @include maestro-dialogo.estructura;
+.save-error {
+  flex: 0 0 auto;
+  max-height: 24dvh;
+  overflow-y: auto;
+  margin: 16px 24px 0;
+  padding: 12px 16px;
+  border: 1px solid #e2b5b1;
+  border-radius: 10px;
+  background: #fff0ef;
+  color: #8b2420;
+  line-height: 1.45;
+  p {
+    margin: 6px 0;
+  }
+}
 .form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -10,6 +25,9 @@
   grid-column: 1 / -1;
 }
 @media (max-width: 600px) {
+  .save-error {
+    margin: 12px 16px 0;
+  }
   .form {
     grid-template-columns: minmax(0, 1fr);
   }

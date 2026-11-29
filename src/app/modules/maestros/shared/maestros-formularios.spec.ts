@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router } from '@angular/router';
@@ -12,6 +12,9 @@ import { CategoriaProductoFormDialogComponent } from '../pages/categoria-product
 import { CategoriaProductoService } from '../pages/categoria-productos/services/categoria-producto';
 import { BodegaFormDialogComponent } from '../pages/bodegas/components/bodega-form-dialog/bodega-form-dialog';
 import { BodegaService } from '../pages/bodegas/services/bodega';
+import { ProductoFormDialogComponent } from '../pages/productos/components/producto-form-dialog/producto-form-dialog';
+import { ProductosService } from '../pages/productos/services/productos';
+import { CategoriasProductosService } from '../pages/productos/services/categorias-productos';
 
 describe('Indicadores de campos obligatorios de terceros', () => {
   it('marca solamente los campos requeridos y actualiza la facturación según el rol', () => {
@@ -295,6 +298,132 @@ describe('Errores de categorías atendidos por su diálogo', () => {
     expect(errores).toEqual([403, 422]);
     expect(popup).not.toHaveBeenCalled();
     expect(navigateByUrl).not.toHaveBeenCalled();
+    http.verify();
+    popup.mockRestore();
+  });
+});
+
+describe('Errores de productos atendidos por su diálogo', () => {
+  it.each([false, true])(
+    'muestra el rechazo dentro del diálogo, conserva los datos y permite reintentar (edición: %s)',
+    (editando) => {
+      const primera = new Subject<any>(),
+        segunda = new Subject<any>();
+      const guardar = vi.fn().mockReturnValueOnce(primera).mockReturnValueOnce(segunda);
+      const close = vi.fn();
+      const popup = vi.spyOn(Swal, 'fire').mockResolvedValue({
+        isConfirmed: true,
+        isDenied: false,
+        isDismissed: false,
+      });
+      const producto = {
+        id: 'producto',
+        codigo: 'PT01',
+        nombre: 'Pollo preparado',
+        tipoProducto: 'PT',
+        categoriaProductoId: 'categoria',
+        unidadMedidaId: 'unidad',
+        descripcion: '',
+        estado: true,
+      };
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: MAT_DIALOG_DATA, useValue: editando ? producto : null },
+          { provide: MatDialogRef, useValue: { close } },
+          {
+            provide: ProductosService,
+            useValue: {
+              create: guardar,
+              update: guardar,
+              getCondicionesTermicas: () => of({ data: [] }),
+              getFamiliasMpCarnicas: () => of({ data: [] }),
+            },
+          },
+          {
+            provide: CategoriasProductosService,
+            useValue: {
+              getAll: () => of({ data: [{ id: 'categoria', nombre: 'Preparados', estado: true }] }),
+              getAllUnidades: () =>
+                of({ data: [{ id: 'unidad', nombre: 'Kilogramo', estado: true }] }),
+            },
+          },
+        ],
+      });
+      const fixture = TestBed.createComponent(ProductoFormDialogComponent);
+      fixture.detectChanges();
+      const c = fixture.componentInstance;
+      c.form.patchValue({ ...producto, nombre: 'Nombre corregido' } as any);
+      const datos = c.form.getRawValue();
+      c.guardar();
+      c.guardar();
+      expect(guardar).toHaveBeenCalledOnce();
+      expect(c.form.disabled).toBe(true);
+      expect(c.loading()).toBe(true);
+      c.cancelar();
+      expect(close).not.toHaveBeenCalled();
+      const mensaje = 'No se puede modificar el producto porque está asociado a una orden.';
+      primera.error({
+        status: 409,
+        error: {
+          message: mensaje,
+          errors: [{ msg: mensaje }, { msg: 'Revisa el tipo del producto.' }],
+        },
+      });
+      fixture.detectChanges();
+      const element = fixture.nativeElement as HTMLElement;
+      const alerta = element.querySelector('[role="alert"]')!;
+      expect(alerta.textContent).toContain(mensaje);
+      expect(c.erroresGuardado()).toEqual([mensaje, 'Revisa el tipo del producto.']);
+      expect(element.querySelector('mat-dialog-content')?.contains(alerta)).toBe(false);
+      expect(c.form.getRawValue()).toEqual(datos);
+      expect(c.form.enabled).toBe(true);
+      expect(c.loading()).toBe(false);
+      expect(close).not.toHaveBeenCalled();
+      expect(popup).not.toHaveBeenCalled();
+      c.guardar();
+      fixture.detectChanges();
+      expect(element.querySelector('[role="alert"]')).toBeNull();
+      segunda.next({ data: producto, message: 'Guardado' });
+      segunda.complete();
+      expect(close).toHaveBeenCalledWith(true);
+      expect(popup).not.toHaveBeenCalled();
+      popup.mockRestore();
+    },
+  );
+
+  it('crear y editar entregan los errores al formulario sin abrir alertas globales', () => {
+    const popup = vi.spyOn(Swal, 'fire').mockResolvedValue({
+      isConfirmed: true,
+      isDenied: false,
+      isDismissed: false,
+    });
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([errorInterceptor])),
+        provideHttpClientTesting(),
+        { provide: Router, useValue: { url: '/maestros/productos', navigateByUrl: vi.fn() } },
+      ],
+    });
+    const service = TestBed.inject(ProductosService);
+    const http = TestBed.inject(HttpTestingController);
+    const datos = {
+      nombre: 'Pollo',
+      tipoProducto: 'PT' as const,
+      categoriaProductoId: 'categoria',
+      unidadMedidaId: 'unidad',
+      estado: true,
+    };
+    const errores: number[] = [];
+    service.create(datos).subscribe({ error: (e) => errores.push(e.status) });
+    http
+      .expectOne((r) => r.method === 'POST')
+      .flush({ message: 'Revisa los datos' }, { status: 422, statusText: 'Unprocessable Entity' });
+    service.update('producto', datos).subscribe({ error: (e) => errores.push(e.status) });
+    http
+      .expectOne((r) => r.method === 'PUT')
+      .flush({ message: 'El producto está en una orden' }, { status: 409, statusText: 'Conflict' });
+    expect(errores).toEqual([422, 409]);
+    expect(popup).not.toHaveBeenCalled();
     http.verify();
     popup.mockRestore();
   });

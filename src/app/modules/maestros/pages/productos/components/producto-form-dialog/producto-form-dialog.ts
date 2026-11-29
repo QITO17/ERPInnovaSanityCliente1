@@ -19,6 +19,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSelectModule } from '@angular/material/select';
 
 import Swal from 'sweetalert2';
+import { finalize } from 'rxjs';
 
 import { ProductosService } from '../../services/productos';
 
@@ -67,6 +68,8 @@ export class ProductoFormDialogComponent {
   readonly producto = inject<Producto | null>(MAT_DIALOG_DATA);
 
   readonly loading = signal(false);
+
+  readonly erroresGuardado = signal<string[]>([]);
 
   readonly loadingCategorias = signal(false);
 
@@ -312,6 +315,7 @@ export class ProductoFormDialogComponent {
     }
 
     this.loading.set(true);
+    this.erroresGuardado.set([]);
 
     const value = this.form.getRawValue();
 
@@ -337,37 +341,33 @@ export class ProductoFormDialogComponent {
       ? this.service.update(this.producto!.id, body as UpdateProducto)
       : this.service.create(body);
 
-    request.subscribe({
-      next: (response) => {
-        this.loading.set(false);
-
-        Swal.fire({
-          title: this.editando ? 'Producto actualizado' : 'Producto creado',
-
-          text: response.message,
-
-          icon: 'success',
-
-          timer: 1800,
-
-          showConfirmButton: false,
-        });
-
-        this.dialogRef.close(true);
-      },
-
-      error: (error) => {
-        this.loading.set(false);
-
-        Swal.fire({
-          title: 'Error',
-
-          text: error?.error?.message ?? 'No fue posible guardar el producto.',
-
-          icon: 'error',
-        });
-      },
-    });
+    this.form.disable({ emitEvent: false });
+    request
+      .pipe(
+        finalize(() => {
+          this.loading.set(false);
+          this.form.enable({ emitEvent: false });
+        }),
+      )
+      .subscribe({
+        next: () => this.dialogRef.close(true),
+        error: (error) => {
+          const detalles = Array.isArray(error?.error?.errors)
+            ? error.error.errors
+                .map((e: { msg?: string }) => e.msg)
+                .filter((mensaje: unknown): mensaje is string => typeof mensaje === 'string')
+            : [];
+          this.erroresGuardado.set([
+            ...new Set<string>([
+              error?.error?.message ||
+                (error?.status === 0
+                  ? 'No hay conexión con el servidor. Intenta guardar de nuevo.'
+                  : 'No fue posible guardar el producto.'),
+              ...detalles,
+            ]),
+          ]);
+        },
+      });
   }
 
   cancelar(): void {

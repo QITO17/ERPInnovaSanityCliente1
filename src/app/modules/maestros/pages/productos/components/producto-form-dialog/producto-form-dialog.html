@@ -33,6 +33,16 @@
   </div>
 </div>
 
+@if (erroresGuardado().length) {
+  <section class="save-error" role="alert" aria-live="assertive">
+    <strong>No se pudo guardar el producto</strong>
+    @for (mensaje of erroresGuardado(); track mensaje) {
+      <p>{{ mensaje }}</p>
+    }
+    <small>Los datos se conservan. Revisa el mensaje y vuelve a guardar.</small>
+  </section>
+}
+
 <mat-dialog-content>
   <form [formGroup]="form" class="form">
     <!-- ===================================================== -->
