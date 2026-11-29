@@ -65,7 +65,8 @@ export const BLOQUES: DefinicionBloque[] = [
   {
     id: 'inventario',
     titulo: 'Inventario',
-    descripcion: 'Movimientos del producto y lote consultado y documentos vinculados a las OT.',
+    descripcion:
+      'Movimientos del producto y lote consultado y documentos vinculados a las órdenes OP/OS.',
     columnas: [
       'tipo_documento',
       'documento',
@@ -84,10 +85,11 @@ export const BLOQUES: DefinicionBloque[] = [
   },
   {
     id: 'produccion',
-    titulo: 'Órdenes de producción y lotes PT',
+    titulo: 'Órdenes OP/OS y lotes PT/SE',
     descripcion: 'Órdenes vinculadas por movimientos reales y resultados registrados.',
     columnas: [
       'ot',
+      'tipo_orden',
       'estado',
       'fecha',
       'producto_codigo',
@@ -105,7 +107,7 @@ export const BLOQUES: DefinicionBloque[] = [
   {
     id: 'parciales',
     titulo: 'Parciales producidos',
-    descripcion: 'Cada reporte conserva su salida de PEP y su entrada de PT.',
+    descripcion: 'Cada parcial conserva su salida de PEP y la entrada de PT o la ES de semielaborado.',
     columnas: [
       'ot',
       'fecha',
@@ -121,9 +123,9 @@ export const BLOQUES: DefinicionBloque[] = [
   },
   {
     id: 'materiasPrimas',
-    titulo: 'Materias primas de las OT',
+    titulo: 'Materias primas de las órdenes OP/OS',
     descripcion:
-      'Cantidades por documento y etapa. El envío a PEP y el consumo son eventos distintos; no se suman como consumo. Las mermas se consultan por OT y producto porque no guardan lote.',
+      'Cantidades por documento y etapa. El envío a PEP y el consumo son eventos distintos; no se suman como consumo. Las mermas se consultan por orden OP/OS y producto porque no guardan lote.',
     columnas: [
       'ot',
       'producto_codigo',
@@ -142,7 +144,7 @@ export const BLOQUES: DefinicionBloque[] = [
     id: 'solicitudes',
     titulo: 'Adicionales y devoluciones',
     descripcion:
-      'Solicitudes de las OT relacionadas, incluidos los estados sin movimiento aplicado.',
+      'Solicitudes de las órdenes OP/OS relacionadas, incluidos los estados sin movimiento aplicado.',
     columnas: [
       'ot',
       'tipo',
@@ -166,7 +168,7 @@ export const BLOQUES: DefinicionBloque[] = [
     id: 'mermas',
     titulo: 'Mermas',
     descripcion:
-      'Mermas registradas por OT y producto. No existe atribución documental a un lote específico.',
+      'Mermas registradas por orden OP/OS y producto. No existe atribución documental a un lote específico.',
     columnas: [
       'ot',
       'tipo',
@@ -184,7 +186,7 @@ export const BLOQUES: DefinicionBloque[] = [
     id: 'calidad',
     titulo: 'Calidad y PCC',
     descripcion:
-      'Inspecciones por OT o por producto y lote. El resultado muestra las desviaciones registradas, cuando existen.',
+      'Inspecciones por orden OP/OS o por producto y lote. El resultado muestra las desviaciones registradas, cuando existen.',
     columnas: [
       'formato',
       'nombre_formato',
@@ -205,7 +207,7 @@ export const BLOQUES: DefinicionBloque[] = [
     id: 'ventas',
     titulo: 'Pedidos y clientes',
     descripcion:
-      'Clientes finales vinculados a los lotes despachados. Un pedido sin despacho no determina una OT.',
+      'Clientes finales vinculados a los lotes despachados. Un pedido sin despacho no determina una orden OP/OS.',
     columnas: [
       'pedido',
       'cliente',
@@ -250,7 +252,8 @@ export const ETIQUETAS: Record<string, string> = {
   fecha_aprobacion: 'Fecha aprobación',
   referencia_origen: 'Referencia origen',
   salida_pep: 'Salida PEP',
-  entrada_pt: 'Entrada PT',
+  entrada_pt: 'Entrada PT / SE',
   movimiento_sa: 'Movimiento SA',
-  ot: 'OT',
+  tipo_orden: 'Tipo de orden',
+  ot: 'Orden OP/OS',
 };

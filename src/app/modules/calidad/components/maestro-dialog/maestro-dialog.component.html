@@ -75,11 +75,6 @@
         exclusivamente en los escenarios del parámetro.
       </div>
     }
-    @if (data.config.camposExtra.includes('orden')) {
-      <mat-form-field appearance="outline"
-        ><mat-label>Orden</mat-label><input matInput type="number" formControlName="orden"
-      /></mat-form-field>
-    }
     @if (data.config.camposExtra.includes('categoriaElementoId')) {
       <mat-form-field appearance="outline"
         ><mat-label>Categoría</mat-label
@@ -89,6 +84,27 @@
           }
         </mat-select></mat-form-field
       >
+    }
+    @if (data.config.camposExtra.includes('orden')) {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ esElemento ? 'Posición en la categoría' : 'Orden' }}</mat-label>
+        <input matInput type="number" min="0" step="1" formControlName="orden" />
+        @if (esElemento) {
+          <mat-hint>{{
+            data.registro
+              ? 'Los elementos se muestran de menor a mayor posición.'
+              : 'Se sugiere la siguiente posición de la categoría. Puedes cambiarla.'
+          }}</mat-hint>
+        }
+        @if (form.controls.orden.invalid) {
+          <mat-error>Ingresa un número entero igual o mayor que cero.</mat-error>
+        }
+      </mat-form-field>
+      @if (esElemento && !data.registro) {
+        <button class="full" mat-button type="button" (click)="usarSiguiente()">
+          Usar siguiente posición ({{ siguienteOrden() }})
+        </button>
+      }
     }
     @if (data.config.camposExtra.includes('permiteOpciones')) {
       <mat-checkbox formControlName="permiteOpciones">Permite opciones</mat-checkbox>

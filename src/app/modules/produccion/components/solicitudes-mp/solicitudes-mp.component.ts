@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import {
   Component,
+  DestroyRef,
   EventEmitter,
   Input,
   OnChanges,
@@ -15,10 +16,12 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { firstValueFrom } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import Swal from 'sweetalert2';
 import { SessionService } from '../../../../core/auth/session.service';
 import { LoteSolicitudMp, SolicitudMp, TipoSolicitudMp } from '../../models/solicitud-mp.model';
 import { SolicitudesMpService } from '../../services/solicitudes-mp.service';
+import { SearchableSelect } from '../../../../shared/searchable-select/searchable-select';
 
 const aviso = Swal.mixin({ customClass: { container: 'produccion-alert-container' } });
 
@@ -32,6 +35,7 @@ const aviso = Swal.mixin({ customClass: { container: 'produccion-alert-container
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
+    SearchableSelect,
   ],
   templateUrl: './solicitudes-mp.component.html',
   styleUrl: './solicitudes-mp.component.scss',
@@ -45,11 +49,15 @@ export class SolicitudesMpComponent implements OnChanges {
   private readonly api = inject(SolicitudesMpService);
   private readonly session = inject(SessionService);
   private versionCarga = 0;
+  private versionFormulario = 0;
+  private versionContexto = 0;
+  private solicitudPendiente: { firma: string; idempotencia: string } | null = null;
 
   readonly solicitudes = signal<SolicitudMp[]>([]);
   readonly seleccionada = signal<SolicitudMp | null>(null);
   readonly cargando = signal(false);
   readonly guardando = signal(false);
+  readonly cargandoCatalogos = signal(false);
   readonly error = signal('');
   readonly tipoNuevo = signal<TipoSolicitudMp | null>(null);
   readonly lotes = signal<LoteSolicitudMp[]>([]);
@@ -67,6 +75,9 @@ export class SolicitudesMpComponent implements OnChanges {
       ]),
     ).values(),
   ]);
+  readonly opcionesProductos = computed(() =>
+    this.productos().map((p) => ({ id: p.id, label: `${p.codigo} · ${p.nombre}` })),
+  );
   readonly lotesProducto = computed(() =>
     this.lotes().filter((lote) => lote.productoId === this.productoId()),
   );
@@ -74,12 +85,19 @@ export class SolicitudesMpComponent implements OnChanges {
   readonly tipoFiltro = new FormControl('', { nonNullable: true });
   readonly otFiltro = new FormControl('', { nonNullable: true });
   readonly formulario = new FormGroup({
+    productoId: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    loteId: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     cantidad: new FormControl<number | null>(null, [Validators.required, Validators.min(0.000001)]),
     motivo: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(2000)],
+      validators: [Validators.required, Validators.maxLength(2000), Validators.pattern(/\S/)],
     }),
   });
+  constructor() {
+    this.formulario.controls.productoId.valueChanges
+      .pipe(takeUntilDestroyed(inject(DestroyRef)))
+      .subscribe((id) => this.seleccionarProducto(id));
+  }
 
   get puedeCrear(): boolean {
     return (
@@ -95,13 +113,22 @@ export class SolicitudesMpComponent implements OnChanges {
   }
 
   ngOnChanges(): void {
-    this.tipoNuevo.set(null);
+    this.versionContexto++;
+    this.cancelarSolicitud();
+    this.guardando.set(false);
+    this.solicitudes.set([]);
     this.seleccionada.set(null);
     void this.cargar();
   }
 
   async cargar(): Promise<void> {
     const version = ++this.versionCarga;
+    if (this.modo === 'control' && !this.ordenId) {
+      this.solicitudes.set([]);
+      this.pendientesChange.emit(0);
+      this.cargando.set(false);
+      return;
+    }
     this.cargando.set(true);
     this.error.set('');
     try {
@@ -129,71 +156,188 @@ export class SolicitudesMpComponent implements OnChanges {
 
   async abrirSolicitud(tipo: TipoSolicitudMp): Promise<void> {
     if (!this.puedeCrear || !this.ordenId || this.guardando()) return;
-    const ordenId = this.ordenId;
-    this.guardando.set(true);
-    this.error.set('');
+    this.cancelarSolicitud();
+    this.tipoNuevo.set(tipo);
+    await this.actualizarLotes();
+  }
+
+  cancelarSolicitud(): void {
+    this.versionFormulario++;
     this.tipoNuevo.set(null);
+    this.lotes.set([]);
+    this.loteElegido.set(null);
+    this.cargandoCatalogos.set(false);
+    this.solicitudPendiente = null;
+    this.formulario.enable({ emitEvent: false });
+    this.formulario.reset({ productoId: '', loteId: '', cantidad: null, motivo: '' });
+  }
+
+  async actualizarLotes(): Promise<void> {
+    const tipo = this.tipoNuevo();
+    if (!tipo || !this.puedeCrear || !this.ordenId || this.guardando()) return;
+    const version = ++this.versionFormulario;
+    const ordenId = this.ordenId;
+    const anterior = this.formulario.getRawValue();
+    this.cargandoCatalogos.set(true);
+    this.error.set('');
     try {
       const respuesta = await firstValueFrom(this.api.catalogos(ordenId, tipo));
-      if (ordenId !== this.ordenId) return;
+      if (version !== this.versionFormulario || ordenId !== this.ordenId) return;
       this.lotes.set(respuesta.data.lotes);
-      this.productoId.set('');
-      this.loteElegido.set(null);
-      this.formulario.reset({ cantidad: null, motivo: '' });
-      this.tipoNuevo.set(tipo);
+      const producto =
+        this.productos().find((p) => p.id === anterior.productoId) ??
+        (this.productos().length === 1 ? this.productos()[0] : null);
+      this.formulario.controls.productoId.setValue(producto?.id ?? '');
+      if (anterior.loteId) {
+        this.seleccionarLote(anterior.loteId);
+        this.formulario.controls.cantidad.setValue(anterior.cantidad);
+        if (!this.loteElegido())
+          this.error.set(
+            'El lote seleccionado ya no está disponible. Selecciona otro lote o bodega.',
+          );
+      }
     } catch (error) {
-      this.error.set(this.mensajeError(error));
+      if (version === this.versionFormulario) {
+        this.lotes.set([]);
+        this.loteElegido.set(null);
+        this.formulario.controls.loteId.setValue('');
+        this.error.set(this.mensajeError(error));
+      }
     } finally {
-      this.guardando.set(false);
+      if (version === this.versionFormulario) this.cargandoCatalogos.set(false);
     }
+  }
+
+  async actualizar(): Promise<void> {
+    if (this.guardando()) return;
+    await this.cargar();
+    if (this.tipoNuevo()) await this.actualizarLotes();
+    this.actualizada.emit();
+  }
+
+  claveLote(lote: LoteSolicitudMp): string {
+    return JSON.stringify([
+      lote.productoId,
+      lote.unidadMedidaId,
+      lote.lote,
+      lote.fechaVencimiento,
+      lote.bodegaOrigenId,
+      lote.bodegaDestinoId,
+    ]);
   }
 
   seleccionarProducto(id: string): void {
     this.productoId.set(id);
     this.loteElegido.set(null);
+    this.formulario.controls.loteId.setValue('');
     this.formulario.controls.cantidad.reset();
+    if (this.lotesProducto().length === 1)
+      this.seleccionarLote(this.claveLote(this.lotesProducto()[0]));
+  }
+
+  seleccionarLote(clave: string): void {
+    const lote = this.lotesProducto().find((l) => this.claveLote(l) === clave) ?? null;
+    this.loteElegido.set(lote);
+    this.formulario.controls.loteId.setValue(lote ? clave : '');
+    const cantidad = this.formulario.controls.cantidad;
+    cantidad.setValidators([
+      Validators.required,
+      Validators.min(0.000001),
+      Validators.pattern(/^\d{1,12}(\.\d{1,6})?$/),
+      ...(lote ? [Validators.max(lote.disponible)] : []),
+    ]);
+    cantidad.reset();
   }
 
   async crear(): Promise<void> {
     const lote = this.loteElegido();
     const tipo = this.tipoNuevo();
-    if (!this.puedeCrear || !this.ordenId || !lote || !tipo || this.guardando()) return;
+    if (
+      !this.puedeCrear ||
+      !this.ordenId ||
+      !lote ||
+      !tipo ||
+      this.guardando() ||
+      this.cargandoCatalogos()
+    )
+      return;
     this.formulario.markAllAsTouched();
     const valores = this.formulario.getRawValue();
     if (this.formulario.invalid || !valores.motivo.trim() || !Number.isFinite(valores.cantidad))
       return;
+    if (
+      lote.productoId !== this.formulario.controls.productoId.value ||
+      this.claveLote(lote) !== this.formulario.controls.loteId.value
+    )
+      return;
+    const ordenId = this.ordenId;
+    const version = this.versionFormulario;
+    const contexto = this.versionContexto;
+    const datos = {
+      tipo,
+      productoId: lote.productoId,
+      lote: lote.lote,
+      fechaVencimiento: lote.fechaVencimiento,
+      cantidad: valores.cantidad!,
+      unidadMedidaId: lote.unidadMedidaId,
+      bodegaOrigenId: lote.bodegaOrigenId,
+      bodegaDestinoId: lote.bodegaDestinoId,
+      motivo: valores.motivo.trim(),
+    };
+    const firma = JSON.stringify({ ordenId, ...datos });
+    if (this.solicitudPendiente?.firma !== firma)
+      this.solicitudPendiente = { firma, idempotencia: crypto.randomUUID() };
     this.guardando.set(true);
+    this.formulario.disable({ emitEvent: false });
     this.error.set('');
     try {
-      await firstValueFrom(
-        this.api.crear(this.ordenId, {
-          tipo,
-          productoId: lote.productoId,
-          lote: lote.lote,
-          fechaVencimiento: lote.fechaVencimiento,
-          cantidad: valores.cantidad!,
-          unidadMedidaId: lote.unidadMedidaId,
-          bodegaOrigenId: lote.bodegaOrigenId,
-          bodegaDestinoId: lote.bodegaDestinoId,
-          motivo: valores.motivo.trim(),
-        }),
+      const respuesta = await firstValueFrom(
+        this.api.crear(ordenId, { ...datos, idempotencia: this.solicitudPendiente.idempotencia }),
       );
-      this.tipoNuevo.set(null);
+      if (version !== this.versionFormulario || ordenId !== this.ordenId) return;
+      this.cancelarSolicitud();
       await this.cargar();
+      this.actualizada.emit();
       await aviso.fire({
         icon: 'success',
-        title: 'Solicitud pendiente creada',
-        text: 'No se movió ni reservó inventario. Se atenderá desde Órdenes de Producción.',
+        title:
+          respuesta.data.estado === 'ATENDIDA'
+            ? 'Solicitud ya atendida'
+            : respuesta.data.estado === 'RECHAZADA'
+              ? 'Solicitud ya rechazada'
+              : 'Solicitud pendiente registrada',
+        text:
+          respuesta.data.estado === 'ATENDIDA'
+            ? 'La solicitud ya estaba registrada y sus movimientos de inventario ya fueron ejecutados.'
+            : respuesta.data.estado === 'RECHAZADA'
+              ? 'Se recuperó la solicitud registrada; no se generaron movimientos nuevos.'
+              : 'No se movió ni reservó inventario. Se atenderá desde Órdenes de Producción.',
       });
     } catch (error) {
-      this.error.set(this.mensajeError(error));
+      if (version === this.versionFormulario && ordenId === this.ordenId) {
+        if ((error as { status?: number }).status === 409) {
+          this.guardando.set(false);
+          this.formulario.enable({ emitEvent: false });
+          await this.actualizarLotes();
+        }
+        if (contexto === this.versionContexto) this.error.set(this.mensajeError(error));
+      }
     } finally {
-      this.guardando.set(false);
+      if (contexto === this.versionContexto && ordenId === this.ordenId) {
+        this.guardando.set(false);
+        this.formulario.enable({ emitEvent: false });
+      }
     }
   }
 
   async resolver(solicitud: SolicitudMp, accion: 'EJECUTAR' | 'RECHAZAR'): Promise<void> {
-    if (!this.puedeResolver || this.guardando()) return;
+    if (
+      !this.puedeResolver ||
+      this.guardando() ||
+      !['PENDIENTE', 'APROBADA'].includes(solicitud.estado)
+    )
+      return;
+    const contexto = this.versionContexto;
     this.guardando.set(true);
     this.error.set('');
     try {
@@ -211,10 +355,11 @@ export class SolicitudesMpComponent implements OnChanges {
         cancelButtonText: 'Volver',
         focusCancel: true,
       });
-      if (!respuesta.isConfirmed) return;
+      if (!respuesta.isConfirmed || contexto !== this.versionContexto) return;
       await firstValueFrom(
         this.api.resolver(solicitud.id, accion, respuesta.value?.trim() || null),
       );
+      if (contexto !== this.versionContexto) return;
       await this.cargar();
       this.actualizada.emit();
       await aviso.fire({
@@ -226,11 +371,12 @@ export class SolicitudesMpComponent implements OnChanges {
             : 'No se generaron movimientos.',
       });
     } catch (error) {
+      if (contexto !== this.versionContexto) return;
       this.error.set(this.mensajeError(error));
       await this.cargar();
       this.error.set(this.mensajeError(error));
     } finally {
-      this.guardando.set(false);
+      if (contexto === this.versionContexto) this.guardando.set(false);
     }
   }
 

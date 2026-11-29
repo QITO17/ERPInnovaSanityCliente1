@@ -15,6 +15,8 @@ describe('Cantidades y etiquetas de inventario', () => {
     expect(decimal(mil('999999999999.999')! - mil('999999999999.998')!)).toBe('0.001');
     expect(decimal(mil('0')! - mil('0')!)).toBe('0.000');
     expect(mil(null)).toBeNull();
+    expect(mil('12.500000')).toBe(12500n);
+    expect(mil('12.000000')).toBe(12000n);
   });
   it('etiqueta los tipos reales sin inferirlos a partir del origen', () => {
     expect(tipoDcto('AJN')).toBe('AJN — Entrada por ajuste');

@@ -57,9 +57,9 @@ export class TrazabilidadComponent {
   readonly tipos: { valor: TipoBusqueda; nombre: string; ejemplo: string }[] = [
     { valor: 'pedido', nombre: 'Pedido', ejemplo: 'PED-000001' },
     { valor: 'despacho', nombre: 'Despacho', ejemplo: 'SA-000001' },
-    { valor: 'ot', nombre: 'Orden de producción (OT)', ejemplo: 'OP-000001' },
+    { valor: 'ot', nombre: 'Orden de producción o semielaborados (OP/OS)', ejemplo: 'OP-000001' },
     { valor: 'pt', nombre: 'Producto terminado + lote', ejemplo: 'Código de producto' },
-    { valor: 'mp', nombre: 'Materia prima + lote', ejemplo: 'Código de producto' },
+    { valor: 'mp', nombre: 'Materia prima o SE + lote', ejemplo: 'Código de producto' },
     { valor: 'recepcion', nombre: 'Recepción', ejemplo: 'REC-000001' },
   ];
   readonly definiciones = BLOQUES;

@@ -6,6 +6,7 @@ export interface UnidadOrdenProduccion {
 }
 
 export interface ProductoTerminadoOrden {
+  tipoProducto?: 'PT' | 'SE';
   id: string;
   codigo: string;
   nombre: string;
@@ -69,6 +70,7 @@ export interface SimulacionOrdenProduccion {
 }
 
 export interface OrdenProduccion {
+  tipoOrden?: 'OP' | 'OS';
   id: string;
   numero: string;
   fecha: string;
@@ -77,6 +79,23 @@ export interface OrdenProduccion {
   observaciones?: string | null;
   usuario?: { id: string; nombre: string; correo?: string };
   movimientoSalidaId?: string | null;
+  resumenMp?: Array<{
+    productoId: string;
+    codigo: string;
+    nombre: string;
+    unidadMedidaId: string;
+    unidad: string;
+    enviadoInicial: number;
+    adicional: number;
+    devuelto: number;
+    disponiblePep: number;
+  }>;
+  movimientosSalida?: Array<{
+    id: string;
+    numeroDocumento: string;
+    fecha: string;
+    bodega?: { nombre: string };
+  }>;
   fechaSalidaMp?: string | null;
   usuarioSalidaMpId?: string | null;
   usuarioSalidaMp?: { id: string; nombre: string; correo?: string } | null;
@@ -101,6 +120,7 @@ export interface DetalleEditorOrden {
 }
 
 export interface GuardarOrdenPayload {
+  tipoOrden?: 'OP' | 'OS';
   observaciones: string | null;
   detalles: Array<{ productoTerminadoId: string; cantidad: number }>;
 }

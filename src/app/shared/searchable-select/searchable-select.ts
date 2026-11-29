@@ -1,4 +1,4 @@
-import { Component, forwardRef, input, output, signal } from '@angular/core';
+import { Component, ElementRef, forwardRef, input, output, signal, viewChild } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -32,6 +32,7 @@ const normalizar = (texto: string) =>
     <mat-form-field appearance="outline">
       <mat-label>{{ label() }}</mat-label>
       <input
+        #entrada
         matInput
         type="text"
         [value]="texto() ?? etiqueta(valor())"
@@ -65,6 +66,10 @@ const normalizar = (texto: string) =>
   `,
 })
 export class SearchableSelect implements ControlValueAccessor {
+  private readonly entrada = viewChild<ElementRef<HTMLInputElement>>('entrada');
+  focus(): void {
+    this.entrada()?.nativeElement.focus();
+  }
   readonly label = input('');
   readonly placeholder = input('Escribe para buscar...');
   readonly options = input<SearchableOption[]>([]);

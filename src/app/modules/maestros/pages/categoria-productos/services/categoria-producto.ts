@@ -30,14 +30,18 @@ export class CategoriaProductoService {
   }
 
   create(body: CrearCategoriaProductoDto): Observable<ApiResponse<CategoriaProducto>> {
-    return this.http.post<ApiResponse<CategoriaProducto>>(this.endpoint, body);
+    return this.http.post<ApiResponse<CategoriaProducto>>(this.endpoint, body, {
+      context: new HttpContext().set(SKIP_GLOBAL_ERROR_ALERT, true),
+    });
   }
 
   update(
     id: string,
     body: ActualizarCategoriaProductoDto,
   ): Observable<ApiResponse<CategoriaProducto>> {
-    return this.http.put<ApiResponse<CategoriaProducto>>(`${this.endpoint}/${id}`, body);
+    return this.http.put<ApiResponse<CategoriaProducto>>(`${this.endpoint}/${id}`, body, {
+      context: new HttpContext().set(SKIP_GLOBAL_ERROR_ALERT, true),
+    });
   }
 
   delete(id: string): Observable<ApiResponse<void>> {

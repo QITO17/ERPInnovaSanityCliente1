@@ -1,6 +1,6 @@
 import { ClasificacionMp } from '../../categoria-productos/models/categoria-producto.model';
 
-export type TipoProducto = 'MP' | 'INSUMO' | 'EMPAQUE' | 'PT';
+export type TipoProducto = 'MP' | 'INSUMO' | 'EMPAQUE' | 'PT' | 'SE';
 
 export interface CondicionTermica {
   id: string;

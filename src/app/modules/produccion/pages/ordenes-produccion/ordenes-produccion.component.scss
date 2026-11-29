@@ -820,6 +820,49 @@
   align-items: center;
   margin-top: 16px;
 }
+.order-kind {
+  background: #fff7ec;
+  border: 1px solid #dfc7a5;
+  border-radius: 14px;
+  padding: 20px;
+  margin: 18px 0;
+}
+.order-kind.is-os {
+  background: #edf7f3;
+  border-color: #a3cbbc;
+}
+.kind-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.kind-buttons [aria-pressed='true'] {
+  font-weight: 700;
+  border-width: 2px;
+}
+.order-kind p {
+  margin: 8px 0;
+  line-height: 1.5;
+}
+.mp-summary-scroll {
+  overflow-x: auto;
+}
+.mp-summary {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.mp-summary th,
+.mp-summary td {
+  text-align: left;
+  padding: 12px;
+  border-bottom: 1px solid #e5dfd4;
+}
+.mp-summary th {
+  color: #625b50;
+  white-space: nowrap;
+}
 @media (max-width: 1200px) {
   .orders-search {
     grid-template-columns: repeat(2, minmax(0, 1fr));

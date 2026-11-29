@@ -15,7 +15,7 @@ export interface ProductoControl {
   id: string;
   codigo: string;
   nombre: string;
-  tipoProducto?: 'MP' | 'INSUMO' | 'EMPAQUE' | 'PT';
+  tipoProducto?: 'MP' | 'INSUMO' | 'EMPAQUE' | 'PT' | 'SE';
 }
 
 export interface DetalleOrdenControlResumen {
@@ -25,6 +25,7 @@ export interface DetalleOrdenControlResumen {
 }
 
 export interface OrdenControlResumen {
+  tipoOrden?: 'OP' | 'OS';
   id: string;
   numero: string;
   fecha: string;
@@ -53,6 +54,7 @@ export interface ResultadoProduccion {
 }
 
 export interface BodegaCierre {
+  esBodegaSeDefault?: boolean;
   id: string;
   codigo: string;
   nombre: string;
@@ -117,6 +119,7 @@ export interface DetalleControlProduccion {
     unidad: string;
   }>;
   orden: {
+    tipoOrden?: 'OP' | 'OS';
     id: string;
     numero: string;
     fecha: string;
@@ -128,6 +131,7 @@ export interface DetalleControlProduccion {
     observaciones: string | null;
     responsable: UsuarioControl;
     fechaSalidaMp: string;
+    movimientosSalida?: Array<{ id: string; numeroDocumento: string; fecha: string }>;
     usuarioSalidaMp: UsuarioControl;
     movimientoSalida: {
       id: string;
@@ -162,6 +166,7 @@ export interface DetalleControlProduccion {
 }
 
 export interface PreparacionCierreProduccion {
+  tipoOrden?: 'OP' | 'OS';
   produccionParcial: boolean;
   ordenId: string;
   numero: string;

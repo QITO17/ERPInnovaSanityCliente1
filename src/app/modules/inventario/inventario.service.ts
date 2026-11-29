@@ -11,7 +11,7 @@ export interface Catalogo {
   id: string;
   nombre: string;
   codigo?: string;
-  tipoProducto?: 'MP' | 'PT' | 'INSUMO' | 'EMPAQUE';
+  tipoProducto?: 'MP' | 'PT' | 'INSUMO' | 'EMPAQUE' | 'SE';
   estado?: boolean;
   categoriaProductoId?: string;
   unidadMedidaId?: string;
@@ -70,6 +70,7 @@ export interface Existencia {
   saldoConocido: string;
   movimientosSinSentido: number;
   inventarioDisponible: string | null;
+  inventarioFisico?: string | null;
   stockMinimo: string | null;
   puntoReorden: string | null;
   stockMaximo: string | null;
@@ -232,10 +233,10 @@ function params(
 @Injectable({ providedIn: 'root' })
 export class InventarioService {
   existenciasCompletas(bodegaId: string, productoId: string) {
-    return this.existencias({ bodegaId, productoId }, 1, 200).pipe(
+    return this.existencias({ bodegaId, productoId, soloConSaldo: false }, 1, 200).pipe(
       expand((r) =>
         r.data.pagina * r.data.limite < r.data.total
-          ? this.existencias({ bodegaId, productoId }, r.data.pagina + 1, 200)
+          ? this.existencias({ bodegaId, productoId, soloConSaldo: false }, r.data.pagina + 1, 200)
           : EMPTY,
       ),
       reduce((all: Existencia[], r) => all.concat(r.data.filas), []),
@@ -271,13 +272,17 @@ export class InventarioService {
   }
   historialBloqueosLote(existencia: Existencia) {
     return this.http.get<ApiResponse<Pagina<BloqueoLote>>>(this.url + '/bloqueos-lotes', {
-      params: params({
-        productoId: existencia.productoId,
-        bodegaId: existencia.bodegaId,
-        unidadMedidaId: existencia.unidadMedidaId,
-        lote: existencia.lote ?? '__SIN_LOTE__',
-        fechaVencimiento: existencia.fechaVencimiento ?? '__SIN_FECHA__',
-      }, 1, 100),
+      params: params(
+        {
+          productoId: existencia.productoId,
+          bodegaId: existencia.bodegaId,
+          unidadMedidaId: existencia.unidadMedidaId,
+          lote: existencia.lote ?? '__SIN_LOTE__',
+          fechaVencimiento: existencia.fechaVencimiento ?? '__SIN_FECHA__',
+        },
+        1,
+        100,
+      ),
       context: this.context(),
     });
   }

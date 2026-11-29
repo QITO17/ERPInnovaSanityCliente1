@@ -10,6 +10,7 @@
       <mat-tab [label]="tab.titulo"
         ><app-maestro-tab
           [config]="tab"
+          (catalogoActualizado)="actualizarCatalogo($event)"
           [unidades]="unidades()"
           [tiposCampo]="tiposCampo()"
           [categorias]="categorias()"
@@ -23,6 +24,7 @@
       <mat-tab [label]="tab.titulo"
         ><app-maestro-tab
           [config]="tab"
+          (catalogoActualizado)="actualizarCatalogo($event)"
           [unidades]="unidades()"
           [tiposCampo]="tiposCampo()"
           [categorias]="categorias()"
@@ -34,6 +36,7 @@
       <mat-tab [label]="tab.titulo"
         ><app-maestro-tab
           [config]="tab"
+          (catalogoActualizado)="actualizarCatalogo($event)"
           [unidades]="unidades()"
           [tiposCampo]="tiposCampo()"
           [categorias]="categorias()"

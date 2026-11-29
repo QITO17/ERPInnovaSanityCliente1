@@ -1,4 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
@@ -20,6 +21,8 @@ export interface MaestroDialogData {
   unidades: UnidadMedida[];
   tiposCampo: TipoCampo[];
   categorias: CategoriaElemento[];
+  registros?: MaestroCalidad[];
+  categoriaInicialId?: string | null;
 }
 
 @Component({
@@ -75,10 +78,15 @@ export class MaestroDialogComponent {
     obligatorio: [this.data.registro?.obligatorio ?? false],
     permiteOpciones: [this.data.registro?.permiteOpciones ?? false],
     permiteUnidad: [this.data.registro?.permiteUnidad ?? false],
-    orden: [this.data.registro?.orden ?? 0, [Validators.min(0)]],
+    orden: [
+      this.data.registro?.orden ?? 0,
+      [Validators.required, Validators.min(0), Validators.pattern(/^\d+$/)],
+    ],
     categoriaElementoId: [
       (this.data.registro as MaestroCalidad & { categoriaElementoId?: string })
-        ?.categoriaElementoId ?? (null as string | null),
+        ?.categoriaElementoId ??
+        this.data.categoriaInicialId ??
+        (null as string | null),
     ],
     estado: [this.data.registro?.estado ?? true],
   });
@@ -89,6 +97,32 @@ export class MaestroDialogComponent {
     if (this.esParametro) this.form.controls.tipoCampoId.addValidators(Validators.required);
     if (this.data.config.camposExtra.includes('categoriaElementoId'))
       this.form.controls.categoriaElementoId.addValidators(Validators.required);
+    if (this.esElemento && !this.data.registro) {
+      this.usarSiguiente();
+      this.form.controls.categoriaElementoId.valueChanges
+        .pipe(takeUntilDestroyed(inject(DestroyRef)))
+        .subscribe(() => {
+          if (this.form.controls.orden.pristine) this.usarSiguiente();
+        });
+    }
+  }
+  get esElemento(): boolean {
+    return this.data.config.key === 'elementos-inspeccion';
+  }
+  siguienteOrden(): number {
+    const categoriaId = this.form.controls.categoriaElementoId.value;
+    return (
+      Math.max(
+        0,
+        ...(this.data.registros ?? [])
+          .filter((r) => r.categoriaElementoId === categoriaId)
+          .map((r) => Number(r.orden) || 0),
+      ) + 1
+    );
+  }
+  usarSiguiente(): void {
+    this.form.controls.orden.setValue(this.siguienteOrden());
+    this.form.controls.orden.markAsPristine();
   }
 
   get esParametro(): boolean {

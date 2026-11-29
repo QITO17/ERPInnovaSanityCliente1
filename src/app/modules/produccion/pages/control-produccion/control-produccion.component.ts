@@ -64,6 +64,7 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
   readonly fechasInicio = signal<Record<string, string>>({});
   readonly cantidades = signal<Record<string, number | null>>({});
   readonly seccion = signal<'produccion' | 'mermas' | 'calidad' | 'solicitudes'>('produccion');
+  readonly esSemielaborado = computed(() => this.detalle()?.orden.tipoOrden === 'OS');
   readonly calidad = signal<ContextoCalidadProduccion | null>(null);
   readonly formatoCalidadId = signal('');
   readonly productoCalidadId = signal('');
@@ -286,7 +287,7 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
       },
       error: (error) => {
         this.cargando.set(false);
-        this.mostrarError(error, 'No fue posible abrir el control de la OT');
+        this.mostrarError(error, 'No fue posible abrir el control de la orden');
       },
     });
   }
@@ -354,7 +355,7 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
       title: '¿Cerrar la producción?',
       text: detalle.orden.produccionParcial
         ? 'La OT quedará finalizada con las entradas ya registradas en los parciales.'
-        : 'Se generará la entrada de producto terminado y la OT quedará finalizada.',
+        : 'Se generará la entrada de producto fabricado y la orden quedará finalizada.',
       showCancelButton: true,
       confirmButtonText: 'Sí, cerrar producción',
       cancelButtonText: 'Volver',
@@ -393,7 +394,7 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
     if (!ordenId || !this.puedeVerInspecciones) return;
     this.api.obtenerCalidad(ordenId).subscribe({
       next: (respuesta) => this.calidad.set(respuesta.data),
-      error: (error) => this.mostrarError(error, 'No fue posible cargar la calidad de la OT'),
+      error: (error) => this.mostrarError(error, 'No fue posible cargar la calidad de la orden'),
     });
   }
 
@@ -512,7 +513,7 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
         icon: agotados.length ? 'warning' : 'success',
         title: 'Producción parcial registrada',
         text: agotados.length
-          ? 'Se consumió únicamente el saldo disponible. Componentes agotados en PEP para esta OT: ' +
+          ? 'Se consumió únicamente el saldo disponible. Componentes agotados en PEP para esta orden: ' +
             agotados
               .map(
                 (mp) =>
@@ -686,10 +687,19 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
     );
   }
 
+  async actualizarSolicitudes(): Promise<void> {
+    try {
+      await this.recargarDetalle();
+    } catch (error) {
+      this.mostrarError(error, 'No fue posible actualizar los saldos de la orden');
+    }
+  }
+
   private async recargarDetalle(): Promise<void> {
     const id = this.detalle()?.orden.id;
     if (!id) return;
     const respuesta = await firstValueFrom(this.api.obtener(id));
+    if (id !== this.detalle()?.orden.id) return;
     this.aplicarDetalle(respuesta.data);
   }
 

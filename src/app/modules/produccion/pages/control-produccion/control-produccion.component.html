@@ -38,8 +38,8 @@
           <p>
             {{
               estadoBandeja() !== 'FINALIZADA'
-                ? 'Solo aparecen OT con salida de materias primas confirmada.'
-                : 'Consulta el cierre y la entrada de producto terminado generada.'
+                ? 'Aparecen OP y OS con salida de materias primas confirmada.'
+                : 'Consulta las OP y OS cerradas y sus entradas de producto fabricado.'
             }}
           </p>
         </div>
@@ -67,7 +67,7 @@
           </button>
         </div>
         <mat-form-field appearance="outline" class="search-field">
-          <mat-label>Buscar por OT o producto</mat-label>
+          <mat-label>Buscar por OP/OS o producto</mat-label>
           <mat-icon matPrefix>search</mat-icon>
           <input matInput [formControl]="busqueda" />
         </mat-form-field>
@@ -77,13 +77,13 @@
         <div class="empty-state">
           <mat-icon>precision_manufacturing</mat-icon>
           <h3>No hay órdenes para controlar</h3>
-          <p>Cuando una OT confirme su salida de MP aparecerá en esta bandeja.</p>
+          <p>Cuando una orden confirme su salida de MP aparecerá en esta bandeja.</p>
         </div>
       } @else {
-        <div class="orders-table" role="table" aria-label="Órdenes en producción">
+        <div class="orders-table" role="table" aria-label="Órdenes OP y OS">
           <div class="table-row table-head" role="row">
-            <span>OT / Fecha</span>
-            <span>Productos terminados</span>
+            <span>OP / OS · Fecha</span>
+            <span>Productos fabricados</span>
             <span>Planeado</span>
             <span>Responsable</span>
             <span>Salida MP</span>
@@ -94,6 +94,9 @@
             <button class="table-row order-row" type="button" (click)="abrirOrden(orden.id)">
               <span class="order-number">
                 <strong>{{ orden.numero }}</strong>
+                <small class="order-type" [class.is-os]="orden.tipoOrden === 'OS'">
+                  {{ orden.tipoOrden === 'OS' ? 'OS · Semielaborados' : 'OP · Productos terminados' }}
+                </small>
                 <small>{{ orden.fecha | date: 'dd/MM/yyyy' }}</small>
               </span>
               <span class="products-cell" [title]="nombresProductos(orden)">
@@ -129,7 +132,7 @@
   }
 
   @if (detalle(); as control) {
-    <section class="order-header-card">
+    <section class="order-header-card" [class.is-os]="esSemielaborado()">
       <div class="order-title">
         <div class="order-icon"><mat-icon>precision_manufacturing</mat-icon></div>
         <div>
@@ -142,7 +145,17 @@
                   : 'Orden en ejecución'
             }}
           </span>
-          <h2>{{ control.orden.numero }}</h2>
+          <h2>
+            {{ control.orden.numero }} ·
+            {{ esSemielaborado() ? 'Orden de Semielaborados' : 'Orden de Producción' }}
+          </h2>
+          <p>
+            {{
+              esSemielaborado()
+                ? 'OS → inventario en proceso → ES a bodega MP. El lote y vencimiento se conservan en todos los parciales.'
+                : 'OP → inventario en proceso → entrada a bodega de producto fabricado.'
+            }}
+          </p>
           <p>
             {{ control.orden.fecha | date: 'dd/MM/yyyy' }} · Responsable:
             {{ control.orden.responsable.nombre }}
@@ -151,7 +164,9 @@
       </div>
       <div class="trace-data">
         @if (control.orden.movimientoEntrada) {
-          <span>Entrada PT</span>
+          <span>{{
+            esSemielaborado() ? 'Entrada de semielaborado (ES)' : 'Entrada del producto'
+          }}</span>
           <strong>{{ control.orden.movimientoEntrada.numeroDocumento }}</strong>
           <small>
             {{ control.orden.fechaFinalizacion | date: 'dd/MM/yyyy HH:mm' }} ·
@@ -160,7 +175,14 @@
           </small>
         } @else {
           <span>Salida MP</span>
-          <strong>{{ control.orden.movimientoSalida.numeroDocumento }}</strong>
+          @for (
+            salida of control.orden.movimientosSalida?.length
+              ? control.orden.movimientosSalida!
+              : [control.orden.movimientoSalida];
+            track salida.id
+          ) {
+            <strong>{{ salida.numeroDocumento }}</strong>
+          }
           <small>{{ control.orden.fechaSalidaMp | date: 'dd/MM/yyyy HH:mm' }}</small>
         }
       </div>
@@ -203,8 +225,8 @@
           <div>
             <h2>Iniciar producción</h2>
             <p>
-              Diligencia manualmente el vencimiento de cada PT. Su lote se asignará automáticamente
-              al confirmar.
+              Diligencia el vencimiento de cada producto antes del primer parcial. Su lote se
+              asignará automáticamente al confirmar.
             </p>
             <p>Entrada a PEP: {{ control.orden.movimientoPep?.numeroDocumento }}</p>
           </div>
@@ -247,7 +269,11 @@
     }
 
     @if (control.orden.estado === 'LISTA_PRODUCCION' && control.orden.produccionParcial) {
-      <app-solicitudes-mp [ordenId]="control.orden.id" [estadoOrden]="control.orden.estado" />
+      <app-solicitudes-mp
+        [ordenId]="control.orden.id"
+        [estadoOrden]="control.orden.estado"
+        (actualizada)="actualizarSolicitudes()"
+      />
     }
     @if (control.orden.estado !== 'LISTA_PRODUCCION') {
       <section class="indicator-grid">
@@ -262,7 +288,7 @@
           <small>{{ unidadResumen() }}</small>
         </article>
         <article class="loss-indicator">
-          <span>Merma PT</span>
+          <span>{{ esSemielaborado() ? 'Merma SE' : 'Merma PT' }}</span>
           <strong>{{ indicadores().mermaPt | number: '1.0-6' }}</strong>
           <small>{{ unidadResumen() }}</small>
         </article>
@@ -322,7 +348,11 @@
       </nav>
 
       @if (seccion() === 'solicitudes' && control.orden.produccionParcial) {
-        <app-solicitudes-mp [ordenId]="control.orden.id" [estadoOrden]="control.orden.estado" />
+        <app-solicitudes-mp
+          [ordenId]="control.orden.id"
+          [estadoOrden]="control.orden.estado"
+          (actualizada)="actualizarSolicitudes()"
+        />
       }
       @if (seccion() === 'produccion') {
         <section class="content-card">
@@ -331,12 +361,13 @@
               <h2>
                 {{
                   control.orden.produccionParcial
-                    ? 'Producción parcial por producto terminado'
-                    : 'Producción real por producto terminado'
+                    ? 'Producción parcial por producto fabricado'
+                    : 'Producción real por producto fabricado'
                 }}
               </h2>
               <p>
-                Registra únicamente el producto bueno obtenido. La cantidad planeada viene de la OT.
+                Registra únicamente el producto bueno obtenido. La cantidad planeada viene de la
+                orden.
               </p>
             </div>
             @if (puedeEditarProduccion && !control.orden.produccionParcial) {
@@ -429,7 +460,7 @@
                 @if (resultado.lotePt) {
                   <div class="closed-result-trace">
                     <span>
-                      <small>Lote PT</small>
+                      <small>Lote del producto</small>
                       <strong>{{ resultado.lotePt }}</strong>
                     </span>
                     <span>
@@ -492,7 +523,7 @@
                   <th>Cantidad</th>
                   <th>Usuario</th>
                   <th>Salida PEP</th>
-                  <th>Entrada PT</th>
+                  <th>{{ esSemielaborado() ? 'Entrada SE (ES)' : 'Entrada PT' }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -542,7 +573,7 @@
               <strong>{{ resumenMermas().mp | number: '1.0-6' }}</strong>
             </article>
             <article>
-              <span>Merma de PT</span>
+              <span>{{ esSemielaborado() ? 'Merma de SE' : 'Merma de PT' }}</span>
               <strong>{{ resumenMermas().pt | number: '1.0-6' }}</strong>
             </article>
           </div>
@@ -558,7 +589,7 @@
               @for (merma of control.mermas; track merma.id) {
                 <article class="loss-row">
                   <span class="type-badge" [class.pt]="merma.tipoMerma === 'PT'">
-                    {{ merma.tipoMerma }}
+                    {{ esSemielaborado() && merma.tipoMerma === 'PT' ? 'SE' : merma.tipoMerma }}
                   </span>
                   <div class="loss-product">
                     <strong>{{ merma.producto.nombre }}</strong>
@@ -638,7 +669,7 @@
         <section class="content-card quality-section">
           <header class="section-heading">
             <div>
-              <h2>Control de calidad de la OT</h2>
+              <h2>Control de calidad de la orden</h2>
               <p>
                 Ejecuta los formatos publicados de tipo Producción. Las respuestas, reglas,
                 desviaciones y acciones siguen siendo gestionadas por el módulo Calidad.
@@ -659,7 +690,8 @@
                   <div>
                     <strong>Nueva inspección</strong>
                     <small>
-                      Puedes asociarla a un PT de esta orden o dejarla como inspección general.
+                      Puedes asociarla a un producto de esta orden o dejarla como inspección
+                      general.
                     </small>
                   </div>
                   <label>
@@ -682,7 +714,7 @@
                       [value]="productoCalidadId()"
                       (change)="productoCalidadId.set($any($event.target).value)"
                     >
-                      <option value="">General de la OT</option>
+                      <option value="">General de la orden</option>
                       @for (producto of contexto.productos; track producto.id) {
                         <option [value]="producto.id">
                           {{ producto.codigo }} · {{ producto.nombre }}
@@ -715,7 +747,7 @@
                       <b [class]="'execution-status ' + formato.estadoEjecucion.toLowerCase()">
                         {{ formato.estadoEjecucion.replace('_', ' ') }}
                       </b>
-                      <small>{{ formato.cantidadInspecciones }} inspección(es) en esta OT</small>
+                      <small>{{ formato.cantidadInspecciones }} inspección(es) en esta orden</small>
                     </div>
                   </article>
                 }
@@ -741,7 +773,7 @@
                         <small>Versión {{ inspeccion.version?.numeroVersion }}</small>
                       </span>
                       <span>
-                        <strong>{{ inspeccion.producto?.nombre || 'General de la OT' }}</strong>
+                        <strong>{{ inspeccion.producto?.nombre || 'General de la orden' }}</strong>
                         <small>Lote: {{ inspeccion.lote || 'No generado' }}</small>
                       </span>
                       <span>
@@ -803,13 +835,19 @@
             <mat-label>Tipo de merma</mat-label>
             <mat-select formControlName="tipoMerma">
               <mat-option value="MP">Materia prima consumida</mat-option>
-              <mat-option value="PT">Producto terminado</mat-option>
+              <mat-option value="PT">{{
+                esSemielaborado() ? 'Semielaborado (SE)' : 'Producto terminado (PT)'
+              }}</mat-option>
             </mat-select>
           </mat-form-field>
 
           <mat-form-field appearance="outline">
             <mat-label>{{
-              tipoMerma() === 'MP' ? 'Materia prima' : 'Producto terminado'
+              tipoMerma() === 'MP'
+                ? 'Materia prima'
+                : esSemielaborado()
+                  ? 'Semielaborado'
+                  : 'Producto terminado'
             }}</mat-label>
             <mat-select formControlName="productoId">
               @for (producto of productosMerma(); track producto.id) {
@@ -915,8 +953,8 @@
           <p>
             {{
               cierre.produccionParcial
-                ? 'Revisa la producción acumulada antes de finalizar la OT.'
-                : 'Confirma los productos que entrarán al inventario antes de finalizar la OT.'
+                ? 'Revisa la producción acumulada antes de finalizar la orden.'
+                : 'Confirma los productos que entrarán al inventario antes de finalizar la orden.'
             }}
           </p>
         </div>
@@ -931,7 +969,9 @@
           <p>
             {{
               cierre.produccionParcial
-                ? 'Las entradas PT ya fueron registradas con cada parcial.'
+                ? esSemielaborado()
+                  ? 'Las ES ya ingresaron el semielaborado a MP. Confirma el vencimiento de cada lote; el cierre no genera nuevas entradas.'
+                  : 'Las entradas PT ya fueron registradas con cada parcial.'
                 : 'La entrada corresponde al producto bueno obtenido. La merma queda como trazabilidad.'
             }}
           </p>
@@ -949,6 +989,9 @@
                 {{ bodega.codigo }} · {{ bodega.nombre }}
                 @if (bodega.esBodegaPtDefault) {
                   (Predeterminada PT)
+                }
+                @if (bodega.esBodegaSeDefault) {
+                  (Destino SE en MP)
                 }
               </mat-option>
             }
@@ -982,7 +1025,7 @@
                   </strong>
                 </span>
                 <span>
-                  Merma PT
+                  {{ esSemielaborado() ? 'Merma SE' : 'Merma PT' }}
                   <strong>
                     {{ resultado.mermaPt | number: '1.0-6' }}
                     {{ resultado.unidadMedida.simbolo }}

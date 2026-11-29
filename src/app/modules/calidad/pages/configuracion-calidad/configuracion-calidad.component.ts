@@ -10,6 +10,7 @@ import { LugaresInspeccionTabComponent } from '../../components/lugares-inspecci
 import {
   CategoriaElemento,
   MaestroConfig,
+  MaestroCalidad,
   TipoCampo,
   UnidadMedida,
 } from '../../models/calidad.models';
@@ -64,5 +65,10 @@ export class ConfiguracionCalidadComponent implements OnInit {
     this.api
       .listar<CategoriaElemento>('categorias-elemento')
       .subscribe((r) => this.categorias.set(r.data.filter((x) => x.estado)));
+  }
+  actualizarCatalogo(evento: { key: string; registros: MaestroCalidad[] }): void {
+    if (evento.key === 'categorias-elemento')
+      this.categorias.set(evento.registros.filter((r) => r.estado) as CategoriaElemento[]);
+    if (evento.key === 'unidades-medida') this.unidades.set(evento.registros as UnidadMedida[]);
   }
 }

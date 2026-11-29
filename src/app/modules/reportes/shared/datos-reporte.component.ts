@@ -3,7 +3,7 @@ import { Component, computed, input } from '@angular/core';
 export type RegistroReporte = Record<string, unknown>;
 
 const ETIQUETAS: Record<string, string> = {
-  ot: 'OT',
+  ot: 'Orden OP/OS',
   es_calculado: 'Campo calculado',
   valor_calculado: 'Valor calculado',
   fecha_inicio: 'Fecha/hora de inicio real',

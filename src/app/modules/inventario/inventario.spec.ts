@@ -1,11 +1,306 @@
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
-import { of } from 'rxjs';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { of, Subject, throwError } from 'rxjs';
 import { SessionService } from '../../core/auth/session.service';
 import { Inventario } from './inventario';
 import { InventarioService } from './inventario.service';
+import { ProductoOperacionDialog } from './producto-operacion.dialog';
 
 describe('Actualización de captura de inventario', () => {
+  function preparar(api: object = {}) {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: MatDialog, useValue: {} },
+        { provide: InventarioService, useValue: api },
+        { provide: SessionService, useValue: { hasPermission: () => true } },
+      ],
+    });
+    TestBed.overrideComponent(Inventario, { set: { template: '', imports: [] } });
+    const c = TestBed.createComponent(Inventario).componentInstance;
+    c.catalogos.set({
+      productos: [
+        {
+          id: 'p',
+          nombre: 'Pollo',
+          unidadMedidaId: 'kg',
+          categoriaProductoId: 'cat',
+          tipoProducto: 'MP',
+        },
+      ],
+      categorias: [
+        { id: 'cat', nombre: 'Perecederos', requiereLote: true, requiereFechaVencimiento: true },
+      ],
+      unidades: [],
+      bodegas: [],
+      capacidades: { filtroTipoProducto: true },
+    });
+    c.conteoForm.patchValue({ bodegaId: 'b', nota: 'Conteo verificado' });
+    return c;
+  }
+  const linea = {
+    productoId: 'p',
+    lote: 'L1',
+    fechaVencimiento: '2027-01-01',
+    fechaVencimientoOriginal: '2027-01-01',
+    unidadMedidaId: 'kg',
+    unidad: 'kg',
+    cantidad: '12.500',
+    disponible: '10.000',
+    bodegaDestinoId: '',
+  };
+
+  it('exige lote y vencimiento y permite editar sin duplicar ni perder fracciones', () => {
+    const c = preparar();
+    expect(c.capturar('conteos', { ...linea, lote: null })).toContain('requiere lote');
+    expect(c.capturar('conteos', { ...linea, fechaVencimiento: null })).toContain('requiere fecha');
+    expect(c.capturar('conteos', linea)).toBeNull();
+    expect(c.capturar('conteos', { ...linea, cantidad: '13.250', lote: 'L2' }, 0)).toBeNull();
+    expect(c.detallesConteo.length).toBe(1);
+    expect(c.detallesConteo.at(0).value).toMatchObject({ lote: 'L2', cantidadContada: '13.25' });
+    expect(c.capturar('conteos', { ...linea, lote: 'L2' })).toContain('ya está');
+  });
+  it('recarga saldos de un conteo nuevo sin perder lo contado y usa el saldo físico congelado', () => {
+    const c = preparar({
+      existenciasCompletas: () =>
+        of([
+          {
+            productoId: 'p',
+            unidadMedidaId: 'kg',
+            lote: 'L1',
+            fechaVencimiento: '2027-01-01',
+            inventarioFisico: '11.000',
+            inventarioDisponible: '0.000',
+          },
+        ]),
+    });
+    c.capturar('conteos', linea);
+    c.stockConflict.set(true);
+    c.recargarConteo();
+    expect(c.detallesConteo.at(0).value).toMatchObject({
+      cantidadSistema: '11.000',
+      cantidadContada: '12.5',
+    });
+    expect(c.stockConflict()).toBe(false);
+  });
+  it('bloquea el doble guardado y conserva la clave del reintento tras un error de red', () => {
+    const respuesta = new Subject<any>();
+    const crearConteo = vi.fn(() => respuesta);
+    const c = preparar({ crearConteo });
+    c.capturar('conteos', linea);
+    c.guardarConteo();
+    c.guardarConteo();
+    expect(crearConteo).toHaveBeenCalledTimes(1);
+    const primero = crearConteo.mock.calls[0] as unknown as [any];
+    respuesta.error({ status: 0, message: 'Sin conexión' });
+    c.guardarConteo();
+    expect(crearConteo).toHaveBeenCalledTimes(2);
+    expect((crearConteo.mock.calls[1] as unknown as [any])[0].idempotencia).toBe(
+      primero[0].idempotencia,
+    );
+  });
+  it('el diálogo valida las reglas y reconoce un lote existente al editarlo', async () => {
+    const agregar = vi.fn(() => null);
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: MAT_DIALOG_DATA,
+          useValue: {
+            tipo: 'conteos',
+            bodegaId: 'b',
+            bodegaNombre: 'Principal',
+            linea,
+            agregar,
+            catalogos: {
+              productos: [
+                {
+                  id: 'p',
+                  nombre: 'Pollo',
+                  codigo: 'MP01',
+                  unidadMedidaId: 'kg',
+                  categoriaProductoId: 'cat',
+                },
+              ],
+              categorias: [{ id: 'cat', requiereLote: true, requiereFechaVencimiento: true }],
+              unidades: [],
+              bodegas: [],
+            },
+          },
+        },
+        { provide: MatDialogRef, useValue: { close: vi.fn() } },
+        {
+          provide: InventarioService,
+          useValue: {
+            existenciasCompletas: () =>
+              of([
+                {
+                  productoId: 'p',
+                  unidadMedidaId: 'kg',
+                  lote: 'L1',
+                  fechaVencimiento: '2027-01-01',
+                  inventarioFisico: '10.000',
+                  inventarioDisponible: '0.000',
+                },
+              ]),
+          },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(ProductoOperacionDialog);
+    const c = fixture.componentInstance;
+    await vi.waitFor(() => expect(c.cargando()).toBe(false));
+    expect(c.form.controls.nuevoLote.value).toBe(false);
+    expect(c.seleccion()?.lote).toBe('L1');
+    c.form.controls.nuevoLote.setValue(true);
+    c.cambiarModoLote();
+    await vi.waitFor(() => expect(c.cargando()).toBe(false));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="cantidad-sistema"]').disabled).toBe(
+      true,
+    );
+    expect(fixture.nativeElement.querySelector('.balance-help').textContent).toContain(
+      'saldo actual',
+    );
+    c.form.controls.loteNuevo.setValue('');
+    expect(c.form.controls.loteNuevo.invalid).toBe(true);
+    c.form.controls.loteNuevo.setValue('L1');
+    c.agregar();
+    expect(agregar).toHaveBeenCalledWith(
+      expect.objectContaining({ disponible: '10.000', cantidad: '12.500' }),
+    );
+  });
+  it('la tarjeta de inventario inicial habilita la captura manual y desactiva el saldo sin bloquear lo contado', async () => {
+    const agregar = vi.fn(() => null);
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: MAT_DIALOG_DATA,
+          useValue: {
+            tipo: 'conteos',
+            bodegaId: 'b',
+            bodegaNombre: 'Principal',
+            productoId: 'p',
+            agregar,
+            catalogos: {
+              productos: [
+                { id: 'p', nombre: 'Pollo', unidadMedidaId: 'kg', categoriaProductoId: 'cat' },
+              ],
+              categorias: [{ id: 'cat', requiereLote: true, requiereFechaVencimiento: true }],
+              unidades: [{ id: 'kg', nombre: 'Kilogramos' }],
+              bodegas: [],
+            },
+          },
+        },
+        { provide: MatDialogRef, useValue: { close: vi.fn() } },
+        { provide: InventarioService, useValue: { existenciasCompletas: () => of([]) } },
+      ],
+    });
+    const fixture = TestBed.createComponent(ProductoOperacionDialog);
+    const c = fixture.componentInstance;
+    await vi.waitFor(() => expect(c.cargando()).toBe(false));
+    fixture.detectChanges();
+    const saldo = () =>
+      fixture.nativeElement.querySelector('[data-testid="cantidad-sistema"]') as HTMLInputElement;
+    expect(saldo().disabled).toBe(false);
+    const tarjeta = fixture.nativeElement.querySelector('.new-stock-card');
+    expect(tarjeta.textContent).toContain('inventario inicial');
+    tarjeta.querySelector('input[type="checkbox"]').click();
+    await vi.waitFor(() => expect(c.cargando()).toBe(false));
+    fixture.detectChanges();
+    expect(tarjeta.classList.contains('active')).toBe(true);
+    expect(saldo().disabled).toBe(true);
+    expect(saldo().value).toBe('0');
+    expect(fixture.nativeElement.querySelector('[formControlName="texto"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[formControlName="cantidad"]').disabled).toBe(
+      false,
+    );
+    expect(c.form.controls.loteNuevo.invalid).toBe(true);
+    expect(c.form.controls.fechaVencimientoNueva.invalid).toBe(true);
+    c.form.patchValue({
+      loteNuevo: 'INICIAL',
+      fechaVencimientoNueva: '2027-12-31',
+      cantidad: '25.500',
+    });
+    expect(c.unidadSeleccionada()).toBe('Kilogramos');
+    c.agregar();
+    expect(agregar).toHaveBeenCalledWith(
+      expect.objectContaining({ lote: 'INICIAL', cantidad: '25.500', disponible: '0' }),
+    );
+    expect(c.form.controls.nuevoLote.value).toBe(false);
+  });
+  it('al editar una línea nueva activa la tarjeta y al volver al modo registrado recupera el lote sin perder la cantidad', async () => {
+    const existencias: any[] = [];
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: MAT_DIALOG_DATA,
+          useValue: {
+            tipo: 'conteos',
+            bodegaId: 'b',
+            linea,
+            agregar: vi.fn(),
+            catalogos: {
+              productos: [{ id: 'p', nombre: 'Pollo', unidadMedidaId: 'kg' }],
+              categorias: [],
+              unidades: [],
+              bodegas: [],
+            },
+          },
+        },
+        {
+          provide: InventarioService,
+          useValue: { existenciasCompletas: () => of([...existencias]) },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(ProductoOperacionDialog);
+    const c = fixture.componentInstance;
+    await vi.waitFor(() => expect(c.cargando()).toBe(false));
+    expect(c.form.controls.nuevoLote.value).toBe(true);
+    expect(c.form.controls.loteNuevo.value).toBe('L1');
+    existencias.push({
+      productoId: 'p',
+      unidadMedidaId: 'kg',
+      unidad: 'kg',
+      lote: 'L1',
+      fechaVencimiento: '2027-01-01',
+      inventarioDisponible: '3.000',
+    });
+    c.form.controls.nuevoLote.setValue(false);
+    c.cambiarModoLote();
+    await vi.waitFor(() => expect(c.cargando()).toBe(false));
+    expect(c.seleccion()?.lote).toBe('L1');
+    expect(c.cantidadSistema()).toBe('3');
+    expect(c.form.controls.cantidad.value).toBe('12.500');
+    expect(c.capturaValida()).toBe(true);
+  });
+  it('un error al consultar existencias no convierte un saldo desconocido en cero', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: MAT_DIALOG_DATA,
+          useValue: {
+            tipo: 'conteos',
+            bodegaId: 'b',
+            linea,
+            agregar: vi.fn(),
+            catalogos: {
+              productos: [{ id: 'p', nombre: 'Pollo', unidadMedidaId: 'kg' }],
+              categorias: [],
+              unidades: [],
+              bodegas: [],
+            },
+          },
+        },
+        {
+          provide: InventarioService,
+          useValue: { existenciasCompletas: () => throwError(() => ({ status: 500 })) },
+        },
+      ],
+    });
+    const c = TestBed.createComponent(ProductoOperacionDialog).componentInstance;
+    await vi.waitFor(() => expect(c.consultaFallida()).toBe(true));
+    expect(c.capturaValida()).toBe(false);
+  });
   it('envía el filtro MP/PT a los informes y lo omite al consultar el Kardex', () => {
     TestBed.configureTestingModule({
       providers: [

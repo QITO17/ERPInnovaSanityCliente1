@@ -1,6 +1,8 @@
 {
   "extends": "./tsconfig.spec.json",
   "include": [
+    "src/app/modules/produccion/semielaborados.spec.ts",
+    "src/app/modules/produccion/components/solicitudes-mp/solicitudes-mp.component.spec.ts",
     "src/**/*.d.ts",
     "src/app/core/forms/formato-campos.service.spec.ts",
     "src/app/modules/calidad/utils/condiciones.spec.ts",
@@ -18,6 +20,7 @@
     "src/app/modules/calidad/components/lugares-inspeccion-tab/lugares-inspeccion-tab.component.spec.ts",
     "src/app/shared/searchable-select/searchable-select.spec.ts",
     "src/app/modules/inventario/inventario.spec.ts",
-    "src/app/modules/manuales/manuales.spec.ts"
+    "src/app/modules/manuales/manuales.spec.ts",
+    "src/app/modules/home/pages/home/home.spec.ts"
   ]
 }

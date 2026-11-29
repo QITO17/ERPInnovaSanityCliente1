@@ -41,6 +41,7 @@ export interface SolicitudMp {
 }
 
 export interface CrearSolicitudMp {
+  idempotencia?: string;
   tipo: TipoSolicitudMp;
   productoId: string;
   lote: string | null;

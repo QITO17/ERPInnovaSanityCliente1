@@ -87,6 +87,7 @@ export class ProductoFormDialogComponent {
     { value: 'INSUMO', label: 'Insumo' },
     { value: 'EMPAQUE', label: 'Material de empaque' },
     { value: 'PT', label: 'Producto terminado' },
+    { value: 'SE', label: 'Semielaborado (se fabrica con OS y se utiliza como MP)' },
   ];
 
   readonly form = this.fb.nonNullable.group({

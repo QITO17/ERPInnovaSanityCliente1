@@ -1070,3 +1070,14 @@ button mat-spinner {
     height: 18px;
   }
 }
+
+.order-type {
+  color: #a62a28;
+  font-weight: 700;
+}
+.order-type.is-os {
+  color: #28745e;
+}
+.order-header-card.is-os {
+  border-left: 5px solid #28745e;
+}

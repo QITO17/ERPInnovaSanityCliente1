@@ -1,6 +1,6 @@
 {
-  "version": "1.0",
-  "updatedAt": "2026-11-26",
+  "version": "1.1",
+  "updatedAt": "2026-11-29",
   "title": "Manual de usuario",
   "organization": "Productos de Pollo El Príncipe",
   "introduction": "Una guía práctica para resolver dudas y completar tu trabajo paso a paso. Los botones disponibles dependen de los permisos de tu usuario.",
@@ -10,407 +10,1399 @@
     "Antes de confirmar una operación, revisa producto, cantidad, unidad, lote y bodega. Consultar y exportar informes no cambia el inventario."
   ],
   "glossary": [
-    { "term": "MP", "definition": "Materia prima utilizada para fabricar un producto." },
-    { "term": "PT", "definition": "Producto terminado, listo para almacenarse o despacharse." },
-    { "term": "PEP", "definition": "Producto en proceso. Identifica el inventario que está en producción." },
-    { "term": "OP / OT", "definition": "Orden de producción. Algunas pantallas también la llaman OT; ambas identifican la orden que se está trabajando." },
-    { "term": "Lote", "definition": "Identificación que permite seguir el origen y el destino de una cantidad de producto." },
-    { "term": "EN / SA", "definition": "Documentos de entrada y salida de inventario." },
-    { "term": "AJN / AJS", "definition": "Ajustes que aumentan o disminuyen el inventario, respectivamente." },
-    { "term": "TRN / TRS", "definition": "Entrada y salida generadas por un traslado entre bodegas." },
-    { "term": "FEFO", "definition": "Prioridad de uso o despacho para los lotes que vencen primero. Revisa siempre la selección propuesta." },
-    { "term": "Desviación", "definition": "Resultado que no cumple una condición de calidad y que necesita revisión o tratamiento." }
+    {
+      "term": "MP",
+      "definition": "Materia prima utilizada para fabricar un producto."
+    },
+    {
+      "term": "PT",
+      "definition": "Producto terminado, listo para almacenarse o despacharse."
+    },
+    {
+      "term": "PEP",
+      "definition": "Producto en proceso. Identifica el inventario que está en producción."
+    },
+    {
+      "term": "OP / OT",
+      "definition": "Orden de producción. Algunas pantallas también la llaman OT; ambas identifican la orden que se está trabajando."
+    },
+    {
+      "term": "Lote",
+      "definition": "Identificación que permite seguir el origen y el destino de una cantidad de producto."
+    },
+    {
+      "term": "EN / SA",
+      "definition": "Documentos de entrada y salida de inventario."
+    },
+    {
+      "term": "AJN / AJS",
+      "definition": "Ajustes que aumentan o disminuyen el inventario, respectivamente."
+    },
+    {
+      "term": "TRN / TRS",
+      "definition": "Entrada y salida generadas por un traslado entre bodegas."
+    },
+    {
+      "term": "FEFO",
+      "definition": "Prioridad de uso o despacho para los lotes que vencen primero. Revisa siempre la selección propuesta."
+    },
+    {
+      "term": "Desviación",
+      "definition": "Resultado que no cumple una condición de calidad y que necesita revisión o tratamiento."
+    },
+    {
+      "term": "SE",
+      "definition": "Semielaborado que se fabrica mediante una OS y se utiliza como materia prima en otras fórmulas."
+    },
+    {
+      "term": "OS",
+      "definition": "Orden de Semielaborados. Solo fabrica productos SE y trabaja de forma independiente de las OP."
+    },
+    {
+      "term": "ES",
+      "definition": "Entrada de Semielaborados. Cada parcial de una OS genera este documento y aumenta el inventario en la bodega MP configurada."
+    }
   ],
   "chapters": [
     {
-      "id": "administracion", "number": 1, "title": "Administración", "icon": "admin_panel_settings",
+      "id": "administracion",
+      "number": 1,
+      "title": "Administración",
+      "icon": "admin_panel_settings",
       "description": "Acceso al sistema, usuarios y permisos de trabajo.",
       "articles": [
         {
-          "id": "ingresar-al-sistema", "title": "Ingresar y orientarte en el sistema",
+          "id": "ingresar-al-sistema",
+          "title": "Ingresar y orientarte en el sistema",
           "summary": "Empieza con tu usuario y encuentra los módulos que necesitas.",
-          "route": "/home", "keywords": ["login", "contraseña", "acceso", "iniciar sesión", "menú"],
+          "route": "/home",
+          "keywords": [
+            "login",
+            "contraseña",
+            "acceso",
+            "iniciar sesión",
+            "menú"
+          ],
           "before": "Necesitas un usuario activo y la contraseña entregada por el administrador.",
-          "steps": ["En la pantalla de acceso, escribe tu usuario y contraseña.", "Al ingresar, usa el menú lateral o las tarjetas de Inicio para abrir un módulo.", "Abre Manuales y ayuda cuando necesites consultar una tarea.", "Al terminar, selecciona Cerrar sesión."],
+          "steps": [
+            "En la pantalla de acceso, escribe tu usuario y contraseña.",
+            "Al ingresar, usa el menú lateral o las tarjetas de Inicio para abrir un módulo.",
+            "Abre Manuales y ayuda cuando necesites consultar una tarea.",
+            "Al terminar, selecciona Cerrar sesión."
+          ],
           "result": "Verás el inicio de la aplicación y las opciones disponibles para tu trabajo.",
-          "faq": [{ "question": "¿Debo ingresar con mi correo?", "answer": "Ingresa con el nombre de usuario asignado. El correo de contacto puede ser diferente." }, { "question": "¿Por qué una opción no aparece o está deshabilitada?", "answer": "Puede depender de tus permisos o del estado del registro. Revisa el mensaje de la pantalla y consulta al administrador si necesitas acceso." }],
-          "related": ["crear-usuario", "roles-y-permisos"]
+          "faq": [
+            {
+              "question": "¿Debo ingresar con mi correo?",
+              "answer": "Ingresa con el nombre de usuario asignado. El correo de contacto puede ser diferente."
+            },
+            {
+              "question": "¿Por qué una opción no aparece o está deshabilitada?",
+              "answer": "Puede depender de tus permisos o del estado del registro. Revisa el mensaje de la pantalla y consulta al administrador si necesitas acceso."
+            },
+            {
+              "question": "¿Cómo consulto la producción de otro mes en Inicio?",
+              "answer": "En Órdenes de producción, elige mes y año o usa las flechas. Verás las OP y OS registradas por fecha de la orden y las terminadas por fecha de cierre. En producción ahora incluye todas las órdenes activas. Necesitas permiso para consultar Producción o su Control."
+            }
+          ],
+          "related": [
+            "crear-usuario",
+            "roles-y-permisos"
+          ]
         },
         {
-          "id": "crear-usuario", "title": "Crear y actualizar un usuario",
+          "id": "crear-usuario",
+          "title": "Crear y actualizar un usuario",
           "summary": "Asigna una cuenta individual a cada persona que trabajará en la aplicación.",
-          "route": "/administracion/usuarios", "permission": "Usuarios.Ver", "keywords": ["cuenta", "empleado", "contraseña", "cargo", "activo"],
+          "route": "/administracion/usuarios",
+          "permission": "Usuarios.Ver",
+          "keywords": [
+            "cuenta",
+            "empleado",
+            "contraseña",
+            "cargo",
+            "activo"
+          ],
           "before": "Ten definidos el rol y, si aplica, el cargo de la persona.",
-          "steps": ["En Panel de administración, abre Usuarios y selecciona Nuevo usuario.", "Completa nombre, usuario, correo y rol; asigna el cargo si corresponde.", "Define una contraseña de al menos 8 caracteres, con mayúscula, minúscula y número.", "Guarda. Para corregir datos o desactivar la cuenta, usa Editar en la tabla."],
+          "steps": [
+            "En Panel de administración, abre Usuarios y selecciona Nuevo usuario.",
+            "Completa nombre, usuario, correo y rol; asigna el cargo si corresponde.",
+            "Define una contraseña de al menos 8 caracteres, con mayúscula, minúscula y número.",
+            "Guarda. Para corregir datos o desactivar la cuenta, usa Editar en la tabla."
+          ],
           "result": "La persona podrá acceder con las funciones de su rol si la cuenta está activa.",
-          "faq": [{ "question": "¿Cómo cambio una contraseña?", "answer": "En Editar usuario, escribe una nueva contraseña y guarda. Si dejas ese campo vacío, se conserva la actual." }],
-          "related": ["roles-y-permisos", "cargos"]
+          "faq": [
+            {
+              "question": "¿Cómo cambio una contraseña?",
+              "answer": "En Editar usuario, escribe una nueva contraseña y guarda. Si dejas ese campo vacío, se conserva la actual."
+            }
+          ],
+          "related": [
+            "roles-y-permisos",
+            "cargos"
+          ]
         },
         {
-          "id": "roles-y-permisos", "title": "Definir roles y permisos",
+          "id": "roles-y-permisos",
+          "title": "Definir roles y permisos",
           "summary": "Organiza qué puede consultar, crear o modificar cada equipo.",
-          "route": "/administracion/roles", "keywords": ["rol", "acceso", "autorización", "editar", "consultar", "permisos"],
+          "route": "/administracion/roles",
+          "keywords": [
+            "rol",
+            "acceso",
+            "autorización",
+            "editar",
+            "consultar",
+            "permisos"
+          ],
           "before": "Define las tareas que realizará el grupo de usuarios.",
-          "steps": ["Abre Panel de administración > Roles y selecciona Nuevo Rol o Editar.", "Completa el nombre y la descripción del rol.", "Busca los permisos por módulo o por acción y marca los necesarios.", "Guarda el rol y asígnalo a los usuarios correspondientes."],
+          "steps": [
+            "Abre Panel de administración > Roles y selecciona Nuevo Rol o Editar.",
+            "Completa el nombre y la descripción del rol.",
+            "Busca los permisos por módulo o por acción y marca los necesarios.",
+            "Guarda el rol y asígnalo a los usuarios correspondientes."
+          ],
           "result": "Los usuarios del rol tendrán las acciones que les hayas autorizado.",
-          "faq": [{ "question": "¿Por qué puedo consultar pero no guardar?", "answer": "Consultar, crear, editar y otras acciones tienen permisos distintos. En un conteo también se necesita autorización para aplicar el ajuste." }],
-          "related": ["crear-usuario", "permisos-y-menus"]
+          "faq": [
+            {
+              "question": "¿Por qué puedo consultar pero no guardar?",
+              "answer": "Consultar, crear, editar y otras acciones tienen permisos distintos. En un conteo también se necesita autorización para aplicar el ajuste."
+            }
+          ],
+          "related": [
+            "crear-usuario",
+            "permisos-y-menus"
+          ]
         },
         {
-          "id": "permisos-y-menus", "title": "Mantener permisos y menús",
+          "id": "permisos-y-menus",
+          "title": "Mantener permisos y menús",
           "summary": "Consulta las opciones de administración que dan soporte a los accesos.",
-          "route": "/administracion", "keywords": ["menús", "permisos", "administrador", "configuración"],
+          "route": "/administracion",
+          "keywords": [
+            "menús",
+            "permisos",
+            "administrador",
+            "configuración"
+          ],
           "before": "Esta tarea corresponde a la persona responsable de administrar el sistema.",
-          "steps": ["En Panel de administración, abre Permisos para consultar las acciones registradas.", "Usa Roles para asignar las acciones existentes a los equipos de trabajo.", "Consulta Menús cuando necesites revisar la configuración de navegación.", "Coordina los cambios de nombres de permisos y rutas con el responsable del sistema."],
+          "steps": [
+            "En Panel de administración, abre Permisos para consultar las acciones registradas.",
+            "Usa Roles para asignar las acciones existentes a los equipos de trabajo.",
+            "Consulta Menús cuando necesites revisar la configuración de navegación.",
+            "Coordina los cambios de nombres de permisos y rutas con el responsable del sistema."
+          ],
           "result": "La configuración de acceso se mantiene alineada con las funciones de la aplicación.",
-          "faq": [{ "question": "¿Crear un permiso agrega una función nueva?", "answer": "No. La función debe existir en la aplicación. Para dar acceso a una función disponible, asigna su permiso al rol." }],
-          "related": ["roles-y-permisos"]
+          "faq": [
+            {
+              "question": "¿Crear un permiso agrega una función nueva?",
+              "answer": "No. La función debe existir en la aplicación. Para dar acceso a una función disponible, asigna su permiso al rol."
+            }
+          ],
+          "related": [
+            "roles-y-permisos"
+          ]
         }
       ]
     },
     {
-      "id": "maestros", "number": 2, "title": "Maestros", "icon": "category",
+      "id": "maestros",
+      "number": 2,
+      "title": "Maestros",
+      "icon": "category",
       "description": "La información básica que necesitas antes de registrar operaciones.",
       "articles": [
         {
-          "id": "terceros", "title": "Crear un cliente o proveedor",
+          "id": "terceros",
+          "title": "Crear un cliente o proveedor",
           "summary": "Registra los datos de un tercero y define sus roles.",
-          "route": "/maestros/terceros", "permission": "Proveedores.Ver", "keywords": ["tercero", "proveedor", "cliente", "NIT", "correo", "RUT", "documentos"],
+          "route": "/maestros/terceros",
+          "permission": "Proveedores.Ver",
+          "keywords": [
+            "tercero",
+            "proveedor",
+            "cliente",
+            "NIT",
+            "correo",
+            "RUT",
+            "documentos"
+          ],
           "before": "Busca el número de documento para evitar crear el mismo tercero dos veces.",
-          "steps": ["En Maestros > Terceros, abre Nuevo tercero o edita uno existente.", "Marca Cliente, Proveedor o ambos y completa los campos con *.", "Si es cliente, registra el correo de facturación electrónica.", "Agrega datos de contacto y documentos si los necesitas; guarda los cambios."],
+          "steps": [
+            "En Maestros > Terceros, abre Nuevo tercero o edita uno existente.",
+            "Marca Cliente, Proveedor o ambos y completa los campos con *.",
+            "Si es cliente, registra el correo de facturación electrónica.",
+            "Agrega datos de contacto y documentos si los necesitas; guarda los cambios."
+          ],
           "result": "El tercero estará disponible en las operaciones que correspondan a sus roles y estado.",
-          "faq": [{ "question": "¿El correo de contacto llena el de facturación?", "answer": "No. El correo de facturación se registra por separado. Si el tercero es cliente, ese campo es obligatorio." }, { "question": "¿Puedo adjuntar varios documentos?", "answer": "Sí. Puedes seleccionarlos en varias tandas; el máximo es 10 MB por archivo." }],
-          "related": ["nueva-recepcion", "salida-pt"]
+          "faq": [
+            {
+              "question": "¿El correo de contacto llena el de facturación?",
+              "answer": "No. El correo de facturación se registra por separado. Si el tercero es cliente, ese campo es obligatorio."
+            },
+            {
+              "question": "¿Puedo adjuntar varios documentos?",
+              "answer": "Sí. Puedes seleccionarlos en varias tandas; el máximo es 10 MB por archivo."
+            }
+          ],
+          "related": [
+            "nueva-recepcion",
+            "salida-pt"
+          ]
         },
         {
-          "id": "categorias-y-unidades", "title": "Preparar categorías y unidades de medida",
+          "id": "categorias-y-unidades",
+          "title": "Preparar categorías y unidades de medida",
           "summary": "Clasifica los productos y utiliza una unidad consistente en su operación.",
-          "route": "/maestros/categoria-productos", "keywords": ["categoría", "clasificación", "unidad", "kilogramos", "kg", "perecedera"],
+          "route": "/maestros/categoria-productos",
+          "keywords": [
+            "categoría",
+            "clasificación",
+            "unidad",
+            "kilogramos",
+            "kg",
+            "perecedera"
+          ],
           "before": "Define cómo se agruparán y medirán los productos.",
-          "steps": ["En Maestros > Categorías de productos, crea la categoría con su nombre y clasificación.", "Mantén activa la categoría para que pueda seleccionarse.", "Las unidades se administran en Calidad > Configuración > Unidades de medida.", "Selecciona la categoría y la unidad al crear cada producto."],
+          "steps": [
+            "En Maestros > Categorías de productos, crea la categoría con su nombre y clasificación.",
+            "Mantén activa la categoría para que pueda seleccionarse.",
+            "Las unidades se administran en Calidad > Configuración > Unidades de medida.",
+            "Selecciona la categoría y la unidad al crear cada producto."
+          ],
           "result": "Los productos compartirán una clasificación y una forma de medir sus cantidades.",
-          "faq": [{ "question": "¿Una cantidad en gramos se convierte sola a kilogramos?", "answer": "No supongas una conversión automática. Revisa la unidad indicada; las fórmulas requieren una conversión configurada cuando se usan unidades distintas." }],
-          "related": ["productos", "formulas-produccion"]
+          "faq": [
+            {
+              "question": "¿Una cantidad en gramos se convierte sola a kilogramos?",
+              "answer": "No supongas una conversión automática. Revisa la unidad indicada; las fórmulas requieren una conversión configurada cuando se usan unidades distintas."
+            }
+          ],
+          "related": [
+            "productos",
+            "formulas-produccion"
+          ]
         },
         {
-          "id": "productos", "title": "Registrar productos y materias primas",
+          "id": "productos",
+          "title": "Registrar productos y materias primas",
           "summary": "Identifica qué recibes, utilizas, produces o despachas.",
-          "route": "/maestros/productos", "keywords": ["producto", "materia prima", "MP", "PT", "insumo", "empaque", "familia", "temperatura"],
+          "route": "/maestros/productos",
+          "keywords": [
+            "producto",
+            "materia prima",
+            "MP",
+            "PT",
+            "insumo",
+            "empaque",
+            "familia",
+            "temperatura"
+          ],
           "before": "Ten disponibles la categoría y la unidad de medida.",
-          "steps": ["En Maestros > Productos, abre el formulario de creación.", "Escribe el nombre y elige Materia prima, Insumo, Material de empaque o Producto terminado.", "Asigna categoría y unidad. Completa condición térmica y familia cuando correspondan.", "Guarda y comprueba que el producto esté activo."],
+          "steps": [
+            "En Maestros > Productos, abre el formulario de creación.",
+            "Escribe el nombre y elige Materia prima, Insumo, Material de empaque Producto terminado o Semielaborado.",
+            "Asigna categoría y unidad. Completa condición térmica y familia cuando correspondan.",
+            "Guarda y comprueba que el producto esté activo."
+          ],
           "result": "El producto aparecerá en los selectores de los procesos que correspondan a su tipo.",
-          "faq": [{ "question": "¿Por qué no veo un producto en recepción?", "answer": "Verifica que esté activo y sea MP, insumo o empaque. Los productos terminados se registran mediante producción o las operaciones que les correspondan." }],
-          "related": ["categorias-y-unidades", "nueva-recepcion"]
+          "faq": [
+            {
+              "question": "¿Por qué no veo un producto en recepción?",
+              "answer": "Verifica que esté activo y sea MP, insumo o empaque. Los productos terminados se registran mediante producción o las operaciones que les correspondan."
+            },
+            {
+              "question": "¿Qué diferencia hay entre PT y SE?",
+              "answer": "El PT se fabrica con una OP y entra a la bodega de PT. El SE se fabrica con una OS y entra a una bodega MP para utilizarse en otras fórmulas."
+            }
+          ],
+          "related": [
+            "categorias-y-unidades",
+            "nueva-recepcion"
+          ]
         },
         {
-          "id": "bodegas", "title": "Configurar bodegas",
+          "id": "bodegas",
+          "title": "Configurar bodegas",
           "summary": "Diferencia los lugares donde recibes, almacenas y produces.",
-          "route": "/maestros/bodegas", "keywords": ["bodega", "almacén", "PEP", "destino", "ubicación", "PT"],
+          "route": "/maestros/bodegas",
+          "keywords": [
+            "bodega",
+            "almacén",
+            "PEP",
+            "destino",
+            "ubicación",
+            "PT"
+          ],
           "before": "Define el uso de cada bodega y su responsable si aplica.",
-          "steps": ["En Maestros > Bodegas, crea o edita una bodega.", "Completa nombre, tipo y los datos de ubicación que necesites.", "Revisa si corresponde usarla como destino predeterminado de PT.", "Guarda y mantén activa la bodega que se utilizará en operaciones."],
+          "steps": [
+            "En Maestros > Bodegas, crea o edita una bodega.",
+            "Completa nombre, tipo y los datos de ubicación que necesites.",
+            "Revisa si corresponde usarla como destino predeterminado de PT.",
+            "Guarda y mantén activa la bodega que se utilizará en operaciones.",
+            "Define los destinos de producción: PT para OP y destino de semielaborados (MP) para OS. Deben ser bodegas activas diferentes de PEP y entre sí."
+          ],
           "result": "Podrás seleccionar esa bodega al recibir, contar, trasladar o registrar producción.",
-          "faq": [{ "question": "¿Cambiar de bodega mueve la mercancía?", "answer": "Modificar el maestro no traslada existencias. Para mover mercancía entre bodegas, registra el traslado correspondiente." }],
-          "related": ["traslados", "cierre-produccion"]
+          "faq": [
+            {
+              "question": "¿Cambiar de bodega mueve la mercancía?",
+              "answer": "Modificar el maestro no traslada existencias. Para mover mercancía entre bodegas, registra el traslado correspondiente."
+            }
+          ],
+          "related": [
+            "traslados",
+            "cierre-produccion"
+          ]
         },
         {
-          "id": "vehiculos", "title": "Mantener el registro de vehículos",
+          "id": "vehiculos",
+          "title": "Mantener el registro de vehículos",
           "summary": "Guarda los transportes que utilizas con frecuencia.",
-          "route": "/maestros/vehiculos", "keywords": ["vehículo", "carro", "camión", "placa", "marca", "transporte"],
+          "route": "/maestros/vehiculos",
+          "keywords": [
+            "vehículo",
+            "carro",
+            "camión",
+            "placa",
+            "marca",
+            "transporte"
+          ],
           "before": "Comprueba si la placa ya está registrada.",
-          "steps": ["En Maestros > Vehículos, busca la placa.", "Crea o edita el registro con placa, tipo de vehículo y proveedor.", "Completa marca y modelo cuando estén disponibles y guarda."],
+          "steps": [
+            "En Maestros > Vehículos, busca la placa.",
+            "Crea o edita el registro con placa, tipo de vehículo y proveedor.",
+            "Completa marca y modelo cuando estén disponibles y guarda."
+          ],
           "result": "Al buscar la placa en recepción, se podrán cargar sus datos automáticamente.",
-          "faq": [{ "question": "¿Debo registrar antes todos los vehículos?", "answer": "No. En recepción puedes buscar una placa nueva y decidir si guardarla para futuras recepciones o utilizarla como ocasional." }],
-          "related": ["vehiculos-y-adjuntos"]
+          "faq": [
+            {
+              "question": "¿Debo registrar antes todos los vehículos?",
+              "answer": "No. En recepción puedes buscar una placa nueva y decidir si guardarla para futuras recepciones o utilizarla como ocasional."
+            }
+          ],
+          "related": [
+            "vehiculos-y-adjuntos"
+          ]
         },
         {
-          "id": "cargos", "title": "Registrar cargos del personal",
+          "id": "cargos",
+          "title": "Registrar cargos del personal",
           "summary": "Organiza los puestos laborales que se asignan a los usuarios.",
-          "route": "/cargos", "permission": "Cargos.Ver", "keywords": ["cargo", "personal", "puesto", "empleado"],
+          "route": "/cargos",
+          "permission": "Cargos.Ver",
+          "keywords": [
+            "cargo",
+            "personal",
+            "puesto",
+            "empleado"
+          ],
           "before": "Distingue el cargo laboral del rol de acceso al sistema.",
-          "steps": ["En Maestros, abre Cargos.", "Crea o actualiza el nombre del cargo y su estado.", "Asigna el cargo a la persona desde Administración > Usuarios."],
+          "steps": [
+            "En Maestros, abre Cargos.",
+            "Crea o actualiza el nombre del cargo y su estado.",
+            "Asigna el cargo a la persona desde Administración > Usuarios."
+          ],
           "result": "El usuario tendrá identificado su cargo laboral.",
-          "faq": [{ "question": "¿El cargo da permisos?", "answer": "No. El cargo identifica el puesto; el rol determina las funciones autorizadas." }],
-          "related": ["crear-usuario", "roles-y-permisos"]
+          "faq": [
+            {
+              "question": "¿El cargo da permisos?",
+              "answer": "No. El cargo identifica el puesto; el rol determina las funciones autorizadas."
+            }
+          ],
+          "related": [
+            "crear-usuario",
+            "roles-y-permisos"
+          ]
         }
       ]
     },
     {
-      "id": "calidad", "number": 3, "title": "Calidad", "icon": "verified",
+      "id": "calidad",
+      "number": 3,
+      "title": "Calidad",
+      "icon": "verified",
       "description": "Configura controles, ejecuta inspecciones y atiende novedades.",
       "articles": [
         {
-          "id": "configuracion-calidad", "title": "Preparar los catálogos de calidad",
+          "id": "configuracion-calidad",
+          "title": "Preparar los catálogos de calidad",
           "summary": "Define los elementos que utilizarán los formatos y sus controles.",
-          "route": "/calidad/configuracion", "permission": "calidad.ver", "keywords": ["parámetro", "criterio", "checklist", "severidad", "tipo de acción", "unidad"],
+          "route": "/calidad/configuracion",
+          "permission": "calidad.ver",
+          "keywords": [
+            "parámetro",
+            "criterio",
+            "checklist",
+            "severidad",
+            "tipo de acción",
+            "unidad"
+          ],
           "before": "Acuerda con el responsable de calidad qué se medirá y cómo se evaluará.",
-          "steps": ["Abre Calidad > Configuración.", "Revisa tipos de inspección, unidades, parámetros y criterios.", "Para listas de chequeo, prepara categorías y elementos.", "Configura severidades, tipos de acción y campos de tratamiento cuando correspondan."],
+          "steps": [
+            "Abre Calidad > Configuración.",
+            "Revisa tipos de inspección, unidades, parámetros y criterios.",
+            "Para listas de chequeo, prepara categorías y elementos.",
+            "Configura severidades, tipos de acción y campos de tratamiento cuando correspondan."
+          ],
           "result": "Los catálogos estarán listos para diseñar formatos e identificar incumplimientos.",
-          "faq": [{ "question": "¿Crear un parámetro ya lo agrega a una inspección?", "answer": "No. Debe incorporarse al formato y publicarse en una versión antes de utilizarse." }],
-          "related": ["formatos-y-versiones", "acciones-correctivas"]
+          "faq": [
+            {
+              "question": "¿Crear un parámetro ya lo agrega a una inspección?",
+              "answer": "No. Debe incorporarse al formato y publicarse en una versión antes de utilizarse."
+            }
+          ],
+          "related": [
+            "formatos-y-versiones",
+            "acciones-correctivas"
+          ]
         },
         {
-          "id": "lugares-y-programas", "title": "Organizar programas y lugares de inspección",
+          "id": "lugares-y-programas",
+          "title": "Organizar programas y lugares de inspección",
           "summary": "Relaciona cada control con su programa y los lugares donde se ejecuta.",
-          "route": "/calidad/configuracion", "permission": "calidad.ver", "keywords": ["lugar", "área", "programa", "documento", "PDF", "asignar"],
+          "route": "/calidad/configuracion",
+          "permission": "calidad.ver",
+          "keywords": [
+            "lugar",
+            "área",
+            "programa",
+            "documento",
+            "PDF",
+            "asignar"
+          ],
           "before": "Ten definidos los lugares y programas que utiliza tu operación.",
-          "steps": ["En Calidad > Configuración, revisa Programas y Lugares de inspección.", "Registra los datos del programa y su documento PDF cuando aplique.", "Crea los lugares y su clasificación.", "En Formatos, utiliza Asignar lugares de inspección para relacionarlos."],
+          "steps": [
+            "En Calidad > Configuración, revisa Programas y Lugares de inspección.",
+            "Registra los datos del programa y su documento PDF cuando aplique.",
+            "Crea los lugares y su clasificación.",
+            "En Formatos, utiliza Asignar lugares de inspección para relacionarlos."
+          ],
           "result": "El formato podrá ejecutarse en los lugares que tenga asignados.",
-          "faq": [{ "question": "¿Por qué un lugar no aparece al iniciar?", "answer": "Revisa que esté activo y asignado al formato. Confirma también que el formato tenga una versión publicada." }],
-          "related": ["formatos-y-versiones", "ejecutar-inspeccion"]
+          "faq": [
+            {
+              "question": "¿Por qué un lugar no aparece al iniciar?",
+              "answer": "Revisa que esté activo y asignado al formato. Confirma también que el formato tenga una versión publicada."
+            }
+          ],
+          "related": [
+            "formatos-y-versiones",
+            "ejecutar-inspeccion"
+          ]
         },
         {
-          "id": "formatos-y-versiones", "title": "Crear y publicar un formato",
+          "id": "formatos-y-versiones",
+          "title": "Crear y publicar un formato",
           "summary": "Diseña un control y deja una versión lista para usar.",
-          "route": "/calidad/formatos", "permission": "calidad.ver", "keywords": ["formato", "versión", "publicar", "borrador", "sección", "campo", "código"],
+          "route": "/calidad/formatos",
+          "permission": "calidad.ver",
+          "keywords": [
+            "formato",
+            "versión",
+            "publicar",
+            "borrador",
+            "sección",
+            "campo",
+            "código"
+          ],
           "before": "Ten preparados los catálogos y el código documental del formato.",
-          "steps": ["En Calidad > Formatos, selecciona Nuevo formato y registra sus datos.", "Abre Ver versiones y crea una Nueva versión.", "En Configurar, agrega secciones, campos o listas de chequeo y sus condiciones.", "Revisa la configuración y la vigencia; selecciona Publicar versión."],
+          "steps": [
+            "En Calidad > Formatos, selecciona Nuevo formato y registra sus datos.",
+            "Abre Ver versiones y crea una Nueva versión.",
+            "En Configurar, agrega secciones, campos o listas de chequeo y sus condiciones.",
+            "Revisa la configuración y la vigencia; selecciona Publicar versión."
+          ],
           "result": "La versión publicada podrá utilizarse en inspecciones y quedará protegida para conservar el histórico.",
-          "faq": [{ "question": "¿Cómo corrijo una versión publicada?", "answer": "Crea una nueva versión. Las versiones publicadas no se editan directamente." }],
-          "related": ["programar-inspecciones", "ejecutar-inspeccion"]
+          "faq": [
+            {
+              "question": "¿Cómo corrijo una versión publicada?",
+              "answer": "Crea una nueva versión. Las versiones publicadas no se editan directamente."
+            }
+          ],
+          "related": [
+            "programar-inspecciones",
+            "ejecutar-inspeccion"
+          ]
         },
         {
-          "id": "programar-inspecciones", "title": "Programar un formato",
+          "id": "programar-inspecciones",
+          "title": "Programar un formato",
           "summary": "Organiza los días en que debe ejecutarse una inspección.",
-          "route": "/calidad/formatos", "permission": "calidad.ver", "keywords": ["programación", "agenda", "días", "hora", "hoy", "frecuencia"],
+          "route": "/calidad/formatos",
+          "permission": "calidad.ver",
+          "keywords": [
+            "programación",
+            "agenda",
+            "días",
+            "hora",
+            "hoy",
+            "frecuencia"
+          ],
           "before": "El formato debe tener una versión publicada para ejecutarse.",
-          "steps": ["Busca el formato y abre la acción Programación.", "Define fecha de inicio, días de ejecución y hora sugerida.", "Agrega fecha final si corresponde y deja activa la programación.", "Guarda programación y revisa Programadas para hoy en Inspecciones."],
+          "steps": [
+            "Busca el formato y abre la acción Programación.",
+            "Define fecha de inicio, días de ejecución y hora sugerida.",
+            "Agrega fecha final si corresponde y deja activa la programación.",
+            "Guarda programación y revisa Programadas para hoy en Inspecciones."
+          ],
           "result": "El formato aparecerá en la programación del día que corresponda.",
-          "faq": [{ "question": "¿Por qué no aparece hoy?", "answer": "Revisa las fechas, el día de la semana, el estado de la programación y que exista una versión publicada." }],
-          "related": ["formatos-y-versiones", "ejecutar-inspeccion"]
+          "faq": [
+            {
+              "question": "¿Por qué no aparece hoy?",
+              "answer": "Revisa las fechas, el día de la semana, el estado de la programación y que exista una versión publicada."
+            }
+          ],
+          "related": [
+            "formatos-y-versiones",
+            "ejecutar-inspeccion"
+          ]
         },
         {
-          "id": "ejecutar-inspeccion", "title": "Registrar y cerrar una inspección",
+          "id": "ejecutar-inspeccion",
+          "title": "Registrar y cerrar una inspección",
           "summary": "Diligencia el control y revisa los resultados antes del primer guardado.",
-          "route": "/calidad/inspecciones", "permission": "calidad.ver", "keywords": ["inspección", "cumple", "no cumple", "guardar", "bloqueado", "cerrar", "historial"],
+          "route": "/calidad/inspecciones",
+          "permission": "calidad.ver",
+          "keywords": [
+            "inspección",
+            "cumple",
+            "no cumple",
+            "guardar",
+            "bloqueado",
+            "cerrar",
+            "historial"
+          ],
           "before": "Selecciona un formato publicado y el lugar que corresponda.",
-          "steps": ["En Inspecciones, elige Iniciar o Continuar.", "Diligencia las secciones; revisa los valores y cada elemento del checklist.", "Guarda. Los campos configurados para bloqueo quedan protegidos con ese primer guardado.", "Resuelve las acciones pendientes y utiliza Cerrar inspección cuando esté completa."],
+          "steps": [
+            "En Inspecciones, elige Iniciar o Continuar.",
+            "Diligencia las secciones; revisa los valores y cada elemento del checklist.",
+            "Guarda. Los campos configurados para bloqueo quedan protegidos con ese primer guardado.",
+            "Resuelve las acciones pendientes y utiliza Cerrar inspección cuando esté completa."
+          ],
           "result": "La inspección quedará guardada con su responsable, fecha y resultados; al cerrarse será de consulta.",
-          "faq": [{ "question": "¿Por qué no puedo modificar un dato?", "answer": "Puede estar protegido por el primer guardado o porque la inspección ya no es editable. Los campos que permiten corrección pueden modificarse durante el día de la inspección." }, { "question": "¿Todos los elementos cumplen por defecto?", "answer": "En el checklist aparecen en Cumple inicialmente. Revísalos uno a uno y cambia los que no cumplan antes de guardar." }],
-          "related": ["acciones-correctivas", "trazabilidad-calidad"]
+          "faq": [
+            {
+              "question": "¿Por qué no puedo modificar un dato?",
+              "answer": "Puede estar protegido por el primer guardado o porque la inspección ya no es editable. Los campos que permiten corrección pueden modificarse durante el día de la inspección."
+            },
+            {
+              "question": "¿Todos los elementos cumplen por defecto?",
+              "answer": "En el checklist aparecen en Cumple inicialmente. Revísalos uno a uno y cambia los que no cumplan antes de guardar."
+            }
+          ],
+          "related": [
+            "acciones-correctivas",
+            "trazabilidad-calidad"
+          ]
         },
         {
-          "id": "acciones-correctivas", "title": "Atender una acción correctiva",
+          "id": "acciones-correctivas",
+          "title": "Atender una acción correctiva",
           "summary": "Registra lo realizado y entrega evidencias para la revisión y el cierre.",
-          "route": "/calidad/acciones-correctivas", "permission": "calidad.ver", "keywords": ["desviación", "tratamiento", "tarea", "evidencia", "foto", "PDF", "aprobar", "cerrar"],
+          "route": "/calidad/acciones-correctivas",
+          "permission": "calidad.ver",
+          "keywords": [
+            "desviación",
+            "tratamiento",
+            "tarea",
+            "evidencia",
+            "foto",
+            "PDF",
+            "aprobar",
+            "cerrar"
+          ],
           "before": "Abre la acción pendiente y revisa qué condición no se cumplió.",
-          "steps": ["Completa los campos de tratamiento que solicita la acción.", "Si hay una tarea asignada, guarda su documentación antes de adjuntar archivos.", "Adjunta la evidencia solicitada y completa la tarea cuando corresponda.", "Guarda el tratamiento y solicita la revisión de un usuario autorizado para Aprobar y cerrar."],
+          "steps": [
+            "Completa los campos de tratamiento que solicita la acción.",
+            "Si hay una tarea asignada, guarda su documentación antes de adjuntar archivos.",
+            "Adjunta la evidencia solicitada y completa la tarea cuando corresponda.",
+            "Guarda el tratamiento y solicita la revisión de un usuario autorizado para Aprobar y cerrar."
+          ],
           "result": "El tratamiento y sus soportes quedarán asociados a la desviación; el cierre depende de la aprobación requerida.",
-          "faq": [{ "question": "¿Guardar el tratamiento cierra la acción?", "answer": "No siempre. Puede quedar por aprobar. Revisa su estado y las tareas pendientes; guardar no reemplaza el cierre definitivo." }],
-          "related": ["ejecutar-inspeccion", "bloquear-lotes"]
+          "faq": [
+            {
+              "question": "¿Guardar el tratamiento cierra la acción?",
+              "answer": "No siempre. Puede quedar por aprobar. Revisa su estado y las tareas pendientes; guardar no reemplaza el cierre definitivo."
+            }
+          ],
+          "related": [
+            "ejecutar-inspeccion",
+            "bloquear-lotes"
+          ]
         }
       ]
     },
     {
-      "id": "recepcion", "number": 4, "title": "Recepción", "icon": "local_shipping",
+      "id": "recepcion",
+      "number": 4,
+      "title": "Recepción",
+      "icon": "local_shipping",
       "description": "Registra lo que llega, revisa su calidad y confirma el ingreso.",
       "articles": [
         {
-          "id": "nueva-recepcion", "title": "Crear una recepción",
+          "id": "nueva-recepcion",
+          "title": "Crear una recepción",
           "summary": "Registra el proveedor y los productos que llegan a la empresa.",
-          "route": "/recepcion", "permission": "Recepcion.Ver", "keywords": ["recepción", "proveedor", "buscar", "NIT", "materia prima", "cantidad", "costo"],
+          "route": "/recepcion",
+          "permission": "Recepcion.Ver",
+          "keywords": [
+            "recepción",
+            "proveedor",
+            "buscar",
+            "NIT",
+            "materia prima",
+            "cantidad",
+            "costo"
+          ],
           "before": "Necesitas proveedor, productos, unidades y bodegas activos.",
-          "steps": ["En Recepción, selecciona Nueva recepción.", "Define la fecha y busca al proveedor por nombre o documento.", "Busca cada producto por nombre o código; indica su bodega, cantidad recibida y costo unitario.", "Completa lote y vencimiento cuando se soliciten; usa Crear y continuar."],
+          "steps": [
+            "En Recepción, selecciona Nueva recepción.",
+            "Define la fecha y busca al proveedor por nombre o documento.",
+            "Busca cada producto por nombre o código; indica su bodega, cantidad recibida y costo unitario.",
+            "Completa lote y vencimiento cuando se soliciten; usa Crear y continuar."
+          ],
           "result": "Se abrirá el detalle de la recepción en proceso. Crear el registro aún no genera el ingreso definitivo al inventario.",
-          "faq": [{ "question": "¿Cómo asigno la misma bodega a varios productos?", "answer": "Elige Bodega para todos y utiliza Asignar bodega a todos. Revisa después cada fila antes de guardar." }],
-          "related": ["vehiculos-y-adjuntos", "verificar-recepcion", "terminar-recepcion"]
+          "faq": [
+            {
+              "question": "¿Cómo asigno la misma bodega a varios productos?",
+              "answer": "Elige Bodega para todos y utiliza Asignar bodega a todos. Revisa después cada fila antes de guardar."
+            }
+          ],
+          "related": [
+            "vehiculos-y-adjuntos",
+            "verificar-recepcion",
+            "terminar-recepcion"
+          ]
         },
         {
-          "id": "vehiculos-y-adjuntos", "title": "Buscar un vehículo y adjuntar soportes",
+          "id": "vehiculos-y-adjuntos",
+          "title": "Buscar un vehículo y adjuntar soportes",
           "summary": "Identifica el transporte y conserva fotos o documentos de la entrega.",
-          "route": "/recepcion", "permission": "Recepcion.Ver", "keywords": ["placa", "vehículo", "carro", "ocasional", "guardar", "adjuntar", "foto", "PDF", "certificado"],
+          "route": "/recepcion",
+          "permission": "Recepcion.Ver",
+          "keywords": [
+            "placa",
+            "vehículo",
+            "carro",
+            "ocasional",
+            "guardar",
+            "adjuntar",
+            "foto",
+            "PDF",
+            "certificado"
+          ],
           "before": "Abre una recepción que esté en proceso.",
-          "steps": ["En Vehículos, agrega una tarjeta, escribe la placa y selecciona Buscar placa.", "Si existe, revisa los datos cargados. Si es nueva, elige Guardar vehículo o Usar como ocasional.", "Completa los datos del transporte y guarda el vehículo.", "En Resumen > Documentos adjuntos, usa Adjuntar foto o PDF y selecciona el archivo."],
+          "steps": [
+            "En Vehículos, agrega una tarjeta, escribe la placa y selecciona Buscar placa.",
+            "Si existe, revisa los datos cargados. Si es nueva, elige Guardar vehículo o Usar como ocasional.",
+            "Completa los datos del transporte y guarda el vehículo.",
+            "En Resumen > Documentos adjuntos, usa Adjuntar foto o PDF y selecciona el archivo."
+          ],
           "result": "El vehículo y los soportes quedarán asociados a esa recepción; los adjuntos podrán descargarse.",
-          "faq": [{ "question": "¿Qué archivos puedo adjuntar?", "answer": "Fotos JPG o PNG y documentos PDF. Si el archivo supera el límite configurado, la aplicación mostrará el motivo del rechazo." }, { "question": "¿Qué significa ocasional?", "answer": "El vehículo se utiliza en esta recepción sin crear un registro para futuras entregas." }],
-          "related": ["nueva-recepcion", "verificar-recepcion"]
+          "faq": [
+            {
+              "question": "¿Qué archivos puedo adjuntar?",
+              "answer": "Fotos JPG o PNG y documentos PDF. Si el archivo supera el límite configurado, la aplicación mostrará el motivo del rechazo."
+            },
+            {
+              "question": "¿Qué significa ocasional?",
+              "answer": "El vehículo se utiliza en esta recepción sin crear un registro para futuras entregas."
+            }
+          ],
+          "related": [
+            "nueva-recepcion",
+            "verificar-recepcion"
+          ]
         },
         {
-          "id": "verificar-recepcion", "title": "Revisar condiciones y temperaturas",
+          "id": "verificar-recepcion",
+          "title": "Revisar condiciones y temperaturas",
           "summary": "Completa los controles de calidad antes de terminar la recepción.",
-          "route": "/recepcion", "permission": "Recepcion.Ver", "keywords": ["temperatura", "verificación", "certificado", "plagas", "novedad", "acción de mejora", "ambiente"],
+          "route": "/recepcion",
+          "permission": "Recepcion.Ver",
+          "keywords": [
+            "temperatura",
+            "verificación",
+            "certificado",
+            "plagas",
+            "novedad",
+            "acción de mejora",
+            "ambiente"
+          ],
           "before": "Revisa que estén registrados los productos recibidos.",
-          "steps": ["Abre las pestañas de verificación, temperaturas y condición ambiental.", "Registra los resultados reales; revisa los productos que requieren temperatura.", "Guarda cada sección que hayas completado.", "Si aparece una novedad o acción de mejora, registra su revisión y la decisión correspondiente."],
+          "steps": [
+            "Abre las pestañas de verificación, temperaturas y condición ambiental.",
+            "Registra los resultados reales; revisa los productos que requieren temperatura.",
+            "Guarda cada sección que hayas completado.",
+            "Si aparece una novedad o acción de mejora, registra su revisión y la decisión correspondiente."
+          ],
           "result": "La recepción tendrá los controles necesarios para evaluar qué productos se aceptan.",
-          "faq": [{ "question": "¿Por qué la temperatura genera una novedad?", "answer": "Se compara con la condición térmica configurada para el producto. Revisa la medición y atiende la acción pendiente antes de finalizar." }],
-          "related": ["terminar-recepcion", "acciones-correctivas"]
+          "faq": [
+            {
+              "question": "¿Por qué la temperatura genera una novedad?",
+              "answer": "Se compara con la condición térmica configurada para el producto. Revisa la medición y atiende la acción pendiente antes de finalizar."
+            }
+          ],
+          "related": [
+            "terminar-recepcion",
+            "acciones-correctivas"
+          ]
         },
         {
-          "id": "terminar-recepcion", "title": "Terminar una recepción e ingresar mercancía",
+          "id": "terminar-recepcion",
+          "title": "Terminar una recepción e ingresar mercancía",
           "summary": "Confirma la revisión y genera las entradas de los productos aceptados.",
-          "route": "/recepcion", "permission": "Recepcion.Ver", "keywords": ["terminar proceso", "finalizar", "entrada", "EN", "rechazar", "aceptar", "inventario", "pendiente"],
+          "route": "/recepcion",
+          "permission": "Recepcion.Ver",
+          "keywords": [
+            "terminar proceso",
+            "finalizar",
+            "entrada",
+            "EN",
+            "rechazar",
+            "aceptar",
+            "inventario",
+            "pendiente"
+          ],
           "before": "Guarda los datos y resuelve las verificaciones, temperaturas y decisiones pendientes.",
-          "steps": ["Revisa cantidades, costos, lotes, vencimientos y bodegas de cada producto.", "Confirma las decisiones de las novedades y el resultado que corresponda.", "Selecciona Terminar proceso y revisa el mensaje final.", "Consulta los documentos de entrada y las existencias generadas."],
+          "steps": [
+            "Revisa cantidades, costos, lotes, vencimientos y bodegas de cada producto.",
+            "Confirma las decisiones de las novedades y el resultado que corresponda.",
+            "Selecciona Terminar proceso y revisa el mensaje final.",
+            "Consulta los documentos de entrada y las existencias generadas."
+          ],
           "result": "Los productos aceptados ingresan por su bodega. Una recepción rechazada no genera entrada; al finalizar, la información queda de consulta.",
-          "faq": [{ "question": "¿Por qué no permite terminar?", "answer": "Revisa el mensaje: puede faltar una bodega, una temperatura obligatoria o la decisión de una novedad. Completa y guarda esa sección antes de intentar otra vez." }],
-          "related": ["verificar-recepcion", "consultar-existencias", "consultar-kardex"]
+          "faq": [
+            {
+              "question": "¿Por qué no permite terminar?",
+              "answer": "Revisa el mensaje: puede faltar una bodega, una temperatura obligatoria o la decisión de una novedad. Completa y guarda esa sección antes de intentar otra vez."
+            }
+          ],
+          "related": [
+            "verificar-recepcion",
+            "consultar-existencias",
+            "consultar-kardex"
+          ]
         }
       ]
     },
     {
-      "id": "inventario", "number": 5, "title": "Inventarios", "icon": "inventory_2",
+      "id": "inventario",
+      "number": 5,
+      "title": "Inventarios",
+      "icon": "inventory_2",
       "description": "Consulta existencias y registra conteos, traslados y bloqueos.",
       "articles": [
         {
-          "id": "consultar-existencias", "title": "Consultar existencias y alertas de stock",
+          "id": "consultar-existencias",
+          "title": "Consultar existencias y alertas de stock",
           "summary": "Encuentra el saldo de un producto por bodega y lote.",
-          "route": "/inventario", "permission": "Inventario.Ver", "keywords": ["existencia", "stock", "saldo", "mínimo", "reorden", "disponible", "congelado", "familia"],
+          "route": "/inventario",
+          "permission": "Inventario.Ver",
+          "keywords": [
+            "existencia",
+            "stock",
+            "saldo",
+            "mínimo",
+            "reorden",
+            "disponible",
+            "congelado",
+            "familia"
+          ],
           "before": "Identifica el producto o la bodega que deseas consultar.",
-          "steps": ["En Inventario > Existencias, escribe o selecciona el producto.", "Combina filtros de bodega, categoría, tipo o disponibilidad y selecciona Consultar.", "Revisa cantidad, unidad, lote, vencimiento y alertas.", "Si tienes permiso, abre la configuración de stock y registra los límites de reposición."],
+          "steps": [
+            "En Inventario > Existencias, escribe o selecciona el producto.",
+            "Combina filtros de bodega, categoría, tipo o disponibilidad y selecciona Consultar.",
+            "Revisa cantidad, unidad, lote, vencimiento y alertas.",
+            "Si tienes permiso, abre la configuración de stock y registra los límites de reposición."
+          ],
           "result": "Verás las existencias y las alertas de la selección consultada.",
-          "faq": [{ "question": "¿Un lote congelado está disponible para operar?", "answer": "No. Puede conservar saldo físico, pero no está disponible para consumo, traslado o despacho mientras esté congelado." }, { "question": "¿Qué significa Pendiente de clasificación?", "answer": "Existe un movimiento histórico cuya dirección no está definida. Debe revisarse antes de tomar ese saldo como disponible." }],
-          "related": ["bloquear-lotes", "consultar-kardex"]
+          "faq": [
+            {
+              "question": "¿Un lote congelado está disponible para operar?",
+              "answer": "No. Puede conservar saldo físico, pero no está disponible para consumo, traslado o despacho mientras esté congelado."
+            },
+            {
+              "question": "¿Qué significa Pendiente de clasificación?",
+              "answer": "Existe un movimiento histórico cuya dirección no está definida. Debe revisarse antes de tomar ese saldo como disponible."
+            }
+          ],
+          "related": [
+            "bloquear-lotes",
+            "consultar-kardex"
+          ]
         },
         {
-          "id": "conteo-fisico", "title": "Guardar un conteo físico",
+          "id": "conteo-fisico",
+          "title": "Guardar un conteo físico",
           "summary": "Compara lo contado con el sistema y registra el ajuste necesario.",
-          "route": "/inventario", "permission": "Inventario.Ver", "keywords": ["conteo", "contar", "ajuste", "AJN", "AJS", "diferencia", "nota", "guardar"],
+          "route": "/inventario",
+          "permission": "Inventario.Ver",
+          "keywords": [
+            "conteo",
+            "contar",
+            "ajuste",
+            "AJN",
+            "AJS",
+            "diferencia",
+            "nota",
+            "guardar"
+          ],
           "before": "Cuenta por bodega, producto y lote. Necesitas permisos para contar y aplicar ajustes.",
-          "steps": ["En Conteos físicos, selecciona Nuevo conteo; la pantalla te llevará al formulario.", "Elige la bodega y escribe una nota que explique el conteo.", "Agrega productos, confirma lote y vencimiento y escribe la cantidad contada.", "Revisa la columna Ajuste y guarda el conteo."],
+          "steps": [
+            "En Conteos físicos, selecciona Nuevo conteo y elige bodega y nota.",
+            "Busca el producto por código o nombre y selecciona su existencia registrada.",
+            "Para inventario inicial o un lote no listado, activa la tarjeta correspondiente. La cantidad del sistema se calcula automáticamente; registra el lote y vencimiento obligatorios y la cantidad contada.",
+            "Usa Editar para corregir una línea. Si el saldo cambió, selecciona Actualizar existencias: lo contado se conserva. Revisa el ajuste y guarda."
+          ],
           "result": "El conteo se guarda y aplica. Las diferencias generan ajustes de entrada o salida; si no hay diferencia, no se genera movimiento.",
-          "faq": [{ "question": "¿Qué hago si cambió la existencia mientras contaba?", "answer": "Actualiza las existencias, revisa nuevamente las cantidades y vuelve a guardar. No repitas el envío sin revisar el aviso." }, { "question": "¿Puedo usar decimales?", "answer": "Sí, hasta tres decimales. Los ceros sobrantes se ocultan para facilitar la lectura." }],
-          "related": ["consultar-existencias", "consultar-kardex"]
+          "faq": [
+            {
+              "question": "¿Qué hago si cambió la existencia mientras contaba?",
+              "answer": "Actualiza las existencias, revisa nuevamente las cantidades y vuelve a guardar. No repitas el envío sin revisar el aviso."
+            },
+            {
+              "question": "¿Puedo usar decimales?",
+              "answer": "Sí, hasta tres decimales. Los ceros sobrantes se ocultan para facilitar la lectura."
+            }
+          ],
+          "related": [
+            "consultar-existencias",
+            "consultar-kardex"
+          ]
         },
         {
-          "id": "traslados", "title": "Trasladar mercancía entre bodegas",
+          "id": "traslados",
+          "title": "Trasladar mercancía entre bodegas",
           "summary": "Mueve existencias conservando producto, unidad y lote.",
-          "route": "/inventario", "permission": "Inventario.Ver", "keywords": ["traslado", "bodega origen", "bodega destino", "TRN", "TRS", "mover"],
+          "route": "/inventario",
+          "permission": "Inventario.Ver",
+          "keywords": [
+            "traslado",
+            "bodega origen",
+            "bodega destino",
+            "TRN",
+            "TRS",
+            "mover"
+          ],
           "before": "La bodega de origen debe tener saldo operativo suficiente.",
-          "steps": ["Abre la pestaña Traslados y crea el traslado.", "Selecciona la bodega de origen y agrega el producto y lote.", "Indica cantidad y bodega de destino; repite si hay varios destinos.", "Revisa el total solicitado y confirma el traslado."],
+          "steps": [
+            "Abre la pestaña Traslados y crea el traslado.",
+            "Selecciona la bodega de origen y agrega el producto y lote.",
+            "Indica cantidad y bodega de destino; repite si hay varios destinos.",
+            "Revisa el total solicitado y confirma el traslado."
+          ],
           "result": "Se generan la salida de origen y las entradas de destino. Podrás consultar sus documentos.",
-          "faq": [{ "question": "¿Puedo solicitar el mismo saldo para dos destinos?", "answer": "Puedes repartirlo, pero la suma de las cantidades no puede exceder el disponible del origen." }],
-          "related": ["consultar-existencias", "consultar-kardex"]
+          "faq": [
+            {
+              "question": "¿Puedo solicitar el mismo saldo para dos destinos?",
+              "answer": "Puedes repartirlo, pero la suma de las cantidades no puede exceder el disponible del origen."
+            }
+          ],
+          "related": [
+            "consultar-existencias",
+            "consultar-kardex"
+          ]
         },
         {
-          "id": "bloquear-lotes", "title": "Congelar y liberar un lote",
+          "id": "bloquear-lotes",
+          "title": "Congelar y liberar un lote",
           "summary": "Evita que un lote se utilice mientras necesita revisión.",
-          "route": "/inventario", "permission": "Inventario.Ver", "keywords": ["bloqueo", "congelar", "liberar", "calidad", "lote", "motivo"],
+          "route": "/inventario",
+          "permission": "Inventario.Ver",
+          "keywords": [
+            "bloqueo",
+            "congelar",
+            "liberar",
+            "calidad",
+            "lote",
+            "motivo"
+          ],
           "before": "Identifica la existencia exacta: producto, bodega, unidad, lote y vencimiento.",
-          "steps": ["En Existencias, localiza el lote y abre la acción de bloqueo si tu usuario tiene permiso.", "Registra el motivo y confirma la congelación.", "Para volver a utilizarlo, registra la liberación y su justificación cuando esté autorizado.", "Consulta el historial para revisar quién realizó cada acción."],
+          "steps": [
+            "En Existencias, localiza el lote y abre la acción de bloqueo si tu usuario tiene permiso.",
+            "Registra el motivo y confirma la congelación.",
+            "Para volver a utilizarlo, registra la liberación y su justificación cuando esté autorizado.",
+            "Consulta el historial para revisar quién realizó cada acción."
+          ],
           "result": "La congelación restringe el uso del lote sin cambiar su cantidad física.",
-          "faq": [{ "question": "¿Una corrección de calidad libera automáticamente el lote?", "answer": "No asumas que quedó liberado. Revisa su estado en Existencias y registra la liberación que corresponda." }],
-          "related": ["acciones-correctivas", "consultar-existencias"]
+          "faq": [
+            {
+              "question": "¿Una corrección de calidad libera automáticamente el lote?",
+              "answer": "No asumas que quedó liberado. Revisa su estado en Existencias y registra la liberación que corresponda."
+            }
+          ],
+          "related": [
+            "acciones-correctivas",
+            "consultar-existencias"
+          ]
         }
       ]
     },
     {
-      "id": "produccion", "number": 6, "title": "Producción", "icon": "precision_manufacturing",
-      "description": "Desde la fórmula y la entrega de MP hasta el producto terminado y su despacho.",
+      "id": "produccion",
+      "number": 6,
+      "title": "Producción",
+      "icon": "precision_manufacturing",
+      "description": "Fórmulas, OP para productos terminados y OS para semielaborados, parciales, calidad y movimientos de inventario.",
       "articles": [
         {
-          "id": "formulas-produccion", "title": "Preparar una fórmula de producción",
-          "summary": "Define los componentes y cantidades de referencia de un producto terminado.",
-          "route": "/produccion/formulas", "permission": "produccion.ver", "keywords": ["fórmula", "receta", "rendimiento", "componente", "unidad", "conversión"],
-          "before": "Registra el PT y sus materias primas con las unidades correctas.",
-          "steps": ["En Producción > Fórmulas, crea o edita la fórmula del PT.", "Define la cantidad base e incorpora los componentes requeridos.", "Revisa cantidades y unidades; configura conversiones cuando sean necesarias.", "Guarda la fórmula y revisa su estado antes de utilizarla en una orden."],
+          "id": "formulas-produccion",
+          "title": "Preparar una fórmula de producción",
+          "summary": "Define los componentes de un PT o semielaborado (SE).",
+          "route": "/produccion/formulas",
+          "permission": "produccion.ver",
+          "keywords": [
+            "fórmula",
+            "receta",
+            "rendimiento",
+            "componente",
+            "unidad",
+            "conversión"
+          ],
+          "before": "Registra el producto a fabricar como PT o SE, y sus componentes con las unidades correctas.",
+          "steps": [
+            "En Producción > Fórmulas, busca el PT o SE por código o nombre.",
+            "Agrega materias primas, insumos, empaques o semielaborados y sus cantidades por unidad de producto.",
+            "Revisa las unidades y conversiones. Un producto no puede formar parte de su propia fórmula, ni a través de otro semielaborado.",
+            "Guarda. La fórmula quedará disponible para simular una OP si es PT, o una OS si es SE."
+          ],
           "result": "La fórmula servirá para calcular los requerimientos de MP al simular una orden.",
-          "faq": [{ "question": "¿Guardar la fórmula consume inventario?", "answer": "No. Define la referencia de fabricación. Los movimientos se generan al confirmar las operaciones de la orden." }],
-          "related": ["orden-y-simulacion", "productos"]
+          "faq": [
+            {
+              "question": "¿Guardar la fórmula consume inventario?",
+              "answer": "No. Define la referencia de fabricación. Los movimientos se generan al confirmar las operaciones de la orden."
+            }
+          ],
+          "related": [
+            "orden-y-simulacion",
+            "productos"
+          ]
         },
         {
-          "id": "orden-y-simulacion", "title": "Crear una orden y simular sus materias primas",
+          "id": "orden-y-simulacion",
+          "title": "Crear una OP o una OS y simular sus materiales",
           "summary": "Comprueba qué necesitas fabricar y si hay materia prima suficiente.",
-          "route": "/produccion/ordenes", "permission": "produccion.ver", "keywords": ["orden", "OP", "OT", "simular", "faltante", "lote", "fórmula", "salida MP"],
-          "before": "Necesitas productos terminados con fórmula y existencias disponibles.",
-          "steps": ["En Producción > Órdenes, selecciona Nueva orden y agrega los PT y cantidades.", "Guarda y utiliza Simular MP.", "Revisa requeridos, disponibles, faltantes, lotes y bodegas.", "Si la selección es correcta y tu usuario está autorizado, utiliza Confirmar salida de MP."],
+          "route": "/produccion/ordenes",
+          "permission": "produccion.ver",
+          "keywords": [
+            "orden",
+            "OP",
+            "OT",
+            "simular",
+            "faltante",
+            "lote",
+            "fórmula",
+            "salida MP",
+            "OS",
+            "SE",
+            "semielaborado"
+          ],
+          "before": "Necesitas productos PT o SE activos con fórmula y materiales disponibles.",
+          "steps": [
+            "En Producción > Órdenes, elige OP · Productos terminados u OS · Semielaborados. Lee la tarjeta que explica su destino.",
+            "Selecciona Nueva OP o Nueva OS. Agrega únicamente productos del tipo seleccionado y sus cantidades.",
+            "Guarda y selecciona Simular MP. Revisa saldos, faltantes, lotes y bodegas; simular no reserva ni mueve inventario.",
+            "Resuelve los faltantes y utiliza Volver a simular para consultar los saldos actualizados. Confirma la salida de MP cuando esté completa."
+          ],
           "result": "Simular no mueve inventario. Confirmar la salida entrega la MP a PEP y deja la orden lista para iniciar producción.",
-          "faq": [{ "question": "¿Qué hago si la simulación muestra faltantes?", "answer": "Revisa cantidades, unidades, lotes y bodegas disponibles. Resuelve el faltante y vuelve a simular antes de confirmar." }],
-          "related": ["registrar-produccion", "solicitudes-mp"]
+          "faq": [
+            {
+              "question": "¿Qué hago si la simulación muestra faltantes?",
+              "answer": "Revisa cantidades, unidades, lotes y bodegas disponibles. Resuelve el faltante y vuelve a simular antes de confirmar."
+            }
+          ],
+          "related": [
+            "registrar-produccion",
+            "solicitudes-mp"
+          ]
         },
         {
-          "id": "registrar-produccion", "title": "Iniciar y registrar la producción",
+          "id": "semielaborados-os",
+          "title": "Fabricar semielaborados con una OS",
+          "summary": "Prepara un producto intermedio y déjalo disponible como materia prima.",
+          "route": "/produccion/ordenes",
+          "permission": "produccion.ver",
+          "keywords": [
+            "semielaborado",
+            "SE",
+            "OS",
+            "ES",
+            "parcial",
+            "bodega MP",
+            "vencimiento",
+            "lote",
+            "fórmula"
+          ],
+          "before": "Crea el producto como Semielaborado (SE), prepara su fórmula y configura una bodega MP activa como destino predeterminado de SE en Maestros > Bodegas.",
+          "steps": [
+            "Selecciona OS · Semielaborados en Órdenes y crea una Nueva OS. Las OP y OS tienen números independientes y no mezclan PT con SE.",
+            "Agrega los SE y cantidades; simula los materiales y confirma la salida a PEP.",
+            "En Control > Listas para producción, abre la OS y registra el vencimiento antes de iniciar. El lote usa el mismo consecutivo de PT.",
+            "Registra cada parcial. Su ES ingresa la cantidad obtenida a la bodega MP configurada y conserva lote y vencimiento.",
+            "Completa calidad y mermas. Al cerrar, valida los vencimientos y cantidades. El cierre no vuelve a generar las ES.",
+            "Utiliza el SE como componente de otra fórmula. Su siguiente OP u OS consultará el saldo disponible para consumirlo."
+          ],
+          "result": "El semielaborado conserva su tipo SE y queda disponible en inventario MP con trazabilidad hacia su OS de origen.",
+          "faq": [
+            {
+              "question": "¿Una OS puede fabricar también PT?",
+              "answer": "No. Cada orden tiene un tipo fijo: OP fabrica PT; OS fabrica SE. Crea órdenes separadas."
+            },
+            {
+              "question": "¿El SE está disponible antes de cerrar?",
+              "answer": "Sí. Cada parcial genera una ES y deja su cantidad disponible. Por eso el vencimiento es obligatorio antes del primer parcial."
+            },
+            {
+              "question": "¿Dónde consulto las ES?",
+              "answer": "En existencias, Kardex, movimientos y control estadístico. Filtra por tipo SE. En trazabilidad puedes buscar la OS o el producto y lote; se relacionan las órdenes que lo consumieron."
+            },
+            {
+              "question": "¿Por qué no puedo producir el primer parcial?",
+              "answer": "Revisa materiales liberados a PEP, vencimiento y la configuración de la bodega de destino SE. Debe ser activa, distinta de PEP y del destino predeterminado de PT."
+            }
+          ],
+          "related": [
+            "productos",
+            "formulas-produccion",
+            "registrar-produccion",
+            "cierre-produccion",
+            "consultar-kardex"
+          ]
+        },
+        {
+          "id": "registrar-produccion",
+          "title": "Iniciar y registrar la producción",
           "summary": "Registra lo obtenido realmente en la orden, completo o por parciales.",
-          "route": "/produccion/control", "permission": "produccion.control.ver", "keywords": ["iniciar", "control", "parcial", "producción real", "PEP", "PT", "lote", "vencimiento"],
+          "route": "/produccion/control",
+          "permission": "produccion.control.ver",
+          "keywords": [
+            "iniciar",
+            "control",
+            "parcial",
+            "producción real",
+            "PEP",
+            "PT",
+            "lote",
+            "vencimiento"
+          ],
           "before": "La orden debe tener confirmada la salida de MP.",
-          "steps": ["En Producción > Control, abre la orden lista para producción.", "Revisa los datos de inicio y selecciona Iniciar producción.", "En Producción real o Producción parcial, registra las cantidades buenas y los datos solicitados.", "Guarda y revisa el resultado y el historial antes de registrar otro parcial."],
-          "result": "La orden conservará lo producido. En producción parcial, cada registro genera la entrada de PT que le corresponde.",
-          "faq": [{ "question": "¿Debo volver a ingresar los parciales al cerrar?", "answer": "No. El cierre reconoce las entradas de los parciales y no debe duplicarlas." }],
-          "related": ["mermas-y-pcc", "cierre-produccion"]
+          "steps": [
+            "En Producción > Control, abre la OP u OS. Ambos tipos aparecen juntos en Listas para producción, En producción y Finalizadas.",
+            "Antes de iniciar, registra la fecha de vencimiento de cada producto. El sistema asigna su lote con el consecutivo compartido.",
+            "Inicia la producción y registra las cantidades buenas obtenidas en cada parcial.",
+            "Revisa el documento de entrada: una OP ingresa a PT; una OS genera ES en la bodega MP configurada. No vuelvas a ingresar esos parciales al cerrar."
+          ],
+          "result": "Cada parcial registra su consumo desde PEP y la entrada del producto fabricado, con lote y vencimiento.",
+          "faq": [
+            {
+              "question": "¿Debo volver a ingresar los parciales al cerrar?",
+              "answer": "No. El cierre reconoce las entradas de los parciales y no debe duplicarlas."
+            }
+          ],
+          "related": [
+            "mermas-y-pcc",
+            "cierre-produccion"
+          ]
         },
         {
-          "id": "mermas-y-pcc", "title": "Registrar mermas y controles de calidad de la orden",
+          "id": "mermas-y-pcc",
+          "title": "Registrar mermas y controles de calidad de la orden",
           "summary": "Deja trazabilidad de las pérdidas y de los controles realizados en producción.",
-          "route": "/produccion/control", "permission": "produccion.control.ver", "keywords": ["merma", "PCC", "guardar", "diálogo", "calidad", "inspección", "motivo"],
+          "route": "/produccion/control",
+          "permission": "produccion.control.ver",
+          "keywords": [
+            "merma",
+            "PCC",
+            "guardar",
+            "diálogo",
+            "calidad",
+            "inspección",
+            "motivo"
+          ],
           "before": "Abre la orden en Control y confirma qué producto se está registrando.",
-          "steps": ["En Mermas, selecciona Registrar merma.", "Elige MP o PT, producto, cantidad y motivo; agrega la observación y usa Guardar merma.", "En el control de calidad de la OT, inicia el formato publicado que corresponda.", "Diligencia la inspección y atiende las acciones correctivas generadas."],
+          "steps": [
+            "En Mermas, selecciona Registrar merma.",
+            "Elige MP o producto fabricado (PT en una OP, SE en una OS), producto, cantidad y motivo. Agrega la observación y usa Guardar merma.",
+            "En el control de calidad de la OT, inicia el formato publicado que corresponda.",
+            "Diligencia la inspección y atiende las acciones correctivas generadas."
+          ],
           "result": "La merma quedará como trazabilidad y no descontará otra vez la MP. Las inspecciones estarán vinculadas a la orden.",
-          "faq": [{ "question": "¿Por qué no puedo elegir un PT para la merma?", "answer": "Puede faltar el registro de su producción real. Revisa la indicación del selector y guarda primero la producción que corresponda." }],
-          "related": ["ejecutar-inspeccion", "cierre-produccion"]
+          "faq": [
+            {
+              "question": "¿Por qué no puedo elegir un producto fabricado para la merma?",
+              "answer": "Puede faltar el registro de su producción real. Revisa la indicación del selector y guarda primero la producción que corresponda."
+            }
+          ],
+          "related": [
+            "ejecutar-inspeccion",
+            "cierre-produccion"
+          ]
         },
         {
-          "id": "solicitudes-mp", "title": "Solicitar MP adicional o una devolución",
+          "id": "solicitudes-mp",
+          "title": "Solicitar MP adicional o una devolución",
           "summary": "Tramita cambios de materia prima después de la entrega inicial.",
-          "route": "/produccion/control", "permission": "produccion.control.ver", "keywords": ["solicitud", "adicional", "devolución", "aprobar", "PEP", "ejecutar", "materia prima"],
+          "route": "/produccion/control",
+          "permission": "produccion.control.ver",
+          "keywords": [
+            "solicitud",
+            "adicional",
+            "devolución",
+            "aprobar",
+            "PEP",
+            "ejecutar",
+            "materia prima"
+          ],
           "before": "Identifica la orden, el producto y el lote que necesitas mover.",
-          "steps": ["En Control > Solicitudes MP, elige Solicitar MP adicional o Solicitar devolución.", "Selecciona producto, lote, cantidad y motivo; guarda la solicitud.", "El usuario autorizado la revisa en Órdenes de producción > Solicitudes de MP.", "Revisa su aprobación y ejecución, o el motivo de rechazo."],
+          "steps": [
+            "En Control > Solicitudes MP de la OP u OS, elige adicional o devolución.",
+            "Busca el producto por código o nombre, selecciona lote y bodega, registra cantidad y motivo. No superes el saldo disponible.",
+            "Guarda la solicitud pendiente. El usuario autorizado la revisa en Órdenes > Solicitudes de MP y selecciona Aprobar y ejecutar o Rechazar.",
+            "Actualiza los saldos para consultar el resultado. La OP u OS muestra los adicionales y devoluciones ejecutados; la simulación inicial conserva el plan original."
+          ],
           "result": "El inventario cambia al aprobar y ejecutar la solicitud. La adicional entrega MP a PEP; la devolución regresa a la bodega original.",
-          "faq": [{ "question": "¿La solicitud reserva el saldo?", "answer": "No. El disponible se valida nuevamente al ejecutar; una solicitud pendiente todavía no mueve inventario." }],
-          "related": ["orden-y-simulacion", "registrar-produccion"]
+          "faq": [
+            {
+              "question": "¿La solicitud reserva el saldo?",
+              "answer": "No. El disponible se valida nuevamente al ejecutar; una solicitud pendiente todavía no mueve inventario."
+            }
+          ],
+          "related": [
+            "orden-y-simulacion",
+            "registrar-produccion"
+          ]
         },
         {
-          "id": "cierre-produccion", "title": "Revisar y cerrar una orden de producción",
-          "summary": "Confirma las cantidades finales y el destino del producto terminado.",
-          "route": "/produccion/control", "permission": "produccion.control.ver", "keywords": ["cerrar", "finalizar", "PT", "entrada", "vencimiento", "bodega destino", "parciales"],
+          "id": "cierre-produccion",
+          "title": "Revisar y cerrar una orden de producción",
+          "summary": "Confirma cantidades, vencimientos y destino del PT o semielaborado fabricado.",
+          "route": "/produccion/control",
+          "permission": "produccion.control.ver",
+          "keywords": [
+            "cerrar",
+            "finalizar",
+            "PT",
+            "entrada",
+            "vencimiento",
+            "bodega destino",
+            "parciales"
+          ],
           "before": "Completa la producción, las mermas y los controles requeridos por la orden.",
-          "steps": ["En Control, abre la orden y selecciona Cerrar producción cuando esté habilitado.", "Revisa cantidades planeadas, producción buena, merma y vencimientos.", "Confirma la bodega de destino cuando aplique.", "Utiliza Confirmar cierre o Confirmar cierre y entrada PT, según el modo de la orden."],
+          "steps": [
+            "Completa la producción, las mermas, las solicitudes y la calidad de la orden.",
+            "Selecciona Cerrar producción. Revisa si estás en una OP o una OS y confirma las cantidades acumuladas.",
+            "Valida el lote, la bodega y el vencimiento de cada producto. En las OS, el vencimiento debe coincidir con el registrado antes de los parciales.",
+            "Confirma el cierre. Las entradas de los parciales se conservan y no se duplican."
+          ],
           "result": "La orden quedará finalizada. En el modo sin parciales se genera la entrada de PT; con parciales se conservan las entradas ya registradas.",
-          "faq": [{ "question": "¿Por qué el cierre está deshabilitado?", "answer": "Revisa los pendientes indicados en la orden y completa producción, controles o datos solicitados. Tu usuario también debe tener permiso para cerrar." }],
-          "related": ["registrar-produccion", "mermas-y-pcc", "trazabilidad-producto"]
+          "faq": [
+            {
+              "question": "¿Por qué el cierre está deshabilitado?",
+              "answer": "Revisa los pendientes indicados en la orden y completa producción, controles o datos solicitados. Tu usuario también debe tener permiso para cerrar."
+            },
+            {
+              "question": "¿Puedo cambiar el vencimiento del SE al cerrar?",
+              "answer": "El cierre confirma el vencimiento del lote que ya ingresó mediante ES. Si hay un error, debe revisarse antes de confirmar; el cierre no cambia retroactivamente las entradas."
+            }
+          ],
+          "related": [
+            "registrar-produccion",
+            "mermas-y-pcc",
+            "trazabilidad-producto"
+          ]
         },
         {
-          "id": "salida-pt", "title": "Preparar y despachar un pedido de PT",
+          "id": "salida-pt",
+          "title": "Preparar y despachar un pedido de PT",
           "summary": "Registra la salida de producto terminado para un cliente.",
-          "route": "/ventas/pedidos", "permission": "ventas.pedidos.ver", "keywords": ["salida PT", "pedido", "cliente", "despacho", "venta", "borrador", "lote"],
+          "route": "/ventas/pedidos",
+          "permission": "ventas.pedidos.ver",
+          "keywords": [
+            "salida PT",
+            "pedido",
+            "cliente",
+            "despacho",
+            "venta",
+            "borrador",
+            "lote"
+          ],
           "before": "Necesitas un tercero con rol Cliente y PT disponible para despacho.",
-          "steps": ["Abre Salida PT y selecciona el cliente y la bodega correspondiente.", "Agrega los productos y cantidades al pedido; revisa los lotes seleccionados.", "Selecciona Guardar borrador y corrige las líneas con faltante.", "Cuando esté listo y tengas permiso, utiliza Confirmar y despachar."],
+          "steps": [
+            "Abre Salida PT y selecciona el cliente y la bodega correspondiente.",
+            "Agrega los productos y cantidades al pedido; revisa los lotes seleccionados.",
+            "Selecciona Guardar borrador y corrige las líneas con faltante.",
+            "Cuando esté listo y tengas permiso, utiliza Confirmar y despachar."
+          ],
           "result": "El despacho genera la salida de inventario de los lotes confirmados. El borrador por sí solo no descuenta existencias.",
-          "faq": [{ "question": "¿Por qué no se habilita Confirmar y despachar?", "answer": "Puede haber cambios sin guardar, líneas con faltante, un pedido vacío o falta de permiso. Revisa también el estado del pedido." }],
-          "related": ["terceros", "trazabilidad-producto", "consultar-kardex"]
+          "faq": [
+            {
+              "question": "¿Por qué no se habilita Confirmar y despachar?",
+              "answer": "Puede haber cambios sin guardar, líneas con faltante, un pedido vacío o falta de permiso. Revisa también el estado del pedido."
+            }
+          ],
+          "related": [
+            "terceros",
+            "trazabilidad-producto",
+            "consultar-kardex"
+          ]
         }
       ]
     },
     {
-      "id": "informes", "number": 7, "title": "Informes", "icon": "assessment",
+      "id": "informes",
+      "number": 7,
+      "title": "Informes",
+      "icon": "assessment",
       "description": "Consulta movimientos, interpreta indicadores y sigue la trazabilidad.",
       "articles": [
         {
-          "id": "consultar-kardex", "title": "Consultar y exportar el Kardex",
+          "id": "consultar-kardex",
+          "title": "Consultar y exportar el Kardex",
           "summary": "Sigue las entradas, salidas y saldos de un producto en orden de fecha.",
-          "route": "/inventario", "permission": "Inventario.Ver", "keywords": ["Kardex", "ajuste", "AJN", "AJS", "documento", "movimiento", "saldo", "Excel", "PDF"],
+          "route": "/inventario",
+          "permission": "Inventario.Ver",
+          "keywords": [
+            "Kardex",
+            "ajuste",
+            "AJN",
+            "AJS",
+            "documento",
+            "movimiento",
+            "saldo",
+            "Excel",
+            "PDF"
+          ],
           "before": "Ten definido el producto y el rango de fechas.",
-          "steps": ["En Inventario > Kardex, elige el producto, las fechas y la bodega si deseas limitarla.", "Selecciona Consultar y revisa saldo inicial, entradas, salidas y saldo final.", "Abre el número del documento para ver sus detalles.", "Exporta a Excel o PDF cuando necesites compartir la consulta."],
+          "steps": [
+            "En Inventario > Kardex, elige el producto, las fechas y la bodega si deseas limitarla.",
+            "Selecciona Consultar y revisa saldo inicial, entradas, salidas y saldo final.",
+            "Abre el número del documento para ver sus detalles.",
+            "Exporta a Excel o PDF cuando necesites compartir la consulta."
+          ],
           "result": "Verás los movimientos aplicados del rango, incluidos ajustes y traslados, con saldos separados por bodega y unidad.",
-          "faq": [{ "question": "¿Por qué el saldo no comienza en cero?", "answer": "El saldo inicial incluye los movimientos anteriores al rango. Saldo final = saldo inicial + entradas - salidas." }, { "question": "¿La exportación incluye solo la página visible?", "answer": "No. Incluye los resultados de los filtros, hasta el límite de 10.000 filas. Si se supera, reduce el rango o los filtros." }],
-          "related": ["control-estadistico", "conteo-fisico", "traslados"]
+          "faq": [
+            {
+              "question": "¿Por qué el saldo no comienza en cero?",
+              "answer": "El saldo inicial incluye los movimientos anteriores al rango. Saldo final = saldo inicial + entradas - salidas."
+            },
+            {
+              "question": "¿La exportación incluye solo la página visible?",
+              "answer": "No. Incluye los resultados de los filtros, hasta el límite de 10.000 filas. Si se supera, reduce el rango o los filtros."
+            }
+          ],
+          "related": [
+            "control-estadistico",
+            "conteo-fisico",
+            "traslados"
+          ]
         },
         {
-          "id": "control-estadistico", "title": "Interpretar los informes de inventario",
+          "id": "control-estadistico",
+          "title": "Interpretar los informes de inventario",
           "summary": "Consulta el control estadístico o el detalle de movimientos con los mismos filtros.",
-          "route": "/inventario", "permission": "Inventario.Ver", "keywords": ["informe", "estadístico", "tipo MP/PT", "filtro", "frecuencia", "stock seguridad", "promedio", "Excel", "PDF"],
+          "route": "/inventario",
+          "permission": "Inventario.Ver",
+          "keywords": [
+            "informe",
+            "estadístico",
+            "tipo MP/PT",
+            "filtro",
+            "frecuencia",
+            "stock seguridad",
+            "promedio",
+            "Excel",
+            "PDF"
+          ],
           "before": "Define qué período y qué productos quieres analizar.",
-          "steps": ["En Inventario > Informes, selecciona Control estadístico o Movimientos.", "Define fechas y combina bodega, producto, categoría, código o Tipo MP/PT.", "Selecciona Consultar. Revisa los criterios que aparecen sobre los resultados.", "Exporta a Excel o PDF para conservar los mismos filtros."],
+          "steps": [
+            "En Inventario > Informes, selecciona Control estadístico o Movimientos.",
+            "Define fechas y combina bodega, producto, categoría, código o Tipo MP/PT.",
+            "Selecciona Consultar. Revisa los criterios que aparecen sobre los resultados.",
+            "Exporta a Excel o PDF para conservar los mismos filtros."
+          ],
           "result": "Control estadístico resume las cantidades; Movimientos presenta los documentos y sus líneas.",
-          "faq": [{ "question": "¿Cómo leo las columnas del control estadístico?", "answer": "Entradas y salidas son del rango; movimiento neto es su diferencia. Disponible es el saldo actual. Frecuencia cuenta documentos de salida. Promedio mensual = salidas / (días inclusivos / 30); stock de seguridad = promedio mensual / 0,5, con el criterio actual del sistema." }, { "question": "¿Por qué disponible no es igual al movimiento neto?", "answer": "El disponible considera toda la historia hasta la consulta. El movimiento neto solo compara entradas y salidas del rango seleccionado." }],
-          "related": ["consultar-kardex", "consultar-existencias"]
+          "faq": [
+            {
+              "question": "¿Cómo leo las columnas del control estadístico?",
+              "answer": "Entradas y salidas son del rango; movimiento neto es su diferencia. Disponible es el saldo actual. Frecuencia cuenta documentos de salida. Promedio mensual = salidas / (días inclusivos / 30); stock de seguridad = promedio mensual / 0,5, con el criterio actual del sistema."
+            },
+            {
+              "question": "¿Por qué disponible no es igual al movimiento neto?",
+              "answer": "El disponible considera toda la historia hasta la consulta. El movimiento neto solo compara entradas y salidas del rango seleccionado."
+            }
+          ],
+          "related": [
+            "consultar-kardex",
+            "consultar-existencias"
+          ]
         },
         {
-          "id": "trazabilidad-producto", "title": "Investigar la trazabilidad de un producto",
+          "id": "trazabilidad-producto",
+          "title": "Investigar la trazabilidad de un producto",
           "summary": "Sigue el origen y el destino de un producto o lote.",
-          "route": "/reportes/trazabilidad-producto", "permission": "reportes.trazabilidad.ver", "keywords": ["trazabilidad", "lote", "proveedor", "cliente", "recepción", "pedido", "orden", "PDF"],
+          "route": "/reportes/trazabilidad-producto",
+          "permission": "reportes.trazabilidad.ver",
+          "keywords": [
+            "trazabilidad",
+            "lote",
+            "proveedor",
+            "cliente",
+            "recepción",
+            "pedido",
+            "orden",
+            "PDF"
+          ],
           "before": "Ten el número del documento o el producto y lote que deseas investigar.",
-          "steps": ["En Reportes > Trazabilidad de producto, elige el tipo de búsqueda.", "Selecciona una sugerencia o escribe el documento; para un lote, indica también el producto.", "Usa Buscar trazabilidad y recorre los documentos relacionados.", "Utiliza Exportar PDF si necesitas conservar la investigación."],
+          "steps": [
+            "En Reportes > Trazabilidad de producto, elige el tipo de búsqueda.",
+            "Selecciona una sugerencia o escribe el documento; para un lote, indica también el producto.",
+            "Usa Buscar trazabilidad y recorre los documentos relacionados.",
+            "Utiliza Exportar PDF si necesitas conservar la investigación."
+          ],
           "result": "Podrás relacionar los registros disponibles desde la recepción y la producción hasta el despacho.",
-          "faq": [{ "question": "¿Consultar la trazabilidad modifica el inventario?", "answer": "No. Es una consulta; puedes investigar y exportar sin alterar los documentos de origen." }],
-          "related": ["consultar-kardex", "terminar-recepcion", "salida-pt"]
+          "faq": [
+            {
+              "question": "¿Consultar la trazabilidad modifica el inventario?",
+              "answer": "No. Es una consulta; puedes investigar y exportar sin alterar los documentos de origen."
+            }
+          ],
+          "related": [
+            "consultar-kardex",
+            "terminar-recepcion",
+            "salida-pt"
+          ]
         },
         {
-          "id": "trazabilidad-calidad", "title": "Consultar la trazabilidad de calidad",
+          "id": "trazabilidad-calidad",
+          "title": "Consultar la trazabilidad de calidad",
           "summary": "Encuentra inspecciones, desviaciones y tratamientos de un período.",
-          "route": "/reportes/trazabilidad-calidad", "permission": "reportes.trazabilidad_calidad.ver", "keywords": ["trazabilidad calidad", "inspección", "inicio real", "tratamiento", "fecha", "PDF"],
+          "route": "/reportes/trazabilidad-calidad",
+          "permission": "reportes.trazabilidad_calidad.ver",
+          "keywords": [
+            "trazabilidad calidad",
+            "inspección",
+            "inicio real",
+            "tratamiento",
+            "fecha",
+            "PDF"
+          ],
           "before": "Define las fechas de inicio y fin que deseas consultar.",
-          "steps": ["En Reportes > Trazabilidad de calidad, indica el rango de fechas.", "Abre los filtros adicionales si necesitas limitar formato, lugar, producto u orden.", "Selecciona Buscar y revisa inspecciones, resultados y acciones relacionadas.", "Usa Exportar PDF para compartir el reporte."],
+          "steps": [
+            "En Reportes > Trazabilidad de calidad, indica el rango de fechas.",
+            "Abre los filtros adicionales si necesitas limitar formato, lugar, producto u orden.",
+            "Selecciona Buscar y revisa inspecciones, resultados y acciones relacionadas.",
+            "Usa Exportar PDF para compartir el reporte."
+          ],
           "result": "El reporte mostrará las inspecciones según su inicio real, con el tratamiento registrado de las desviaciones.",
-          "faq": [{ "question": "¿Qué días abarca la consulta?", "answer": "Incluye el día inicial y todo el día final en hora de Colombia. La referencia es la fecha y hora de inicio real de la inspección." }],
-          "related": ["ejecutar-inspeccion", "acciones-correctivas"]
+          "faq": [
+            {
+              "question": "¿Qué días abarca la consulta?",
+              "answer": "Incluye el día inicial y todo el día final en hora de Colombia. La referencia es la fecha y hora de inicio real de la inspección."
+            }
+          ],
+          "related": [
+            "ejecutar-inspeccion",
+            "acciones-correctivas"
+          ]
         }
       ]
     }

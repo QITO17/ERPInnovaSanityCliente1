@@ -7,6 +7,7 @@ import { ModuleCard } from '../../interfaces/moduleCard.interface';
 import { ResumenCalidad } from '../../interfaces/resumen-calidad.interface';
 import { modulesCards } from '../../modules/moduleCard.module';
 import { HomeDashboardService } from '../../services/home-dashboard.service';
+import { ResumenProduccion } from '../../interfaces/resumen-produccion.interface';
 
 @Component({
   selector: 'app-home',
@@ -24,6 +25,53 @@ export class HomeComponent {
   readonly cargandoResumen = signal(false);
   readonly errorResumen = signal(false);
   readonly puedeVerCalidad = computed(() => this.session.hasPermission('calidad.ver'));
+  readonly puedeVerProduccion = computed(
+    () =>
+      this.session.hasPermission('produccion.ver') ||
+      this.session.hasPermission('produccion.control.ver'),
+  );
+  readonly graficosCalidad = computed(() =>
+    this.puedeVerCalidad() && !this.cargandoResumen() && !this.errorResumen()
+      ? this.resumen()
+      : null,
+  );
+  private readonly hoyBogota = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Bogota',
+    year: 'numeric',
+    month: '2-digit',
+  }).formatToParts(new Date());
+  private readonly anioActual = Number(this.hoyBogota.find((p) => p.type === 'year')!.value);
+  readonly periodoProduccion = signal({
+    anio: this.anioActual,
+    mes: Number(this.hoyBogota.find((p) => p.type === 'month')!.value),
+  });
+  readonly meses = [
+    'Enero',
+    'Febrero',
+    'Marzo',
+    'Abril',
+    'Mayo',
+    'Junio',
+    'Julio',
+    'Agosto',
+    'Septiembre',
+    'Octubre',
+    'Noviembre',
+    'Diciembre',
+  ];
+  readonly resumenProduccion = signal<ResumenProduccion | null>(null);
+  readonly cargandoProduccion = signal(false);
+  readonly errorProduccion = signal(false);
+  private readonly reintentoProduccion = signal(0);
+  readonly aniosProduccion = computed(() => {
+    const inicio = Math.min(
+      this.resumenProduccion()?.primerAnio ?? this.anioActual,
+      this.periodoProduccion().anio,
+      this.anioActual - 5,
+    );
+    const fin = Math.max(this.anioActual + 1, this.periodoProduccion().anio);
+    return Array.from({ length: fin - inicio + 1 }, (_, i) => fin - i);
+  });
   readonly nombreUsuario = computed(() => this.session.userName().split(' ')[0] || '');
   readonly modulos = computed(() =>
     modulesCards.filter(
@@ -79,6 +127,47 @@ export class HomeComponent {
         this.cargarResumen();
       }
     });
+    effect((onCleanup) => {
+      if (!this.puedeVerProduccion()) {
+        this.resumenProduccion.set(null);
+        return;
+      }
+      const { anio, mes } = this.periodoProduccion();
+      this.reintentoProduccion();
+      this.cargandoProduccion.set(true);
+      this.errorProduccion.set(false);
+      const consulta = this.dashboard
+        .obtenerResumenProduccion(anio, mes)
+        .pipe(finalize(() => this.cargandoProduccion.set(false)))
+        .subscribe({
+          next: (respuesta) => this.resumenProduccion.set(respuesta.data),
+          error: () => this.errorProduccion.set(true),
+        });
+      onCleanup(() => consulta.unsubscribe());
+    });
+  }
+
+  cambiarPeriodoProduccion(anio: number, mes: number): void {
+    if (
+      !Number.isInteger(anio) ||
+      anio < 1900 ||
+      anio > 2200 ||
+      !Number.isInteger(mes) ||
+      mes < 1 ||
+      mes > 12
+    )
+      return;
+    this.periodoProduccion.set({ anio, mes });
+  }
+
+  moverMesProduccion(delta: number): void {
+    const { anio, mes } = this.periodoProduccion();
+    const fecha = new Date(anio, mes - 1 + delta, 1);
+    this.cambiarPeriodoProduccion(fecha.getFullYear(), fecha.getMonth() + 1);
+  }
+
+  reintentarProduccion(): void {
+    this.reintentoProduccion.update((intento) => intento + 1);
   }
 
   abrir(modulo: ModuleCard): void {
