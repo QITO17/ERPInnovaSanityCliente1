@@ -15,7 +15,7 @@ import {
 export class MateriaPrimaService {
   private readonly http = inject(HttpClient);
 
-  private readonly url = 'http://localhost:3000/api/materias-primas';
+  private readonly url = 'https://back-bombones-elprincipe.onrender.com/api/materias-primas';
 
   getAll(): Observable<ApiResponse<MateriaPrima[]>> {
     return this.http.get<ApiResponse<MateriaPrima[]>>(this.url);

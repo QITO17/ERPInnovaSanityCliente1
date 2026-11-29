@@ -78,11 +78,15 @@ export class ClienteFormDialogComponent {
     let body: Record<string, unknown> | FormData = {
       ...value,
       razonSocial: value.razonSocial?.trim() || null,
+      email: value.email?.trim() || null,
+      emailFacturacionElectronica: value.emailFacturacionElectronica?.trim() || null,
     };
     if (this.documentos.length) {
       const data = new FormData();
       Object.entries(body).forEach(([k, v]) => data.append(k, v === null ? '' : String(v).trim()));
-      this.documentos.forEach((documento) => data.append('documentos', documento));
+      this.documentos.slice(0, 2).forEach((documento, indice) =>
+        data.append(indice === 0 ? 'camaraComercio' : 'rut', documento),
+      );
       body = data;
     }
     const request = this.cliente
@@ -91,8 +95,12 @@ export class ClienteFormDialogComponent {
     request.subscribe({
       next: () => this.ref.close(true),
       error: (e) => {
-        this.loading = false;
-        this.error = e?.error?.message ?? 'No fue posible guardar el cliente.';
+        const detalles = Array.isArray(e?.error?.errors)
+          ? e.error.errors.map((detalle: { msg?: string }) => detalle.msg).filter(Boolean)
+          : [];
+        this.error =
+          detalles.join('. ') || e?.error?.message || 'No fue posible guardar el cliente.';
+        queueMicrotask(() => (this.loading = false));
       },
     });
   }

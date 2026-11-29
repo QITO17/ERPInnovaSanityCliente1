@@ -12,7 +12,7 @@ import { Bodega, CreateBodega, UpdateBodega } from '../models/bodega.model';
 export class BodegaService {
   private readonly http = inject(HttpClient);
 
-  private readonly url = 'http://localhost:3000/api/bodegas';
+  private readonly url = 'https://back-bombones-elprincipe.onrender.com/api/bodegas';
 
   getAll(): Observable<ApiResponse<Bodega[]>> {
     return this.http.get<ApiResponse<Bodega[]>>(this.url);
