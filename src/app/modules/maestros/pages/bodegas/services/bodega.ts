@@ -1,3 +1,4 @@
+import { API_CONFIG } from '../../../../../core/config/api.config';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -12,7 +13,7 @@ import { Bodega, CreateBodega, UpdateBodega } from '../models/bodega.model';
 export class BodegaService {
   private readonly http = inject(HttpClient);
 
-  private readonly url = 'https://back-bombones-elprincipe.onrender.com/api/bodegas';
+  private readonly url = `${API_CONFIG.BASE_URL}/bodegas`;
 
   getAll(): Observable<ApiResponse<Bodega[]>> {
     return this.http.get<ApiResponse<Bodega[]>>(this.url);

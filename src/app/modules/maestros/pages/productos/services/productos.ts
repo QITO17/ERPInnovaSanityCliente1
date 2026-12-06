@@ -1,3 +1,4 @@
+import { API_CONFIG } from '../../../../../core/config/api.config';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -18,7 +19,7 @@ import {
 export class ProductosService {
   private readonly http = inject(HttpClient);
 
-  private readonly url = 'https://back-bombones-elprincipe.onrender.com/api/productos';
+  private readonly url = `${API_CONFIG.BASE_URL}/productos`;
 
   getAll(): Observable<ApiResponse<Producto[]>> {
     return this.http.get<ApiResponse<Producto[]>>(this.url);

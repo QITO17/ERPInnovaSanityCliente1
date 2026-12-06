@@ -20,107 +20,134 @@
       <a routerLink="/home" routerLinkActive="active" title="Inicio">
         <span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-label">Inicio</span>
       </a>
-      <a routerLink="/maestros" routerLinkActive="active" title="Maestros">
-        <span class="nav-icon" aria-hidden="true">◆</span><span class="nav-label">Maestros</span>
-      </a>
-      <div class="nav-group">
-        <button
-          class="nav-group-toggle"
-          type="button"
-          (click)="toggleCalidad()"
-          [class.expanded]="calidadExpanded()"
-          [attr.aria-expanded]="calidadExpanded()"
-          aria-controls="submenu-calidad"
-          title="Mostrar u ocultar opciones de Calidad"
-        >
-          <span class="nav-icon" aria-hidden="true">✓</span><span class="nav-label">Calidad</span>
-          <span class="nav-chevron" aria-hidden="true">⌄</span>
-        </button>
-        @if (calidadExpanded()) {
-          <div id="submenu-calidad" class="nav-submenu" aria-label="Opciones de Calidad">
-            <a
-              routerLink="/calidad/configuracion"
-              routerLinkActive="active"
-              title="Configuración de Calidad"
-            >
-              <span class="nav-icon" aria-hidden="true">⚙</span
-              ><span class="nav-label">Configuración</span>
-            </a>
-            <a routerLink="/calidad/formatos" routerLinkActive="active" title="Formatos de Calidad">
-              <span class="nav-icon" aria-hidden="true">▤</span
-              ><span class="nav-label">Formatos</span>
-            </a>
-            <a
-              routerLink="/calidad/inspecciones"
-              routerLinkActive="active"
-              title="Inspecciones de Calidad"
-            >
-              <span class="nav-icon" aria-hidden="true">⌕</span
-              ><span class="nav-label">Inspecciones</span>
-            </a>
-            <a
-              routerLink="/calidad/acciones-correctivas"
-              routerLinkActive="active"
-              title="Acciones correctivas"
-            >
-              <span class="nav-icon" aria-hidden="true">!</span
-              ><span class="nav-label">Acciones correctivas</span>
-            </a>
-          </div>
-        }
-      </div>
-      <a routerLink="/recepcion" routerLinkActive="active" title="Recepción">
-        <span class="nav-icon" aria-hidden="true">▣</span><span class="nav-label">Recepción</span>
-      </a>
-      <a routerLink="/inventario" routerLinkActive="active" title="Inventario">
-        <span class="nav-icon" aria-hidden="true">≡</span><span class="nav-label">Inventario</span>
-      </a>
-      <div class="nav-group">
-        <button
-          class="nav-group-toggle"
-          type="button"
-          (click)="toggleProduccion()"
-          [class.expanded]="produccionExpanded()"
-          [attr.aria-expanded]="produccionExpanded()"
-          aria-controls="submenu-produccion"
-          title="Mostrar u ocultar opciones de Producción"
-        >
-          <span class="nav-icon" aria-hidden="true">⚒</span
-          ><span class="nav-label">Producción</span>
-          <span class="nav-chevron" aria-hidden="true">⌄</span>
-        </button>
-        @if (produccionExpanded()) {
-          <div id="submenu-produccion" class="nav-submenu" aria-label="Opciones de Producción">
-            <a
-              routerLink="/produccion/formulas"
-              routerLinkActive="active"
-              title="Fórmulas de producción"
-            >
-              <span class="nav-icon" aria-hidden="true">ƒ</span
-              ><span class="nav-label">Fórmulas</span>
-            </a>
-            <a
-              routerLink="/produccion/ordenes"
-              routerLinkActive="active"
-              title="Órdenes de producción"
-            >
-              <span class="nav-icon" aria-hidden="true">#</span
-              ><span class="nav-label">Órdenes</span>
-            </a>
-            <a
-              routerLink="/produccion/control"
-              routerLinkActive="active"
-              title="Control de producción"
-            >
-              <span class="nav-icon" aria-hidden="true">▶</span
-              ><span class="nav-label">Control</span>
-            </a>
-          </div>
-        }
-      </div>
-      <a routerLink="/ventas/pedidos" routerLinkActive="active" title="Salida PT">
-        <span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Salida PT</span>
-      </a>
+      @if (puedeMaestros()) {
+        <a routerLink="/maestros" routerLinkActive="active" title="Maestros">
+          <span class="nav-icon" aria-hidden="true">◆</span><span class="nav-label">Maestros</span>
+        </a>
+      }
+      @if (puedeCalidad()) {
+        <div class="nav-group">
+          <button
+            class="nav-group-toggle"
+            type="button"
+            (click)="toggleCalidad()"
+            [class.expanded]="calidadExpanded()"
+            [attr.aria-expanded]="calidadExpanded()"
+            aria-controls="submenu-calidad"
+            title="Mostrar u ocultar opciones de Calidad"
+          >
+            <span class="nav-icon" aria-hidden="true">✓</span><span class="nav-label">Calidad</span>
+            <span class="nav-chevron" aria-hidden="true">⌄</span>
+          </button>
+          @if (calidadExpanded()) {
+            <div id="submenu-calidad" class="nav-submenu" aria-label="Opciones de Calidad">
+              <a
+                routerLink="/calidad/configuracion"
+                routerLinkActive="active"
+                title="Configuración de Calidad"
+              >
+                <span class="nav-icon" aria-hidden="true">⚙</span
+                ><span class="nav-label">Configuración</span>
+              </a>
+              <a
+                routerLink="/calidad/formatos"
+                routerLinkActive="active"
+                title="Formatos de Calidad"
+              >
+                <span class="nav-icon" aria-hidden="true">▤</span
+                ><span class="nav-label">Formatos</span>
+              </a>
+              @if (session.hasPermission('inspecciones.ver')) {
+                <a
+                  routerLink="/calidad/inspecciones"
+                  routerLinkActive="active"
+                  title="Inspecciones de Calidad"
+                >
+                  <span class="nav-icon" aria-hidden="true">⌕</span
+                  ><span class="nav-label">Inspecciones</span>
+                </a>
+              }
+              @if (session.hasPermission('acciones_correctivas.ver')) {
+                <a
+                  routerLink="/calidad/acciones-correctivas"
+                  routerLinkActive="active"
+                  title="Acciones correctivas"
+                >
+                  <span class="nav-icon" aria-hidden="true">!</span
+                  ><span class="nav-label">Acciones correctivas</span>
+                </a>
+              }
+            </div>
+          }
+        </div>
+      }
+      @if (session.hasPermission('Recepcion.Ver')) {
+        <a routerLink="/recepcion" routerLinkActive="active" title="Recepción">
+          <span class="nav-icon" aria-hidden="true">▣</span><span class="nav-label">Recepción</span>
+        </a>
+      }
+      @if (puedeInventario()) {
+        <a routerLink="/inventario" routerLinkActive="active" title="Inventario">
+          <span class="nav-icon" aria-hidden="true">≡</span
+          ><span class="nav-label">Inventario</span>
+        </a>
+      }
+      @if (puedeProduccion()) {
+        <div class="nav-group">
+          <button
+            class="nav-group-toggle"
+            type="button"
+            (click)="toggleProduccion()"
+            [class.expanded]="produccionExpanded()"
+            [attr.aria-expanded]="produccionExpanded()"
+            aria-controls="submenu-produccion"
+            title="Mostrar u ocultar opciones de Producción"
+          >
+            <span class="nav-icon" aria-hidden="true">⚒</span
+            ><span class="nav-label">Producción</span>
+            <span class="nav-chevron" aria-hidden="true">⌄</span>
+          </button>
+          @if (produccionExpanded()) {
+            <div id="submenu-produccion" class="nav-submenu" aria-label="Opciones de Producción">
+              @if (session.hasPermission('produccion.ver')) {
+                <a
+                  routerLink="/produccion/formulas"
+                  routerLinkActive="active"
+                  title="Fórmulas de producción"
+                >
+                  <span class="nav-icon" aria-hidden="true">ƒ</span
+                  ><span class="nav-label">Fórmulas</span>
+                </a>
+              }
+              @if (session.hasPermission('produccion.ver')) {
+                <a
+                  routerLink="/produccion/ordenes"
+                  routerLinkActive="active"
+                  title="Órdenes de producción"
+                >
+                  <span class="nav-icon" aria-hidden="true">#</span
+                  ><span class="nav-label">Órdenes</span>
+                </a>
+              }
+              @if (session.hasPermission('produccion.control.ver')) {
+                <a
+                  routerLink="/produccion/control"
+                  routerLinkActive="active"
+                  title="Control de producción"
+                >
+                  <span class="nav-icon" aria-hidden="true">▶</span
+                  ><span class="nav-label">Control</span>
+                </a>
+              }
+            </div>
+          }
+        </div>
+      }
+      @if (puedeVentas()) {
+        <a routerLink="/ventas/pedidos" routerLinkActive="active" title="Salida PT">
+          <span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Salida PT</span>
+        </a>
+      }
       @if (
         session.hasAnyPermission(['reportes.trazabilidad.ver', 'reportes.trazabilidad_calidad.ver'])
       ) {
@@ -167,10 +194,12 @@
     </nav>
 
     <div class="sidebar-bottom">
-      <a routerLink="/administracion" routerLinkActive="active" title="Panel de administración">
-        <span class="nav-icon" aria-hidden="true">⚙</span
-        ><span class="nav-label">Panel de administración</span>
-      </a>
+      @if (puedeAdministracion()) {
+        <a routerLink="/administracion" routerLinkActive="active" title="Panel de administración">
+          <span class="nav-icon" aria-hidden="true">⚙</span
+          ><span class="nav-label">Panel de administración</span>
+        </a>
+      }
       <a
         routerLink="/manuales"
         [queryParams]="{ capitulo: capituloAyuda() }"

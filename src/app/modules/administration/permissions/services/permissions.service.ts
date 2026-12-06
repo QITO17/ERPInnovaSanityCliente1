@@ -1,3 +1,4 @@
+import { API_CONFIG } from '../../../../core/config/api.config';
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ApiResponse } from '../../../../core/interfaces/api-response.interface';
@@ -9,7 +10,7 @@ import { Permission, CreatePermission, UpdatePermission } from '../models/permis
 export class PermissionsService {
   private readonly http = inject(HttpClient);
 
-  private readonly API = 'https://back-bombones-elprincipe.onrender.com/api/permisos';
+  private readonly API = `${API_CONFIG.BASE_URL}/permisos`;
 
   getAll() {
     return this.http.get<ApiResponse<Permission[]>>(this.API);

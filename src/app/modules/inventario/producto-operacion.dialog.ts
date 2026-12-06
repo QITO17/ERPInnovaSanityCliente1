@@ -250,6 +250,14 @@ export interface LineaCapturada {
       @if (error()) {
         <p role="alert">{{ error() }}</p>
       }
+      @if (!cargando() && motivoBloqueoCaptura(); as motivo) {
+        <p id="captura-ayuda-guardado" class="capture-help" role="status">{{ motivo }}</p>
+      }
+      @if (consultaFallida()) {
+        <button mat-stroked-button type="button" (click)="buscar()">
+          Volver a consultar existencias
+        </button>
+      }
       @if (agregado()) {
         <p role="status">Producto agregado. Puede capturar otro.</p>
       }
@@ -259,6 +267,7 @@ export interface LineaCapturada {
       ><button
         mat-flat-button
         [disabled]="cargando() || !capturaValida() || form.invalid"
+        [attr.aria-describedby]="motivoBloqueoCaptura() ? 'captura-ayuda-guardado' : null"
         (click)="agregar()"
       >
         {{ data.linea ? 'Guardar cambios' : 'Agregar producto' }}
@@ -279,6 +288,11 @@ export interface LineaCapturada {
       .capture mat-form-field {
         width: 100%;
         min-width: 0;
+      }
+      .capture-help {
+        color: #62594e;
+        font-size: 13px;
+        line-height: 1.5;
       }
       .dialog-context {
         display: flex;
@@ -521,6 +535,29 @@ export class ProductoOperacionDialog {
       : !!this.saldo() &&
           !!this.seleccion() &&
           this.saldo()?.productoId === this.form.controls.productoId.value;
+  }
+  motivoBloqueoCaptura(): string | null {
+    if (this.cargando()) return null;
+    if (this.consultaFallida())
+      return 'Vuelve a consultar las existencias antes de guardar. No se puede asumir un saldo de cero si la consulta falló.';
+    if (!this.productoSeleccionado()) return 'Selecciona un producto de la lista del catálogo.';
+    if (!this.capturaValida())
+      return this.data.tipo === 'conteos'
+        ? 'Selecciona una existencia o activa la opción de inventario inicial o lote no listado.'
+        : 'Selecciona la existencia que vas a trasladar.';
+    if (this.form.controls.nuevoLote.value) {
+      if (this.form.controls.loteNuevo.invalid) return 'Completa el lote (máximo 100 caracteres).';
+      if (this.form.controls.fechaVencimientoNueva.invalid)
+        return 'Completa la fecha de vencimiento requerida con una fecha válida.';
+    }
+    if (this.form.controls.cantidad.hasError('required'))
+      return this.data.tipo === 'conteos'
+        ? 'Registra la cantidad contada.'
+        : 'Registra la cantidad a trasladar.';
+    if (this.form.controls.cantidad.invalid)
+      return 'La cantidad debe tener máximo 12 enteros y 3 decimales separados por punto. Ejemplo: 25.5.';
+    if (this.form.controls.bodegaDestinoId.invalid) return 'Selecciona la bodega destino.';
+    return this.form.invalid ? 'Revisa los campos obligatorios para continuar.' : null;
   }
   constructor() {
     this.busqueda

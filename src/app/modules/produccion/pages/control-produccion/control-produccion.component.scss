@@ -1081,3 +1081,27 @@ button mat-spinner {
 .order-header-card.is-os {
   border-left: 5px solid #28745e;
 }
+.quality-release {
+  display: block;
+  margin-top: 6px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: #fff3dc;
+  color: #795719;
+  font-size: 12px;
+  white-space: normal;
+}
+.quality-release.released {
+  background: #eaf6ef;
+  color: #24613f;
+}
+.quality-requests article {
+  display: grid;
+  gap: 5px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+.quality-history-list button:disabled {
+  opacity: 1;
+  cursor: default;
+}

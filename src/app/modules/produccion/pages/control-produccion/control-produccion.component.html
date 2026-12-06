@@ -95,7 +95,9 @@
               <span class="order-number">
                 <strong>{{ orden.numero }}</strong>
                 <small class="order-type" [class.is-os]="orden.tipoOrden === 'OS'">
-                  {{ orden.tipoOrden === 'OS' ? 'OS · Semielaborados' : 'OP · Productos terminados' }}
+                  {{
+                    orden.tipoOrden === 'OS' ? 'OS · Semielaborados' : 'OP · Productos terminados'
+                  }}
                 </small>
                 <small>{{ orden.fecha | date: 'dd/MM/yyyy' }}</small>
               </span>
@@ -119,6 +121,11 @@
                         : 'En producción'
                   }}
                 </span>
+                @if (orden.estadoCalidad; as estadoCalidad) {
+                  <small class="quality-release" [class.released]="estadoCalidad.liberada">{{
+                    estadoCalidad.etiqueta
+                  }}</small>
+                }
               </span>
               <span class="open-action">
                 Ver control
@@ -187,6 +194,11 @@
         }
       </div>
       <div class="header-actions">
+        @if (control.estadoCalidad; as estadoCalidad) {
+          <span class="quality-release" [class.released]="estadoCalidad.liberada">{{
+            estadoCalidad.etiqueta
+          }}</span>
+        }
         <span
           class="status-badge large"
           [attr.data-tone]="tonoEstado(control.orden.estado)"
@@ -334,17 +346,18 @@
           Mermas
           <span class="count-badge">{{ control.mermas.length }}</span>
         </button>
-        @if (puedeVerInspecciones && control.orden.estado === 'EN_PRODUCCION') {
-          <button
-            type="button"
-            [class.active]="seccion() === 'calidad'"
-            (click)="seccion.set('calidad')"
-          >
-            <mat-icon>verified</mat-icon>
-            Calidad
-            <span class="count-badge">{{ calidad()?.inspecciones?.length || 0 }}</span>
-          </button>
-        }
+        <button
+          type="button"
+          [class.active]="seccion() === 'calidad'"
+          (click)="seccion.set('calidad')"
+        >
+          <mat-icon>verified</mat-icon>
+          Calidad
+          <span class="count-badge">{{
+            (calidad()?.estadoCalidad?.solicitudesPendientes || 0) +
+              (calidad()?.inspecciones?.length || 0)
+          }}</span>
+        </button>
       </nav>
 
       @if (seccion() === 'solicitudes' && control.orden.produccionParcial) {
@@ -665,30 +678,47 @@
         </section>
       }
 
-      @if (seccion() === 'calidad' && puedeVerInspecciones) {
+      @if (seccion() === 'calidad') {
         <section class="content-card quality-section">
           <header class="section-heading">
             <div>
               <h2>Control de calidad de la orden</h2>
               <p>
-                Ejecuta los formatos publicados de tipo Producción. Las respuestas, reglas,
-                desviaciones y acciones siguen siendo gestionadas por el módulo Calidad.
+                Selecciona un formato publicado y, si corresponde, el producto. Pulsa Solicitar
+                inspección: la solicitud llegará a Calidad sin salir de la orden. El equipo de
+                Calidad la inicia, diligencia sus resultados y la cierra. Cuando todos los controles
+                requeridos estén aprobados verás «Liberada por Calidad» y podrás cerrar la
+                producción si los demás registros también están completos.
               </p>
             </div>
           </header>
 
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="cargarCalidad()"
+            [disabled]="cargandoCalidad()"
+          >
+            {{ cargandoCalidad() ? 'Actualizando…' : 'Actualizar estado de Calidad' }}
+          </button>
+          <p>El estado se actualiza cada 30 segundos y al volver a esta ventana.</p>
+          @if (errorCalidad()) {
+            <p role="alert">{{ errorCalidad() }}</p>
+          }
           @if (calidad(); as contexto) {
             @if (contexto.formatos.length === 0) {
               <div class="empty-state compact">
                 <mat-icon>assignment_late</mat-icon>
                 <h3>No hay formatos publicados para Producción</h3>
-                <p>Configura y publica un formato de tipo Producción desde Calidad.</p>
+                <p>
+                  Pide al área de Calidad que configure y publique un formato de tipo Producción.
+                </p>
               </div>
             } @else {
-              @if (puedeCrearInspecciones) {
+              @if (puedeSolicitarInspecciones) {
                 <section class="quality-launcher">
                   <div>
-                    <strong>Nueva inspección</strong>
+                    <strong>Solicitar inspección a Calidad</strong>
                     <small>
                       Puedes asociarla a un producto de esta orden o dejarla como inspección
                       general.
@@ -709,7 +739,7 @@
                     </select>
                   </label>
                   <label>
-                    <span>Producto terminado</span>
+                    <span>Producto de la orden</span>
                     <select
                       [value]="productoCalidadId()"
                       (change)="productoCalidadId.set($any($event.target).value)"
@@ -726,11 +756,11 @@
                     mat-flat-button
                     color="primary"
                     type="button"
-                    [disabled]="!formatoCalidadId()"
-                    (click)="iniciarInspeccion()"
+                    [disabled]="!formatoCalidadId() || solicitandoCalidad()"
+                    (click)="solicitarInspeccion()"
                   >
                     <mat-icon>play_arrow</mat-icon>
-                    Iniciar inspección
+                    {{ solicitandoCalidad() ? 'Enviando solicitud…' : 'Solicitar inspección' }}
                   </button>
                 </section>
               }
@@ -754,6 +784,28 @@
               </div>
             }
 
+            <section class="quality-requests">
+              <h3>Solicitudes enviadas a Calidad</h3>
+              @for (solicitud of contexto.solicitudes; track solicitud.id) {
+                <article>
+                  <strong>{{ solicitud.formato?.nombre }}</strong>
+                  <span>{{ solicitud.producto?.nombre || 'General de la orden' }}</span>
+                  <small
+                    >{{ solicitud.fechaSolicitud | date: 'dd/MM/yyyy HH:mm' }} ·
+                    {{ solicitud.solicitante?.nombre }}</small
+                  >
+                  <b>{{
+                    !solicitud.inspeccionId
+                      ? 'Enviada a Calidad'
+                      : solicitud.inspeccion?.estado === 'CERRADA'
+                        ? 'Cerrada por Calidad'
+                        : 'Atendida · ' + (solicitud.inspeccion?.estado || 'En revisión')
+                  }}</b>
+                </article>
+              } @empty {
+                <p>Todavía no se han enviado solicitudes desde esta orden.</p>
+              }
+            </section>
             <section class="quality-history">
               <div>
                 <h3>Historial de inspecciones</h3>
@@ -767,7 +819,11 @@
               } @else {
                 <div class="quality-history-list">
                   @for (inspeccion of contexto.inspecciones; track inspeccion.id) {
-                    <button type="button" (click)="abrirInspeccion(inspeccion.id)">
+                    <button
+                      type="button"
+                      [disabled]="!puedeAbrirInspecciones"
+                      (click)="abrirInspeccion(inspeccion.id)"
+                    >
                       <span>
                         <strong>{{ inspeccion.version?.formato?.nombre }}</strong>
                         <small>Versión {{ inspeccion.version?.numeroVersion }}</small>
@@ -794,7 +850,7 @@
                 </div>
               }
             </section>
-          } @else {
+          } @else if (!errorCalidad()) {
             <div class="loading-state"><mat-spinner diameter="36"></mat-spinner></div>
           }
         </section>

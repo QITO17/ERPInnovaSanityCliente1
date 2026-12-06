@@ -1,10 +1,13 @@
 import { TestBed } from '@angular/core/testing';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { of, Subject, throwError } from 'rxjs';
 import { SessionService } from '../../core/auth/session.service';
 import { Inventario } from './inventario';
 import { InventarioService } from './inventario.service';
 import { ProductoOperacionDialog } from './producto-operacion.dialog';
+import { AppHeader } from '../../layouts/components/app-header/app-header';
+import { AppFooter } from '../../layouts/components/app-footer/app-footer';
 
 describe('Actualización de captura de inventario', () => {
   function preparar(api: object = {}) {
@@ -96,6 +99,85 @@ describe('Actualización de captura de inventario', () => {
     expect(crearConteo).toHaveBeenCalledTimes(2);
     expect((crearConteo.mock.calls[1] as unknown as [any])[0].idempotencia).toBe(
       primero[0].idempotencia,
+    );
+  });
+  it('habilita Guardar con saldo inicial cero al completar la nota y envía el conteo', async () => {
+    const crearConteo = vi.fn(() => new Subject<any>());
+    const catalogos = {
+      productos: [{ id: 'p', nombre: 'Pollo', unidadMedidaId: 'kg', categoriaProductoId: 'cat' }],
+      bodegas: [{ id: 'b', nombre: 'Principal' }],
+      unidades: [{ id: 'kg', nombre: 'Kilogramos' }],
+      categorias: [{ id: 'cat', requiereLote: true, requiereFechaVencimiento: true }],
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: MatDialog, useValue: {} },
+        { provide: SessionService, useValue: { hasPermission: () => true } },
+        {
+          provide: InventarioService,
+          useValue: {
+            catalogos: () => of({ data: catalogos }),
+            existencias: () => of({ data: { filas: [], total: 0, pagina: 1, limite: 20 } }),
+            crearConteo,
+          },
+        },
+      ],
+    });
+    TestBed.overrideComponent(Inventario, {
+      remove: { imports: [AppHeader, AppFooter] },
+      add: { schemas: [NO_ERRORS_SCHEMA] },
+    });
+    const fixture = TestBed.createComponent(Inventario);
+    const c = fixture.componentInstance;
+    fixture.detectChanges();
+    c.vista.set('conteos');
+    c.nuevoConteo(false);
+    c.conteoForm.controls.bodegaId.setValue('b');
+    c.capturar('conteos', { ...linea, lote: 'INICIAL', disponible: '0', cantidad: '25.5' });
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const boton = element.querySelector(
+      '.conteo-editor button[type="submit"]',
+    ) as HTMLButtonElement;
+    expect(boton.disabled).toBe(true);
+    expect(element.querySelector('#conteo-ayuda-guardado')?.textContent).toContain(
+      'Completa la nota',
+    );
+    const nota = element.querySelector(
+      '.conteo-editor textarea[formControlName="nota"]',
+    ) as HTMLTextAreaElement;
+    nota.value = '   ';
+    nota.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    expect(boton.disabled).toBe(true);
+    expect(element.querySelector('#conteo-ayuda-guardado')?.textContent).toContain(
+      'Completa la nota',
+    );
+    nota.value = 'Inventario inicial';
+    nota.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    expect(boton.disabled).toBe(false);
+    expect(element.querySelector('#conteo-ayuda-guardado')).toBeNull();
+    const cantidad = element.querySelector(
+      '.conteo-editor input[formControlName="cantidadContada"]',
+    ) as HTMLInputElement;
+    cantidad.value = '25,5';
+    cantidad.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    expect(boton.disabled).toBe(true);
+    expect(element.querySelector('#conteo-ayuda-guardado')?.textContent).toContain(
+      'separados por punto',
+    );
+    cantidad.value = '25.5';
+    cantidad.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    expect(boton.disabled).toBe(false);
+    boton.click();
+    expect(crearConteo).toHaveBeenCalledWith(
+      expect.objectContaining({
+        nota: 'Inventario inicial',
+        detalles: [expect.objectContaining({ cantidadSistema: '0', cantidadContada: '25.5' })],
+      }),
     );
   });
   it('el diálogo valida las reglas y reconoce un lote existente al editarlo', async () => {
@@ -215,13 +297,24 @@ describe('Actualización de captura de inventario', () => {
     );
     expect(c.form.controls.loteNuevo.invalid).toBe(true);
     expect(c.form.controls.fechaVencimientoNueva.invalid).toBe(true);
-    c.form.patchValue({
+    for (const [campo, valor] of Object.entries({
       loteNuevo: 'INICIAL',
       fechaVencimientoNueva: '2027-12-31',
       cantidad: '25.500',
-    });
+    })) {
+      const entrada = fixture.nativeElement.querySelector(
+        `[formControlName="${campo}"]`,
+      ) as HTMLInputElement;
+      entrada.value = valor;
+      entrada.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    await fixture.whenStable();
     expect(c.unidadSeleccionada()).toBe('Kilogramos');
-    c.agregar();
+    const boton = fixture.nativeElement.querySelector(
+      'mat-dialog-actions button[mat-flat-button]',
+    ) as HTMLButtonElement;
+    expect(boton.disabled).toBe(false);
+    boton.click();
     expect(agregar).toHaveBeenCalledWith(
       expect.objectContaining({ lote: 'INICIAL', cantidad: '25.500', disponible: '0' }),
     );
@@ -274,6 +367,10 @@ describe('Actualización de captura de inventario', () => {
     expect(c.capturaValida()).toBe(true);
   });
   it('un error al consultar existencias no convierte un saldo desconocido en cero', async () => {
+    const existenciasCompletas = vi
+      .fn()
+      .mockReturnValueOnce(throwError(() => ({ status: 500 })))
+      .mockReturnValueOnce(of([]));
     TestBed.configureTestingModule({
       providers: [
         {
@@ -293,13 +390,27 @@ describe('Actualización de captura de inventario', () => {
         },
         {
           provide: InventarioService,
-          useValue: { existenciasCompletas: () => throwError(() => ({ status: 500 })) },
+          useValue: { existenciasCompletas },
         },
       ],
     });
-    const c = TestBed.createComponent(ProductoOperacionDialog).componentInstance;
+    const fixture = TestBed.createComponent(ProductoOperacionDialog);
+    const c = fixture.componentInstance;
     await vi.waitFor(() => expect(c.consultaFallida()).toBe(true));
     expect(c.capturaValida()).toBe(false);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#captura-ayuda-guardado').textContent).toContain(
+      'No se puede asumir un saldo de cero',
+    );
+    const reintentar = fixture.nativeElement.querySelector(
+      'button[mat-stroked-button]',
+    ) as HTMLButtonElement;
+    reintentar.click();
+    await vi.waitFor(() => expect(c.cargando()).toBe(false));
+    expect(c.consultaFallida()).toBe(false);
+    expect(c.form.controls.nuevoLote.value).toBe(true);
+    expect(c.form.controls.cantidad.value).toBe('12.500');
+    expect(c.capturaValida()).toBe(true);
   });
   it('envía el filtro MP/PT a los informes y lo omite al consultar el Kardex', () => {
     TestBed.configureTestingModule({

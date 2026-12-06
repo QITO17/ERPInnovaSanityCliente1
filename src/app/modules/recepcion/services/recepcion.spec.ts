@@ -1,3 +1,4 @@
+import { API_CONFIG } from '../../../core/config/api.config';
 import { HttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
@@ -32,7 +33,7 @@ describe('RecepcionService', () => {
   it('usa PATCH sin payload funcional para finalizar', () => {
     service.finalizar(RECEPCION_ID).subscribe();
     expect(http.patch).toHaveBeenCalledWith(
-      `https://back-bombones-elprincipe.onrender.com/api/recepciones/${RECEPCION_ID}/finalizar`,
+      `${API_CONFIG.BASE_URL}/recepciones/${RECEPCION_ID}/finalizar`,
       {},
       expect.objectContaining({ context: expect.anything() }),
     );
@@ -41,7 +42,7 @@ describe('RecepcionService', () => {
   it('usa los endpoints anidados de detalles', () => {
     service.getDetalles(RECEPCION_ID).subscribe();
     expect(http.get).toHaveBeenCalledWith(
-      `https://back-bombones-elprincipe.onrender.com/api/recepciones/${RECEPCION_ID}/detalles`,
+      `${API_CONFIG.BASE_URL}/recepciones/${RECEPCION_ID}/detalles`,
       expect.objectContaining({ context: expect.anything() }),
     );
   });

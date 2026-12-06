@@ -14,6 +14,8 @@ import {
   ProgramacionFormato,
 } from '../../models/calidad.models';
 import { CalidadApiService } from '../../services/calidad-api.service';
+import { SolicitudCalidadProduccion } from '../../../produccion/models/control-produccion.model';
+import { SessionService } from '../../../../core/auth/session.service';
 import { IniciarInspeccionDialogComponent } from '../../components/iniciar-inspeccion-dialog/iniciar-inspeccion-dialog.component';
 
 @Component({
@@ -35,6 +37,9 @@ export class InspeccionesCalidadComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
   private readonly snack = inject(MatSnackBar);
+  readonly session = inject(SessionService);
+  readonly solicitudesProduccion = signal<SolicitudCalidadProduccion[]>([]);
+  readonly errorSolicitudes = signal('');
   readonly cargando = signal(true);
   readonly iniciando = signal<string | null>(null);
   readonly programados = signal<ProgramacionFormato[]>([]);
@@ -50,7 +55,7 @@ export class InspeccionesCalidadComponent implements OnInit {
     this.cargando.set(true);
     let terminadas = 0;
     const terminar = () => {
-      if (++terminadas === 3) this.cargando.set(false);
+      if (++terminadas === 4) this.cargando.set(false);
     };
     this.api.programacionesPendientes(this.hoy).subscribe({
       next: (r) => this.programados.set(r.data),
@@ -66,6 +71,34 @@ export class InspeccionesCalidadComponent implements OnInit {
       next: (r) => this.inspecciones.set(r.data),
       error: terminar,
       complete: terminar,
+    });
+    this.errorSolicitudes.set('');
+    this.api.solicitudesProduccion().subscribe({
+      next: (r) => this.solicitudesProduccion.set(r.data),
+      error: () => {
+        this.errorSolicitudes.set(
+          'No fue posible cargar las solicitudes de producción. Actualiza la bandeja para reintentar.',
+        );
+        terminar();
+      },
+      complete: terminar,
+    });
+  }
+
+  atenderSolicitud(solicitud: SolicitudCalidadProduccion): void {
+    if (this.iniciando() || !this.session.hasPermission('inspecciones.crear')) return;
+    this.iniciando.set(solicitud.id);
+    this.api.atenderSolicitudProduccion(solicitud.id).subscribe({
+      next: (r) => {
+        void this.router.navigate(['/calidad/inspecciones', r.data.id]);
+      },
+      error: (e) => {
+        this.iniciando.set(null);
+        this.snack.open(e.error?.message || 'No fue posible atender la solicitud.', 'Cerrar', {
+          duration: 4500,
+        });
+      },
+      complete: () => this.iniciando.set(null),
     });
   }
 

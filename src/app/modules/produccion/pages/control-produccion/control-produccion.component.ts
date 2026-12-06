@@ -9,7 +9,17 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
-import { Subject, debounceTime, distinctUntilChanged, firstValueFrom, takeUntil } from 'rxjs';
+import {
+  Subject,
+  Subscription,
+  debounceTime,
+  distinctUntilChanged,
+  firstValueFrom,
+  takeUntil,
+  timer,
+  fromEvent,
+  merge,
+} from 'rxjs';
 import Swal from 'sweetalert2';
 import { SolicitudesMpComponent } from '../../components/solicitudes-mp/solicitudes-mp.component';
 
@@ -66,6 +76,10 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
   readonly seccion = signal<'produccion' | 'mermas' | 'calidad' | 'solicitudes'>('produccion');
   readonly esSemielaborado = computed(() => this.detalle()?.orden.tipoOrden === 'OS');
   readonly calidad = signal<ContextoCalidadProduccion | null>(null);
+  readonly errorCalidad = signal('');
+  readonly cargandoCalidad = signal(false);
+  readonly solicitandoCalidad = signal(false);
+  private consultaCalidad?: Subscription;
   readonly formatoCalidadId = signal('');
   readonly productoCalidadId = signal('');
   readonly modalMerma = signal(false);
@@ -202,15 +216,14 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
     );
   }
 
-  get puedeVerInspecciones(): boolean {
-    return this.session.hasPermission('inspecciones.ver');
+  get puedeAbrirInspecciones(): boolean {
+    return (
+      this.session.hasPermission('calidad.ver') && this.session.hasPermission('inspecciones.ver')
+    );
   }
 
-  get puedeCrearInspecciones(): boolean {
-    return (
-      this.detalle()?.orden.estado === 'EN_PRODUCCION' &&
-      this.session.hasPermission('inspecciones.crear')
-    );
+  get puedeSolicitarInspecciones(): boolean {
+    return this.detalle()?.orden.estado === 'EN_PRODUCCION';
   }
 
   get puedeCerrarProduccion(): boolean {
@@ -228,6 +241,8 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
     const resultados = this.detalle()?.resultados || [];
     return (
       resultados.length > 0 &&
+      this.detalle()?.estadoCalidad?.liberada === true &&
+      !this.errorCalidad() &&
       resultados.every(
         (resultado) => resultado.registrado && Number(resultado.cantidadProducida) > 0,
       )
@@ -236,6 +251,13 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.cargarOrdenes();
+    merge(timer(30000, 30000), fromEvent(window, 'focus'))
+      .pipe(takeUntil(this.destruir$))
+      .subscribe(() => {
+        if (document.visibilityState === 'hidden') return;
+        if (this.detalle()) this.cargarCalidad();
+        else this.cargarOrdenes(this.busqueda.value, true);
+      });
     this.busqueda.valueChanges
       .pipe(debounceTime(300), distinctUntilChanged(), takeUntil(this.destruir$))
       .subscribe((valor) => this.cargarOrdenes(valor));
@@ -258,30 +280,32 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
     this.destruir$.complete();
   }
 
-  cargarOrdenes(buscar = ''): void {
-    this.cargando.set(true);
+  cargarOrdenes(buscar = '', silencioso = false): void {
+    if (!silencioso) this.cargando.set(true);
     this.api.listar(buscar, this.estadoBandeja()).subscribe({
       next: (respuesta) => {
         this.ordenes.set(respuesta.data);
-        this.cargando.set(false);
+        if (!silencioso) this.cargando.set(false);
       },
       error: (error) => {
-        this.cargando.set(false);
-        this.mostrarError(error, 'No fue posible cargar las órdenes en producción');
+        if (!silencioso) {
+          this.cargando.set(false);
+          this.mostrarError(error, 'No fue posible cargar las órdenes en producción');
+        }
       },
     });
   }
 
   abrirOrden(id: string): void {
+    this.consultaCalidad?.unsubscribe();
+    this.cargandoCalidad.set(false);
+    this.calidad.set(null);
+    this.errorCalidad.set('');
     this.cargando.set(true);
     this.api.obtener(id).subscribe({
       next: (respuesta) => {
         this.aplicarDetalle(respuesta.data);
-        if (respuesta.data.orden.estado === 'EN_PRODUCCION' && this.puedeVerInspecciones) {
-          this.cargarCalidad(id);
-        } else {
-          this.calidad.set(null);
-        }
+        this.cargarCalidad(id);
         this.seccion.set('produccion');
         this.cargando.set(false);
       },
@@ -293,6 +317,8 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
   }
 
   cerrarDetalle(): void {
+    this.consultaCalidad?.unsubscribe();
+    this.cargandoCalidad.set(false);
     this.detalle.set(null);
     this.cantidades.set({});
     this.calidad.set(null);
@@ -390,34 +416,69 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
     }
   }
 
-  cargarCalidad(ordenId = this.detalle()?.orden.id): void {
-    if (!ordenId || !this.puedeVerInspecciones) return;
-    this.api.obtenerCalidad(ordenId).subscribe({
-      next: (respuesta) => this.calidad.set(respuesta.data),
-      error: (error) => this.mostrarError(error, 'No fue posible cargar la calidad de la orden'),
-    });
+  private aplicarContextoCalidad(contexto: ContextoCalidadProduccion): void {
+    this.calidad.set(contexto);
+    this.detalle.update((detalle) =>
+      detalle ? { ...detalle, estadoCalidad: contexto.estadoCalidad } : null,
+    );
+    this.errorCalidad.set('');
   }
 
-  async iniciarInspeccion(): Promise<void> {
+  cargarCalidad(ordenId = this.detalle()?.orden.id, forzar = false): void {
+    if (forzar) {
+      this.consultaCalidad?.unsubscribe();
+      this.cargandoCalidad.set(false);
+    }
+    if (!ordenId || this.cargandoCalidad()) return;
+    this.cargandoCalidad.set(true);
+    this.consultaCalidad = this.api
+      .obtenerCalidad(ordenId)
+      .pipe(takeUntil(this.destruir$))
+      .subscribe({
+        next: (respuesta) => {
+          if (this.detalle()?.orden.id === ordenId) this.aplicarContextoCalidad(respuesta.data);
+          this.cargandoCalidad.set(false);
+        },
+        error: () => {
+          this.cargandoCalidad.set(false);
+          if (this.detalle()?.orden.id === ordenId)
+            this.errorCalidad.set(
+              'No fue posible actualizar Calidad. Intenta nuevamente antes de cerrar la orden.',
+            );
+        },
+      });
+  }
+
+  async solicitarInspeccion(): Promise<void> {
     const ordenId = this.detalle()?.orden.id;
     const formatoId = this.formatoCalidadId();
-    if (!ordenId || !formatoId || !this.puedeCrearInspecciones) return;
+    if (!ordenId || !formatoId || !this.puedeSolicitarInspecciones || this.solicitandoCalidad())
+      return;
+    this.solicitandoCalidad.set(true);
     try {
-      const respuesta = await firstValueFrom(
-        this.api.iniciarInspeccion(ordenId, {
+      await firstValueFrom(
+        this.api.solicitarInspeccion(ordenId, {
           formatoId,
           productoId: this.productoCalidadId() || null,
         }),
       );
-      await this.router.navigate(['/calidad/inspecciones', respuesta.data.id], {
-        queryParams: { origen: 'produccion', ordenId },
+      this.formatoCalidadId.set('');
+      this.cargarCalidad(ordenId, true);
+      await Swal.fire({
+        icon: 'success',
+        title: 'Solicitud enviada a Calidad',
+        text: 'La inspección ya fue solicitada al área de Calidad. El equipo la realizará y cerrará; aquí verás su avance y la liberación de la orden.',
+        confirmButtonText: 'Entendido',
       });
     } catch (error) {
-      this.mostrarError(error, 'No fue posible iniciar la inspección');
+      this.mostrarError(error, 'No fue posible solicitar la inspección');
+    } finally {
+      this.solicitandoCalidad.set(false);
     }
   }
 
   abrirInspeccion(id: string): void {
+    if (!this.puedeAbrirInspecciones) return;
     const ordenId = this.detalle()?.orden.id;
     void this.router.navigate(['/calidad/inspecciones', id], {
       queryParams: { origen: 'produccion', ordenId },

@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_CONFIG } from '../../../core/config/api.config';
 import { ApiResponse } from '../../../core/interfaces/api-response.interface';
+import { SolicitudCalidadProduccion } from '../../produccion/models/control-produccion.model';
 import {
   AccionCorrectiva,
   AccionCriterio,
@@ -59,6 +60,18 @@ export class CalidadApiService {
   private readonly http = inject(HttpClient);
   private readonly calidadUrl = `${API_CONFIG.BASE_URL}/calidad`;
   private readonly reglasUrl = `${API_CONFIG.BASE_URL}/reglas`;
+
+  solicitudesProduccion(): Observable<ApiResponse<SolicitudCalidadProduccion[]>> {
+    return this.http.get<ApiResponse<SolicitudCalidadProduccion[]>>(
+      `${this.calidadUrl}/produccion/solicitudes`,
+    );
+  }
+  atenderSolicitudProduccion(id: string): Observable<ApiResponse<InspeccionCalidad>> {
+    return this.http.post<ApiResponse<InspeccionCalidad>>(
+      `${this.calidadUrl}/produccion/solicitudes/${id}/atender`,
+      {},
+    );
+  }
 
   listar<T extends CalidadEntity>(recurso: RecursoCalidad): Observable<ApiResponse<T[]>> {
     return this.http.get<ApiResponse<T[]>>(`${this.calidadUrl}/${recurso}`);

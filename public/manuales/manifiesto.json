@@ -1,47 +1,47 @@
 {
-  "version": "1.1",
-  "updatedAt": "2026-11-29",
-  "sourceSha256": "a563ba1db42ec9809db8ae3cda3a4bcec6a2f5cba41fae7bf0ad9ffcafc9dfd6",
+  "version": "1.2",
+  "updatedAt": "2026-12-06",
+  "sourceSha256": "4a608f4aaf029e4b53cf399dc4959f44a13057cc1c1488fb01dddf96b3c1bea0",
   "documents": [
     {
       "file": "manual-usuario.pdf",
-      "pages": 23,
-      "sha256": "d08bf39bcd7d2602b26d76efb440d3649e87e7e42cc3b150ba09731b7416ccd3"
+      "pages": 24,
+      "sha256": "38492c47ac61842ba65bdc78ebe5a252679963531ffc0bd5783793e827ed53fc"
     },
     {
       "file": "capitulo-01-administracion.pdf",
       "pages": 2,
-      "sha256": "6029567e1523e8ebdc112dcdb472e409655dbda027c7866c7de4457d0c87eb4e"
+      "sha256": "486fc368888b9297fc79ef9cef783feab984e6fff12b3f0a6350aa65d8bd6b4e"
     },
     {
       "file": "capitulo-02-maestros.pdf",
       "pages": 3,
-      "sha256": "b1cc8799ffdfadbe791a6b57396b4e5e17410a91eab5ae6cab4d1ad7bd37aca0"
+      "sha256": "70b25b81e8d6f02ba5a018bdbc7bf8e88f2df5aa3da59bf99302dd615d7bac92"
     },
     {
       "file": "capitulo-03-calidad.pdf",
       "pages": 3,
-      "sha256": "4233e29fbc5fedf5478b7dc89b71eaa6146c7f200a8dd839f8f8ea26df29fd24"
+      "sha256": "3e7d8c28b1b83c020c70f7d4aea6cce6f6d39cf8511a0663981f64c625478f18"
     },
     {
       "file": "capitulo-04-recepcion.pdf",
       "pages": 2,
-      "sha256": "b9028553112c04d6099278848f766f4a2726514a39d6f473cc25fcb192b3efa7"
+      "sha256": "7ac22e16c7f4ab8dea8410b16e85b1a09da57d8cba393c6fcad0840b6f1d3436"
     },
     {
       "file": "capitulo-05-inventario.pdf",
       "pages": 2,
-      "sha256": "9e354519d1709795267c8fbfbc106ac6a6ca862f75272ea793399435007234a1"
+      "sha256": "a0271d41c7ca7a76d294a98c437cf53f00f3252dc291ea112cb4e884ce2b1838"
     },
     {
       "file": "capitulo-06-produccion.pdf",
-      "pages": 5,
-      "sha256": "423bb35370c217f19712482887701ed5090659a33e0fc4bb0a0a382c1744cbba"
+      "pages": 6,
+      "sha256": "c18039078976dab7affaa13fa0a5c45a7a35c3a4072456f2ea05cd3a65ff5cf6"
     },
     {
       "file": "capitulo-07-informes.pdf",
       "pages": 3,
-      "sha256": "766c99d21ca65d81147bcab5a7dd75ff202741a737789daeb85cce3a20e7736b"
+      "sha256": "8b54f204e922eb5c4ae291a8ad01b2f1bc94bcb65008fa516d12c04def493771"
     }
   ]
 }

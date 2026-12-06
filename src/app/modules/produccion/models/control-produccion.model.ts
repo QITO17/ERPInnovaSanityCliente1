@@ -25,6 +25,7 @@ export interface DetalleOrdenControlResumen {
 }
 
 export interface OrdenControlResumen {
+  estadoCalidad?: EstadoCalidadOrden;
   tipoOrden?: 'OP' | 'OS';
   id: string;
   numero: string;
@@ -110,6 +111,7 @@ export interface MermaProduccion {
 }
 
 export interface DetalleControlProduccion {
+  estadoCalidad?: EstadoCalidadOrden;
   advertenciasPep?: Array<{
     producto: string;
     requerido: number;
@@ -243,7 +245,31 @@ export interface InspeccionProduccionResumen {
 }
 
 export interface ContextoCalidadProduccion {
+  estadoCalidad: EstadoCalidadOrden;
+  solicitudes: SolicitudCalidadProduccion[];
   formatos: FormatoCalidadProduccion[];
   productos: ProductoCalidadProduccion[];
   inspecciones: InspeccionProduccionResumen[];
+}
+
+export interface EstadoCalidadOrden {
+  estado: 'PENDIENTE' | 'SOLICITADA' | 'EN_REVISION' | 'LIBERADA' | 'NO_REQUIERE';
+  etiqueta: string;
+  liberada: boolean;
+  solicitudesPendientes: number;
+  inspeccionesAbiertas: number;
+  formatosPendientes: Array<{ id: string; codigo: string; nombre: string }>;
+}
+export interface SolicitudCalidadProduccion {
+  id: string;
+  ordenProduccionId: string;
+  formatoCalidadId: string;
+  productoId: string | null;
+  fechaSolicitud: string;
+  inspeccionId: string | null;
+  orden?: { id: string; numero: string; tipoOrden: 'OP' | 'OS'; estado: string };
+  formato?: { id: string; codigo: string; nombre: string };
+  producto?: ProductoControl | null;
+  solicitante?: UsuarioControl;
+  inspeccion?: { id: string; estado: string; fechaInicio: string; fechaCierre: string | null };
 }

@@ -1,3 +1,4 @@
+import { API_CONFIG } from '../../../../../core/config/api.config';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -15,13 +16,13 @@ interface ApiResponse<T> {
 export class CategoriasProductosService {
   private readonly http = inject(HttpClient);
 
-  private readonly apiUrl = 'https://back-bombones-elprincipe.onrender.com/api/categoria-producto';
+  private readonly apiUrl = `${API_CONFIG.BASE_URL}/categoria-producto`;
 
   getAll(): Observable<ApiResponse<CategoriaProducto[]>> {
     return this.http.get<ApiResponse<CategoriaProducto[]>>(this.apiUrl);
   }
 
-  private readonly apiUrlUnidades = 'https://back-bombones-elprincipe.onrender.com/api/unidad-medida';
+  private readonly apiUrlUnidades = `${API_CONFIG.BASE_URL}/unidad-medida`;
 
   getAllUnidades(): Observable<ApiResponse<UnidadMedida[]>> {
     return this.http.get<ApiResponse<UnidadMedida[]>>(this.apiUrlUnidades);

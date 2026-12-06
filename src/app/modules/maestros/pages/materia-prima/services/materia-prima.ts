@@ -1,3 +1,4 @@
+import { API_CONFIG } from '../../../../../core/config/api.config';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -15,7 +16,7 @@ import {
 export class MateriaPrimaService {
   private readonly http = inject(HttpClient);
 
-  private readonly url = 'https://back-bombones-elprincipe.onrender.com/api/materias-primas';
+  private readonly url = `${API_CONFIG.BASE_URL}/materias-primas`;
 
   getAll(): Observable<ApiResponse<MateriaPrima[]>> {
     return this.http.get<ApiResponse<MateriaPrima[]>>(this.url);
