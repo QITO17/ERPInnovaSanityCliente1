@@ -1,9 +1,10 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { API_CONFIG } from '../../../core/config/api.config';
 import { ApiResponse } from '../../../core/interfaces/api-response.interface';
+import { SKIP_GLOBAL_ERROR_ALERT } from '../../../../core/interceptors/error.interceptor';
 import {
   CerrarProduccionPayload,
   DetalleControlProduccion,
@@ -12,15 +13,14 @@ import {
   MermaProduccion,
   OrdenControlResumen,
   ContextoCalidadProduccion,
-  InspeccionProduccionResumen,
   PreparacionCierreProduccion,
+  SolicitudCalidadProduccion,
 } from '../models/control-produccion.model';
 
 @Injectable({ providedIn: 'root' })
 export class ControlProduccionService {
   private readonly http = inject(HttpClient);
   private readonly url = `${API_CONFIG.BASE_URL}/produccion/control/ordenes`;
-  private readonly calidadUrl = `${API_CONFIG.BASE_URL}/calidad/produccion/ordenes`;
 
   listar(
     buscar = '',
@@ -99,18 +99,19 @@ export class ControlProduccionService {
   }
 
   obtenerCalidad(id: string): Observable<ApiResponse<ContextoCalidadProduccion>> {
-    return this.http.get<ApiResponse<ContextoCalidadProduccion>>(
-      `${this.calidadUrl}/${id}/contexto`,
-    );
+    return this.http.get<ApiResponse<ContextoCalidadProduccion>>(`${this.url}/${id}/calidad`, {
+      context: new HttpContext().set(SKIP_GLOBAL_ERROR_ALERT, true),
+    });
   }
 
-  iniciarInspeccion(
+  solicitarInspeccion(
     ordenId: string,
     payload: { formatoId: string; productoId: string | null },
-  ): Observable<ApiResponse<InspeccionProduccionResumen>> {
-    return this.http.post<ApiResponse<InspeccionProduccionResumen>>(
-      `${this.calidadUrl}/${ordenId}/inspecciones`,
+  ): Observable<ApiResponse<SolicitudCalidadProduccion>> {
+    return this.http.post<ApiResponse<SolicitudCalidadProduccion>>(
+      `${this.url}/${ordenId}/calidad/solicitudes`,
       payload,
+      { context: new HttpContext().set(SKIP_GLOBAL_ERROR_ALERT, true) },
     );
   }
 }

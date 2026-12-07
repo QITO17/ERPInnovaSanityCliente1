@@ -1,3 +1,4 @@
+import { API_CONFIG } from '../../../../core/config/api.config';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -10,7 +11,7 @@ import { Role, CreateRole, UpdateRole } from '../models/role.model';
 export class RolesService {
   private readonly http = inject(HttpClient);
 
-  private readonly url = 'https://back-bombones-elprincipe.onrender.com/api/roles';
+  private readonly url = `${API_CONFIG.BASE_URL}/roles`;
 
   getAll(): Observable<ApiResponse<Role[]>> {
     return this.http.get<ApiResponse<Role[]>>(this.url);

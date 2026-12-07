@@ -1,6 +1,6 @@
 {
-  "version": "1.1",
-  "updatedAt": "2026-11-29",
+  "version": "1.2",
+  "updatedAt": "2026-12-06",
   "title": "Manual de usuario",
   "organization": "Productos de Pollo El Príncipe",
   "introduction": "Una guía práctica para resolver dudas y completar tu trabajo paso a paso. Los botones disponibles dependen de los permisos de tu usuario.",
@@ -98,7 +98,7 @@
             },
             {
               "question": "¿Por qué una opción no aparece o está deshabilitada?",
-              "answer": "Puede depender de tus permisos o del estado del registro. Revisa el mensaje de la pantalla y consulta al administrador si necesitas acceso."
+              "answer": "El menú lateral solo muestra las opciones permitidas para tu usuario. Algunos botones también dependen del estado del registro. Consulta al administrador si necesitas acceso."
             },
             {
               "question": "¿Cómo consulto la producción de otro mes en Inicio?",
@@ -570,9 +570,10 @@
             "cerrar",
             "historial"
           ],
-          "before": "Selecciona un formato publicado y el lugar que corresponda.",
+          "before": "Ten identificado el formato o la solicitud de Producción que vas a atender.",
           "steps": [
-            "En Inspecciones, elige Iniciar o Continuar.",
+            "Si la solicitud viene de PCC, abre Calidad > Inspecciones > Solicitudes de Producción y pulsa Atender solicitud. El inicio real se registra en ese momento.",
+            "Si es una inspección programada o independiente, elige Iniciar o Continuar desde Inspecciones.",
             "Diligencia las secciones; revisa los valores y cada elemento del checklist.",
             "Guarda. Los campos configurados para bloqueo quedan protegidos con ese primer guardado.",
             "Resuelve las acciones pendientes y utiliza Cerrar inspección cuando esté completa."
@@ -586,6 +587,10 @@
             {
               "question": "¿Todos los elementos cumplen por defecto?",
               "answer": "En el checklist aparecen en Cumple inicialmente. Revísalos uno a uno y cambia los que no cumplan antes de guardar."
+            },
+            {
+              "question": "¿Cómo se entera Producción de que terminé?",
+              "answer": "Al cerrar correctamente la inspección, PCC actualiza el estado de la orden. Cuando todos los controles y solicitudes estén cerrados, mostrará Liberada por Calidad. Una inspección pendiente o cerrada incompleta no libera la orden."
             }
           ],
           "related": [
@@ -1122,8 +1127,8 @@
           "steps": [
             "En Mermas, selecciona Registrar merma.",
             "Elige MP o producto fabricado (PT en una OP, SE en una OS), producto, cantidad y motivo. Agrega la observación y usa Guardar merma.",
-            "En el control de calidad de la OT, inicia el formato publicado que corresponda.",
-            "Diligencia la inspección y atiende las acciones correctivas generadas."
+            "En la pestaña Calidad de la orden, selecciona el formato publicado y solicita la inspección al área de Calidad.",
+            "El equipo de Calidad atiende la solicitud, diligencia la inspección y resuelve las acciones pendientes antes del cierre."
           ],
           "result": "La merma quedará como trazabilidad y no descontará otra vez la MP. Las inspecciones estarán vinculadas a la orden.",
           "faq": [
@@ -1135,6 +1140,51 @@
           "related": [
             "ejecutar-inspeccion",
             "cierre-produccion"
+          ]
+        },
+        {
+          "id": "solicitar-calidad-produccion",
+          "title": "Solicitar una inspección a Calidad desde PCC",
+          "summary": "Envía la solicitud sin salir de la OP u OS y consulta cuándo queda liberada.",
+          "route": "/produccion/control",
+          "permission": "produccion.control.ver",
+          "keywords": [
+            "solicitud",
+            "calidad",
+            "PCC",
+            "OP",
+            "OS",
+            "liberada",
+            "inspección",
+            "cerrar"
+          ],
+          "before": "La orden debe estar en producción y debe existir un formato publicado de tipo Producción.",
+          "steps": [
+            "Abre la orden en Control de producción y entra a Calidad. Allí verás las instrucciones, los controles y las solicitudes.",
+            "Selecciona el formato y, si corresponde, el producto; General de la orden permite una inspección general. Pulsa Solicitar inspección.",
+            "Confirma el mensaje Solicitud enviada a Calidad. La solicitud queda registrada con tu usuario y fecha; sigues dentro de la orden.",
+            "Calidad la encuentra en Inspecciones > Solicitudes de Producción. Al atenderla, cambia a En revisión de Calidad.",
+            "Cuando todos los controles estén cerrados correctamente, verás Liberada por Calidad. Completa los demás requisitos y cierra la orden."
+          ],
+          "result": "La OP u OS conserva la trazabilidad de la solicitud y de su inspección. El estado aparece en la bandeja y dentro de la orden.",
+          "faq": [
+            {
+              "question": "¿Necesito permisos de Calidad para solicitar?",
+              "answer": "No. Basta con tener acceso a Control de producción. Solicitar una inspección no autoriza a diligenciarla ni cerrarla; esas tareas corresponden a Calidad."
+            },
+            {
+              "question": "¿Cómo actualizo el estado?",
+              "answer": "Se consulta cada 30 segundos y al volver a la ventana. También puedes usar Actualizar estado de Calidad. Si falla la consulta, vuelve a actualizar antes de cerrar."
+            },
+            {
+              "question": "¿Enviar dos veces crea dos solicitudes?",
+              "answer": "Mientras haya una solicitud pendiente o su inspección siga abierta para ese formato y producto, se conserva la misma solicitud."
+            }
+          ],
+          "related": [
+            "ejecutar-inspeccion",
+            "cierre-produccion",
+            "registrar-produccion"
           ]
         },
         {
@@ -1188,7 +1238,7 @@
           ],
           "before": "Completa la producción, las mermas y los controles requeridos por la orden.",
           "steps": [
-            "Completa la producción, las mermas, las solicitudes y la calidad de la orden.",
+            "Completa producción, mermas y solicitudes. Espera Liberada por Calidad; si no hay controles configurados, verás Sin controles de Calidad requeridos.",
             "Selecciona Cerrar producción. Revisa si estás en una OP o una OS y confirma las cantidades acumuladas.",
             "Valida el lote, la bodega y el vencimiento de cada producto. En las OS, el vencimiento debe coincidir con el registrado antes de los parciales.",
             "Confirma el cierre. Las entradas de los parciales se conservan y no se duplican."
@@ -1197,7 +1247,7 @@
           "faq": [
             {
               "question": "¿Por qué el cierre está deshabilitado?",
-              "answer": "Revisa los pendientes indicados en la orden y completa producción, controles o datos solicitados. Tu usuario también debe tener permiso para cerrar."
+              "answer": "Revisa que la producción esté registrada, que Calidad haya cerrado todas las inspecciones y que no queden solicitudes pendientes. Liberada por Calidad confirma esa aprobación; también necesitas los demás datos de cierre y el permiso para cerrar."
             },
             {
               "question": "¿Puedo cambiar el vencimiento del SE al cerrar?",

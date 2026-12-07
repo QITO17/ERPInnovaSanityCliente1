@@ -45,6 +45,27 @@ export class MainLayoutComponent {
     return this.session.hasPermission('calidad.ver');
   }
 
+  puedeMaestros(): boolean {
+    return this.session.hasAnyPermission([
+      'Productos.Ver',
+      'MateriasPrimas.Ver',
+      'Proveedores.Ver',
+      'CategoriaProducto.Ver',
+      'Bodegas.Ver',
+      'Vehiculos.Ver',
+      'Cargos.Ver',
+    ]);
+  }
+
+  puedeAdministracion(): boolean {
+    return this.session.hasAnyPermission([
+      'Usuarios.Ver',
+      'Roles.Ver',
+      'Permisos.Ver',
+      'Menus.Ver',
+    ]);
+  }
+
   puedeInventario(): boolean {
     return this.session.hasPermission('Inventario.Ver');
   }

@@ -574,6 +574,7 @@
           <mat-form-field
             ><mat-label>Nota</mat-label
             ><textarea matInput formControlName="nota" maxlength="2000" required></textarea
+            ><mat-hint>Obligatoria. Ejemplo: Inventario inicial.</mat-hint
             ><mat-error>La nota es obligatoria (máximo 2000 caracteres).</mat-error></mat-form-field
           >
         </div>
@@ -605,6 +606,7 @@
                     <input
                       aria-label="Cantidad contada"
                       formControlName="cantidadContada"
+                      [attr.aria-invalid]="d.get('cantidadContada')?.invalid ? 'true' : null"
                       [readOnly]="saving() || processing()"
                       inputmode="decimal"
                     />
@@ -660,15 +662,13 @@
         >
           {{ processing() ? 'Actualizando…' : 'Actualizar existencias' }}
         </button>
-        @if (stockConflict()) {
-          <p role="alert">
-            El inventario cambió. Actualiza las existencias y revisa las diferencias; las cantidades
-            contadas se conservarán.
-          </p>
+        @if (!saving() && !processing() && motivoBloqueoConteo(); as motivo) {
+          <p id="conteo-ayuda-guardado" class="report-criteria" role="status">{{ motivo }}</p>
         }
         <button
           mat-flat-button
           type="submit"
+          [attr.aria-describedby]="motivoBloqueoConteo() ? 'conteo-ayuda-guardado' : null"
           [disabled]="
             saving() ||
             stockConflict() ||

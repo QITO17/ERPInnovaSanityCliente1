@@ -21,6 +21,7 @@
     "src/app/shared/searchable-select/searchable-select.spec.ts",
     "src/app/modules/inventario/inventario.spec.ts",
     "src/app/modules/manuales/manuales.spec.ts",
-    "src/app/modules/home/pages/home/home.spec.ts"
+    "src/app/modules/home/pages/home/home.spec.ts",
+    "src/app/modules/produccion/calidad-produccion.spec.ts"
   ]
 }

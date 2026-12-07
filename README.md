@@ -10,7 +10,11 @@ To start a local development server, run:
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `https://back-bombones-elprincipe.onrender.com/`. The application will automatically reload whenever you modify any of the source files.
+Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+
+En desarrollo (`npm start` o `ng serve`), la API se configura en `src/environments/environment.development.ts` y apunta a `http://localhost:3000/api`. El backend local administra la conexión a la base de datos mediante su archivo `.env`; esa base puede estar en la nube.
+
+La compilación de producción (`npm run build`) utiliza `src/environments/environment.ts` y apunta a la API publicada en Render. Los servicios comparten `API_CONFIG` para respetar el ambiente elegido.
 
 ## Code scaffolding
 

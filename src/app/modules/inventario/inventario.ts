@@ -88,6 +88,27 @@ export class Inventario {
       this.session.hasPermission(permiso),
     );
   }
+  motivoBloqueoConteo(): string | null {
+    if (!this.puedeGuardarConteo())
+      return 'Tu usuario necesita los permisos de ver inventario, contar y ajustar para guardar el conteo.';
+    if (this.conteoForm.disabled) return 'Este conteo está disponible solo para consulta.';
+    if (this.stockConflict())
+      return 'El inventario cambió. Actualiza las existencias y revisa las diferencias; las cantidades contadas se conservarán.';
+    if (!this.conteoForm.controls.bodegaId.value) return 'Selecciona la bodega del conteo.';
+    const nota = this.conteoForm.controls.nota;
+    if (nota.hasError('required') || nota.hasError('pattern'))
+      return 'Completa la nota para habilitar Guardar. Para un ajuste inicial puedes escribir: Inventario inicial.';
+    if (nota.hasError('maxlength')) return 'La nota debe tener máximo 2000 caracteres.';
+    if (!this.detallesConteo.length) return 'Agrega al menos un producto al conteo.';
+    const indice = this.detallesConteo.controls.findIndex((linea) => linea.invalid);
+    if (indice !== -1) {
+      const linea = this.detallesConteo.at(indice);
+      return linea.get('productoId')?.invalid
+        ? `Selecciona el producto de la fila ${indice + 1}.`
+        : `Revisa la cantidad contada de la fila ${indice + 1}: usa cero o un número positivo, con máximo 12 enteros y 3 decimales separados por punto.`;
+    }
+    return this.conteoForm.invalid ? 'Revisa los campos obligatorios del conteo.' : null;
+  }
   productoNombre(id: string) {
     const p = this.catalogos().productos.find((p) => p.id === id);
     return p ? `${p.codigo ?? ''} · ${p.nombre}` : id;

@@ -4,6 +4,9 @@
     <span>CALIDAD</span>
     <h1>Inspecciones</h1>
     <p>Ejecuta únicamente formatos con una versión publicada.</p>
+    <button mat-stroked-button type="button" (click)="cargar()" [disabled]="cargando()">
+      Actualizar bandeja
+    </button>
   </header>
   <aside>
     <mat-icon>info</mat-icon> Los campos obligatorios quedan bloqueados con el primer guardado. Los
@@ -12,6 +15,48 @@
   @if (cargando()) {
     <div class="loading"><mat-spinner diameter="44" /></div>
   } @else {
+    <section aria-labelledby="solicitudes-produccion-titulo">
+      <h2 id="solicitudes-produccion-titulo">Solicitudes de Producción</h2>
+      <p>
+        PCC envía estas solicitudes desde la OP u OS. Atender inicia la inspección y registra tu
+        usuario y la hora real de inicio. Diligencia y cierra la inspección para actualizar la
+        liberación de la orden.
+      </p>
+      @if (errorSolicitudes()) {
+        <p role="alert">{{ errorSolicitudes() }}</p>
+      }
+      <div class="cards">
+        @for (solicitud of solicitudesProduccion(); track solicitud.id) {
+          <article>
+            <div>
+              <small
+                >{{ solicitud.orden?.numero }} ·
+                {{ solicitud.fechaSolicitud | date: 'dd/MM/yyyy HH:mm' }}</small
+              >
+              <h3>{{ solicitud.formato?.nombre }}</h3>
+              <p>{{ solicitud.producto?.nombre || 'General de la orden' }}</p>
+              <p>Solicitada por: {{ solicitud.solicitante?.nombre }}</p>
+            </div>
+            @if (session.hasPermission('inspecciones.crear')) {
+              <button
+                mat-flat-button
+                type="button"
+                [disabled]="!!iniciando()"
+                (click)="atenderSolicitud(solicitud)"
+              >
+                Atender solicitud
+              </button>
+            } @else {
+              <p>Un usuario autorizado de Calidad debe iniciar la inspección.</p>
+            }
+          </article>
+        } @empty {
+          @if (!errorSolicitudes()) {
+            <p>No hay solicitudes pendientes de atender.</p>
+          }
+        }
+      </div>
+    </section>
     <section>
       <h2>Programadas para hoy</h2>
       <div class="cards">
