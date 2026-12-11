@@ -23,10 +23,20 @@ body {
  * de Angular Material. Mantenerlo por encima permite ver y cerrar los errores
  * que se producen mientras un formulario MatDialog sigue abierto.
  */
+/*
+ * Angular Material y SweetAlert crean contenedores hermanos directamente
+ * dentro de <body>. Controlar esos contenedores raíz evita que el z-index de
+ * un dialog/popup hijo intente escapar de su propio contexto de apilamiento.
+ */
+.cdk-overlay-container {
+  z-index: 1000 !important;
+}
+
+html body > .swal2-container,
 .swal2-container {
-  /* El valor máximo evita que cualquier overlay creado después lo cubra. */
-  z-index: 2147483647 !important;
+  z-index: 10000 !important;
   pointer-events: auto !important;
+  isolation: isolate;
 }
 
 /*
@@ -44,6 +54,17 @@ body.swal2-shown .swal2-popup,
 body.swal2-shown .swal2-actions,
 body.swal2-shown .swal2-actions button {
   pointer-events: auto !important;
+}
+
+/* El popup no necesita competir con overlays externos; lo hace su container. */
+body.swal2-shown .swal2-popup {
+  z-index: 1 !important;
+}
+
+.proveedor-error-snackbar {
+  --mdc-snackbar-container-color: #991b1b;
+  --mdc-snackbar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #ffffff;
 }
 
 /* Acciones principales de los formularios maestros, visibles junto al título. */

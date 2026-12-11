@@ -1,5 +1,23 @@
 @use '../../../../shared/maestro-dialogo';
 @include maestro-dialogo.estructura;
+
+.form-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  color: #991b1b;
+  background: #fef2f2;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.form-error mat-icon {
+  flex: 0 0 auto;
+}
 .roles {
   display: flex;
   align-items: center;
