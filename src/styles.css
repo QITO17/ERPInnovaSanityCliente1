@@ -97,11 +97,6 @@ body {
   }
 }
 
-/* Sobre los diálogos de Control de Producción (z-index: 2000). */
-.swal2-container.produccion-alert-container {
-  z-index: 2100 !important;
-}
-
 /* Shared input behavior, including Angular Material and SweetAlert dialogs. */
 input[type='number'] {
   appearance: textfield;
