@@ -24,7 +24,26 @@ body {
  * que se producen mientras un formulario MatDialog sigue abierto.
  */
 .swal2-container {
-  z-index: 10000 !important;
+  /* El valor máximo evita que cualquier overlay creado después lo cubra. */
+  z-index: 2147483647 !important;
+  pointer-events: auto !important;
+}
+
+/*
+ * Un MatDialog conserva su pane y su backdrop mientras se atiende el error.
+ * Durante ese tiempo no deben interceptar el clic destinado a SweetAlert.
+ * La clase swal2-shown la agrega y retira SweetAlert automáticamente en <body>.
+ */
+body.swal2-shown .cdk-overlay-container .cdk-overlay-backdrop,
+body.swal2-shown .cdk-overlay-container .cdk-overlay-pane {
+  pointer-events: none !important;
+}
+
+body.swal2-shown .swal2-container,
+body.swal2-shown .swal2-popup,
+body.swal2-shown .swal2-actions,
+body.swal2-shown .swal2-actions button {
+  pointer-events: auto !important;
 }
 
 /* Acciones principales de los formularios maestros, visibles junto al título. */
