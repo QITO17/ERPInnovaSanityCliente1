@@ -56,6 +56,8 @@ import {
   ],
 })
 export class ProductoTableComponent implements AfterViewInit, OnChanges {
+  @Input() puedeEditar = false;
+  @Input() puedeEliminar = false;
   @Input()
   productos: Producto[] = [];
 

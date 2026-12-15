@@ -17,12 +17,32 @@ export class TercerosService {
     });
   }
 
+  getById(id: string): Observable<ApiResponse<Proveedor>> {
+    return this.http.get<ApiResponse<Proveedor>>(`${this.url}/${id}`, {
+      context: new HttpContext().set(SKIP_GLOBAL_ERROR_ALERT, true),
+    });
+  }
+
+  descargarDocumento(url: string): Observable<Blob> {
+    const ruta = /^https?:\/\//i.test(url)
+      ? url
+      : `${API_CONFIG.BASE_URL.replace(/\/api$/, '')}${url}`;
+    return this.http.get(ruta, {
+      responseType: 'blob',
+      context: new HttpContext().set(SKIP_GLOBAL_ERROR_ALERT, true),
+    });
+  }
+
   create(body: Record<string, unknown> | FormData): Observable<ApiResponse<Proveedor>> {
-    return this.http.post<ApiResponse<Proveedor>>(this.url, body);
+    return this.http.post<ApiResponse<Proveedor>>(this.url, body, {
+      context: new HttpContext().set(SKIP_GLOBAL_ERROR_ALERT, true),
+    });
   }
 
   update(id: string, body: Record<string, unknown> | FormData): Observable<ApiResponse<Proveedor>> {
-    return this.http.put<ApiResponse<Proveedor>>(`${this.url}/${id}`, body);
+    return this.http.put<ApiResponse<Proveedor>>(`${this.url}/${id}`, body, {
+      context: new HttpContext().set(SKIP_GLOBAL_ERROR_ALERT, true),
+    });
   }
 
   delete(id: string): Observable<ApiResponse<void>> {

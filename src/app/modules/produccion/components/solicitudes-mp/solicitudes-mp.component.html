@@ -1,9 +1,12 @@
 <section class="requests-panel">
   <header class="requests-heading">
     <div>
-      <h2>{{ modo === 'control' ? 'Solicitudes MP de la orden' : 'Solicitudes de MP' }}</h2>
+      <h2>Solicitudes y devoluciones de MP{{ modo === 'control' ? ' de la orden' : '' }}</h2>
       <p>ADICIONAL: MP → PEP · DEVOLUCIÓN: PEP → bodega original.</p>
       <p>El inventario solo cambia al aprobar y ejecutar desde Órdenes de Producción.</p>
+      @if (modo === 'control') {
+        <p>Registra aquí el movimiento pendiente. Una persona autorizada lo aprueba en Órdenes → Solicitudes y devoluciones de MP.</p>
+      }
     </div>
     <button
       mat-stroked-button
@@ -241,15 +244,14 @@
                   <button
                     mat-button
                     type="button"
-                    [disabled]="
-                      guardando() ||
-                      (solicitud.orden.estado !== 'LISTA_PRODUCCION' &&
-                        solicitud.orden.estado !== 'EN_PRODUCCION')
-                    "
+                    [disabled]="guardando() || !puedeEjecutar(solicitud)"
                     (click)="resolver(solicitud, 'EJECUTAR')"
                   >
                     Aprobar y ejecutar
                   </button>
+                  @if (!puedeEjecutar(solicitud)) {
+                    <small>La orden está {{ solicitud.orden.estado }}. Solo se ejecutan adicionales durante la producción; las devoluciones pendientes también pueden atenderse después del cierre si hay saldo en PEP.</small>
+                  }
                   <button
                     mat-button
                     type="button"

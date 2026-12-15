@@ -56,11 +56,22 @@
 
         <td mat-cell *matCellDef="let proveedor">
           <div class="actions">
+            <button
+              mat-icon-button
+              type="button"
+              aria-label="Ver detalle"
+              class="app-action app-action--view"
+              matTooltip="Ver detalle"
+              (click)="view.emit(proveedor)"
+            >
+              <mat-icon>visibility</mat-icon>
+            </button>
             @if (puedeEditar) {
               <button
                 aria-label="Editar"
                 class="app-action app-action--edit"
                 mat-icon-button
+                matTooltip="Editar"
                 (click)="onEdit(proveedor)"
               >
                 <mat-icon> edit </mat-icon>
@@ -72,6 +83,7 @@
                 aria-label="Eliminar"
                 class="app-action app-action--delete"
                 mat-icon-button
+                matTooltip="Eliminar"
                 (click)="onDelete(proveedor)"
               >
                 <mat-icon> delete </mat-icon>

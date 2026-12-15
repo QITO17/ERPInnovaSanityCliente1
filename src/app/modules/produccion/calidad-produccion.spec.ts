@@ -1,6 +1,6 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { Component, NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
@@ -16,6 +16,122 @@ import { InspeccionesCalidadComponent } from '../calidad/pages/inspecciones-cali
 import { CalidadApiService } from '../calidad/services/calidad-api.service';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { InspeccionEjecucionComponent } from '../calidad/pages/inspeccion-ejecucion/inspeccion-ejecucion.component';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from '../../app.routes';
+
+// Permisos activos del rol Jefe de planta, verificados el 14 de diciembre de 2026.
+const permisosJefePlanta = [
+  'Inventario.Ver',
+  'produccion.cambiar_bodega_destino',
+  'produccion.cerrar',
+  'produccion.control.editar',
+  'produccion.control.ver',
+  'produccion.crear',
+  'produccion.editar',
+  'produccion.mermas.registrar',
+  'produccion.orden.cancelar',
+  'produccion.ver',
+];
+
+function iniciarSesionJefePlanta(): SessionService {
+  const session = TestBed.inject(SessionService);
+  session.setSession({
+    usuario: {
+      id: 'pcc-prueba', nombre: 'Usuario PCC de prueba', usuario: 'pcc.prueba',
+      correo: 'pcc@example.test', estado: true, cargoId: null, cargo: null,
+    },
+    rol: {
+      id: 'jefe-planta', nombre: 'Jefe de planta', descripcion: '', estado: true,
+      createdAt: '', updatedAt: '',
+    },
+    permisos: permisosJefePlanta.map((nombre, i) => ({ id: String(i), nombre, modulo: '' })),
+    menus: [],
+  });
+  return session;
+}
+
+@Component({ standalone: true, template: 'Inicio de prueba' })
+class InicioPruebaJefePlanta {}
+
+describe('Acceso de Jefe de planta a las rutas reales de Calidad', () => {
+  it('bloquea Calidad al escribir la URL y mantiene permitido el acceso a PCC', async () => {
+    const principal = routes.find(r => r.path === '' && r.children)!;
+    const calidad = principal.children!.find(r => r.path === 'calidad')!;
+    const produccion = principal.children!.find(r => r.path === 'produccion')!;
+    const control = produccion.children!.find(r => r.path === 'control')!;
+    TestBed.configureTestingModule({ providers: [
+      provideRouter([
+        { path: 'home', component: InicioPruebaJefePlanta },
+        calidad,
+        { path: 'produccion', children: [{ ...control, loadComponent: undefined, component: InicioPruebaJefePlanta }] },
+      ]),
+      { provide: AuthService, useValue: { getProfile: vi.fn() } },
+    ] });
+    const session = iniciarSesionJefePlanta();
+    expect(session.isAdministrator()).toBe(false);
+    expect(session.hasPermission('produccion.control.ver')).toBe(true);
+    expect(session.hasPermission('calidad.ver')).toBe(false);
+    expect(session.hasPermission('inspecciones.cerrar')).toBe(false);
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/produccion/control');
+    expect(TestBed.inject(Router).url).toBe('/produccion/control');
+    for (const url of [
+      '/calidad', '/calidad/configuracion', '/calidad/formatos',
+      '/calidad/inspecciones', '/calidad/inspecciones/inspeccion-prueba',
+      '/calidad/acciones-correctivas',
+    ]) {
+      await harness.navigateByUrl(url);
+      expect(TestBed.inject(Router).url, url).toBe('/home');
+    }
+    expect(TestBed.inject(AuthService).getProfile).not.toHaveBeenCalled();
+  });
+
+  it('oculta todo el menú de Calidad para la sesión real de Jefe de planta', () => {
+    TestBed.configureTestingModule({ providers: [
+      provideRouter([]), { provide: AuthService, useValue: { logout: vi.fn() } },
+    ] });
+    iniciarSesionJefePlanta();
+    const fixture = TestBed.createComponent(MainLayoutComponent);
+    fixture.componentInstance.calidadExpanded.set(true);
+    fixture.componentInstance.produccionExpanded.set(true);
+    fixture.detectChanges();
+    const links = [...fixture.nativeElement.querySelectorAll('a')].map((a: any) => a.getAttribute('href'));
+    expect(links).toContain('/produccion/control');
+    expect(links.some((url: string) => url?.startsWith('/calidad'))).toBe(false);
+    expect(fixture.componentInstance.puedeCalidad()).toBe(false);
+  });
+});
+
+describe('Permisos para operar inspecciones', () => {
+  it.each([
+    { permisos: ['produccion.control.ver'], edita: false, cierra: false },
+    { permisos: ['calidad.ver', 'inspecciones.ver'], edita: false, cierra: false },
+    { permisos: ['calidad.ver', 'inspecciones.ver', 'inspecciones.editar'], edita: true, cierra: false },
+    { permisos: ['calidad.ver', 'inspecciones.ver', 'inspecciones.cerrar'], edita: false, cierra: true },
+  ])('separa consulta, edición y cierre: $permisos', ({ permisos, edita, cierra }) => {
+    const guardarRespuestas = vi.fn(), cerrarInspeccion = vi.fn();
+    TestBed.configureTestingModule({ providers: [
+      { provide: SessionService, useValue: { hasPermission: (p: string) => permisos.includes(p) } },
+      { provide: Router, useValue: { navigate: vi.fn() } },
+      { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'i' } } } },
+      { provide: CalidadApiService, useValue: {
+        guardarRespuestas, cerrarInspeccion,
+        obtenerInspeccion: () => of({ data: { id: 'i', fechaInspeccion: new Date().toISOString().slice(0, 10), estado: 'EN_PROCESO', version: { secciones: [] } } }),
+      } },
+    ] });
+    TestBed.overrideComponent(InspeccionEjecucionComponent, { remove: { imports: [AppHeader, AppFooter] }, add: { schemas: [NO_ERRORS_SCHEMA] } });
+    const fixture = TestBed.createComponent(InspeccionEjecucionComponent);
+    const c = fixture.componentInstance;
+    fixture.detectChanges();
+    expect(c.editable()).toBe(edita);
+    const botones = [...fixture.nativeElement.querySelectorAll('footer button')].map((b: any) => b.textContent.trim());
+    expect(botones.some((b: string) => b.includes('Guardar'))).toBe(edita);
+    expect(botones.some((b: string) => b.includes('Cerrar inspección'))).toBe(cierra);
+    if (!edita) { c.guardar(); expect(guardarRespuestas).not.toHaveBeenCalled(); }
+    if (!cierra) { c.cerrar(); expect(cerrarInspeccion).not.toHaveBeenCalled(); }
+  });
+});
 
 const estado = (estado: string, liberada = false) => ({
   estado,
@@ -66,13 +182,6 @@ describe('Solicitud de Calidad desde PCC', () => {
       providers: [
         { provide: ControlProduccionService, useValue: { listar: () => of({ data: [] }), ...api } },
         { provide: Router, useValue: { navigate } },
-        {
-          provide: SessionService,
-          useValue: {
-            hasPermission: (p: string) =>
-              ['produccion.control.ver', 'produccion.cerrar'].includes(p),
-          },
-        },
       ],
     });
     if (plantillaReal)
@@ -82,11 +191,12 @@ describe('Solicitud de Calidad desde PCC', () => {
       });
     else
       TestBed.overrideComponent(ControlProduccionComponent, { set: { template: '', imports: [] } });
+    iniciarSesionJefePlanta();
     const fixture = TestBed.createComponent(ControlProduccionComponent);
     return { fixture, c: fixture.componentInstance, navigate };
   }
 
-  it('PCC ve Calidad, solicita desde el botón y recibe confirmación sin salir de la orden ni tener permisos de Calidad', async () => {
+  it('Jefe de planta solicita desde la orden y recibe confirmación sin entrar a Calidad ni poder abrir inspecciones', async () => {
     const respuesta = new Subject<any>();
     const solicitarInspeccion = vi.fn(() => respuesta);
     const popup = vi
@@ -225,6 +335,28 @@ describe('Visibilidad del menú lateral', () => {
 });
 
 describe('Bandeja de solicitudes para el área de Calidad', () => {
+  it('una persona con permiso de consulta no puede iniciar inspecciones programadas ni libres', () => {
+    const iniciarInspeccion = vi.fn(), open = vi.fn();
+    TestBed.configureTestingModule({ providers: [
+      { provide: Router, useValue: { navigate: vi.fn() } },
+      { provide: MatDialog, useValue: { open } },
+      { provide: MatSnackBar, useValue: { open: vi.fn() } },
+      { provide: SessionService, useValue: { hasPermission: (p: string) => p === 'inspecciones.ver' || p === 'calidad.ver' } },
+      { provide: CalidadApiService, useValue: {
+        programacionesPendientes: () => of({ data: [{ id: 'p', formato: { id: 'f', nombre: 'Control' } }] }),
+        formatosOperativos: () => of({ data: [{ id: 'f', nombre: 'Control' }] }),
+        listarInspecciones: () => of({ data: [] }), solicitudesProduccion: () => of({ data: [] }), iniciarInspeccion,
+      } },
+    ] });
+    TestBed.overrideComponent(InspeccionesCalidadComponent, { remove: { imports: [AppHeader, AppFooter] }, add: { schemas: [NO_ERRORS_SCHEMA] } });
+    const fixture = TestBed.createComponent(InspeccionesCalidadComponent);
+    fixture.detectChanges();
+    const botones = [...fixture.nativeElement.querySelectorAll('button')];
+    expect(botones.some((b: any) => b.textContent.includes('Iniciar'))).toBe(false);
+    fixture.componentInstance.iniciar({ id: 'f' } as any);
+    expect(open).not.toHaveBeenCalled();
+    expect(iniciarInspeccion).not.toHaveBeenCalled();
+  });
   it('muestra la solicitud de PCC y permite atenderla desde su tarjeta', async () => {
     const solicitud = {
       id: 'solicitud',

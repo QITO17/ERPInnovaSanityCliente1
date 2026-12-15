@@ -16,11 +16,15 @@
     </button>
   </app-maestro-encabezado>
   <section class="app-content-card">
+    @if (cargandoEdicion()) {
+      <p role="status">Cargando los datos completos del tercero...</p>
+    }
     <app-proveedor-table
       [proveedores]="proveedores()"
       [loading]="loading()"
       [puedeEditar]="session.hasPermission('Proveedores.Editar')"
       [puedeEliminar]="session.hasPermission('Proveedores.Eliminar')"
+      (view)="verDetalle($event)"
       (edit)="editarProveedor($event)"
       (delete)="eliminarProveedor($event)"
     >

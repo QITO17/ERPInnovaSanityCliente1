@@ -292,6 +292,7 @@
           Guarda el formulario para habilitar el cierre.
         </span>
       }
+      @if (puedeEditar) {
       <button
         mat-stroked-button
         [disabled]="!editable() || guardando() || cerrando()"
@@ -300,6 +301,8 @@
         <mat-icon>save</mat-icon>
         {{ guardando() ? 'Guardando...' : 'Guardar' }}
       </button>
+      }
+      @if (puedeCerrar) {
       <button
         mat-flat-button
         color="primary"
@@ -320,6 +323,7 @@
         <mat-icon>task_alt</mat-icon>
         {{ cerrando() ? 'Cerrando...' : 'Cerrar inspección' }}
       </button>
+      }
     </footer>
   }
 </main>

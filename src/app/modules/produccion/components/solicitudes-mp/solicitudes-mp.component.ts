@@ -112,6 +112,12 @@ export class SolicitudesMpComponent implements OnChanges {
     return this.modo === 'ordenes' && this.session.hasPermission('produccion.confirmar_salida_mp');
   }
 
+  puedeEjecutar(solicitud: SolicitudMp): boolean {
+    return this.puedeResolver && ['PENDIENTE', 'APROBADA'].includes(solicitud.estado) &&
+      (['LISTA_PRODUCCION', 'EN_PRODUCCION'].includes(solicitud.orden.estado) ||
+        (solicitud.tipo === 'DEVOLUCION' && solicitud.orden.estado === 'FINALIZADA'));
+  }
+
   ngOnChanges(): void {
     this.versionContexto++;
     this.cancelarSolicitud();
@@ -333,6 +339,7 @@ export class SolicitudesMpComponent implements OnChanges {
   async resolver(solicitud: SolicitudMp, accion: 'EJECUTAR' | 'RECHAZAR'): Promise<void> {
     if (
       !this.puedeResolver ||
+      (accion === 'EJECUTAR' && !this.puedeEjecutar(solicitud)) ||
       this.guardando() ||
       !['PENDIENTE', 'APROBADA'].includes(solicitud.estado)
     )
@@ -343,7 +350,7 @@ export class SolicitudesMpComponent implements OnChanges {
     try {
       const respuesta = await aviso.fire({
         icon: 'warning',
-        title: accion === 'EJECUTAR' ? '¿Aprobar y ejecutar solicitud?' : 'Rechazar solicitud',
+        title: accion === 'EJECUTAR' ? '¿Aprobar y ejecutar el movimiento de MP?' : 'Rechazar movimiento de MP',
         text: `${solicitud.orden.numero} · ${solicitud.producto.nombre} · ${solicitud.cantidad} ${solicitud.unidadMedida.simbolo}. ${solicitud.bodegaOrigen.nombre} → ${solicitud.bodegaDestino.nombre}.`,
         input: 'textarea',
         inputLabel: accion === 'RECHAZAR' ? 'Observación obligatoria' : 'Observación (opcional)',

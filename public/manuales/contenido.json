@@ -1,6 +1,6 @@
 {
-  "version": "1.2",
-  "updatedAt": "2026-12-06",
+  "version": "1.4",
+  "updatedAt": "2026-12-14",
   "title": "Manual de usuario",
   "organization": "Productos de Pollo El Príncipe",
   "introduction": "Una guía práctica para resolver dudas y completar tu trabajo paso a paso. Los botones disponibles dependen de los permisos de tu usuario.",
@@ -214,8 +214,8 @@
       "articles": [
         {
           "id": "terceros",
-          "title": "Crear un cliente o proveedor",
-          "summary": "Registra los datos de un tercero y define sus roles.",
+          "title": "Consultar y administrar terceros",
+          "summary": "Consulta la información de clientes y proveedores y actualízala cuando lo necesites.",
           "route": "/maestros/terceros",
           "permission": "Proveedores.Ver",
           "keywords": [
@@ -225,11 +225,16 @@
             "NIT",
             "correo",
             "RUT",
-            "documentos"
+            "documentos",
+            "ver detalle",
+            "consultar",
+            "contacto",
+            "facturación"
           ],
           "before": "Busca el número de documento para evitar crear el mismo tercero dos veces.",
           "steps": [
-            "En Maestros > Terceros, abre Nuevo tercero o edita uno existente.",
+            "En Maestros > Terceros, busca el registro y pulsa Ver detalle. Consulta identificación, roles, contacto, ubicación, facturación y documentos. Puedes descargar los archivos desde esta ficha.",
+            "Para registrar un tercero usa Nuevo tercero. Para modificar uno existente, usa Editar en la tabla o Editar tercero desde su detalle.",
             "Marca Cliente, Proveedor o ambos y completa los campos con *.",
             "Si es cliente, registra el correo de facturación electrónica.",
             "Agrega datos de contacto y documentos si los necesitas; guarda los cambios."
@@ -243,6 +248,14 @@
             {
               "question": "¿Puedo adjuntar varios documentos?",
               "answer": "Sí. Puedes seleccionarlos en varias tandas; el máximo es 10 MB por archivo."
+            },
+            {
+              "question": "¿La edición conserva los dos roles y los documentos?",
+              "answer": "Sí. Al editar se consultan los datos completos del tercero, incluidos sus roles, el correo de facturación y los documentos ya cargados. Si falla la consulta, vuelve a intentarlo antes de modificar."
+            },
+            {
+              "question": "¿Puedo consultar un tercero sin entrar a editar?",
+              "answer": "Sí. Ver detalle abre una ficha informativa, sin campos para cambiar ni guardar. Está disponible con permiso de consulta; Editar tercero aparece únicamente cuando tienes permiso para editar."
             }
           ],
           "related": [
@@ -313,6 +326,14 @@
             {
               "question": "¿Qué diferencia hay entre PT y SE?",
               "answer": "El PT se fabrica con una OP y entra a la bodega de PT. El SE se fabrica con una OS y entra a una bodega MP para utilizarse en otras fórmulas."
+            },
+            {
+              "question": "¿Cómo elimino un producto?",
+              "answer": "Usa Eliminar en la columna Acciones, que permanece visible al desplazarte por la tabla. Se requiere permiso para eliminar productos. Si ya tiene documentos, inventario o fórmulas asociados, conserva su historial: edítalo y cambia su estado a Inactivo."
+            },
+            {
+              "question": "¿Qué debo revisar al editar?",
+              "answer": "El formulario carga los datos actuales del producto. Revisa categoría, unidad, condición térmica y familia antes de guardar; cambiar a una categoría no cárnica retira la condición y la familia."
             }
           ],
           "related": [
@@ -1013,6 +1034,10 @@
             {
               "question": "¿Qué hago si la simulación muestra faltantes?",
               "answer": "Revisa cantidades, unidades, lotes y bodegas disponibles. Resuelve el faltante y vuelve a simular antes de confirmar."
+            },
+            {
+              "question": "¿Qué puede hacer el auxiliar de inventarios en las órdenes?",
+              "answer": "El perfil de operación de inventarios puede consultar OP y OS, confirmar la salida de MP de órdenes simuladas y atender solicitudes y devoluciones. Crear, editar, simular, cancelar o cerrar órdenes requiere permisos de producción adicionales. El botón Nueva OP/OS solo aparece con permiso para crear."
             }
           ],
           "related": [
@@ -1170,7 +1195,7 @@
           "faq": [
             {
               "question": "¿Necesito permisos de Calidad para solicitar?",
-              "answer": "No. Basta con tener acceso a Control de producción. Solicitar una inspección no autoriza a diligenciarla ni cerrarla; esas tareas corresponden a Calidad."
+              "answer": "No. Basta con tener acceso a Control de producción para ver la información de Calidad de esa orden y usar Solicitar inspección. Esto no habilita el módulo de Calidad ni permite iniciar, diligenciar o cerrar inspecciones. Consultar, crear, editar y cerrar inspecciones requiere los permisos correspondientes del área de Calidad."
             },
             {
               "question": "¿Cómo actualizo el estado?",
@@ -1189,7 +1214,7 @@
         },
         {
           "id": "solicitudes-mp",
-          "title": "Solicitar MP adicional o una devolución",
+          "title": "Solicitudes y devoluciones de MP",
           "summary": "Tramita cambios de materia prima después de la entrega inicial.",
           "route": "/produccion/control",
           "permission": "produccion.control.ver",
@@ -1204,16 +1229,21 @@
           ],
           "before": "Identifica la orden, el producto y el lote que necesitas mover.",
           "steps": [
-            "En Control > Solicitudes MP de la OP u OS, elige adicional o devolución.",
+            "En Control > Solicitudes y devoluciones de MP de la OP u OS, elige adicional o devolución.",
             "Busca el producto por código o nombre, selecciona lote y bodega, registra cantidad y motivo. No superes el saldo disponible.",
-            "Guarda la solicitud pendiente. El usuario autorizado la revisa en Órdenes > Solicitudes de MP y selecciona Aprobar y ejecutar o Rechazar.",
-            "Actualiza los saldos para consultar el resultado. La OP u OS muestra los adicionales y devoluciones ejecutados; la simulación inicial conserva el plan original."
+            "Guarda el movimiento pendiente. El usuario con permiso para confirmar salidas de MP lo revisa en Órdenes > Solicitudes y devoluciones de MP y selecciona Aprobar y ejecutar o Rechazar.",
+            "Actualiza los saldos para consultar el resultado. La OP u OS muestra los adicionales y devoluciones ejecutados; la simulación inicial conserva el plan original.",
+            "Resuelve todos los movimientos pendientes antes de cerrar la orden. Si un movimiento ya no aplica, recházalo con su motivo."
           ],
           "result": "El inventario cambia al aprobar y ejecutar la solicitud. La adicional entrega MP a PEP; la devolución regresa a la bodega original.",
           "faq": [
             {
               "question": "¿La solicitud reserva el saldo?",
               "answer": "No. El disponible se valida nuevamente al ejecutar; una solicitud pendiente todavía no mueve inventario."
+            },
+            {
+              "question": "¿Por qué no se habilita Aprobar y ejecutar?",
+              "answer": "La aprobación se realiza en Órdenes y requiere permiso para confirmar salidas de MP. Los adicionales solo se ejecutan con la orden lista o en producción. Una devolución pendiente de una orden ya finalizada puede ejecutarse si todavía existe saldo de esa orden y del lote en PEP. Las órdenes canceladas no admiten ejecución."
             }
           ],
           "related": [

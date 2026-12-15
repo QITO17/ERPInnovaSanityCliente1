@@ -174,6 +174,8 @@ export const routes: Routes = [
 
           {
             path: 'productos',
+            canActivate: [PermissionGuard],
+            data: { permission: 'Productos.Ver' },
             loadComponent: () =>
               import('./modules/maestros/pages/productos/productos').then((m) => m.Productos),
           },
@@ -261,6 +263,8 @@ export const routes: Routes = [
           },
           {
             path: 'inspecciones',
+            canActivate: [PermissionGuard],
+            data: { permission: 'inspecciones.ver' },
             loadComponent: () =>
               import('./modules/calidad/pages/inspecciones-calidad/inspecciones-calidad.component').then(
                 (m) => m.InspeccionesCalidadComponent,
@@ -268,6 +272,8 @@ export const routes: Routes = [
           },
           {
             path: 'inspecciones/:id',
+            canActivate: [PermissionGuard],
+            data: { permission: 'inspecciones.ver' },
             loadComponent: () =>
               import('./modules/calidad/pages/inspeccion-ejecucion/inspeccion-ejecucion.component').then(
                 (m) => m.InspeccionEjecucionComponent,
@@ -275,6 +281,8 @@ export const routes: Routes = [
           },
           {
             path: 'acciones-correctivas',
+            canActivate: [PermissionGuard],
+            data: { permission: 'acciones_correctivas.ver' },
             loadComponent: () =>
               import('./modules/calidad/pages/acciones-correctivas/acciones-correctivas.component').then(
                 (m) => m.AccionesCorrectivasComponent,

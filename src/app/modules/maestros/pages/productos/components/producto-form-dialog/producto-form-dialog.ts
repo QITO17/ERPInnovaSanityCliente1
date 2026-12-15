@@ -72,6 +72,7 @@ export class ProductoFormDialogComponent {
   readonly erroresGuardado = signal<string[]>([]);
 
   readonly loadingCategorias = signal(false);
+  readonly categoriasCargadas = signal(false);
 
   readonly categorias = signal<CategoriaProducto[]>([]);
 
@@ -122,28 +123,15 @@ export class ProductoFormDialogComponent {
   obtenerUnidades(): void {
     this.categoriasService.getAllUnidades().subscribe({
       next: (response) => {
-        this.unidadesMedida.set(response.data.filter((x) => x.estado));
+        this.unidadesMedida.set(
+          response.data.filter((x) => x.estado || x.id === this.form.controls.unidadMedidaId.value),
+        );
       },
     });
   }
 
   ngOnInit(): void {
-    this.obtenerCategorias();
-    this.obtenerUnidades();
-    this.obtenerCondicionesTermicas();
-    this.obtenerFamiliasMpCarnicas();
-
-    this.form.controls.categoriaProductoId.valueChanges.subscribe(() => {
-      this.actualizarValidacionesCarnicas();
-    });
-    this.form.controls.tipoProducto.valueChanges.subscribe(() => {
-      this.actualizarValidacionesCarnicas();
-    });
-    if (!this.producto) {
-      return;
-    }
-
-    this.form.patchValue({
+    if (this.producto) this.form.patchValue({
       codigo: this.producto.codigo,
 
       nombre: this.producto.nombre,
@@ -158,7 +146,9 @@ export class ProductoFormDialogComponent {
 
       unidadMedidaId:
         this.producto.unidadMedidaId ??
-        (typeof this.producto.unidadMedida === 'object' ? this.producto.unidadMedida.id : ''),
+        (this.producto.unidadMedida && typeof this.producto.unidadMedida === 'object'
+          ? this.producto.unidadMedida.id
+          : ''),
 
       condicionTermicaId:
         this.producto.condicionTermicaId ?? this.producto.condicionTermica?.id ?? null,
@@ -169,9 +159,18 @@ export class ProductoFormDialogComponent {
       descripcion: this.producto.descripcion ?? '',
 
       estado: this.producto.estado,
-    });
+    }, { emitEvent: false });
 
-    this.actualizarValidacionesCarnicas();
+    this.form.controls.categoriaProductoId.valueChanges.subscribe(() => {
+      this.actualizarValidacionesCarnicas();
+    });
+    this.form.controls.tipoProducto.valueChanges.subscribe(() => {
+      this.actualizarValidacionesCarnicas();
+    });
+    this.obtenerCategorias();
+    this.obtenerUnidades();
+    this.obtenerCondicionesTermicas();
+    this.obtenerFamiliasMpCarnicas();
   }
 
   obtenerFamiliasMpCarnicas(): void {
@@ -211,6 +210,7 @@ export class ProductoFormDialogComponent {
   }
 
   private actualizarValidacionesCarnicas(): void {
+    if (this.loadingCategorias() || !this.categoriasCargadas()) return;
     const condicion = this.form.controls.condicionTermicaId;
     const familia = this.form.controls.familiaMpCarnicaId;
     if (this.esCategoriaCarnica()) {
@@ -278,13 +278,15 @@ export class ProductoFormDialogComponent {
 
     this.categoriasService.getAll().subscribe({
       next: (response) => {
-        const categoriasActivas = response.data.filter((categoria) => categoria.estado);
+        const categoriasActivas = response.data.filter(
+          (categoria) => categoria.estado || categoria.id === this.form.controls.categoriaProductoId.value,
+        );
 
         this.categorias.set(categoriasActivas);
-
-        this.actualizarValidacionesCarnicas();
+        this.categoriasCargadas.set(true);
 
         this.loadingCategorias.set(false);
+        this.actualizarValidacionesCarnicas();
       },
 
       error: (error) => {
@@ -310,7 +312,7 @@ export class ProductoFormDialogComponent {
       return;
     }
 
-    if (this.loading()) {
+    if (this.loading() || this.loadingCategorias() || !this.categoriasCargadas()) {
       return;
     }
 

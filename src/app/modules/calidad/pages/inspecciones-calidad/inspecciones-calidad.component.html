@@ -71,7 +71,7 @@
               <button mat-stroked-button (click)="abrir(p.inspeccion.id)">
                 <mat-icon>play_arrow</mat-icon>Continuar
               </button>
-            } @else {
+            } @else if (session.hasPermission('inspecciones.crear')) {
               <button
                 mat-flat-button
                 color="primary"
@@ -96,9 +96,11 @@
               <h3>{{ f.nombre }}</h3>
               <p>Versión publicada {{ f.versiones?.[0]?.numeroVersion }}</p>
             </div>
-            <button mat-stroked-button [disabled]="iniciando() === f.id" (click)="iniciar(f)">
-              Iniciar
-            </button>
+            @if (session.hasPermission('inspecciones.crear')) {
+              <button mat-stroked-button [disabled]="iniciando() === f.id" (click)="iniciar(f)">
+                Iniciar
+              </button>
+            }
           </article>
         }
       </div>

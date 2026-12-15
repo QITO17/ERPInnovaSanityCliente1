@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Inject, inject } from '@angular/core';
+import { Component, Inject, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
@@ -81,7 +81,7 @@ export class ProveedorFormDialogComponent {
   descargar(doc: DocumentoTercero) {
     this.service.descargarDocumento(doc.url).subscribe({
       next: (blob) => descargarArchivo(blob, doc.nombreOriginal),
-      error: (e) => (this.error = e?.error?.message ?? 'No fue posible descargar el documento.'),
+      error: (e) => this.error.set(e?.error?.message ?? 'No fue posible descargar el documento.'),
     });
   }
 
@@ -99,7 +99,7 @@ export class ProveedorFormDialogComponent {
     this.form.markAllAsTouched();
     if (this.form.invalid || this.guardando) return;
     if (!this.form.value.esCliente && !this.form.value.esProveedor) {
-      this.error = 'Seleccione al menos un rol.';
+      this.error.set('Seleccione al menos un rol.');
       return;
     }
     this.guardando = true;

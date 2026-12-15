@@ -1,1 +1,8 @@
 @use '../../../../shared/maestro-tabla';
+
+.mat-column-acciones {
+  min-width: 112px;
+  white-space: nowrap;
+  background: var(--data-surface);
+  box-shadow: -2px 0 4px #0000000a;
+}

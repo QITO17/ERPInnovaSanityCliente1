@@ -103,7 +103,14 @@ export class OrdenesProduccionComponent implements OnInit {
   });
 
   get editable(): boolean {
-    return !this.ordenActual() || this.ordenActual()?.estado === 'BORRADOR';
+    const orden = this.ordenActual();
+    return orden
+      ? orden.estado === 'BORRADOR' && this.session.hasPermission('produccion.editar')
+      : this.puedeCrear;
+  }
+
+  get puedeCrear(): boolean {
+    return this.session.hasPermission('produccion.crear');
   }
   get ocupada(): boolean {
     return (
@@ -153,11 +160,15 @@ export class OrdenesProduccionComponent implements OnInit {
   }
 
   nuevaOrden(): void {
-    if (this.ocupada) return;
+    if (!this.puedeCrear || this.ocupada) return;
     this.vista.set('ordenes');
     if (this.filtroBandeja() === 'CANCELADA') {
       this.cambiarFiltroBandeja('ACTIVAS');
     }
+    this.limpiarEditor();
+  }
+
+  private limpiarEditor(): void {
     this.ordenActual.set(null);
     this.detallesEditor.set([]);
     this.observaciones.setValue('');
@@ -187,7 +198,7 @@ export class OrdenesProduccionComponent implements OnInit {
     this.tipoOrden.set(tipo);
     this.productoFiltro.set('');
     this.busquedaPt.set('');
-    this.nuevaOrden();
+    this.vista.set('ordenes');
     this.cambiarFiltroBandeja('ACTIVAS');
   }
 
@@ -200,10 +211,7 @@ export class OrdenesProduccionComponent implements OnInit {
       return;
     }
     this.filtroBandeja.set(filtro);
-    this.ordenActual.set(null);
-    this.detallesEditor.set([]);
-    this.observaciones.setValue('');
-    this.lotesPorAsignacion.set({});
+    this.limpiarEditor();
     this.cargando.set(true);
     this.consultarOrdenes().subscribe({
       next: (response) => {
@@ -301,6 +309,7 @@ export class OrdenesProduccionComponent implements OnInit {
   }
 
   actualizarCantidad(indice: number, valor: string): void {
+    if (!this.editable) return;
     const cantidad = Number(valor);
     this.detallesEditor.update((detalles) =>
       detalles.map((detalle, posicion) =>
@@ -396,7 +405,7 @@ export class OrdenesProduccionComponent implements OnInit {
 
   async eliminarBorrador(): Promise<void> {
     const orden = this.ordenActual();
-    if (!orden || orden.estado !== 'BORRADOR') return;
+    if (!orden || orden.estado !== 'BORRADOR' || !this.puedeSimular || this.ocupada) return;
     const confirmacion = await Swal.fire({
       title: '¿Eliminar este borrador?',
       text: 'La orden y sus productos agregados serán eliminados.',
@@ -409,7 +418,7 @@ export class OrdenesProduccionComponent implements OnInit {
     if (!confirmacion.isConfirmed) return;
     try {
       await firstValueFrom(this.api.eliminar(orden.id));
-      this.nuevaOrden();
+      this.limpiarEditor();
       await this.refrescarLista();
       void Swal.fire({
         title: 'Borrador eliminado',
@@ -531,7 +540,7 @@ export class OrdenesProduccionComponent implements OnInit {
 
   cambiarLote(lote: LoteSimulacion, clave: string): void {
     const orden = this.ordenActual();
-    if (!orden || clave === this.claveLote(lote)) return;
+    if (!orden || !this.puedeSimular || this.ocupada || clave === this.claveLote(lote)) return;
     const opcion = this.lotesPorAsignacion()[lote.id]?.find(
       (disponible) => this.claveLote(disponible) === clave,
     );

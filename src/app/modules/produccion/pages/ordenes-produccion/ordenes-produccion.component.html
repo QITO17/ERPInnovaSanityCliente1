@@ -5,8 +5,15 @@
     <div>
       <span>PRODUCCIÓN</span>
       <h1>Órdenes OP y OS</h1>
-      <p>Selecciona qué vas a fabricar. Cada tipo tiene sus propias órdenes y documentos.</p>
+      <p>
+        {{ puedeCrear
+          ? 'Selecciona qué vas a fabricar. Cada tipo tiene sus propias órdenes y documentos.'
+          : puedeConfirmarSalida
+            ? 'Consulta OP y OS, confirma salidas de MP y atiende solicitudes y devoluciones.'
+            : 'Consulta las órdenes y sus movimientos de materia prima.' }}
+      </p>
     </div>
+    @if (puedeCrear) {
     <button
       mat-flat-button
       color="primary"
@@ -17,6 +24,7 @@
       <mat-icon>add</mat-icon>
       Nueva {{ tipoOrden() }}
     </button>
+    }
   </header>
   <section class="order-kind" [class.is-os]="tipoOrden() === 'OS'" aria-label="Tipo de orden">
     <div class="kind-buttons">
@@ -72,7 +80,7 @@
       [attr.aria-pressed]="vista() === 'solicitudes'"
       (click)="vista.set('solicitudes')"
     >
-      Solicitudes de MP ({{ solicitudesPendientes() }})
+      Solicitudes y devoluciones de MP ({{ solicitudesPendientes() }})
     </button>
   </nav>
   <app-solicitudes-mp
@@ -191,7 +199,7 @@
         </div>
       </section>
 
-      @if (filtroBandeja() === 'ACTIVAS' || ordenActual()) {
+      @if ((filtroBandeja() === 'ACTIVAS' && puedeCrear) || ordenActual()) {
         <section class="order-card">
           <header class="order-header">
             <div>
@@ -626,7 +634,7 @@
                           <mat-label>Lote y bodega</mat-label>
                           <mat-select
                             [value]="claveLote(lote)"
-                            [disabled]="ordenActual()?.estado !== 'SIMULADA'"
+                            [disabled]="ordenActual()?.estado !== 'SIMULADA' || !puedeSimular"
                             (openedChange)="cargarLotesDisponibles(lote, $event)"
                             (selectionChange)="cambiarLote(lote, $event.value)"
                           >
