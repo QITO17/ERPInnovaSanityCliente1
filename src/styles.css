@@ -19,6 +19,55 @@ body {
   font-family: Roboto, Arial, sans-serif;
 }
 
+/*
+ * SweetAlert se monta directamente en <body>, fuera del contenedor de overlays
+ * de Angular Material. Mantenerlo por encima permite ver y cerrar los errores
+ * que se producen mientras un formulario MatDialog sigue abierto.
+ */
+/*
+ * Angular Material y SweetAlert crean contenedores hermanos directamente
+ * dentro de <body>. Controlar esos contenedores raíz evita que el z-index de
+ * un dialog/popup hijo intente escapar de su propio contexto de apilamiento.
+ */
+.cdk-overlay-container {
+  z-index: 1000 !important;
+}
+
+html body > .swal2-container,
+.swal2-container {
+  z-index: 10000 !important;
+  pointer-events: auto !important;
+  isolation: isolate;
+}
+
+/*
+ * Un MatDialog conserva su pane y su backdrop mientras se atiende el error.
+ * Durante ese tiempo no deben interceptar el clic destinado a SweetAlert.
+ * La clase swal2-shown la agrega y retira SweetAlert automáticamente en <body>.
+ */
+body.swal2-shown .cdk-overlay-container .cdk-overlay-backdrop,
+body.swal2-shown .cdk-overlay-container .cdk-overlay-pane {
+  pointer-events: none !important;
+}
+
+body.swal2-shown .swal2-container,
+body.swal2-shown .swal2-popup,
+body.swal2-shown .swal2-actions,
+body.swal2-shown .swal2-actions button {
+  pointer-events: auto !important;
+}
+
+/* El popup no necesita competir con overlays externos; lo hace su container. */
+body.swal2-shown .swal2-popup {
+  z-index: 1 !important;
+}
+
+.proveedor-error-snackbar {
+  --mdc-snackbar-container-color: #991b1b;
+  --mdc-snackbar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #ffffff;
+}
+
 /* Acciones principales de los formularios maestros, visibles junto al título. */
 .dialog-header .header-actions {
   display: flex;

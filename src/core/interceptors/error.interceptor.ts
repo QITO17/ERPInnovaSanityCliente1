@@ -6,6 +6,14 @@ import Swal from 'sweetalert2';
 
 export const SKIP_GLOBAL_ERROR_ALERT = new HttpContextToken<boolean>(() => false);
 
+function alertTarget(): HTMLElement | string {
+  if (typeof document === 'undefined') return 'body';
+
+  // Si hay overlays de Angular Material, montar el Swal en su mismo contexto
+  // evita que el backdrop o el focus trap del MatDialog queden por encima.
+  return document.querySelector<HTMLElement>('.cdk-overlay-container') ?? document.body;
+}
+
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
 
@@ -20,6 +28,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
       if (error.status === 403) {
         void Swal.fire({
+          target: alertTarget(),
           icon: 'warning',
           title: 'Acceso denegado',
           text: message,
@@ -31,6 +40,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         });
       } else {
         void Swal.fire({
+          target: alertTarget(),
           icon: 'error',
           title: 'Error',
           text: message,

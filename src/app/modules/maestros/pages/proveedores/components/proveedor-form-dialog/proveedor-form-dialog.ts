@@ -4,9 +4,9 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import { TercerosService } from '../../services/terceros';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { ProveedoresService } from '../../services/proveedores';
 import { Proveedor } from '../../models/proveedor.model';
 import {
   DocumentoTercero,
@@ -25,16 +25,17 @@ import {
     MatDialogModule,
     MatButtonModule,
     MatIconModule,
-    MatProgressSpinnerModule,
+    MatSnackBarModule,
     MatCheckboxModule,
     TerceroCamposComponent,
   ],
 })
 export class ProveedorFormDialogComponent {
   private readonly fb = inject(FormBuilder);
-  private readonly service = inject(TercerosService);
-  readonly loading = signal(false);
-  readonly error = signal('');
+  private readonly service = inject(ProveedoresService);
+  private readonly snackBar = inject(MatSnackBar);
+  private guardando = false;
+  error = '';
   documentos: File[] = [];
   get documentosActuales(): DocumentoTercero[] {
     if (this.proveedor?.documentos?.length) return this.proveedor.documentos;
@@ -83,15 +84,26 @@ export class ProveedorFormDialogComponent {
       error: (e) => this.error.set(e?.error?.message ?? 'No fue posible descargar el documento.'),
     });
   }
+
+  private mostrarErrorGuardado(mensaje: string): void {
+    this.guardando = false;
+    this.snackBar.open(mensaje, 'Cerrar', {
+      duration: 8000,
+      horizontalPosition: 'center',
+      verticalPosition: 'top',
+      panelClass: ['proveedor-error-snackbar'],
+    });
+  }
+
   guardar() {
     this.form.markAllAsTouched();
-    if (this.form.invalid || this.loading()) return;
+    if (this.form.invalid || this.guardando) return;
     if (!this.form.value.esCliente && !this.form.value.esProveedor) {
       this.error.set('Seleccione al menos un rol.');
       return;
     }
-    this.loading.set(true);
-    this.error.set('');
+    this.guardando = true;
+    this.error = '';
     const value = this.form.getRawValue();
     let body: Record<string, unknown> | FormData = {
       ...value,
@@ -115,11 +127,21 @@ export class ProveedorFormDialogComponent {
     request.subscribe({
       next: () => this.dialogRef.close(true),
       error: (e) => {
+        if (e?.status === 409) {
+          const tipoDocumento = this.form.controls.tipoDocumento.value || 'documento';
+          const numeroDocumento = this.form.controls.numeroDocumento.value?.trim();
+          this.mostrarErrorGuardado(
+            `El ${tipoDocumento}${numeroDocumento ? ` ${numeroDocumento}` : ''} ya está registrado.`,
+          );
+          return;
+        }
+
         const detalles = Array.isArray(e?.error?.errors)
           ? e.error.errors.map((detalle: { msg?: string }) => detalle.msg).filter(Boolean)
           : [];
-        this.error.set(detalles.join('. ') || e?.error?.message || 'No fue posible guardar el tercero.');
-        this.loading.set(false);
+        this.mostrarErrorGuardado(
+          detalles.join('. ') || e?.error?.message || 'No fue posible guardar el tercero.',
+        );
       },
     });
   }

@@ -7,17 +7,23 @@
     <p>Datos generales y roles del tercero.</p>
   </div>
   <div class="header-actions">
-    <button mat-stroked-button type="button" [disabled]="loading()" (click)="cancelar()">
+    <button mat-stroked-button type="button" (click)="cancelar()">
       <mat-icon>close</mat-icon> Cancelar
     </button>
-    <button mat-flat-button type="submit" form="proveedor-form" [disabled]="loading()">
-      @if (loading()) { <mat-spinner diameter="20" /> } @else { <mat-icon>save</mat-icon> }
+    <button mat-flat-button type="submit" form="proveedor-form">
+      <mat-icon>save</mat-icon>
       {{ proveedor ? 'Actualizar' : 'Guardar' }}
     </button>
   </div>
 </div>
 <mat-dialog-content>
   <form id="proveedor-form" [formGroup]="form" (ngSubmit)="guardar()">
+    @if (error) {
+      <div class="form-error" role="alert">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ error }}</span>
+      </div>
+    }
     <div class="roles">
       <strong>Roles *</strong>
       <mat-checkbox formControlName="esCliente">Cliente</mat-checkbox>
@@ -27,7 +33,6 @@
       [form]="form"
       [mostrarFacturacion]="true"
       [documentos]="documentosActuales"
-      [error]="error()"
       (documentosSeleccionados)="asignarDocumentos($event)"
       (descargar)="descargar($event)"
     />

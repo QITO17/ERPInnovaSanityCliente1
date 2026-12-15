@@ -1,10 +1,11 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { ApiResponse } from '../../../../../core/interfaces/api-response.interface';
 import { API_CONFIG } from '../../../../../core/config/api.config';
 import { Proveedor, CreateProveedor, UpdateProveedor } from '../models/proveedor.model';
+import { SKIP_GLOBAL_ERROR_ALERT } from '../../../../../../core/interceptors/error.interceptor';
 
 @Injectable({
   providedIn: 'root',
@@ -25,14 +26,18 @@ export class ProveedoresService {
   create(
     body: CreateProveedor | Record<string, unknown> | FormData,
   ): Observable<ApiResponse<Proveedor>> {
-    return this.http.post<ApiResponse<Proveedor>>(this.url, body);
+    return this.http.post<ApiResponse<Proveedor>>(this.url, body, {
+      context: new HttpContext().set(SKIP_GLOBAL_ERROR_ALERT, true),
+    });
   }
 
   update(
     id: string,
     body: UpdateProveedor | Record<string, unknown> | FormData,
   ): Observable<ApiResponse<Proveedor>> {
-    return this.http.put<ApiResponse<Proveedor>>(`${this.url}/${id}`, body);
+    return this.http.put<ApiResponse<Proveedor>>(`${this.url}/${id}`, body, {
+      context: new HttpContext().set(SKIP_GLOBAL_ERROR_ALERT, true),
+    });
   }
 
   delete(id: string): Observable<ApiResponse<void>> {
