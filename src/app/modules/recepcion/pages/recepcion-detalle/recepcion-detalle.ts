@@ -213,7 +213,10 @@ export class RecepcionDetalle implements OnInit {
   }
 
   get soloLectura(): boolean {
-    return this.recepcion()?.estado !== 'EN_PROCESO';
+    return (
+      this.recepcion()?.estado !== 'EN_PROCESO' ||
+      !this.session.hasAnyPermission(['Recepcion.Crear', 'Recepcion.Editar'])
+    );
   }
 
   get puedeCrear(): boolean {

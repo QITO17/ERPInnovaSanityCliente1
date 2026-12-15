@@ -68,10 +68,12 @@ const recepcion = (estado: Recepcion['estado'] = 'EN_PROCESO'): Recepcion => ({
 describe('RecepcionDetalle', () => {
   let getById: ReturnType<typeof vi.fn>;
   let finalizar: ReturnType<typeof vi.fn>;
+  let permisos: Set<string>;
 
   beforeEach(() => {
     getById = vi.fn(() => of(api(recepcion())));
     finalizar = vi.fn(() => of(api(recepcion('TERMINADA'), 'Recepción terminada')));
+    permisos = new Set(['Recepcion.Ver', 'Recepcion.Crear', 'Recepcion.Editar', 'Recepcion.Eliminar']);
     TestBed.configureTestingModule({
       providers: [
         FormBuilder,
@@ -92,7 +94,15 @@ describe('RecepcionDetalle', () => {
           provide: CategoriaProductoService,
           useValue: { getAll: vi.fn(() => of(api([categoria]))) },
         },
-        { provide: SessionService, useValue: { hasPermission: vi.fn(() => true) } },
+        {
+          provide: SessionService,
+          useValue: {
+            hasPermission: vi.fn((permiso: string) => permisos.has(permiso)),
+            hasAnyPermission: vi.fn((requeridos: string[]) =>
+              requeridos.some((permiso) => permisos.has(permiso)),
+            ),
+          },
+        },
         {
           provide: ActivatedRoute,
           useValue: { snapshot: { paramMap: convertToParamMap({ id: ID }) } },
@@ -123,6 +133,17 @@ describe('RecepcionDetalle', () => {
     expect(component.resumenForm.disabled).toBe(true);
     expect(component.detalles.disabled).toBe(true);
     expect(component.resultadoForm.disabled).toBe(true);
+  });
+
+  it('permite consultar con Recepcion.Ver sin habilitar edición ni eliminación', () => {
+    permisos = new Set(['Recepcion.Ver']);
+    const component = crear();
+
+    expect(component.soloLectura).toBe(true);
+    expect(component.puedeEditar).toBe(false);
+    expect(component.puedeEliminar).toBe(false);
+    expect(component.resumenForm.disabled).toBe(true);
+    expect(component.detalles.disabled).toBe(true);
   });
 
   it('finaliza y recarga el estado confirmado por el backend', async () => {

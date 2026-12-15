@@ -30,7 +30,9 @@ body {
  * un dialog/popup hijo intente escapar de su propio contexto de apilamiento.
  */
 .cdk-overlay-container {
-  z-index: 1000 !important;
+  /* Debe quedar por encima del sidebar fijo (z-index: 2000). En tablet el
+     formulario de recepción quedaba parcialmente oculto detrás del menú. */
+  z-index: 3000 !important;
 }
 
 html body > .swal2-container,

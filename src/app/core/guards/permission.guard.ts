@@ -4,6 +4,7 @@ import { ActivatedRouteSnapshot, CanActivateFn, Router } from '@angular/router';
 import { SessionService } from '../auth/session.service';
 import { AuthService } from '../auth/auth.service';
 import { catchError, map, of } from 'rxjs';
+import { AUTH_CONSTANTS } from '../constants/auth.constants';
 
 export const PermissionGuard: CanActivateFn = (route: ActivatedRouteSnapshot) => {
   const session = inject(SessionService);
@@ -11,22 +12,33 @@ export const PermissionGuard: CanActivateFn = (route: ActivatedRouteSnapshot) =>
   const router = inject(Router);
   const auth = inject(AuthService);
 
-  const permission = route.data['permission'];
+  const permission = route.data['permission'] as string | undefined;
+  const anyPermissions = route.data['anyPermissions'] as string[] | undefined;
+  const allPermissions = route.data['allPermissions'] as string[] | undefined;
 
-  if (!permission) {
-    return true;
-  }
+  const isAuthorized = () =>
+    permission
+      ? session.hasPermission(permission)
+      : anyPermissions?.length
+        ? session.hasAnyPermission(anyPermissions)
+        : allPermissions?.length
+          ? session.hasAllPermissions(allPermissions)
+          : false;
 
-  if (session.hasPermission(permission)) {
+  if (isAuthorized()) {
     return true;
   }
 
   if (!session.isAuthenticated()) {
     return auth.getProfile().pipe(
-      map(() => (session.hasPermission(permission) ? true : router.createUrlTree(['/home']))),
+      map(() =>
+        isAuthorized()
+          ? true
+          : router.createUrlTree([AUTH_CONSTANTS.ACCESS_DENIED_ROUTE]),
+      ),
       catchError(() => of(router.createUrlTree(['/auth/login']))),
     );
   }
 
-  return router.createUrlTree(['/home']);
+  return router.createUrlTree([AUTH_CONSTANTS.ACCESS_DENIED_ROUTE]);
 };

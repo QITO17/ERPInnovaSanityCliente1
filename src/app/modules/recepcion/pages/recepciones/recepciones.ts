@@ -68,9 +68,10 @@ export class Recepciones implements OnInit {
     }
 
     const dialogRef = this.dialog.open(RecepcionFormDialog, {
-      width: '1100px',
-      maxWidth: '96vw',
-      maxHeight: '95vh',
+      width: 'min(1100px, calc(100vw - 32px))',
+      maxWidth: 'calc(100vw - 32px)',
+      maxHeight: 'calc(100dvh - 32px)',
+      panelClass: 'recepcion-form-panel',
       disableClose: true,
     });
 

@@ -1,5 +1,6 @@
 :host {
   display: block;
+  max-height: calc(100dvh - 32px);
   color: #172033;
 }
 
@@ -41,7 +42,8 @@
 }
 
 mat-dialog-content {
-  max-height: calc(95vh - 154px);
+  box-sizing: border-box;
+  max-height: calc(100dvh - 190px);
   padding: 22px 24px 26px;
   overflow-y: auto;
   background: #f7f9fc;
@@ -291,6 +293,18 @@ button mat-icon {
   .product-summary {
     display: grid;
     grid-template-columns: 1fr;
+  }
+
+  mat-dialog-content {
+    max-height: calc(100dvh - 210px);
+  }
+
+  mat-dialog-actions {
+    flex-wrap: wrap;
+  }
+
+  mat-dialog-actions button {
+    flex: 1 1 180px;
   }
 }
 :host .field-error {
