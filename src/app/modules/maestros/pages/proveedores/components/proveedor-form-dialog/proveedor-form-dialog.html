@@ -7,11 +7,11 @@
     <p>Datos generales y roles del tercero.</p>
   </div>
   <div class="header-actions">
-    <button mat-stroked-button type="button" [disabled]="loading" (click)="cancelar()">
+    <button mat-stroked-button type="button" [disabled]="loading()" (click)="cancelar()">
       <mat-icon>close</mat-icon> Cancelar
     </button>
-    <button mat-flat-button type="submit" form="proveedor-form" [disabled]="loading">
-      @if (loading) { <mat-spinner diameter="20" /> } @else { <mat-icon>save</mat-icon> }
+    <button mat-flat-button type="submit" form="proveedor-form" [disabled]="loading()">
+      @if (loading()) { <mat-spinner diameter="20" /> } @else { <mat-icon>save</mat-icon> }
       {{ proveedor ? 'Actualizar' : 'Guardar' }}
     </button>
   </div>
@@ -27,7 +27,7 @@
       [form]="form"
       [mostrarFacturacion]="true"
       [documentos]="documentosActuales"
-      [error]="error"
+      [error]="error()"
       (documentosSeleccionados)="asignarDocumentos($event)"
       (descargar)="descargar($event)"
     />

@@ -1,0 +1,9 @@
+/* Un mismo orden para formularios Material, diálogos propios y alertas de todos los módulos. */
+.cdk-overlay-container {
+  z-index: 3000;
+}
+
+.swal2-container,
+.swal2-container.produccion-alert-container {
+  z-index: 10000 !important;
+}

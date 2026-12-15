@@ -5,15 +5,20 @@
     icono="inventory_2"
     descripcion="Consulte y administre los productos registrados."
   >
-    <button mat-flat-button class="app-primary-action" type="button" (click)="nuevoProducto()">
+    <button mat-flat-button class="app-primary-action" type="button" (click)="nuevoProducto()" [disabled]="!session.hasPermission('Productos.Crear')">
       <mat-icon>add</mat-icon>Nuevo producto
     </button>
   </app-maestro-encabezado>
   <section class="app-content-card">
+    @if (cargandoEdicion()) {
+      <p role="status">Cargando los datos completos del producto...</p>
+    }
     <app-producto-table
       [productos]="productos()"
       [categorias]="categorias()"
       [unidadesMedida]="unidadesMedida()"
+      [puedeEditar]="session.hasPermission('Productos.Editar')"
+      [puedeEliminar]="session.hasPermission('Productos.Eliminar')"
       (edit)="editarProducto($event)"
       (delete)="eliminarProducto($event)"
     >

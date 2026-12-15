@@ -4,6 +4,7 @@
 @import './styles/_forms.css';
 @import './styles/_animations.css';
 @import './styles/_data-ui.css';
+@import './styles/_overlay-layers.css';
 
 html,
 body {
@@ -16,15 +17,6 @@ body {
   background: var(--color-background);
 
   font-family: Roboto, Arial, sans-serif;
-}
-
-/*
- * SweetAlert se monta directamente en <body>, fuera del contenedor de overlays
- * de Angular Material. Mantenerlo por encima permite ver y cerrar los errores
- * que se producen mientras un formulario MatDialog sigue abierto.
- */
-.swal2-container {
-  z-index: 10000 !important;
 }
 
 /* Acciones principales de los formularios maestros, visibles junto al título. */
@@ -95,11 +87,6 @@ body {
   .formula-quantity-fields .swal2-select {
     margin-inline: 0;
   }
-}
-
-/* Sobre los diálogos de Control de Producción (z-index: 2000). */
-.swal2-container.produccion-alert-container {
-  z-index: 2100 !important;
 }
 
 /* Shared input behavior, including Angular Material and SweetAlert dialogs. */

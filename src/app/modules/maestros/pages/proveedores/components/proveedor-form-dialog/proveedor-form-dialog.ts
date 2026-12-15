@@ -1,12 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, Inject, inject } from '@angular/core';
+import { Component, Inject, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import { ProveedoresService } from '../../services/proveedores';
+import { TercerosService } from '../../services/terceros';
 import { Proveedor } from '../../models/proveedor.model';
 import {
   DocumentoTercero,
@@ -32,9 +32,9 @@ import {
 })
 export class ProveedorFormDialogComponent {
   private readonly fb = inject(FormBuilder);
-  private readonly service = inject(ProveedoresService);
-  loading = false;
-  error = '';
+  private readonly service = inject(TercerosService);
+  readonly loading = signal(false);
+  readonly error = signal('');
   documentos: File[] = [];
   get documentosActuales(): DocumentoTercero[] {
     if (this.proveedor?.documentos?.length) return this.proveedor.documentos;
@@ -80,18 +80,18 @@ export class ProveedorFormDialogComponent {
   descargar(doc: DocumentoTercero) {
     this.service.descargarDocumento(doc.url).subscribe({
       next: (blob) => descargarArchivo(blob, doc.nombreOriginal),
-      error: (e) => (this.error = e?.error?.message ?? 'No fue posible descargar el documento.'),
+      error: (e) => this.error.set(e?.error?.message ?? 'No fue posible descargar el documento.'),
     });
   }
   guardar() {
     this.form.markAllAsTouched();
-    if (this.form.invalid || this.loading) return;
+    if (this.form.invalid || this.loading()) return;
     if (!this.form.value.esCliente && !this.form.value.esProveedor) {
-      this.error = 'Seleccione al menos un rol.';
+      this.error.set('Seleccione al menos un rol.');
       return;
     }
-    this.loading = true;
-    this.error = '';
+    this.loading.set(true);
+    this.error.set('');
     const value = this.form.getRawValue();
     let body: Record<string, unknown> | FormData = {
       ...value,
@@ -118,9 +118,8 @@ export class ProveedorFormDialogComponent {
         const detalles = Array.isArray(e?.error?.errors)
           ? e.error.errors.map((detalle: { msg?: string }) => detalle.msg).filter(Boolean)
           : [];
-        this.error =
-          detalles.join('. ') || e?.error?.message || 'No fue posible guardar el tercero.';
-        queueMicrotask(() => (this.loading = false));
+        this.error.set(detalles.join('. ') || e?.error?.message || 'No fue posible guardar el tercero.');
+        this.loading.set(false);
       },
     });
   }

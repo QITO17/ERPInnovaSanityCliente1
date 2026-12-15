@@ -19,6 +19,7 @@ import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { Proveedor } from '../../models/proveedor.model';
 
 @Component({
@@ -34,6 +35,7 @@ import { Proveedor } from '../../models/proveedor.model';
     MatSortModule,
     MatIconModule,
     MatButtonModule,
+    MatTooltipModule,
   ],
 })
 export class ProveedorTableComponent implements AfterViewInit {
@@ -45,6 +47,8 @@ export class ProveedorTableComponent implements AfterViewInit {
 
   @Output()
   delete = new EventEmitter<Proveedor>();
+
+  @Output() view = new EventEmitter<Proveedor>();
 
   @Input()
   loading = false;

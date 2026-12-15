@@ -1,0 +1,140 @@
+<header class="detail-header">
+  <span class="heading-icon" aria-hidden="true"><mat-icon>business</mat-icon></span>
+  <div>
+    <h2 mat-dialog-title>Detalle del tercero</h2>
+    <p>Información general, contacto y documentos.</p>
+  </div>
+  <button mat-icon-button type="button" mat-dialog-close aria-label="Cerrar detalle">
+    <mat-icon>close</mat-icon>
+  </button>
+</header>
+
+<mat-dialog-content>
+  @if (cargando()) {
+    <div class="message" role="status">
+      <mat-spinner diameter="32" />
+      <p>Consultando la información del tercero...</p>
+    </div>
+  } @else if (error()) {
+    <div class="message error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <p>{{ error() }}</p>
+      <button mat-stroked-button type="button" (click)="cargar()">Volver a intentar</button>
+    </div>
+  } @else if (tercero(); as tercero) {
+    <section class="identity" aria-label="Resumen del tercero">
+      <h3>{{ tercero.razonSocial || tercero.nombreComercial || tercero.numeroDocumento }}</h3>
+      <p>{{ tercero.tipoDocumento }} {{ tercero.numeroDocumento }}</p>
+      <div class="badges">
+        <span class="app-status" [attr.data-tone]="tercero.estado ? 'success' : 'danger'">
+          {{ tercero.estado ? 'Activo' : 'Inactivo' }}
+        </span>
+        @if (tercero.esCliente) {
+          <span class="role">Cliente</span>
+        }
+        @if (tercero.esProveedor) {
+          <span class="role">Proveedor</span>
+        }
+      </div>
+    </section>
+
+    <section class="info-section" aria-labelledby="tercero-identificacion">
+      <h3 id="tercero-identificacion"><mat-icon>badge</mat-icon>Identificación</h3>
+      <dl>
+        <div>
+          <dt>Razón social</dt>
+          <dd>{{ mostrar(tercero.razonSocial) }}</dd>
+        </div>
+        <div>
+          <dt>Nombre comercial</dt>
+          <dd>{{ mostrar(tercero.nombreComercial) }}</dd>
+        </div>
+        <div>
+          <dt>Tipo de documento</dt>
+          <dd>{{ mostrar(tercero.tipoDocumento) }}</dd>
+        </div>
+        <div>
+          <dt>Número de documento</dt>
+          <dd>{{ mostrar(tercero.numeroDocumento) }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="info-section" aria-labelledby="tercero-contacto">
+      <h3 id="tercero-contacto"><mat-icon>contact_phone</mat-icon>Contacto y ubicación</h3>
+      <dl>
+        <div>
+          <dt>Teléfono</dt>
+          <dd>{{ mostrar(tercero.telefono) }}</dd>
+        </div>
+        <div>
+          <dt>Persona o cargo asociado</dt>
+          <dd>{{ mostrar(tercero.nombreContactoTelefono) }}</dd>
+        </div>
+        <div class="wide">
+          <dt>Correo de contacto</dt>
+          <dd>{{ mostrar(tercero.email) }}</dd>
+        </div>
+        <div>
+          <dt>Dirección</dt>
+          <dd>{{ mostrar(tercero.direccion) }}</dd>
+        </div>
+        <div>
+          <dt>Ciudad</dt>
+          <dd>{{ mostrar(tercero.ciudad) }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    @if (tercero.esCliente || tercero.emailFacturacionElectronica) {
+      <section class="info-section billing" aria-labelledby="tercero-facturacion">
+        <h3 id="tercero-facturacion"><mat-icon>receipt_long</mat-icon>Facturación electrónica</h3>
+        <dl>
+          <div class="wide">
+            <dt>Correo de facturación</dt>
+            <dd>{{ mostrar(tercero.emailFacturacionElectronica) }}</dd>
+          </div>
+        </dl>
+      </section>
+    }
+
+    <section class="info-section" aria-labelledby="tercero-documentos">
+      <h3 id="tercero-documentos"><mat-icon>folder_open</mat-icon>Documentos</h3>
+      <div class="documents">
+        @for (item of documentos(); track $index) {
+          <article class="document">
+            <mat-icon aria-hidden="true">description</mat-icon>
+            <div>
+              <h4>{{ item.titulo }}</h4>
+              <p>{{ item.documento?.nombreOriginal || 'Sin documento adjunto' }}</p>
+            </div>
+            @if (item.documento; as documento) {
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="!!descargando()"
+                [attr.aria-label]="'Descargar ' + item.titulo"
+                (click)="descargar(documento)"
+              >
+                <mat-icon>download</mat-icon>
+                {{ descargando() === documento.url ? 'Descargando...' : 'Descargar' }}
+              </button>
+            }
+          </article>
+        }
+      </div>
+      @if (errorDescarga()) {
+        <p class="download-error" role="alert">{{ errorDescarga() }}</p>
+      }
+    </section>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button type="button" mat-dialog-close>Cerrar</button>
+  @if (tercero() && !cargando() && !error() && session.hasPermission('Proveedores.Editar')) {
+    <button mat-flat-button type="button" (click)="editar()">
+      <mat-icon>edit</mat-icon>Editar tercero
+    </button>
+  }
+</mat-dialog-actions>

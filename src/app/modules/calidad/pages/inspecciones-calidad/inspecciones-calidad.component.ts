@@ -103,6 +103,7 @@ export class InspeccionesCalidadComponent implements OnInit {
   }
 
   iniciar(formato: FormatoCalidad): void {
+    if (this.iniciando() || !this.session.hasPermission('inspecciones.crear')) return;
     this.dialog
       .open(IniciarInspeccionDialogComponent, {
         width: '560px',

@@ -1,1 +1,18 @@
 @use '../../../../shared/maestro-tabla';
+
+.mat-column-acciones {
+  width: 156px;
+  min-width: 156px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.actions {
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+
+  button {
+    flex-shrink: 0;
+  }
+}

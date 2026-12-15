@@ -3,7 +3,7 @@ import { of, Subject, throwError } from 'rxjs';
 import { SessionService } from '../../../../core/auth/session.service';
 import { SolicitudesMpService } from '../../services/solicitudes-mp.service';
 import { SolicitudesMpComponent } from './solicitudes-mp.component';
-import { LoteSolicitudMp } from '../../models/solicitud-mp.model';
+import { LoteSolicitudMp, SolicitudMp } from '../../models/solicitud-mp.model';
 
 const { fire } = vi.hoisted(() => ({ fire: vi.fn() }));
 vi.mock('sweetalert2', () => ({ default: { mixin: () => ({ fire }) } }));
@@ -23,7 +23,7 @@ describe('Solicitudes adicionales y devoluciones de MP', () => {
     bodegaDestinoId: 'pep',
     bodegaDestino: 'En proceso',
   };
-  function preparar(lotes = [lote]) {
+  function preparar(lotes = [lote], permisos?: string[]) {
     fire.mockReset().mockResolvedValue({ isConfirmed: true, value: 'Aprobado' });
     const api = {
       catalogos: vi.fn(() => of({ data: { lotes } })),
@@ -34,7 +34,7 @@ describe('Solicitudes adicionales y devoluciones de MP', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: SolicitudesMpService, useValue: api },
-        { provide: SessionService, useValue: { hasPermission: () => true } },
+        { provide: SessionService, useValue: { hasPermission: (p: string) => !permisos || permisos.includes(p) } },
       ],
     });
     const fixture = TestBed.createComponent(SolicitudesMpComponent);
@@ -43,6 +43,34 @@ describe('Solicitudes adicionales y devoluciones de MP', () => {
     c.estadoOrden = 'EN_PRODUCCION';
     return { c, api, fixture };
   }
+  it('habilita la devolución pendiente de una orden finalizada sin autorizar adicionales ni resolver desde PCC', async () => {
+    const { c, api, fixture } = preparar(undefined, ['produccion.ver', 'produccion.confirmar_salida_mp']);
+    c.modo = 'ordenes';
+    const solicitud = {
+      id: 's', tipo: 'DEVOLUCION', estado: 'PENDIENTE', cantidad: 1,
+      orden: { numero: 'OP-1', estado: 'FINALIZADA' }, producto: { nombre: 'Pollo' },
+      unidadMedida: { simbolo: 'kg' }, bodegaOrigen: { nombre: 'PEP' }, bodegaDestino: { nombre: 'MP' },
+      solicitante: { nombre: 'PCC' }, fechaSolicitud: '2026-12-14',
+    } as SolicitudMp;
+    c.solicitudes.set([solicitud]);
+    fixture.detectChanges();
+    const boton = [...fixture.nativeElement.querySelectorAll('button')].find((b: any) => b.textContent.includes('Aprobar y ejecutar')) as HTMLButtonElement;
+    expect(boton.disabled).toBe(false);
+    await c.resolver(solicitud, 'EJECUTAR');
+    expect(api.resolver).toHaveBeenCalledWith('s', 'EJECUTAR', 'Aprobado');
+    api.resolver.mockClear();
+    await c.resolver({ ...solicitud, tipo: 'ADICIONAL' }, 'EJECUTAR');
+    expect(api.resolver).not.toHaveBeenCalled();
+    c.modo = 'control';
+    await c.resolver(solicitud, 'EJECUTAR');
+    expect(api.resolver).not.toHaveBeenCalled();
+    c.modo = 'ordenes';
+    expect(c.puedeEjecutar({ ...solicitud, estado: 'ATENDIDA' })).toBe(false);
+    expect(c.puedeEjecutar({ ...solicitud, orden: { ...solicitud.orden, estado: 'CANCELADA' } })).toBe(false);
+    expect(c.puedeEjecutar({ ...solicitud, tipo: 'ADICIONAL', orden: { ...solicitud.orden, estado: 'EN_PRODUCCION' } })).toBe(true);
+    await c.resolver({ ...solicitud, tipo: 'ADICIONAL', orden: { ...solicitud.orden, estado: 'EN_PRODUCCION' } }, 'EJECUTAR');
+    expect(api.resolver).toHaveBeenCalledWith('s', 'EJECUTAR', 'Aprobado');
+  });
   it('buscar otro producto limpia el lote y valida el máximo y los seis decimales', async () => {
     const { c, fixture } = preparar([lote, { ...lote, productoId: 'p2', producto: 'Res' }]);
     await c.abrirSolicitud('ADICIONAL');
@@ -148,8 +176,9 @@ describe('Solicitudes adicionales y devoluciones de MP', () => {
     c.modo = 'ordenes';
     const solicitud: any = {
       id: 's1',
+      tipo: 'ADICIONAL',
       estado: 'PENDIENTE',
-      orden: { numero: 'OP1' },
+      orden: { numero: 'OP1', estado: 'EN_PRODUCCION' },
       producto: { nombre: 'Pollo' },
       cantidad: 1,
       unidadMedida: { simbolo: 'kg' },

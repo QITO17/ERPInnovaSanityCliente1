@@ -20,10 +20,10 @@
       mat-flat-button
       color="primary"
       type="button"
-      [disabled]="loading()"
+      [disabled]="loading() || loadingCategorias() || !categoriasCargadas()"
       (click)="guardar()"
     >
-      @if (loading()) {
+      @if (loading() || loadingCategorias()) {
         <mat-spinner diameter="20"></mat-spinner>
       } @else {
         <mat-icon>save</mat-icon>

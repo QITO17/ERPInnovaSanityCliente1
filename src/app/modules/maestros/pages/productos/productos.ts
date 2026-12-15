@@ -24,6 +24,8 @@ import { AppHeader } from '../../../../layouts/components/app-header/app-header'
 
 import { AppFooter } from '../../../../layouts/components/app-footer/app-footer';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
+import { SessionService } from '../../../../core/auth/session.service';
 
 @Component({
   selector: 'app-productos',
@@ -44,6 +46,8 @@ import { Router } from '@angular/router';
   styleUrl: './productos.scss',
 })
 export class Productos implements OnInit {
+  readonly session = inject(SessionService);
+  readonly cargandoEdicion = signal(false);
   private readonly productosService = inject(ProductosService);
 
   private readonly catalogosService = inject(CategoriasProductosService);
@@ -106,6 +110,7 @@ export class Productos implements OnInit {
   }
 
   nuevoProducto(): void {
+    if (!this.session.hasPermission('Productos.Crear')) return;
     const dialogRef = this.dialog.open(ProductoFormDialogComponent, {
       width: '900px',
       maxWidth: '96vw',
@@ -127,6 +132,20 @@ export class Productos implements OnInit {
   }
 
   editarProducto(producto: Producto): void {
+    if (!this.session.hasPermission('Productos.Editar') || this.cargandoEdicion()) return;
+    this.cargandoEdicion.set(true);
+    this.productosService.getById(producto.id)
+      .pipe(finalize(() => this.cargandoEdicion.set(false)))
+      .subscribe({
+        next: (response) => this.abrirEdicion(response.data),
+        error: (error) => this.snackBar.open(
+          error?.error?.message ?? 'No fue posible cargar los datos del producto.',
+          'Cerrar', { duration: 4000 },
+        ),
+      });
+  }
+
+  private abrirEdicion(producto: Producto): void {
     const dialogRef = this.dialog.open(ProductoFormDialogComponent, {
       width: '900px',
       maxWidth: '96vw',
@@ -149,6 +168,7 @@ export class Productos implements OnInit {
   }
 
   eliminarProducto(producto: Producto): void {
+    if (!this.session.hasPermission('Productos.Eliminar')) return;
     Swal.fire({
       title: '¿Eliminar producto?',
 

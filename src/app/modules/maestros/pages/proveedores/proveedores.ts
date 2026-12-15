@@ -5,10 +5,11 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { ProveedoresService } from './services/proveedores';
+import { TercerosService } from './services/terceros';
 import { Proveedor } from './models/proveedor.model';
 import { ProveedorTableComponent } from './components/proveedor-table/proveedor-table';
 import { ProveedorFormDialogComponent } from './components/proveedor-form-dialog/proveedor-form-dialog';
+import { TerceroDetalleDialogComponent } from './components/tercero-detalle-dialog/tercero-detalle-dialog.component';
 import { AppHeader } from '../../../../layouts/components/app-header/app-header';
 import { AppFooter } from '../../../../layouts/components/app-footer/app-footer';
 import { Router } from '@angular/router';
@@ -33,7 +34,7 @@ import { SessionService } from '../../../../core/auth/session.service';
   styleUrl: './proveedores.css',
 })
 export class Proveedores implements OnInit {
-  private readonly proveedoresService = inject(ProveedoresService);
+  private readonly proveedoresService = inject(TercerosService);
 
   private readonly dialog = inject(MatDialog);
 
@@ -42,6 +43,7 @@ export class Proveedores implements OnInit {
 
   readonly proveedores = signal<Proveedor[]>([]);
   readonly loading = signal(false);
+  readonly cargandoEdicion = signal(false);
 
   ngOnInit(): void {
     this.obtenerProveedores();
@@ -90,8 +92,32 @@ export class Proveedores implements OnInit {
   }
 
   editarProveedor(proveedor: Proveedor): void {
-    if (!this.session.hasPermission('Proveedores.Editar')) return;
+    if (!this.session.hasPermission('Proveedores.Editar') || this.cargandoEdicion()) return;
+    this.cargandoEdicion.set(true);
+    this.proveedoresService.getById(proveedor.id)
+      .pipe(finalize(() => this.cargandoEdicion.set(false)))
+      .subscribe({
+        next: (response) => this.abrirEdicion(response.data),
+        error: (error) => this.snackBar.open(
+          error?.error?.message ?? 'No fue posible cargar los datos del tercero.',
+          'Cerrar', { duration: 4000 },
+        ),
+      });
+  }
 
+  verDetalle(proveedor: Proveedor): void {
+    if (!this.session.hasPermission('Proveedores.Ver')) return;
+    this.dialog.open(TerceroDetalleDialogComponent, {
+      width: '860px',
+      maxWidth: '96vw',
+      maxHeight: '92dvh',
+      data: proveedor,
+    }).afterClosed().subscribe(resultado => {
+      if (resultado === 'editar') this.editarProveedor(proveedor);
+    });
+  }
+
+  private abrirEdicion(proveedor: Proveedor): void {
     const dialogRef = this.dialog.open(ProveedorFormDialogComponent, {
       width: '900px',
       maxWidth: '96vw',

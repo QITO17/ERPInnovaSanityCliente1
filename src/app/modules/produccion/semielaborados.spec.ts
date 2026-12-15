@@ -13,9 +13,61 @@ import { BodegaService } from '../maestros/pages/bodegas/services/bodega';
 import { tipoDcto } from '../inventario/inventario.utils';
 import { AppHeader } from '../../layouts/components/app-header/app-header';
 import { AppFooter } from '../../layouts/components/app-footer/app-footer';
+import { SolicitudesMpComponent } from './components/solicitudes-mp/solicitudes-mp.component';
 
 const { fire } = vi.hoisted(() => ({ fire: vi.fn() }));
 vi.mock('sweetalert2', () => ({ default: { fire, mixin: () => ({ fire }) } }));
+
+describe('Operación de inventarios sin creación de órdenes', () => {
+  it.each(['OP', 'OS'] as const)('puede confirmar la salida de %s sin crear, editar o eliminar la orden', async tipoOrden => {
+    fire.mockReset().mockResolvedValue({ isConfirmed: true });
+    const permisos = ['Inventario.Ver', 'produccion.ver', 'produccion.confirmar_salida_mp', 'produccion.cambiar_bodega_destino'];
+    const producto = {
+      id: 'p', codigo: 'P01', nombre: 'Producto', tipoProducto: tipoOrden === 'OS' ? 'SE' : 'PT',
+      unidadMedida: { id: 'kg', nombre: 'Kilogramo', simbolo: 'kg' },
+    };
+    const orden = {
+      id: 'orden', numero: `${tipoOrden}-1`, tipoOrden, estado: 'SIMULADA', fecha: '2026-12-14',
+      detalles: [{ productoTerminado: producto, productoTerminadoId: 'p', cantidad: 2 }],
+    };
+    const api = {
+      catalogos: vi.fn(() => of({ data: [producto] })), listar: vi.fn(() => of({ data: [orden] })),
+      obtener: vi.fn(() => of({ data: orden })), crear: vi.fn(), actualizar: vi.fn(), eliminar: vi.fn(), simular: vi.fn(),
+      confirmarSalidaMp: vi.fn(() => of({ data: { ...orden, estado: 'LISTA_PRODUCCION', movimientosSalida: [{ numeroDocumento: 'SA-1' }] } })),
+    };
+    TestBed.configureTestingModule({ providers: [
+      { provide: SessionService, useValue: { hasPermission: (p: string) => permisos.includes(p) } },
+      { provide: OrdenesProduccionService, useValue: api },
+    ] });
+    TestBed.overrideComponent(OrdenesProduccionComponent, {
+      remove: { imports: [AppHeader, AppFooter, SolicitudesMpComponent] },
+      add: { schemas: [NO_ERRORS_SCHEMA] },
+    });
+    const fixture = TestBed.createComponent(OrdenesProduccionComponent);
+    const c = fixture.componentInstance;
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.order-card')).toBeNull();
+    expect(c.puedeCrear).toBe(false);
+    c.abrirOrden('orden'); fixture.detectChanges();
+    const botones = [...fixture.nativeElement.querySelectorAll('button')].map((b: any) => b.textContent);
+    expect(botones.some((b: string) => b.includes('Confirmar salida de MP'))).toBe(true);
+    expect(botones.some((b: string) => /Nueva OP|Nueva OS|Guardar borrador|Simular MP|Eliminar borrador|Cancelar OT/.test(b))).toBe(false);
+    expect(c.editable).toBe(false);
+    expect(fixture.nativeElement.querySelector('.quantity-field input').readOnly).toBe(true);
+    c.nuevaOrden();
+    expect(c.ordenActual()?.id).toBe('orden');
+    await c.guardarBorrador(false); await c.simularMateriasPrimas(); await c.eliminarBorrador();
+    expect(api.crear).not.toHaveBeenCalled(); expect(api.actualizar).not.toHaveBeenCalled();
+    expect(api.simular).not.toHaveBeenCalled(); expect(api.eliminar).not.toHaveBeenCalled();
+    await c.confirmarSalidaMp();
+    expect(api.confirmarSalidaMp).toHaveBeenCalledWith('orden');
+    expect(c.ordenActual()?.estado).toBe('LISTA_PRODUCCION');
+    const otroTipo = tipoOrden === 'OP' ? 'OS' : 'OP';
+    await c.cambiarTipoOrden(otroTipo);
+    expect(c.tipoOrden()).toBe(otroTipo);
+    expect(c.ordenActual()).toBeNull();
+  });
+});
 
 describe('Separación de OP y OS', () => {
   const unidad = { id: 'kg', codigo: 'KG', nombre: 'Kilogramo', simbolo: 'kg' };
