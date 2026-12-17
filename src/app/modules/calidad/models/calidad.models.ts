@@ -316,6 +316,7 @@ export interface ProgramacionFormato {
   formato?: FormatoCalidad;
   versionPublicada?: VersionFormato;
   inspeccion?: InspeccionCalidad | null;
+  inspectoresAsignados?: AsignacionInspector[];
 }
 
 export type EstadoInspeccion =

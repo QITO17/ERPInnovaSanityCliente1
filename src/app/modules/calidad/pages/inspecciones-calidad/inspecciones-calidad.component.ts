@@ -103,7 +103,7 @@ export class InspeccionesCalidadComponent implements OnInit {
     });
   }
 
-  iniciar(formato: FormatoCalidad): void {
+  iniciar(formato: FormatoCalidad, programacionId?: string): void {
     if (this.iniciando() || !this.session.hasPermission('inspecciones.crear')) return;
     this.dialog
       .open(IniciarInspeccionDialogComponent, {
@@ -116,7 +116,7 @@ export class InspeccionesCalidadComponent implements OnInit {
       .subscribe((lugarInspeccionId?: string) => {
         if (!lugarInspeccionId) return;
         this.iniciando.set(formato.id);
-        this.api.iniciarInspeccion(formato.id, lugarInspeccionId).subscribe({
+        this.api.iniciarInspeccion(formato.id, lugarInspeccionId, programacionId).subscribe({
           next: (r) => this.router.navigate(['/calidad/inspecciones', r.data.id]),
           error: (e) => {
             this.snack.open(e.error?.message ?? 'No fue posible iniciar la inspección.', 'Cerrar', {
@@ -142,5 +142,12 @@ export class InspeccionesCalidadComponent implements OnInit {
     }).afterClosed().subscribe((resultado) => {
       if (resultado) this.cargar();
     });
+  }
+
+  asignarProgramacion(id: string): void {
+    if (!this.session.hasPermission('inspecciones.asignar')) return;
+    this.dialog.open(AsignarInspectoresDialogComponent, {
+      width: '560px', maxWidth: '95vw', data: { programacionId: id },
+    }).afterClosed().subscribe((resultado) => { if (resultado) this.cargar(); });
   }
 }

@@ -203,6 +203,14 @@ export class CalidadApiService {
     );
   }
 
+  inspectoresProgramacion(id: string): Observable<ApiResponse<AsignacionInspector[]>> {
+    return this.http.get<ApiResponse<AsignacionInspector[]>>(`${this.calidadUrl}/programaciones/${id}/inspectores`);
+  }
+
+  asignarInspectoresProgramacion(id: string, usuarioIds: string[]): Observable<ApiResponse<AsignacionInspector[]>> {
+    return this.http.put<ApiResponse<AsignacionInspector[]>>(`${this.calidadUrl}/programaciones/${id}/inspectores`, { usuarioIds });
+  }
+
   formatosOperativos(): Observable<ApiResponse<FormatoCalidad[]>> {
     return this.http.get<ApiResponse<FormatoCalidad[]>>(`${this.calidadUrl}/formatos-operativos`);
   }
@@ -291,10 +299,12 @@ export class CalidadApiService {
   iniciarInspeccion(
     formatoCalidadId: string,
     lugarInspeccionId: string,
+    programacionId?: string,
   ): Observable<ApiResponse<InspeccionCalidad>> {
     return this.http.post<ApiResponse<InspeccionCalidad>>(`${this.calidadUrl}/inspecciones`, {
       formatoCalidadId,
       lugarInspeccionId,
+      ...(programacionId ? { programacionId } : {}),
     });
   }
 

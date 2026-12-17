@@ -40,7 +40,7 @@ import { CalidadApiService } from '../../services/calidad-api.service';
 export class AsignarInspectoresDialogComponent {
   readonly ref = inject(MatDialogRef<AsignarInspectoresDialogComponent>);
   private readonly api = inject(CalidadApiService);
-  private readonly data = inject<{ inspeccionId: string }>(MAT_DIALOG_DATA);
+  private readonly data = inject<{ inspeccionId?: string; programacionId?: string }>(MAT_DIALOG_DATA);
   readonly usuarios = signal<UsuarioResumen[]>([]);
   readonly cargando = signal(true);
   readonly guardando = signal(false);
@@ -48,9 +48,12 @@ export class AsignarInspectoresDialogComponent {
   seleccionados: string[] = [];
 
   constructor() {
+    const asignaciones$ = this.data.programacionId
+      ? this.api.inspectoresProgramacion(this.data.programacionId)
+      : this.api.inspectoresInspeccion(this.data.inspeccionId!);
     forkJoin({
       usuarios: this.api.inspectoresDisponibles(),
-      asignaciones: this.api.inspectoresInspeccion(this.data.inspeccionId),
+      asignaciones: asignaciones$,
     }).subscribe({
       next: ({ usuarios, asignaciones }) => {
         this.usuarios.set(usuarios.data);
@@ -67,7 +70,10 @@ export class AsignarInspectoresDialogComponent {
   guardar(): void {
     this.guardando.set(true);
     this.error.set('');
-    this.api.asignarInspectores(this.data.inspeccionId, this.seleccionados).subscribe({
+    const guardar$ = this.data.programacionId
+      ? this.api.asignarInspectoresProgramacion(this.data.programacionId, this.seleccionados)
+      : this.api.asignarInspectores(this.data.inspeccionId!, this.seleccionados);
+    guardar$.subscribe({
       next: (r) => this.ref.close(r.data),
       error: (e) => {
         this.error.set(e.error?.message || 'No fue posible actualizar los inspectores.');

@@ -66,7 +66,18 @@
               <small>{{ p.horaProgramada?.slice(0, 5) || 'Sin hora sugerida' }}</small>
               <h3>{{ p.formato?.nombre }}</h3>
               <p>Versión {{ p.versionPublicada?.numeroVersion }}</p>
+              <small>
+                Inspectores:
+                @for (a of p.inspectoresAsignados ?? []; track a.id; let ultimo = $last) {
+                  {{ a.inspector?.nombre }}{{ ultimo ? '' : ', ' }}
+                } @empty { Sin asignar }
+              </small>
             </div>
+            @if (session.hasPermission('inspecciones.asignar')) {
+              <button mat-icon-button aria-label="Asignar inspectores" (click)="asignarProgramacion(p.id)">
+                <mat-icon>group_add</mat-icon>
+              </button>
+            }
             @if (p.inspeccion) {
               <button mat-stroked-button (click)="abrir(p.inspeccion.id)">
                 <mat-icon>play_arrow</mat-icon>Continuar
@@ -76,7 +87,7 @@
                 mat-flat-button
                 color="primary"
                 [disabled]="iniciando() === p.formato?.id"
-                (click)="iniciar(p.formato!)"
+                (click)="iniciar(p.formato!, p.id)"
               >
                 <mat-icon>play_arrow</mat-icon>Iniciar inspección
               </button>
