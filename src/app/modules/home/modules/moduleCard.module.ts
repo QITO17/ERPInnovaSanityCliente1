@@ -15,6 +15,7 @@ export const modulesCards: ModuleCard[] = [
     icon: '⚙',
     route: '/administracion',
     color: '#34495e',
+    permission: ['Usuarios.Ver', 'Roles.Ver', 'Permisos.Ver', 'Menus.Ver'],
   },
   {
     title: 'Calidad',
@@ -30,6 +31,7 @@ export const modulesCards: ModuleCard[] = [
     icon: '▣',
     route: '/recepcion',
     color: '#b58b00',
+    permission: 'Recepcion.Ver',
   },
   {
     title: 'Inventario',
@@ -45,6 +47,7 @@ export const modulesCards: ModuleCard[] = [
     icon: '⚒',
     route: '/produccion',
     color: '#27854a',
+    permission: ['produccion.ver', 'produccion.control.ver'],
   },
   {
     title: 'Salida PT',

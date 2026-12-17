@@ -10,6 +10,7 @@ import {
   AccionRegla,
   AprobadorAccionCorrectiva,
   AsignacionCampoAccion,
+  AsignacionInspector,
   CampoAccionCorrectiva,
   CampoAccionInstancia,
   CampoFormato,
@@ -324,6 +325,25 @@ export class CalidadApiService {
     return this.http.post<ApiResponse<InspeccionCalidad>>(
       `${this.calidadUrl}/inspecciones/${id}/cerrar`,
       {},
+    );
+  }
+
+  inspectoresDisponibles(): Observable<ApiResponse<UsuarioResumen[]>> {
+    return this.http.get<ApiResponse<UsuarioResumen[]>>(
+      `${this.calidadUrl}/inspecciones/inspectores-disponibles`,
+    );
+  }
+
+  inspectoresInspeccion(id: string): Observable<ApiResponse<AsignacionInspector[]>> {
+    return this.http.get<ApiResponse<AsignacionInspector[]>>(
+      `${this.calidadUrl}/inspecciones/${id}/inspectores`,
+    );
+  }
+
+  asignarInspectores(id: string, usuarioIds: string[]): Observable<ApiResponse<AsignacionInspector[]>> {
+    return this.http.put<ApiResponse<AsignacionInspector[]>>(
+      `${this.calidadUrl}/inspecciones/${id}/inspectores`,
+      { usuarioIds },
     );
   }
 

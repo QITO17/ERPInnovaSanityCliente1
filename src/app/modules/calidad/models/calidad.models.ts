@@ -374,6 +374,15 @@ export interface InspeccionCalidad {
   ordenProduccion?: { id: string; numero: string; fecha: string } | null;
   producto?: { id: string; codigo: string; nombre: string; unidadMedida?: UnidadMedida } | null;
   resultado?: 'CUMPLE' | 'NO_CUMPLE' | null;
+  asignacionesInspectores?: AsignacionInspector[];
+}
+
+export interface AsignacionInspector {
+  id: string;
+  inspeccionId: string;
+  usuarioId: string;
+  fechaAsignacion: string;
+  inspector?: UsuarioResumen;
 }
 
 export interface DesviacionCalidad {

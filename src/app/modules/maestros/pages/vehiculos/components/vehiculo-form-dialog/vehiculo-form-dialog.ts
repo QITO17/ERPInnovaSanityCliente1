@@ -84,7 +84,7 @@ export class VehiculoFormDialog {
   }
 
   cargarProveedores(): void {
-    this.proveedoresService.getAll().subscribe({
+    this.proveedoresService.getForVehicles().subscribe({
       next: (response) => {
         // CAMBIO: usamos .set()
         this.proveedores.set(response.data);

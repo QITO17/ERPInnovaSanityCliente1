@@ -20,7 +20,7 @@ export class AssignRoleDialogComponent {
   selected = '';
 
   ngOnInit() {
-    this.rolesService.getAll().subscribe({
+    this.rolesService.getForUsers().subscribe({
       next: (response) => {
         console.log(response.data);
         this.roles = response.data;

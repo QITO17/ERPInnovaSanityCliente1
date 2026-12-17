@@ -17,6 +17,7 @@ import { CalidadApiService } from '../../services/calidad-api.service';
 import { SolicitudCalidadProduccion } from '../../../produccion/models/control-produccion.model';
 import { SessionService } from '../../../../core/auth/session.service';
 import { IniciarInspeccionDialogComponent } from '../../components/iniciar-inspeccion-dialog/iniciar-inspeccion-dialog.component';
+import { AsignarInspectoresDialogComponent } from '../../components/asignar-inspectores-dialog/asignar-inspectores-dialog.component';
 
 @Component({
   selector: 'app-inspecciones-calidad',
@@ -130,5 +131,16 @@ export class InspeccionesCalidadComponent implements OnInit {
 
   abrir(id: string): void {
     this.router.navigate(['/calidad/inspecciones', id]);
+  }
+
+  asignar(id: string): void {
+    if (!this.session.hasPermission('inspecciones.asignar')) return;
+    this.dialog.open(AsignarInspectoresDialogComponent, {
+      width: '560px',
+      maxWidth: '95vw',
+      data: { inspeccionId: id },
+    }).afterClosed().subscribe((resultado) => {
+      if (resultado) this.cargar();
+    });
   }
 }

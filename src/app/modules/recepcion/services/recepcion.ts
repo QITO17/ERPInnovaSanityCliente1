@@ -35,10 +35,11 @@ export class RecepcionService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = API_CONFIG.BASE_URL;
   private readonly recepcionesUrl = `${this.baseUrl}/recepciones`;
-  private readonly proveedoresUrl = `${this.baseUrl}/proveedores`;
-  private readonly productosUrl = `${this.baseUrl}/productos`;
-  private readonly unidadesMedidaUrl = `${this.baseUrl}/unidad-medida`;
-  private readonly vehiculosUrl = `${this.baseUrl}/vehiculos`;
+  private readonly referenciasUrl = `${this.recepcionesUrl}/referencias`;
+  private readonly proveedoresUrl = `${this.referenciasUrl}/proveedores`;
+  private readonly productosUrl = `${this.referenciasUrl}/productos`;
+  private readonly unidadesMedidaUrl = `${this.referenciasUrl}/unidades-medida`;
+  private readonly vehiculosUrl = `${this.referenciasUrl}/vehiculos`;
 
   private options(): { context: HttpContext } {
     return {

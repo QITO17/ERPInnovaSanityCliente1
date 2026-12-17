@@ -22,7 +22,7 @@ export class UserFiltersComponent {
   }
 
   loadRoles(): void {
-    this.rolesService.getAll().subscribe({
+    this.rolesService.getForUsers().subscribe({
       next: (response) => {
         this.roles = response.data;
       },

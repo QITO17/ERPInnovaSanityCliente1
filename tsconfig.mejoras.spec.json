@@ -12,6 +12,7 @@
     "src/app/modules/recepcion/pages/recepciones/components/recepcion-form-dialog/recepcion-form-dialog.spec.ts",
     "src/app/modules/inventario/inventario.utils.spec.ts",
     "src/app/core/guards/auth.guard.spec.ts",
+    "src/app/core/guards/permission.guard.spec.ts",
     "src/app/modules/calidad/components/maestro-dialog/maestro-dialog.component.spec.ts",
     "src/app/modules/auth/pages/login/login.component.spec.ts",
     "src/app/modules/maestros/shared/maestros.spec.ts",

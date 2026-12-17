@@ -25,6 +25,13 @@ export class CategoriaProductoService {
     });
   }
 
+  getForReception(): Observable<ApiResponse<CategoriaProducto[]>> {
+    return this.http.get<ApiResponse<CategoriaProducto[]>>(
+      `${API_CONFIG.BASE_URL}/recepciones/referencias/categorias-producto`,
+      { context: new HttpContext().set(SKIP_GLOBAL_ERROR_ALERT, true) },
+    );
+  }
+
   getById(id: string): Observable<ApiResponse<CategoriaProducto>> {
     return this.http.get<ApiResponse<CategoriaProducto>>(`${this.endpoint}/${id}`);
   }

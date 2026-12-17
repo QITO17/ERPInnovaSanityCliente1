@@ -20,6 +20,10 @@ export class LugarAreaService {
     return this.http.get(this.api);
   }
 
+  getForReception(): Observable<any> {
+    return this.http.get(`${API_CONFIG.BASE_URL}/recepciones/referencias/lugares-area`);
+  }
+
   getById(id: string): Observable<any> {
     return this.http.get(`${this.api}/${id}`);
   }

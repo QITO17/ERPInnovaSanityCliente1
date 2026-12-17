@@ -278,9 +278,9 @@ export class RecepcionDetalle implements OnInit {
       productos: this.service.getProductos(),
       unidades: this.service.getUnidadesMedida(),
       vehiculos: this.service.getVehiculosCatalogo(),
-      bodegas: this.bodegaService.getAll(),
-      lugaresArea: this.lugarAreaService.getAll(),
-      categorias: this.categoriaService.getAll(),
+      bodegas: this.bodegaService.getForReception(),
+      lugaresArea: this.lugarAreaService.getForReception(),
+      categorias: this.categoriaService.getForReception(),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

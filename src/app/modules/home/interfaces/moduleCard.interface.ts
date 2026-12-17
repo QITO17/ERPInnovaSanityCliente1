@@ -4,5 +4,5 @@ export interface ModuleCard {
   icon: string;
   route: string;
   color: string;
-  permission?: string;
+  permission?: string | string[];
 }

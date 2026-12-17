@@ -115,7 +115,7 @@
               <th>Fecha</th>
               <th>Inicio</th>
               <th>Lugar</th>
-              <th>Responsable</th>
+              <th>Inspectores asignados</th>
               <th>Estado</th>
               <th></th>
             </tr>
@@ -127,11 +127,28 @@
                 <td>{{ i.fechaInspeccion }}</td>
                 <td>{{ i.fechaInicio | date: 'shortTime' }}</td>
                 <td>{{ i.lugarInspeccion?.nombre || 'Lugar no especificado' }}</td>
-                <td>{{ i.iniciador?.nombre }}</td>
+                <td>
+                  @for (a of i.asignacionesInspectores ?? []; track a.id) {
+                    <span>{{ a.inspector?.nombre }}{{ !$last ? ', ' : '' }}</span>
+                  } @empty {
+                    <span>Sin asignar</span>
+                  }
+                </td>
                 <td>
                   <span class="estado">{{ i.estado }}</span>
                 </td>
                 <td class="actions">
+                  @if (session.hasPermission('inspecciones.asignar')) {
+                    <button
+                      mat-icon-button
+                      class="app-action"
+                      title="Asignar inspectores"
+                      aria-label="Asignar inspectores"
+                      (click)="asignar(i.id)"
+                    >
+                      <mat-icon>group_add</mat-icon>
+                    </button>
+                  }
                   <button
                     mat-icon-button
                     class="app-action app-action--view"

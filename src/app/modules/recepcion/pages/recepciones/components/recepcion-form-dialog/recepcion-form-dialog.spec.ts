@@ -104,15 +104,15 @@ describe('RecepcionFormDialog', () => {
         {
           provide: BodegaService,
           useValue: {
-            getAll: vi.fn(() =>
+            getForReception: vi.fn(() =>
               of(api([{ id: BODEGA_ID, codigo: 'B1', nombre: 'Principal', estado: true }])),
             ),
           },
         },
-        { provide: LugarAreaService, useValue: { getAll: vi.fn(() => of(api([]))) } },
+        { provide: LugarAreaService, useValue: { getForReception: vi.fn(() => of(api([]))) } },
         {
           provide: CategoriaProductoService,
-          useValue: { getAll: vi.fn(() => of(api(categorias))) },
+          useValue: { getForReception: vi.fn(() => of(api(categorias))) },
         },
         { provide: MatDialogRef, useValue: { close: vi.fn() } },
       ],

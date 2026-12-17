@@ -136,9 +136,9 @@ export class RecepcionFormDialog implements OnInit {
       proveedores: this.service.getProveedores(),
       productos: this.service.getProductos(),
       unidades: this.service.getUnidadesMedida(),
-      bodegas: this.bodegaService.getAll(),
-      lugaresArea: this.lugarAreaService.getAll(),
-      categorias: this.categoriaService.getAll(),
+      bodegas: this.bodegaService.getForReception(),
+      lugaresArea: this.lugarAreaService.getForReception(),
+      categorias: this.categoriaService.getForReception(),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

@@ -19,6 +19,12 @@ export class ProveedoresService {
     return this.http.get<ApiResponse<Proveedor[]>>(this.url);
   }
 
+  getForVehicles(): Observable<ApiResponse<Proveedor[]>> {
+    return this.http.get<ApiResponse<Proveedor[]>>(
+      `${API_CONFIG.BASE_URL}/vehiculos/referencias/proveedores`,
+    );
+  }
+
   getById(id: string): Observable<ApiResponse<Proveedor>> {
     return this.http.get<ApiResponse<Proveedor>>(`${this.url}/${id}`);
   }

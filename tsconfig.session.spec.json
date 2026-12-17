@@ -1,4 +1,8 @@
 {
   "extends": "./tsconfig.spec.json",
-  "include": ["src/**/*.d.ts", "src/app/core/guards/auth.guard.spec.ts"]
+  "include": [
+    "src/**/*.d.ts",
+    "src/app/core/guards/auth.guard.spec.ts",
+    "src/app/core/guards/permission.guard.spec.ts"
+  ]
 }

@@ -88,11 +88,11 @@ describe('RecepcionDetalle', () => {
             finalizar,
           },
         },
-        { provide: BodegaService, useValue: { getAll: vi.fn(() => of(api([]))) } },
-        { provide: LugarAreaService, useValue: { getAll: vi.fn(() => of(api([]))) } },
+        { provide: BodegaService, useValue: { getForReception: vi.fn(() => of(api([]))) } },
+        { provide: LugarAreaService, useValue: { getForReception: vi.fn(() => of(api([]))) } },
         {
           provide: CategoriaProductoService,
-          useValue: { getAll: vi.fn(() => of(api([categoria]))) },
+          useValue: { getForReception: vi.fn(() => of(api([categoria]))) },
         },
         {
           provide: SessionService,

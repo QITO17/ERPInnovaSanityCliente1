@@ -111,6 +111,8 @@ export const routes: Routes = [
 
           {
             path: 'roles',
+            canActivate: [PermissionGuard],
+            data: { permission: 'Roles.Ver' },
             loadComponent: () =>
               import('./modules/administration/roles/roles').then((m) => m.Roles),
           },
@@ -119,6 +121,8 @@ export const routes: Routes = [
 
           {
             path: 'permisos',
+            canActivate: [PermissionGuard],
+            data: { permission: 'Permisos.Ver' },
             loadComponent: () =>
               import('./modules/administration/permissions/permissions').then((m) => m.Permissions),
           },
@@ -127,6 +131,8 @@ export const routes: Routes = [
 
           {
             path: 'menus',
+            canActivate: [PermissionGuard],
+            data: { permission: 'Menus.Ver' },
             loadComponent: () =>
               import('./modules/administration/menus/menus').then((m) => m.Menus),
           },
@@ -144,6 +150,8 @@ export const routes: Routes = [
 
           {
             path: 'materia-prima',
+            canActivate: [PermissionGuard],
+            data: { permission: 'MateriasPrimas.Ver' },
             loadComponent: () =>
               import('./modules/maestros/pages/materia-prima/materia-prima').then(
                 (m) => m.MateriaPrima,
@@ -182,6 +190,8 @@ export const routes: Routes = [
 
           {
             path: 'categoria-productos',
+            canActivate: [PermissionGuard],
+            data: { permission: 'CategoriaProducto.Ver' },
             component: CategoriaProductos,
           },
 
@@ -189,6 +199,8 @@ export const routes: Routes = [
 
           {
             path: 'vehiculos',
+            canActivate: [PermissionGuard],
+            data: { permission: 'Vehiculos.Ver' },
             loadComponent: () =>
               import('./modules/maestros/pages/vehiculos/vehiculos').then(
                 (m) => m.VehiculosComponent,
@@ -197,6 +209,8 @@ export const routes: Routes = [
 
           {
             path: 'bodegas',
+            canActivate: [PermissionGuard],
+            data: { permission: 'Bodegas.Ver' },
             component: Bodega,
           },
         ],

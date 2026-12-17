@@ -84,7 +84,7 @@ export class EditUserDialog {
   }
 
   loadRoles() {
-    this.rolesService.getAll().subscribe({
+    this.rolesService.getForUsers().subscribe({
       next: (resp) => {
         this.roles.set(resp.data);
       },

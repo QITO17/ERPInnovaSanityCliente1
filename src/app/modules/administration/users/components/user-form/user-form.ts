@@ -83,7 +83,7 @@ export class UserFormComponent {
 
   loadRoles() {
     this.roleService
-      .getAll()
+      .getForUsers()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((res) => {
         this.Getroles.set(res);

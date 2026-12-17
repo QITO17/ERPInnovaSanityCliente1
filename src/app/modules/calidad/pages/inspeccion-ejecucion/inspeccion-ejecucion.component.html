@@ -32,7 +32,12 @@
         }
       </div>
       <div>
-        <small>Responsable</small><b>{{ actual.iniciador?.nombre }}</b>
+        <small>Inspectores asignados</small>
+        <b>
+          @for (a of actual.asignacionesInspectores ?? []; track a.id; let ultimo = $last) {
+            {{ a.inspector?.nombre }}{{ ultimo ? '' : ', ' }}
+          } @empty { Sin asignar }
+        </b>
       </div>
       @if (actual.ordenProduccion) {
         <div>

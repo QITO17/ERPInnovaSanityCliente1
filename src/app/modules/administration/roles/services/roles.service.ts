@@ -17,6 +17,10 @@ export class RolesService {
     return this.http.get<ApiResponse<Role[]>>(this.url);
   }
 
+  getForUsers(): Observable<ApiResponse<Role[]>> {
+    return this.http.get<ApiResponse<Role[]>>(`${API_CONFIG.BASE_URL}/usuarios/referencias/roles`);
+  }
+
   create(body: CreateRole): Observable<ApiResponse<Role>> {
     return this.http.post<ApiResponse<Role>>(this.url, body);
   }

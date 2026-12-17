@@ -75,7 +75,11 @@ export class HomeComponent {
   readonly nombreUsuario = computed(() => this.session.userName().split(' ')[0] || '');
   readonly modulos = computed(() =>
     modulesCards.filter(
-      (modulo) => !modulo.permission || this.session.hasPermission(modulo.permission),
+      (modulo) =>
+        !modulo.permission ||
+        (Array.isArray(modulo.permission)
+          ? this.session.hasAnyPermission(modulo.permission)
+          : this.session.hasPermission(modulo.permission)),
     ),
   );
 

@@ -19,6 +19,12 @@ export class BodegaService {
     return this.http.get<ApiResponse<Bodega[]>>(this.url);
   }
 
+  getForReception(): Observable<ApiResponse<Bodega[]>> {
+    return this.http.get<ApiResponse<Bodega[]>>(
+      `${API_CONFIG.BASE_URL}/recepciones/referencias/bodegas`,
+    );
+  }
+
   getById(id: string): Observable<ApiResponse<Bodega>> {
     return this.http.get<ApiResponse<Bodega>>(`${this.url}/${id}`);
   }
