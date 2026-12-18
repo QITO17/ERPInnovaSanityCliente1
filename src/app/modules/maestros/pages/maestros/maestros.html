@@ -24,6 +24,7 @@
       </button>
     }
 
+    @if (session.hasAnyPermission(['Terceros.Ver', 'Proveedores.Ver'])) {
     <button type="button" class="master-card proveedores" (click)="goTo('/maestros/terceros')">
       <div class="card-icon">
         <mat-icon> local_shipping </mat-icon>
@@ -41,7 +42,9 @@
         <mat-icon> arrow_forward </mat-icon>
       </div>
     </button>
+    }
 
+    @if (session.hasPermission('MateriasPrimas.Ver')) {
     <button
       type="button"
       class="master-card materia-prima"
@@ -63,7 +66,9 @@
         <mat-icon>arrow_forward</mat-icon>
       </div>
     </button>
+    }
 
+    @if (session.hasPermission('Productos.Ver')) {
     <button type="button" class="master-card productos" (click)="goTo('/maestros/productos')">
       <div class="card-icon">
         <mat-icon> inventory </mat-icon>
@@ -81,7 +86,9 @@
         <mat-icon> arrow_forward </mat-icon>
       </div>
     </button>
+    }
 
+    @if (session.hasPermission('CategoriaProducto.Ver')) {
     <button
       type="button"
       class="master-card categorias-productos"
@@ -103,7 +110,9 @@
         <mat-icon> arrow_forward </mat-icon>
       </div>
     </button>
+    }
 
+    @if (session.hasPermission('Vehiculos.Ver')) {
     <button type="button" class="master-card vehiculos" (click)="goTo('/maestros/vehiculos')">
       <div class="card-icon">
         <mat-icon> local_shipping </mat-icon>
@@ -121,7 +130,9 @@
         <mat-icon> arrow_forward </mat-icon>
       </div>
     </button>
+    }
 
+    @if (session.hasPermission('Bodegas.Ver')) {
     <button type="button" class="master-card bodegas" (click)="goTo('/maestros/bodegas')">
       <div class="card-icon">
         <mat-icon> warehouse </mat-icon>
@@ -139,6 +150,7 @@
         <mat-icon> arrow_forward </mat-icon>
       </div>
     </button>
+    }
   </section>
 </main>
 

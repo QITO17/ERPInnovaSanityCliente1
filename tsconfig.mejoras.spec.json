@@ -17,6 +17,7 @@
     "src/app/modules/auth/pages/login/login.component.spec.ts",
     "src/app/modules/maestros/shared/maestros.spec.ts",
     "src/app/modules/maestros/shared/maestros-formularios.spec.ts",
+    "src/app/modules/maestros/pages/maestros/maestros.spec.ts",
     "src/app/modules/administration/roles/components/role-form-dialog.component/role-permission-search.spec.ts",
     "src/app/modules/calidad/components/formato-dialog/formato-dialog.component.spec.ts",
     "src/app/modules/calidad/components/lugares-inspeccion-tab/lugares-inspeccion-tab.component.spec.ts",

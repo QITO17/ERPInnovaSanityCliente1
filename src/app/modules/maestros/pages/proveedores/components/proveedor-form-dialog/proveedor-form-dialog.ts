@@ -1,12 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, Inject, inject } from '@angular/core';
+import { Component, Inject, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { ProveedoresService } from '../../services/proveedores';
+import { TercerosService } from '../../services/terceros';
 import { Proveedor } from '../../models/proveedor.model';
 import {
   DocumentoTercero,
@@ -32,9 +32,12 @@ import {
 })
 export class ProveedorFormDialogComponent {
   private readonly fb = inject(FormBuilder);
-  private readonly service = inject(ProveedoresService);
+  // Este formulario administra los dos roles. Debe persistir mediante
+  // /terceros; /proveedores fuerza el rol proveedor e ignora los datos
+  // exclusivos del cliente, como el correo de facturación electrónica.
+  private readonly service = inject(TercerosService);
   private readonly snackBar = inject(MatSnackBar);
-  private guardando = false;
+  readonly loading = signal(false);
   error = '';
   documentos: File[] = [];
   get documentosActuales(): DocumentoTercero[] {
@@ -87,7 +90,8 @@ export class ProveedorFormDialogComponent {
   }
 
   private mostrarErrorGuardado(mensaje: string): void {
-    this.guardando = false;
+    this.loading.set(false);
+    this.error = mensaje;
     this.snackBar.open(mensaje, 'Cerrar', {
       duration: 8000,
       horizontalPosition: 'center',
@@ -98,12 +102,12 @@ export class ProveedorFormDialogComponent {
 
   guardar() {
     this.form.markAllAsTouched();
-    if (this.form.invalid || this.guardando) return;
+    if (this.form.invalid || this.loading()) return;
     if (!this.form.value.esCliente && !this.form.value.esProveedor) {
       this.error = 'Seleccione al menos un rol.';
       return;
     }
-    this.guardando = true;
+    this.loading.set(true);
     this.error = '';
     const value = this.form.getRawValue();
     let body: Record<string, unknown> | FormData = {
@@ -126,7 +130,10 @@ export class ProveedorFormDialogComponent {
       ? this.service.update(this.proveedor.id, body)
       : this.service.create(body);
     request.subscribe({
-      next: () => this.dialogRef.close(true),
+      next: () => {
+        this.loading.set(false);
+        this.dialogRef.close(true);
+      },
       error: (e) => {
         if (e?.status === 409) {
           const tipoDocumento = this.form.controls.tipoDocumento.value || 'documento';

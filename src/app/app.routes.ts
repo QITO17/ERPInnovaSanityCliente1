@@ -93,6 +93,19 @@ export const routes: Routes = [
 
           {
             path: '',
+            canActivate: [PermissionGuard],
+            data: {
+              anyPermissions: [
+                'Cargos.Ver',
+                'Terceros.Ver',
+                'Proveedores.Ver',
+                'MateriasPrimas.Ver',
+                'Productos.Ver',
+                'CategoriaProducto.Ver',
+                'Vehiculos.Ver',
+                'Bodegas.Ver',
+              ],
+            },
             loadComponent: () =>
               import('./modules/administration/dashboard/dashboard').then((m) => m.Dashboard),
           },
@@ -161,7 +174,7 @@ export const routes: Routes = [
           {
             path: 'terceros',
             canActivate: [PermissionGuard],
-            data: { permission: 'Proveedores.Ver' },
+            data: { anyPermissions: ['Terceros.Ver', 'Proveedores.Ver'] },
             loadComponent: () =>
               import('./modules/maestros/pages/proveedores/proveedores').then((m) => m.Proveedores),
           },

@@ -10,7 +10,7 @@
     <button mat-stroked-button type="button" (click)="cancelar()">
       <mat-icon>close</mat-icon> Cancelar
     </button>
-    <button mat-flat-button type="submit" form="proveedor-form">
+    <button mat-flat-button type="submit" form="proveedor-form" [disabled]="loading()">
       <mat-icon>save</mat-icon>
       {{ proveedor ? 'Actualizar' : 'Guardar' }}
     </button>
