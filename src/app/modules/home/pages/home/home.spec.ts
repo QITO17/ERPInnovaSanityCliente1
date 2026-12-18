@@ -72,7 +72,10 @@ describe('Indicadores de producción en Inicio', () => {
   });
 
   it('permite ver producción con permiso de control aunque falle Calidad', () => {
-    const { fixture, calidad } = preparar(['produccion.control.ver', 'calidad.ver']);
+    const { fixture, calidad } = preparar([
+      'produccion.control.ver',
+      'calidad.configuracion.ver',
+    ]);
     fixture.detectChanges();
     expect(calidad).toHaveBeenCalledOnce();
     expect(fixture.nativeElement.querySelector('.production-card')).not.toBeNull();

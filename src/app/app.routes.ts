@@ -256,11 +256,20 @@ export const routes: Routes = [
       {
         path: 'calidad',
         canActivate: [PermissionGuard],
-        data: { permission: 'calidad.ver' },
+        data: {
+          anyPermissions: [
+            'calidad.configuracion.ver',
+            'calidad.formatos.ver',
+            'inspecciones.ver',
+            'acciones_correctivas.ver',
+          ],
+        },
         children: [
           { path: '', redirectTo: 'configuracion', pathMatch: 'full' },
           {
             path: 'configuracion',
+            canActivate: [PermissionGuard],
+            data: { permission: 'calidad.configuracion.ver' },
             loadComponent: () =>
               import('./modules/calidad/pages/configuracion-calidad/configuracion-calidad.component').then(
                 (m) => m.ConfiguracionCalidadComponent,
@@ -269,6 +278,8 @@ export const routes: Routes = [
           { path: 'maestros', redirectTo: 'configuracion', pathMatch: 'full' },
           {
             path: 'formatos',
+            canActivate: [PermissionGuard],
+            data: { permission: 'calidad.formatos.ver' },
             loadComponent: () =>
               import('./modules/calidad/pages/formatos-calidad/formatos-calidad.component').then(
                 (m) => m.FormatosCalidadComponent,
@@ -276,6 +287,8 @@ export const routes: Routes = [
           },
           {
             path: 'formatos/:id',
+            canActivate: [PermissionGuard],
+            data: { permission: 'calidad.formatos.ver' },
             loadComponent: () =>
               import('./modules/calidad/pages/formato-detalle/formato-detalle.component').then(
                 (m) => m.FormatoDetalleComponent,
@@ -283,6 +296,8 @@ export const routes: Routes = [
           },
           {
             path: 'formatos/:formatoId/versiones/:versionId',
+            canActivate: [PermissionGuard],
+            data: { permission: 'calidad.formatos.ver' },
             loadComponent: () =>
               import('./modules/calidad/pages/version-editor/version-editor.component').then(
                 (m) => m.VersionEditorComponent,

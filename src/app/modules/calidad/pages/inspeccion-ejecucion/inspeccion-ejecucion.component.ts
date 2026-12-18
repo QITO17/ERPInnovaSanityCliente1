@@ -49,10 +49,10 @@ interface ValorChecklist {
 export class InspeccionEjecucionComponent implements OnInit {
   readonly session = inject(SessionService);
   get puedeEditar(): boolean {
-    return this.session.hasPermission('calidad.ver') && this.session.hasPermission('inspecciones.editar');
+    return this.session.hasPermission('inspecciones.editar');
   }
   get puedeCerrar(): boolean {
-    return this.session.hasPermission('calidad.ver') && this.session.hasPermission('inspecciones.cerrar');
+    return this.session.hasPermission('inspecciones.cerrar');
   }
   private readonly api = inject(CalidadApiService);
   private readonly route = inject(ActivatedRoute);

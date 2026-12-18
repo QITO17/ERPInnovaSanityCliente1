@@ -63,6 +63,7 @@ describe('Acceso de Jefe de planta a las rutas reales de Calidad', () => {
     TestBed.configureTestingModule({ providers: [
       provideRouter([
         { path: 'home', component: InicioPruebaJefePlanta },
+        { path: '403', component: InicioPruebaJefePlanta },
         calidad,
         { path: 'produccion', children: [{ ...control, loadComponent: undefined, component: InicioPruebaJefePlanta }] },
       ]),
@@ -82,7 +83,7 @@ describe('Acceso de Jefe de planta a las rutas reales de Calidad', () => {
       '/calidad/acciones-correctivas',
     ]) {
       await harness.navigateByUrl(url);
-      expect(TestBed.inject(Router).url, url).toBe('/home');
+      expect(TestBed.inject(Router).url, url).toBe('/403');
     }
     expect(TestBed.inject(AuthService).getProfile).not.toHaveBeenCalled();
   });
@@ -106,9 +107,9 @@ describe('Acceso de Jefe de planta a las rutas reales de Calidad', () => {
 describe('Permisos para operar inspecciones', () => {
   it.each([
     { permisos: ['produccion.control.ver'], edita: false, cierra: false },
-    { permisos: ['calidad.ver', 'inspecciones.ver'], edita: false, cierra: false },
-    { permisos: ['calidad.ver', 'inspecciones.ver', 'inspecciones.editar'], edita: true, cierra: false },
-    { permisos: ['calidad.ver', 'inspecciones.ver', 'inspecciones.cerrar'], edita: false, cierra: true },
+    { permisos: ['inspecciones.ver'], edita: false, cierra: false },
+    { permisos: ['inspecciones.ver', 'inspecciones.editar'], edita: true, cierra: false },
+    { permisos: ['inspecciones.ver', 'inspecciones.cerrar'], edita: false, cierra: true },
   ])('separa consulta, edición y cierre: $permisos', ({ permisos, edita, cierra }) => {
     const guardarRespuestas = vi.fn(), cerrarInspeccion = vi.fn();
     TestBed.configureTestingModule({ providers: [
@@ -311,9 +312,14 @@ describe('Visibilidad del menú lateral', () => {
       ocultos: ['/produccion/ordenes', '/produccion/control'],
     },
     {
-      permisos: ['calidad.ver', 'inspecciones.ver'],
-      visibles: ['/calidad/configuracion', '/calidad/formatos', '/calidad/inspecciones'],
-      ocultos: ['/calidad/acciones-correctivas', '/produccion/control'],
+      permisos: ['calidad.configuracion.ver', 'inspecciones.ver'],
+      visibles: ['/calidad/configuracion', '/calidad/inspecciones'],
+      ocultos: ['/calidad/formatos', '/calidad/acciones-correctivas', '/produccion/control'],
+    },
+    {
+      permisos: ['calidad.formatos.ver'],
+      visibles: ['/calidad/formatos'],
+      ocultos: ['/calidad/configuracion', '/calidad/inspecciones'],
     },
     {
       permisos: ['Productos.Ver', 'Roles.Ver'],
@@ -346,7 +352,7 @@ describe('Bandeja de solicitudes para el área de Calidad', () => {
       { provide: Router, useValue: { navigate: vi.fn() } },
       { provide: MatDialog, useValue: { open } },
       { provide: MatSnackBar, useValue: { open: vi.fn() } },
-      { provide: SessionService, useValue: { hasPermission: (p: string) => p === 'inspecciones.ver' || p === 'calidad.ver' } },
+      { provide: SessionService, useValue: { hasPermission: (p: string) => p === 'inspecciones.ver' } },
       { provide: CalidadApiService, useValue: {
         programacionesPendientes: () => of({ data: [{ id: 'p', formato: { id: 'f', nombre: 'Control' } }] }),
         formatosOperativos: () => of({ data: [{ id: 'f', nombre: 'Control' }] }),

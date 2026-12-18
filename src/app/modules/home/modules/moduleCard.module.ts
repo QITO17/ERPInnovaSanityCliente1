@@ -23,7 +23,12 @@ export const modulesCards: ModuleCard[] = [
     icon: '✓',
     route: '/calidad/configuracion',
     color: '#c53633',
-    permission: 'calidad.ver',
+    permission: [
+      'calidad.configuracion.ver',
+      'calidad.formatos.ver',
+      'inspecciones.ver',
+      'acciones_correctivas.ver',
+    ],
   },
   {
     title: 'Recepción',

@@ -42,7 +42,12 @@ export class MainLayoutComponent {
   }
 
   puedeCalidad(): boolean {
-    return this.session.hasPermission('calidad.ver');
+    return this.session.hasAnyPermission([
+      'calidad.configuracion.ver',
+      'calidad.formatos.ver',
+      'inspecciones.ver',
+      'acciones_correctivas.ver',
+    ]);
   }
 
   puedeMaestros(): boolean {

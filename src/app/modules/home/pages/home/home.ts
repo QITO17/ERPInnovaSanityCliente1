@@ -24,7 +24,14 @@ export class HomeComponent {
   readonly resumen = signal<ResumenCalidad | null>(null);
   readonly cargandoResumen = signal(false);
   readonly errorResumen = signal(false);
-  readonly puedeVerCalidad = computed(() => this.session.hasPermission('calidad.ver'));
+  readonly puedeVerCalidad = computed(() =>
+    this.session.hasAnyPermission([
+      'calidad.configuracion.ver',
+      'calidad.formatos.ver',
+      'inspecciones.ver',
+      'acciones_correctivas.ver',
+    ]),
+  );
   readonly puedeVerProduccion = computed(
     () =>
       this.session.hasPermission('produccion.ver') ||
@@ -175,6 +182,17 @@ export class HomeComponent {
   }
 
   abrir(modulo: ModuleCard): void {
+    if (modulo.route === '/calidad/configuracion') {
+      const destino = this.session.hasPermission('calidad.configuracion.ver')
+        ? '/calidad/configuracion'
+        : this.session.hasPermission('calidad.formatos.ver')
+          ? '/calidad/formatos'
+          : this.session.hasPermission('inspecciones.ver')
+            ? '/calidad/inspecciones'
+            : '/calidad/acciones-correctivas';
+      void this.router.navigate([destino]);
+      return;
+    }
     if (modulo.route === '/produccion') {
       const destino = this.session.hasPermission('produccion.formulas.ver')
         ? '/produccion/formulas'

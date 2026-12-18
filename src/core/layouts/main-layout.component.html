@@ -41,6 +41,7 @@
           </button>
           @if (calidadExpanded()) {
             <div id="submenu-calidad" class="nav-submenu" aria-label="Opciones de Calidad">
+              @if (session.hasPermission('calidad.configuracion.ver')) {
               <a
                 routerLink="/calidad/configuracion"
                 routerLinkActive="active"
@@ -49,6 +50,8 @@
                 <span class="nav-icon" aria-hidden="true">⚙</span
                 ><span class="nav-label">Configuración</span>
               </a>
+              }
+              @if (session.hasPermission('calidad.formatos.ver')) {
               <a
                 routerLink="/calidad/formatos"
                 routerLinkActive="active"
@@ -57,6 +60,7 @@
                 <span class="nav-icon" aria-hidden="true">▤</span
                 ><span class="nav-label">Formatos</span>
               </a>
+              }
               @if (session.hasPermission('inspecciones.ver')) {
                 <a
                   routerLink="/calidad/inspecciones"
