@@ -23,6 +23,14 @@ describe('Maestros', () => {
     expect(component).toBeTruthy();
   });
 
+  it('el botón atrás vuelve al inicio y no a administración', () => {
+    const volver = fixture.nativeElement.querySelector(
+      'a[aria-label="Volver al inicio"]',
+    ) as HTMLAnchorElement;
+    expect(volver).toBeTruthy();
+    expect(volver.getAttribute('href')).toBe('/home');
+  });
+
   it('muestra solamente los maestros autorizados', () => {
     const session = TestBed.inject(SessionService);
     session.setPermissions([

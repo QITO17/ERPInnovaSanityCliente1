@@ -20,10 +20,6 @@ export class Maestros {
 
   constructor(private readonly router: Router) {}
 
-  volverAdministracion(): void {
-    this.router.navigate(['/administracion']);
-  }
-
   goTo(route: string): void {
     this.router.navigate([route]);
   }
