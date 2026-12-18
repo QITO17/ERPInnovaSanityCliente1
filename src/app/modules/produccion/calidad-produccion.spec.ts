@@ -306,6 +306,11 @@ describe('Visibilidad del menú lateral', () => {
       ],
     },
     {
+      permisos: ['produccion.formulas.ver'],
+      visibles: ['/produccion/formulas'],
+      ocultos: ['/produccion/ordenes', '/produccion/control'],
+    },
+    {
       permisos: ['calidad.ver', 'inspecciones.ver'],
       visibles: ['/calidad/configuracion', '/calidad/formatos', '/calidad/inspecciones'],
       ocultos: ['/calidad/acciones-correctivas', '/produccion/control'],

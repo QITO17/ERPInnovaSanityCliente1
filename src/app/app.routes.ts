@@ -325,7 +325,7 @@ export const routes: Routes = [
           {
             path: 'formulas',
             canActivate: [PermissionGuard],
-            data: { permission: 'produccion.ver' },
+            data: { permission: 'produccion.formulas.ver' },
             loadComponent: () =>
               import('./modules/produccion/pages/formulas/formulas.component').then(
                 (m) => m.FormulasProduccionComponent,

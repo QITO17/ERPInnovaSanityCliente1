@@ -109,7 +109,7 @@
           </button>
           @if (produccionExpanded()) {
             <div id="submenu-produccion" class="nav-submenu" aria-label="Opciones de Producción">
-              @if (session.hasPermission('produccion.ver')) {
+              @if (session.hasPermission('produccion.formulas.ver')) {
                 <a
                   routerLink="/produccion/formulas"
                   routerLinkActive="active"

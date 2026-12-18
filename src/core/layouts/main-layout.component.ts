@@ -71,7 +71,11 @@ export class MainLayoutComponent {
   }
 
   puedeProduccion(): boolean {
-    return this.session.hasAnyPermission(['produccion.ver', 'produccion.control.ver']);
+    return this.session.hasAnyPermission([
+      'produccion.formulas.ver',
+      'produccion.ver',
+      'produccion.control.ver',
+    ]);
   }
 
   puedeVentas(): boolean {

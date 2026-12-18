@@ -47,7 +47,7 @@ export const modulesCards: ModuleCard[] = [
     icon: '⚒',
     route: '/produccion',
     color: '#27854a',
-    permission: ['produccion.ver', 'produccion.control.ver'],
+    permission: ['produccion.formulas.ver', 'produccion.ver', 'produccion.control.ver'],
   },
   {
     title: 'Salida PT',

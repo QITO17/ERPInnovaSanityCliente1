@@ -175,6 +175,15 @@ export class HomeComponent {
   }
 
   abrir(modulo: ModuleCard): void {
+    if (modulo.route === '/produccion') {
+      const destino = this.session.hasPermission('produccion.formulas.ver')
+        ? '/produccion/formulas'
+        : this.session.hasPermission('produccion.ver')
+          ? '/produccion/ordenes'
+          : '/produccion/control';
+      void this.router.navigate([destino]);
+      return;
+    }
     void this.router.navigate([modulo.route]);
   }
 

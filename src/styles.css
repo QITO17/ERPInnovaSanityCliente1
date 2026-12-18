@@ -64,6 +64,51 @@ body.swal2-shown .swal2-popup {
   z-index: 1 !important;
 }
 
+/* Confirmación de solicitudes de MP: evita que el título, la ruta del
+   movimiento y las acciones queden comprimidos en pantallas medianas. */
+.swal2-popup.solicitud-mp-resolver-dialog {
+  width: min(44rem, calc(100vw - 2rem)) !important;
+  padding: 2rem 2.25rem 1.75rem !important;
+}
+
+.solicitud-mp-resolver-dialog .swal2-title {
+  max-width: 32ch;
+  margin: 0.75rem auto 0 !important;
+  padding: 0 !important;
+  font-size: clamp(1.35rem, 3vw, 1.75rem) !important;
+  line-height: 1.3 !important;
+  text-wrap: balance;
+  overflow-wrap: normal;
+}
+
+.solicitud-mp-resolver-dialog .swal2-html-container {
+  margin: 1rem 0 0 !important;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.solicitud-mp-resolver-dialog .swal2-input-label {
+  margin: 1.25rem 0 0.5rem;
+}
+
+.solicitud-mp-resolver-dialog .swal2-textarea {
+  width: 100%;
+  min-height: 7rem;
+  margin: 0 !important;
+  box-sizing: border-box;
+}
+
+.solicitud-mp-resolver-dialog .swal2-actions {
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 520px) {
+  .swal2-popup.solicitud-mp-resolver-dialog {
+    padding: 1.5rem 1rem 1.25rem !important;
+  }
+}
+
 .proveedor-error-snackbar {
   --mdc-snackbar-container-color: #991b1b;
   --mdc-snackbar-supporting-text-color: #ffffff;

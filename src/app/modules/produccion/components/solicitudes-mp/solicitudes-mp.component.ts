@@ -349,6 +349,10 @@ export class SolicitudesMpComponent implements OnChanges {
     this.error.set('');
     try {
       const respuesta = await aviso.fire({
+        customClass: {
+          container: 'produccion-alert-container',
+          popup: 'solicitud-mp-resolver-dialog',
+        },
         icon: 'warning',
         title: accion === 'EJECUTAR' ? '¿Aprobar y ejecutar el movimiento de MP?' : 'Rechazar movimiento de MP',
         text: `${solicitud.orden.numero} · ${solicitud.producto.nombre} · ${solicitud.cantidad} ${solicitud.unidadMedida.simbolo}. ${solicitud.bodegaOrigen.nombre} → ${solicitud.bodegaDestino.nombre}.`,

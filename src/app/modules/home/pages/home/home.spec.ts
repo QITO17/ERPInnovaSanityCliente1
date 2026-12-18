@@ -27,6 +27,7 @@ describe('Indicadores de producción en Inicio', () => {
           useValue: {
             userName: signal('Operario'),
             hasPermission: (p: string) => permisos.includes(p),
+            hasAnyPermission: (ps: string[]) => ps.some((p) => permisos.includes(p)),
           },
         },
         {

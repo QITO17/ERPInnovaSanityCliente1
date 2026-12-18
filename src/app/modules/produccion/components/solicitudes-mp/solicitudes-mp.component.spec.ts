@@ -57,6 +57,12 @@ describe('Solicitudes adicionales y devoluciones de MP', () => {
     const boton = [...fixture.nativeElement.querySelectorAll('button')].find((b: any) => b.textContent.includes('Aprobar y ejecutar')) as HTMLButtonElement;
     expect(boton.disabled).toBe(false);
     await c.resolver(solicitud, 'EJECUTAR');
+    expect(fire).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        customClass: expect.objectContaining({ popup: 'solicitud-mp-resolver-dialog' }),
+      }),
+    );
     expect(api.resolver).toHaveBeenCalledWith('s', 'EJECUTAR', 'Aprobado');
     api.resolver.mockClear();
     await c.resolver({ ...solicitud, tipo: 'ADICIONAL' }, 'EJECUTAR');
