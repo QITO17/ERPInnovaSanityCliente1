@@ -53,7 +53,7 @@
           <mat-select formControlName="bodegaId" [disabled]="loadingCatalogos()">
             <mat-option value="">Asignar por producto</mat-option>
             @for (bodega of bodegas; track bodega.id) {
-              <mat-option [value]="bodega.id">{{ bodega.codigo }} - {{ bodega.nombre }}</mat-option>
+              <mat-option [value]="bodega.id">{{ bodega.nombre }}</mat-option>
             }
           </mat-select>
           @if (errorControl(form.controls.bodegaId); as error) {
@@ -69,18 +69,6 @@
         >
           Asignar bodega a todos
         </button>
-        <mat-form-field appearance="outline">
-          <mat-label>Lugar o área (opcional)</mat-label>
-          <mat-select formControlName="lugarAreaId" [disabled]="loadingCatalogos()">
-            <mat-option [value]="null">Sin seleccionar</mat-option>
-            @for (lugar of lugaresArea; track lugar.id) {
-              <mat-option [value]="lugar.id">{{ lugar.codigo }} - {{ lugar.nombre }}</mat-option>
-            }
-          </mat-select>
-          @if (errorControl(form.controls.lugarAreaId); as error) {
-            <mat-error>{{ error }}</mat-error>
-          }
-        </mat-form-field>
       </div>
 
       <mat-form-field appearance="outline" class="full-width">

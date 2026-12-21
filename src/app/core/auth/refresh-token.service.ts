@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 
-import { BehaviorSubject, Observable, filter, finalize, map, switchMap, take, tap } from 'rxjs';
+import { defer, Observable, finalize, map, shareReplay, tap } from 'rxjs';
 
 import { AuthService } from './auth.service';
 import { TokenStorageService } from './token-storage.service';
@@ -13,39 +13,27 @@ export class RefreshTokenService {
 
   private readonly tokenStorage = inject(TokenStorageService);
 
-  private refreshing = false;
-
-  private readonly refreshSubject = new BehaviorSubject<string | null>(null);
+  private enCurso?: Observable<string>;
 
   refresh(): Observable<string> {
-    if (!this.refreshing) {
-      this.refreshing = true;
-
-      this.refreshSubject.next(null);
-
-      return this.authService.refreshToken().pipe(
+    if (!this.enCurso) {
+      this.enCurso = defer(() => this.authService.refreshToken()).pipe(
         tap((response) => {
           this.tokenStorage.setToken(response.data.token);
 
           this.tokenStorage.setRefreshToken(response.data.refreshToken);
-
-          this.refreshSubject.next(response.data.token);
         }),
 
         map((response) => response.data.token),
 
         finalize(() => {
-          this.refreshing = false;
+          this.enCurso = undefined;
         }),
+        // Comparte también los errores: ninguna petición queda esperando un token que no llegará.
+        shareReplay({ bufferSize: 1, refCount: false }),
       );
     }
 
-    return this.refreshSubject.pipe(
-      filter((token) => token !== null),
-
-      take(1),
-
-      map((token) => token!),
-    );
+    return this.enCurso;
   }
 }

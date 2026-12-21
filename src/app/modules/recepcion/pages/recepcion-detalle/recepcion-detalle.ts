@@ -34,7 +34,6 @@ import { SessionService } from '../../../../core/auth/session.service';
 import { ApiErrorResponse } from '../../../../core/interfaces/api-response.interface';
 import { BodegaService } from '../../../maestros/pages/bodegas/services/bodega';
 import { CategoriaProductoService } from '../../../maestros/pages/categoria-productos/services/categoria-producto';
-import { LugarAreaService } from '../../../maestros/pages/lugar-area/services/lugar-area';
 import {
   ActualizarRecepcionPayload,
   AccionMejoraRecepcion,
@@ -47,7 +46,6 @@ import {
   DetalleRecepcionPayload,
   DocumentoRecepcion,
   DecisionAccionMejora,
-  LugarArea,
   Producto,
   Proveedor,
   Recepcion,
@@ -128,7 +126,6 @@ export class RecepcionDetalle implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly service = inject(RecepcionService);
   private readonly bodegaService = inject(BodegaService);
-  private readonly lugarAreaService = inject(LugarAreaService);
   private readonly categoriaService = inject(CategoriaProductoService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -147,7 +144,6 @@ export class RecepcionDetalle implements OnInit {
   unidadesMedida: UnidadMedida[] = [];
   vehiculosCatalogo: Vehiculo[] = [];
   bodegas: Bodega[] = [];
-  lugaresArea: LugarArea[] = [];
   categorias: CategoriaProducto[] = [];
   observacionesAcciones: Record<string, string> = {};
 
@@ -168,7 +164,6 @@ export class RecepcionDetalle implements OnInit {
     fechaRecepcion: this.fb.nonNullable.control('', [Validators.required]),
     proveedorId: this.fb.nonNullable.control('', [Validators.required]),
     bodegaId: this.fb.nonNullable.control(''),
-    lugarAreaId: this.fb.control<string | null>(null),
     observaciones: this.fb.nonNullable.control('', [Validators.maxLength(5000)]),
   });
 
@@ -227,12 +222,32 @@ export class RecepcionDetalle implements OnInit {
     return !this.soloLectura && this.session.hasPermission('Recepcion.Editar');
   }
 
+  get puedeAprobarInconsistencias(): boolean {
+    return (
+      this.recepcion()?.estado === 'EN_PROCESO' &&
+      this.session.hasPermission('Recepcion.AprobarInconsistencias')
+    );
+  }
+
+  get tabInicial(): number {
+    return this.route.snapshot.queryParamMap?.get('tab') === 'novedades' ? 3 : 0;
+  }
+
   get puedeEliminar(): boolean {
     return !this.soloLectura && this.session.hasPermission('Recepcion.Eliminar');
   }
 
   puedeGuardarRelacionado(id: string | null): boolean {
     return id ? this.puedeEditar : this.puedeCrear;
+  }
+
+  detalleProtegido(id: string | null | undefined): boolean {
+    return (
+      !!id &&
+      (this.recepcion()?.accionesMejora ?? []).some(
+        (accion) => accion.estado === 'GESTIONADA' && accion.detalleRecepcionId === id,
+      )
+    );
   }
 
   get productosRecepcion(): Producto[] {
@@ -279,27 +294,16 @@ export class RecepcionDetalle implements OnInit {
       unidades: this.service.getUnidadesMedida(),
       vehiculos: this.service.getVehiculosCatalogo(),
       bodegas: this.bodegaService.getForReception(),
-      lugaresArea: this.lugarAreaService.getForReception(),
       categorias: this.categoriaService.getForReception(),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({
-          recepcion,
-          proveedores,
-          productos,
-          unidades,
-          vehiculos,
-          bodegas,
-          lugaresArea,
-          categorias,
-        }) => {
+        next: ({ recepcion, proveedores, productos, unidades, vehiculos, bodegas, categorias }) => {
           this.proveedores = proveedores.data ?? [];
           this.productos = productos.data ?? [];
           this.unidadesMedida = unidades.data ?? [];
           this.vehiculosCatalogo = vehiculos.data ?? [];
           this.bodegas = bodegas.data ?? [];
-          this.lugaresArea = lugaresArea.data ?? [];
           this.categorias = categorias.data ?? [];
           this.recepcion.set(recepcion.data);
           this.cargarFormularios(recepcion.data);
@@ -319,7 +323,6 @@ export class RecepcionDetalle implements OnInit {
       fechaRecepcion: this.fechaInput(recepcion.fechaRecepcion),
       proveedorId: recepcion.proveedorId,
       bodegaId: recepcion.bodegaId ?? '',
-      lugarAreaId: recepcion.lugarAreaId ?? null,
       observaciones: recepcion.observaciones ?? '',
     });
 
@@ -330,12 +333,8 @@ export class RecepcionDetalle implements OnInit {
     this.resumenForm.controls.bodegaId.setValidators([
       this.seleccionCatalogoValidator(() => this.bodegas),
     ]);
-    this.resumenForm.controls.lugarAreaId.setValidators([
-      this.seleccionCatalogoValidator(() => this.lugaresArea),
-    ]);
     this.resumenForm.controls.proveedorId.updateValueAndValidity({ emitEvent: false });
     this.resumenForm.controls.bodegaId.updateValueAndValidity({ emitEvent: false });
-    this.resumenForm.controls.lugarAreaId.updateValueAndValidity({ emitEvent: false });
 
     this.verificacionForm.patchValue({
       certificadoCalidad: recepcion.verificacion?.certificadoCalidad ?? true,
@@ -347,7 +346,10 @@ export class RecepcionDetalle implements OnInit {
       olor: recepcion.verificacion?.olor ?? true,
     });
     this.observacionesAcciones = Object.fromEntries(
-      (recepcion.accionesMejora ?? []).map((accion) => [accion.id, accion.observacion ?? '']),
+      (recepcion.accionesMejora ?? []).map((accion) => [
+        accion.id,
+        accion.justificacion ?? (accion.estado === 'GESTIONADA' ? accion.observacion : ''),
+      ]),
     );
 
     this.condicionAmbientalForm.patchValue({
@@ -397,6 +399,19 @@ export class RecepcionDetalle implements OnInit {
 
     if (this.soloLectura) {
       this.deshabilitarFormularios();
+    } else {
+      for (const detalle of this.detalles.controls) {
+        if (this.detalleProtegido(detalle.controls.id.value)) detalle.disable({ emitEvent: false });
+      }
+      for (const temperatura of this.temperaturas.controls) {
+        if (this.detalleProtegido(temperatura.controls.detalleRecepcionId.value))
+          temperatura.disable({ emitEvent: false });
+      }
+      for (const accion of recepcion.accionesMejora ?? []) {
+        if (accion.estado === 'GESTIONADA' && accion.origen === 'VERIFICACION') {
+          this.verificacionForm.get(accion.control)?.disable({ emitEvent: false });
+        }
+      }
     }
   }
 
@@ -533,7 +548,7 @@ export class RecepcionDetalle implements OnInit {
   }
 
   editarDetalle(index: number): void {
-    if (this.puedeEditar && !this.saving()) {
+    if (this.puedeEditar && !this.saving() && !this.detalles.at(index).disabled) {
       this.detalleEnEdicion.set(index);
     }
   }
@@ -552,6 +567,7 @@ export class RecepcionDetalle implements OnInit {
 
   guardarDetalle(index: number): void {
     const form = this.detalles.at(index);
+    if (form.disabled) return;
     if (!this.puedeGuardarRelacionado(form.controls.id.value) || this.saving()) {
       return;
     }
@@ -601,6 +617,7 @@ export class RecepcionDetalle implements OnInit {
   }
 
   eliminarDetalle(index: number): void {
+    if (this.detalles.at(index).disabled) return;
     if (!this.puedeEliminar || this.saving() || this.detalles.length <= 1) {
       return;
     }
@@ -648,7 +665,6 @@ export class RecepcionDetalle implements OnInit {
       fechaRecepcion: value.fechaRecepcion,
       proveedorId: value.proveedorId,
       bodegaId: value.bodegaId || null,
-      lugarAreaId: value.lugarAreaId || null,
       observaciones: value.observaciones.trim() || null,
     };
     this.ejecutarGuardado(
@@ -745,7 +761,7 @@ export class RecepcionDetalle implements OnInit {
   }
 
   observacionAccion(accion: AccionMejoraRecepcion): string {
-    return this.observacionesAcciones[accion.id] ?? accion.observacion ?? '';
+    return this.observacionesAcciones[accion.id] ?? accion.justificacion ?? '';
   }
 
   ayudaJustificacionAccion(accion: AccionMejoraRecepcion): string {
@@ -759,7 +775,7 @@ export class RecepcionDetalle implements OnInit {
   }
 
   guardarDecisionAccion(accion: AccionMejoraRecepcion, decision: DecisionAccionMejora): void {
-    if (!this.puedeEditar || this.saving()) return;
+    if (!this.puedeAprobarInconsistencias || accion.estado !== 'PENDIENTE' || this.saving()) return;
     const observacion = this.observacionAccion(accion).trim();
     if (!observacion) {
       void Swal.fire({
@@ -1145,6 +1161,7 @@ export class RecepcionDetalle implements OnInit {
 
   guardarTemperatura(index: number): void {
     const form = this.temperaturas.at(index);
+    if (form.disabled) return;
     if (!this.puedeGuardarRelacionado(form.controls.id.value) || this.saving()) return;
     this.limpiarErroresServidor(form);
     form.markAllAsTouched();
@@ -1167,6 +1184,7 @@ export class RecepcionDetalle implements OnInit {
   }
 
   eliminarTemperatura(index: number): void {
+    if (this.temperaturas.at(index).disabled) return;
     if (!this.puedeEliminar || this.saving()) return;
     const form = this.temperaturas.at(index);
     const id = form.controls.id.value;

@@ -1,21 +1,15 @@
 <app-header />
 
 <main class="orders-page app-page">
-  <header class="page-heading">
-    <div>
-      <span>PRODUCCIÓN</span>
-      <h1>Órdenes OP y OS</h1>
-      <p>
-        {{ puedeCrear
+  <app-maestro-encabezado titulo="Órdenes OP y OS" icono="assignment" [volver]="null"
+      [descripcion]="puedeCrear
           ? 'Selecciona qué vas a fabricar. Cada tipo tiene sus propias órdenes y documentos.'
           : puedeConfirmarSalida
             ? 'Consulta OP y OS, confirma salidas de MP y atiende solicitudes y devoluciones.'
-            : 'Consulta las órdenes y sus movimientos de materia prima.' }}
-      </p>
-    </div>
+            : 'Consulta las órdenes y sus movimientos de materia prima.'">
     @if (puedeCrear) {
     <button
-      mat-flat-button
+      mat-flat-button class="app-primary-action"
       color="primary"
       type="button"
       [disabled]="ocupada"
@@ -25,7 +19,7 @@
       Nueva {{ tipoOrden() }}
     </button>
     }
-  </header>
+  </app-maestro-encabezado>
   <section class="order-kind" [class.is-os]="tipoOrden() === 'OS'" aria-label="Tipo de orden">
     <div class="kind-buttons">
       <button

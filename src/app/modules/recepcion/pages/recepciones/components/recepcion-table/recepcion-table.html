@@ -1,16 +1,10 @@
 <div class="table-container">
-  <div class="table-toolbar mt-[20px] justify-end mr-[30px]">
-    <mat-form-field appearance="outline" class="search">
-      <mat-label>Buscar recepción</mat-label>
-      <input
-        matInput
-        (keyup)="applyFilter($event)"
-        placeholder="Número, tipo, proveedor, lote del proveedor..."
-      />
-      <mat-icon matPrefix>search</mat-icon>
-    </mat-form-field>
+  <div class="app-filter-bar">
+    <label class="app-list-search search">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input type="search" aria-label="Buscar recepción" (input)="applyFilter($event)" placeholder="Buscar por número, proveedor o lote..." />
+    </label>
   </div>
-
   <div class="table-wrapper">
     <table mat-table [dataSource]="dataSource" matSort>
       <ng-container matColumnDef="numero">

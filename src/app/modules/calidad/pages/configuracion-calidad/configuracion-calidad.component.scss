@@ -33,3 +33,11 @@ mat-tab-group {
     padding: 20px 12px;
   }
 }
+:host { display: block; min-width: 0; }
+:host ::ng-deep .mat-mdc-tab-body-content { min-width: 0; max-width: 100%; }
+:host ::ng-deep :is(.tab-content, .toolbar, .filters, .table-wrap, .table, .table-scroll, .table-wrapper) {
+  min-width: 0; max-width: 100%; box-sizing: border-box;
+}
+:host ::ng-deep :is(.table-wrap, .table, .table-scroll, .table-wrapper, .catalog-table):has(table) { overflow-x: auto; }
+:host ::ng-deep :is(.toolbar, .filters) { flex-wrap: wrap; }
+:host ::ng-deep .places-table { min-width: 0; max-width: 100%; overflow-x: auto; }

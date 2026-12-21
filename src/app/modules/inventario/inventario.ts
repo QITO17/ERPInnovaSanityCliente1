@@ -1,3 +1,4 @@
+import { MatTabsModule } from '@angular/material/tabs';
 import { tonoEstado, textoEstado } from '../../shared/estado';
 import { MatDialog } from '@angular/material/dialog';
 import { ProductoOperacionDialog, LineaCapturada } from './producto-operacion.dialog';
@@ -53,7 +54,7 @@ const CANTIDAD_POSITIVA =
   /^(?:0\.\d{0,2}[1-9]|0\.\d{0,1}[1-9]\d?|0\.[1-9]\d{0,2}|[1-9]\d{0,11}(?:\.\d{1,3})?)$/;
 @Component({
   standalone: true,
-  imports: [
+  imports: [MatTabsModule,
     CommonModule,
     ReactiveFormsModule,
     MatButtonModule,

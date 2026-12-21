@@ -32,7 +32,20 @@ button, input { font: inherit; }
 .module-arrow { position: relative; z-index: 1; font-size: 24px; }
 .quality-summary { margin-top: 34px; }
 .quick-access { margin-top: 34px; }
-.kpi-grid { display: grid; grid-template-columns: repeat(6, minmax(120px, 1fr)); gap: 11px; }
+.kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(120px, 1fr)); gap: 11px; }
+.inspection-notifications { margin: 22px 0; padding: 18px 20px; border: 1px solid #e5e7eb; border-radius: 14px; background: #fff; box-shadow: 0 5px 18px rgba(34,42,57,.055); }
+.inspection-notifications > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.inspection-notifications h2 { margin: 0; font-size: 18px; }
+.inspection-notifications h2 span { margin-left: 6px; padding: 2px 8px; border-radius: 12px; background: #fff0df; color: #80551d; font-size: 15px; }
+.inspection-notifications p { color: #64748b; font-size: 13px; margin: 6px 0; }
+.inspection-notification-list { display: grid; gap: 6px; max-height: 245px; overflow-y: auto; margin-top: 12px; }
+.inspection-notification { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr); align-items: center; gap: 12px; border: 1px solid #e8ebef; border-radius: 9px; padding: 10px 12px; text-align: left; color: #334155; background: #fafbfc; cursor: pointer; font: inherit; font-size: 12px; }
+.inspection-notification:hover { border-color: #d4a6a2; background: #fff7f6; }
+.inspection-notification strong, .inspection-notification small { display: block; overflow-wrap: anywhere; }
+.inspection-notification small { margin-top: 4px; color: #64748b; }
+.inspection-ready { color: #18713a; }
+.inspection-pending { color: #8a5b21; }
+@media(max-width:900px) { .inspection-notification { grid-template-columns: minmax(0,1fr); gap: 5px; } }
 .kpi-card { --tone: #60758a; min-height: 106px; display: grid; grid-template-columns: auto 1fr; gap: 10px; padding: 15px; border: 1px solid #e7e9ed; border-radius: 14px; background: #fff; box-shadow: 0 5px 18px rgba(34,42,57,.055); }
 .kpi-card > div { min-width: 0; display: grid; align-content: start; gap: 8px; }
 .kpi-card > div > span { min-height: 30px; color: #6b717c; font-size: 11px; font-weight: 650; line-height: 1.3; }

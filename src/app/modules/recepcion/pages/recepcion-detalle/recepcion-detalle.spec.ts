@@ -38,7 +38,7 @@ const producto = {
   estado: true,
 };
 
-const api = <T,>(data: T, message = 'OK') => ({ success: true, message, data });
+const api = <T>(data: T, message = 'OK') => ({ success: true, message, data });
 const recepcion = (estado: Recepcion['estado'] = 'EN_PROCESO'): Recepcion => ({
   id: ID,
   numero: 'REC-000001',
@@ -70,10 +70,28 @@ describe('RecepcionDetalle', () => {
   let finalizar: ReturnType<typeof vi.fn>;
   let permisos: Set<string>;
 
+  it('aprobar novedades requiere permiso propio y no concede edición de la recepción', () => {
+    const component = TestBed.runInInjectionContext(() => new RecepcionDetalle());
+    component.recepcion.set(recepcion());
+    expect(component.puedeAprobarInconsistencias).toBe(false);
+    permisos.clear();
+    permisos.add('Recepcion.Ver');
+    permisos.add('Recepcion.AprobarInconsistencias');
+    expect(component.puedeAprobarInconsistencias).toBe(true);
+    expect(component.puedeEditar).toBe(false);
+    component.recepcion.set(recepcion('TERMINADA'));
+    expect(component.puedeAprobarInconsistencias).toBe(false);
+  });
+
   beforeEach(() => {
     getById = vi.fn(() => of(api(recepcion())));
     finalizar = vi.fn(() => of(api(recepcion('TERMINADA'), 'Recepción terminada')));
-    permisos = new Set(['Recepcion.Ver', 'Recepcion.Crear', 'Recepcion.Editar', 'Recepcion.Eliminar']);
+    permisos = new Set([
+      'Recepcion.Ver',
+      'Recepcion.Crear',
+      'Recepcion.Editar',
+      'Recepcion.Eliminar',
+    ]);
     TestBed.configureTestingModule({
       providers: [
         FormBuilder,
@@ -133,6 +151,31 @@ describe('RecepcionDetalle', () => {
     expect(component.resumenForm.disabled).toBe(true);
     expect(component.detalles.disabled).toBe(true);
     expect(component.resultadoForm.disabled).toBe(true);
+  });
+
+  it('protege el producto y la medición revisados por Calidad sin bloquear los demás controles', () => {
+    const registro = recepcion();
+    registro.accionesMejora = [
+      {
+        id: 'a1',
+        recepcionId: ID,
+        origen: 'TEMPERATURA',
+        detalleRecepcionId: 'detalle-1',
+        control: 'temperatura:detalle-1',
+        afectacion: 'PRODUCTO',
+        observacion: 'Fuera de rango',
+        estado: 'GESTIONADA',
+        decision: 'RECIBIR',
+      },
+    ];
+    getById.mockReturnValue(of(api(registro)));
+    const component = TestBed.runInInjectionContext(() => new RecepcionDetalle());
+    component.ngOnInit();
+    expect(component.detalles.at(0).disabled).toBe(true);
+    expect(component.temperaturas.at(0).disabled).toBe(true);
+    expect(component.resumenForm.enabled).toBe(true);
+    component.editarDetalle(0);
+    expect(component.detalleEnEdicion()).toBeNull();
   });
 
   it('permite consultar con Recepcion.Ver sin habilitar edición ni eliminación', () => {
@@ -252,19 +295,30 @@ describe('RecepcionDetalle', () => {
 
   it('guarda el vehículo nuevo y permite volver a buscarlo sin recargar la página', async () => {
     const component = crear();
-    const createVehiculo = vi.fn(() => of(api({
-      id: 'registro-1', recepcionId: ID, vehiculoId: 'vehiculo-nuevo',
-      placaSnapshot: 'DEF456', tipoVehiculoSnapshot: 'Furgón',
-      vehiculo: { id: 'vehiculo-nuevo', codigo: 'V2' },
-    })));
+    const createVehiculo = vi.fn(() =>
+      of(
+        api({
+          id: 'registro-1',
+          recepcionId: ID,
+          vehiculoId: 'vehiculo-nuevo',
+          placaSnapshot: 'DEF456',
+          tipoVehiculoSnapshot: 'Furgón',
+          vehiculo: { id: 'vehiculo-nuevo', codigo: 'V2' },
+        }),
+      ),
+    );
     Object.assign(TestBed.inject(RecepcionService), { createVehiculo });
     component.agregarVehiculo();
     component.vehiculos.at(0).patchValue({ placa: 'DEF456', tipoVehiculo: 'Furgón' });
     await component.guardarVehiculo(0);
-    expect(createVehiculo).toHaveBeenCalledWith(ID, expect.objectContaining({
-      placa: 'DEF456', guardarEnMaestro: true,
-    }));
-    expect(component.vehiculosCatalogo.some(v => v.id === 'vehiculo-nuevo')).toBe(true);
+    expect(createVehiculo).toHaveBeenCalledWith(
+      ID,
+      expect.objectContaining({
+        placa: 'DEF456',
+        guardarEnMaestro: true,
+      }),
+    );
+    expect(component.vehiculosCatalogo.some((v) => v.id === 'vehiculo-nuevo')).toBe(true);
     component.agregarVehiculo();
     const nuevo = component.vehiculos.at(0);
     nuevo.controls.placa.setValue('DEF456');

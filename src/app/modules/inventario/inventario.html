@@ -4,7 +4,7 @@
     <h1>Inventario</h1>
     <p>Consulta existencias y gestiona conteos, traslados, kardex e informes.</p>
   </header>
-  <nav class="tabs" aria-label="Secciones de inventario">
+  <nav mat-tab-nav-bar class="inventory-tabs" [tabPanel]="panelInventario" aria-label="Secciones de inventario">
     @for (
       tab of [
         ['existencias', 'Existencias'],
@@ -16,14 +16,15 @@
       track tab[0]
     ) {
       <button
-        mat-button
-        [attr.aria-selected]="vista() === tab[0]"
+        mat-tab-link
+        [active]="vista() === tab[0]"
         (click)="cambiarVista($any(tab[0]))"
       >
         {{ tab[1] }}
       </button>
     }
   </nav>
+  <mat-tab-nav-panel #panelInventario>
 
   <form class="filters" [formGroup]="filtros" (ngSubmit)="pagina.set(1); consultar()">
     @if (vista() !== 'kardex' || true) {
@@ -294,20 +295,19 @@
               <th>Bodega</th>
               <th>Unidad</th>
               <th>Lote / vencimiento</th>
-              <th>Calidad</th>
-              <th>Acciones</th>
+              <th class="acciones-col">Acciones</th>
             } @else if (vista() === 'conteos') {
               <th>Fecha</th>
               <th>Bodega</th>
               <th>Estado</th>
               <th>Nota</th>
-              <th>Acciones</th>
+              <th class="acciones-col">Acciones</th>
             } @else if (vista() === 'traslados') {
               <th>Fecha</th>
               <th>Origen</th>
               <th>Nota</th>
               <th>Documentos</th>
-              <th>Acciones</th>
+              <th class="acciones-col">Acciones</th>
             } @else if (vista() === 'kardex') {
               <th>Fecha</th>
               <th>Tipo dcto.</th>
@@ -377,16 +377,11 @@
                 <td>{{ row.unidad }}</td>
                 <td>
                   {{ mostrar(row.lote) }}<small>{{ mostrar(row.fechaVencimiento) }}</small>
-                </td>
-                <td>
-                  <span
-                    class="lot-availability"
-                    [attr.data-tone]="tonoEstado(loteCongelado(row) ? 'CONGELADO' : 'DISPONIBLE')"
-                    [class.frozen]="loteCongelado(row)"
-                  >
-                    <mat-icon>{{ loteCongelado(row) ? 'ac_unit' : 'check_circle' }}</mat-icon>
-                    {{ loteCongelado(row) ? 'Congelado' : 'Disponible' }}
-                  </span>
+                  @if (loteCongelado(row)) {
+                    <span class="lot-availability frozen" data-tone="danger">
+                      <mat-icon>ac_unit</mat-icon>Congelado
+                    </span>
+                  }
                   @if (row.bloqueoActivo; as bloqueo) {
                     <small>{{ bloqueo.notaCongelacion }}</small>
                     <small>
@@ -536,7 +531,7 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="12">No hay resultados.</td>
+              <td [attr.colspan]="vista() === 'informes' ? informeColumnas().length : vista() === 'existencias' || vista() === 'kardex' ? 9 : 5">No hay resultados.</td>
             </tr>
           }
         </tbody>
@@ -900,5 +895,6 @@
       </div>
     </section>
   }
+  </mat-tab-nav-panel>
 </main>
 <app-footer />

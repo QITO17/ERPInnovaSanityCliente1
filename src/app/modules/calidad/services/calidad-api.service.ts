@@ -176,7 +176,7 @@ export class CalidadApiService {
   }
 
   crearProgramacion(
-    body: Partial<ProgramacionFormato> & { dias: number[] },
+    body: Omit<Partial<ProgramacionFormato>, 'dias'> & { dias: number[]; usuarioIds?: string[] },
   ): Observable<ApiResponse<ProgramacionFormato>> {
     return this.http.post<ApiResponse<ProgramacionFormato>>(
       `${this.calidadUrl}/programaciones`,
@@ -186,7 +186,7 @@ export class CalidadApiService {
 
   actualizarProgramacion(
     id: string,
-    body: Partial<ProgramacionFormato> & { dias?: number[] },
+    body: Omit<Partial<ProgramacionFormato>, 'dias'> & { dias?: number[]; usuarioIds?: string[] },
   ): Observable<ApiResponse<ProgramacionFormato>> {
     return this.http.put<ApiResponse<ProgramacionFormato>>(
       `${this.calidadUrl}/programaciones/${id}`,
@@ -205,6 +205,14 @@ export class CalidadApiService {
 
   inspectoresProgramacion(id: string): Observable<ApiResponse<AsignacionInspector[]>> {
     return this.http.get<ApiResponse<AsignacionInspector[]>>(`${this.calidadUrl}/programaciones/${id}/inspectores`);
+  }
+
+  inspectoresFormato(id: string): Observable<ApiResponse<AsignacionInspector[]>> {
+    return this.http.get<ApiResponse<AsignacionInspector[]>>(`${this.calidadUrl}/formatos/${id}/inspectores`);
+  }
+
+  asignarInspectoresFormato(id: string, usuarioIds: string[]): Observable<ApiResponse<AsignacionInspector[]>> {
+    return this.http.put<ApiResponse<AsignacionInspector[]>>(`${this.calidadUrl}/formatos/${id}/inspectores`, { usuarioIds });
   }
 
   asignarInspectoresProgramacion(id: string, usuarioIds: string[]): Observable<ApiResponse<AsignacionInspector[]>> {

@@ -799,3 +799,19 @@ mat-expansion-panel-header.mat-expanded {
     grid-column: auto;
   }
 }
+.action-card, .inspection-detail, .tools, .tools > *, .task-block, .task-upload { min-width: 0; max-width: 100%; }
+.tools { grid-template-columns: minmax(0, 1fr); }
+.tools label { grid-template-columns: minmax(0, 190px) minmax(0, 1fr); }
+.tools :is(input, textarea, select), .task-upload input { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.tools :is(.upload-evidence, .close-action), .task-actions button, .task-upload button {
+  max-width: 100%; min-height: 40px; height: auto; white-space: normal; overflow-wrap: anywhere;
+}
+.upload-evidence { justify-self: end; }
+.task-actions, .task-upload { flex-wrap: wrap; }
+@media (max-width: 1050px) {
+  .tools label { grid-template-columns: minmax(0, 1fr); }
+}
+.columns, .history-table thead { background: var(--data-header); }
+.columns, .inspection-summary, .history-table td { font-size: .875rem; }
+.columns > span { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .045em; }
+.history-table { max-width: 100%; overflow-x: auto; }

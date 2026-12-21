@@ -1,5 +1,6 @@
 import { tonoEstado, textoEstado } from '../../../../shared/estado';
 import { CommonModule } from '@angular/common';
+import { MaestroEncabezado } from '../../../maestros/shared/maestro-encabezado';
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -44,6 +45,7 @@ const alertasProduccion = Swal.mixin({
   selector: 'app-control-produccion',
   standalone: true,
   imports: [
+    MaestroEncabezado,
     CommonModule,
     SolicitudesMpComponent,
     ReactiveFormsModule,

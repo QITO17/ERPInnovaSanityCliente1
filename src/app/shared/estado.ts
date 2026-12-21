@@ -53,6 +53,8 @@ export function tonoEstado(
 export function textoEstado(valor: boolean | string): string {
   if (typeof valor === 'boolean') return valor ? 'Activo' : 'Inactivo';
   const etiquetas: Record<string, string> = {
+    PENDIENTE_ACCION: 'Pendiente de acción',
+    CERRADA_INCOMPLETA: 'Cerrada incompleta',
     PENDIENTE_APROBACION: 'Pendiente de aprobación',
     EN_PRODUCCION: 'En producción',
     LISTA_PRODUCCION: 'Lista para producción',

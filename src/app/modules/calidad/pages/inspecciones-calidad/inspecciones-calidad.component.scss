@@ -34,10 +34,12 @@ section {
 }
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
   gap: 14px;
 }
 .cards article {
+  min-width: 0;
+  flex-wrap: wrap;
   background: #fff;
   border: 1px solid #e6dfdf;
   border-radius: 14px;
@@ -90,3 +92,10 @@ th {
   justify-content: center;
   padding: 80px;
 }
+:host { display: block; min-width: 0; }
+.page :is(.cards, .table) { min-width: 0; max-width: 100%; }
+.cards article > button[mat-stroked-button] {
+  flex: 0 0 auto; width: min(100%, 148px); height: auto; min-height: 42px;
+  justify-content: center; text-align: center; white-space: normal;
+}
+.cards article > div { min-width: 0; overflow-wrap: anywhere; }

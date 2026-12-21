@@ -171,6 +171,8 @@ describe('RecepcionFormDialog', () => {
     expect('tipoRecepcion' in payload).toBe(false);
     expect('verificacion' in payload).toBe(false);
     expect('condicionAmbiental' in payload).toBe(false);
+    expect('lugarAreaId' in payload).toBe(false);
+    expect('lugarAreaId' in component.form.controls).toBe(false);
   });
 
   it('permite asignar una bodega a todos y cambiar cada producto después', () => {

@@ -1,3 +1,4 @@
+import { MaestroEncabezado } from '../../../maestros/shared/maestro-encabezado';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
@@ -16,13 +17,15 @@ import {
 import { CalidadApiService } from '../../services/calidad-api.service';
 import { SolicitudCalidadProduccion } from '../../../produccion/models/control-produccion.model';
 import { SessionService } from '../../../../core/auth/session.service';
+import { fechaHoyColombia } from '../../../../shared/fecha';
+import { textoEstado, tonoEstado } from '../../../../shared/estado';
 import { IniciarInspeccionDialogComponent } from '../../components/iniciar-inspeccion-dialog/iniciar-inspeccion-dialog.component';
 import { AsignarInspectoresDialogComponent } from '../../components/asignar-inspectores-dialog/asignar-inspectores-dialog.component';
 
 @Component({
   selector: 'app-inspecciones-calidad',
   standalone: true,
-  imports: [
+  imports: [MaestroEncabezado,
     DatePipe,
     MatButtonModule,
     MatIconModule,
@@ -34,6 +37,8 @@ import { AsignarInspectoresDialogComponent } from '../../components/asignar-insp
   styleUrl: './inspecciones-calidad.component.scss',
 })
 export class InspeccionesCalidadComponent implements OnInit {
+  readonly textoEstado = textoEstado;
+  readonly tonoEstado = tonoEstado;
   private readonly api = inject(CalidadApiService);
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
@@ -46,7 +51,7 @@ export class InspeccionesCalidadComponent implements OnInit {
   readonly programados = signal<ProgramacionFormato[]>([]);
   readonly formatos = signal<FormatoCalidad[]>([]);
   readonly inspecciones = signal<InspeccionCalidad[]>([]);
-  readonly hoy = new Date().toISOString().slice(0, 10);
+  get hoy(): string { return fechaHoyColombia(); }
 
   ngOnInit(): void {
     this.cargar();
@@ -144,10 +149,4 @@ export class InspeccionesCalidadComponent implements OnInit {
     });
   }
 
-  asignarProgramacion(id: string): void {
-    if (!this.session.hasPermission('inspecciones.asignar')) return;
-    this.dialog.open(AsignarInspectoresDialogComponent, {
-      width: '560px', maxWidth: '95vw', data: { programacionId: id },
-    }).afterClosed().subscribe((resultado) => { if (resultado) this.cargar(); });
-  }
 }

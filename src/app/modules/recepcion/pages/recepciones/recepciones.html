@@ -1,32 +1,8 @@
 <app-header></app-header>
 
 <main class="recepcion-page app-page">
-  <section class="page-header app-page-header">
-    <div class="title-container">
-      <div class="title-icon"><mat-icon>local_shipping</mat-icon></div>
-      <div>
-        <h1>Recepción</h1>
-        <p>Registro y control de recepciones de materia prima y foráneos.</p>
-      </div>
-    </div>
-    <button mat-stroked-button class="app-back-button" type="button" (click)="volver()">
-      <mat-icon>arrow_back</mat-icon>Volver
-    </button>
-  </section>
-
-  <section class="content-card">
-    <div class="toolbar">
-      <div>
-        <h2>Recepciones</h2>
-        <span>Consulta el estado y continúa el proceso desde el detalle.</span>
-      </div>
-      @if (puedeCrear) {
-        <button mat-flat-button type="button" (click)="nuevaRecepcion()">
-          <mat-icon>add</mat-icon>Nueva recepción
-        </button>
-      }
-    </div>
-
+<app-maestro-encabezado titulo="Recepción" icono="local_shipping" [volver]="null" descripcion="Registra y consulta las recepciones.">@if (puedeCrear) { <button mat-flat-button class="app-primary-action" (click)="nuevaRecepcion()"><mat-icon>add</mat-icon>Nueva recepción</button> }</app-maestro-encabezado>
+<section class="app-content-card">
     <app-recepcion-table
       [recepciones]="recepciones()"
       (open)="abrirRecepcion($event)"

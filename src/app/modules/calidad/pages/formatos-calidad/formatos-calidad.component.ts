@@ -1,3 +1,4 @@
+import { MaestroEncabezado } from '../../../maestros/shared/maestro-encabezado';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -19,14 +20,13 @@ import { ProgramacionDialogComponent } from '../../components/programacion-dialo
 import {
   FormatoCalidad,
   ProgramaCalidad,
-  ProgramacionFormato,
   TipoInspeccion,
 } from '../../models/calidad.models';
 import { CalidadApiService } from '../../services/calidad-api.service';
 @Component({
   selector: 'app-formatos-calidad',
   standalone: true,
-  imports: [
+  imports: [MaestroEncabezado,
     FormsModule,
     MatButtonModule,
     MatIconModule,
@@ -131,23 +131,9 @@ export class FormatosCalidadComponent implements OnInit {
             data: { formato: f, programacion: actual },
           })
           .afterClosed()
-          .subscribe((body?: Partial<ProgramacionFormato> & { dias: number[] }) => {
-            if (!body) return;
-            const req = actual
-              ? this.api.actualizarProgramacion(actual.id, body)
-              : this.api.crearProgramacion({ ...body, formatoCalidadId: f.id });
-            req.subscribe({
-              next: (respuesta) =>
-                this.snack.open(respuesta.message || 'Programación guardada.', 'Cerrar', {
-                  duration: 3000,
-                }),
-              error: (e) =>
-                this.snack.open(
-                  e.error?.message ?? 'No fue posible guardar la programación.',
-                  'Cerrar',
-                  { duration: 4500 },
-                ),
-            });
+          .subscribe((guardado?: boolean) => {
+            if (guardado)
+              this.snack.open('Cronograma y usuarios guardados.', 'Cerrar', { duration: 3000 });
           });
       },
       error: () =>

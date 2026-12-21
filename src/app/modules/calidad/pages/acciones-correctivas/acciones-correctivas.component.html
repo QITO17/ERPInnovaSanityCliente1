@@ -1,17 +1,7 @@
 <app-header />
 
 <main class="page">
-  <header>
-    <span>CALIDAD</span>
-    <h1>Acciones correctivas</h1>
-    <p>
-      {{
-        mostrandoTareasPendientes
-          ? 'Consulta y documenta las tareas pendientes de acciones correctivas.'
-          : 'Atiende las acciones pendientes y consulta el historial de las acciones ya ejecutadas.'
-      }}
-    </p>
-  </header>
+<app-maestro-encabezado titulo="Acciones correctivas" icono="fact_check" [volver]="null" descripcion="Atiende las acciones pendientes y consulta su historial."></app-maestro-encabezado>
 
   @if (cargando()) {
     <div class="loading"><mat-spinner /></div>
@@ -30,6 +20,7 @@
       </div>
     </aside>
 
+    <h2 class="app-section-title">Acciones pendientes</h2>
     <div class="columns">
       <span>Formato</span>
       <span>Fecha</span>
@@ -351,43 +342,12 @@
                           </button>
 
                           <div class="task-upload">
-                            <input
-                              class="file-input-hidden"
-                              [id]="'task-evidence-' + a.id"
-                              type="file"
-                              accept=".jpg,.jpeg,.png,.pdf"
-                              [disabled]="!a.tarea"
-                              (change)="seleccionarEvidenciaTarea(a.id, $event)"
-                            />
-                            <label
-                              class="file-picker-button"
-                              [class.disabled]="!a.tarea"
-                              [attr.for]="a.tarea ? 'task-evidence-' + a.id : null"
-                              matTooltip="Primero guarda la tarea y luego selecciona la evidencia."
-                            >
-                              <mat-icon>folder_open</mat-icon>
-                              Buscar archivo
-                            </label>
-                            <span class="selected-file-name">
-                              {{
-                                archivosTarea[a.id]?.name ||
-                                  (a.tarea
-                                    ? 'Ningún archivo seleccionado'
-                                    : 'Primero guarda la tarea')
-                              }}
-                            </span>
-                            <button
-                              mat-flat-button
-                              color="primary"
-                              type="button"
-                              [disabled]="
-                                !a.tarea || !archivosTarea[a.id] || guardandoTarea() === a.id
-                              "
-                              matTooltip="Adjunta la evidencia obligatoria de lo realizado."
-                              (click)="adjuntarEvidenciaTarea(a)"
-                            >
+                            <input #archivoTarea hidden type="file" accept=".jpg,.jpeg,.png,.pdf"
+                              (change)="cargarEvidenciaTarea(a, $event)" />
+                            <button mat-flat-button type="button" [disabled]="!a.tarea || guardandoTarea() === a.id"
+                              (click)="archivoTarea.click()">
                               <mat-icon>attach_file</mat-icon>
-                              Adjuntar evidencia
+                              {{ guardandoTarea() === a.id ? 'Guardando…' : 'Adjuntar evidencia' }}
                             </button>
                           </div>
 
@@ -511,20 +471,13 @@
                       </label>
                     }
 
-                    <label>
-                      <span
-                        >Evidencia {{ a.requisitos?.requiereEvidencia ? '*' : '(Opcional)' }}</span
-                      >
-                      <input
-                        type="file"
-                        accept=".jpg,.jpeg,.png,.pdf"
-                        (change)="seleccionar(a.id, $event)"
-                      />
-                      <button mat-stroked-button (click)="evidencia(a.id)">Subir</button>
-                    </label>
-                    @if (a.requisitos?.requiereEvidencia) {
-                      <small>Obligatoria para enviar esta acción a aprobación.</small>
-                    }
+                    <input #archivoEvidencia hidden type="file" accept=".jpg,.jpeg,.png,.pdf"
+                      (change)="adjuntarEvidencia(a.id, $event)" />
+                    <button class="upload-evidence" mat-stroked-button type="button"
+                      [disabled]="subiendoEvidencia().has(a.id)" (click)="archivoEvidencia.click()">
+                      {{ subiendoEvidencia().has(a.id) ? 'Adjuntando…' : 'Adjuntar evidencia' }}
+                      {{ a.requisitos?.requiereEvidencia ? '*' : '' }}
+                    </button>
 
                     <button
                       class="close-action"
@@ -565,7 +518,7 @@
 
     @if (!mostrandoTareasPendientes) {
       <section class="corrective-history">
-        <h2>Historial de acciones correctivas</h2>
+        <h2 class="app-section-title">Historial de acciones</h2>
         <p>
           Consulta las acciones ejecutadas y el tratamiento que se registró para cada
           incumplimiento.

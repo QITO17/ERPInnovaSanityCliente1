@@ -1,7 +1,19 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { finalize } from 'rxjs';
+import {
+  EMPTY,
+  Subject,
+  catchError,
+  exhaustMap,
+  filter,
+  finalize,
+  fromEvent,
+  merge,
+  timer,
+} from 'rxjs';
+import { ResumenCierre } from '../../interfaces/resumen-cierre.interface';
+import { textoEstado } from '../../../../shared/estado';
 import { SessionService } from '../../../../core/auth/session.service';
 import { ModuleCard } from '../../interfaces/moduleCard.interface';
 import { ResumenCalidad } from '../../interfaces/resumen-calidad.interface';
@@ -17,6 +29,11 @@ import { ResumenProduccion } from '../../interfaces/resumen-produccion.interface
   styleUrl: './home.css',
 })
 export class HomeComponent {
+  readonly cierres = signal<ResumenCierre | null>(null);
+  readonly cargandoCierres = signal(false);
+  readonly errorCierres = signal(false);
+  readonly textoEstado = textoEstado;
+  private readonly actualizarCierres$ = new Subject<void>();
   private readonly router = inject(Router);
   private readonly dashboard = inject(HomeDashboardService);
   readonly session = inject(SessionService);
@@ -133,6 +150,31 @@ export class HomeComponent {
   private resumenSolicitado = false;
 
   constructor() {
+    effect((onCleanup) => {
+      if (!this.session.hasPermission('inspecciones.ver')) {
+        this.cierres.set(null);
+        return;
+      }
+      const sub = merge(timer(0, 60000), fromEvent(window, 'focus'), this.actualizarCierres$)
+        .pipe(
+          filter(() => document.visibilityState !== 'hidden'),
+          exhaustMap(() => {
+            this.cargandoCierres.set(true);
+            return this.dashboard.obtenerInspeccionesPorCerrar().pipe(
+              finalize(() => this.cargandoCierres.set(false)),
+              catchError(() => {
+                this.errorCierres.set(true);
+                return EMPTY;
+              }),
+            );
+          }),
+        )
+        .subscribe((respuesta) => {
+          this.cierres.set(respuesta.data);
+          this.errorCierres.set(false);
+        });
+      onCleanup(() => sub.unsubscribe());
+    });
     effect(() => {
       if (this.puedeVerCalidad() && !this.resumenSolicitado) {
         this.cargarResumen();
@@ -169,6 +211,13 @@ export class HomeComponent {
     )
       return;
     this.periodoProduccion.set({ anio, mes });
+  }
+
+  actualizarCierres(): void {
+    this.actualizarCierres$.next();
+  }
+  abrirInspeccion(id?: string): void {
+    void this.router.navigate(id ? ['/calidad/inspecciones', id] : ['/calidad/inspecciones']);
   }
 
   moverMesProduccion(delta: number): void {

@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { MaestroEncabezado } from '../../../maestros/shared/maestro-encabezado';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
@@ -29,6 +30,7 @@ import { FormulasService } from '../../services/formulas.service';
   selector: 'app-formulas-produccion',
   standalone: true,
   imports: [
+    MaestroEncabezado,
     CommonModule,
     ReactiveFormsModule,
     AppHeader,
@@ -74,10 +76,7 @@ export class FormulasProduccionComponent implements OnInit {
   });
 
   get puedeGuardar(): boolean {
-    return (
-      this.session.hasPermission('produccion.crear') ||
-      this.session.hasPermission('produccion.editar')
-    );
+    return this.session.hasPermission('produccion.formulas.editar');
   }
 
   ngOnInit(): void {

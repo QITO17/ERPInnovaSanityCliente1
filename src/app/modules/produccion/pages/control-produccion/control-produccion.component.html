@@ -1,19 +1,15 @@
 <app-header />
 
 <main class="control-page app-page">
-  <header class="page-heading">
-    <div>
-      <span class="eyebrow">Producción</span>
-      <h1>Control de producción</h1>
-      <p>Inicia las órdenes con MP liberada a PEP y registra sus parciales, mermas y calidad.</p>
-    </div>
+  <app-maestro-encabezado titulo="Control de producción" icono="precision_manufacturing" [volver]="null"
+    descripcion="Inicia las órdenes con MP liberada a PEP y registra sus parciales, mermas y calidad.">
     @if (detalle()) {
-      <button mat-stroked-button class="app-back-button" type="button" (click)="cerrarDetalle()">
+      <button mat-flat-button class="app-primary-action" type="button" (click)="cerrarDetalle()">
         <mat-icon>arrow_back</mat-icon>
         Volver a órdenes
       </button>
     }
-  </header>
+  </app-maestro-encabezado>
 
   @if (cargando()) {
     <div class="loading-state">

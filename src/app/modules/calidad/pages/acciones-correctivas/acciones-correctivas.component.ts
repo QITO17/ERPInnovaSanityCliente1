@@ -1,3 +1,4 @@
+import { MaestroEncabezado } from '../../../maestros/shared/maestro-encabezado';
 import { describirCondicion } from '../../utils/condiciones';
 import { tonoEstado, textoEstado } from '../../../../shared/estado';
 import { DatePipe } from '@angular/common';
@@ -34,7 +35,7 @@ interface FormularioTarea {
 @Component({
   selector: 'app-acciones-correctivas',
   standalone: true,
-  imports: [
+  imports: [MaestroEncabezado,
     DatePipe,
     FormsModule,
     MatButtonModule,
@@ -271,6 +272,13 @@ export class AccionesCorrectivasComponent implements OnInit {
         complete: () => this.guardandoTarea.set(null),
       });
   }
+  cargarEvidenciaTarea(accion: AccionCorrectiva, evento: Event): void {
+    if (!accion.tarea || this.guardandoTarea()) return;
+    this.seleccionarEvidenciaTarea(accion.id, evento);
+    (evento.target as HTMLInputElement).value = '';
+    this.adjuntarEvidenciaTarea(accion);
+  }
+
   seleccionarEvidenciaTarea(id: string, evento: Event): void {
     this.archivosTarea[id] = (evento.target as HTMLInputElement).files?.[0] ?? null;
   }
@@ -351,14 +359,25 @@ export class AccionesCorrectivasComponent implements OnInit {
       this.tareaLista(accion)
     );
   }
+  readonly subiendoEvidencia = signal(new Set<string>());
+
+  adjuntarEvidencia(id: string, evento: Event): void {
+    this.seleccionar(id, evento);
+    (evento.target as HTMLInputElement).value = '';
+    this.evidencia(id);
+  }
+
   seleccionar(id: string, evento: Event): void {
     this.archivos[id] = (evento.target as HTMLInputElement).files?.[0] ?? null;
   }
   evidencia(id: string): void {
     const archivo = this.archivos[id];
-    if (!archivo) return;
+    if (!archivo || this.subiendoEvidencia().has(id)) return;
+    this.subiendoEvidencia.update(ids => new Set([...ids, id]));
+    const terminar = () => this.subiendoEvidencia.update(ids => new Set([...ids].filter(valor => valor !== id)));
     this.api.subirEvidencia(id, archivo).subscribe({
       next: (r) => {
+        terminar();
         this.archivos[id] = null;
         this.acciones.update((acciones) =>
           acciones.map((accion) =>
@@ -374,7 +393,7 @@ export class AccionesCorrectivasComponent implements OnInit {
           confirmButtonText: 'Aceptar',
         });
       },
-      error: (e) => this.error(e),
+      error: (e) => { terminar(); this.error(e); },
     });
   }
   enviarAprobacion(accion: AccionCorrectiva): void {
