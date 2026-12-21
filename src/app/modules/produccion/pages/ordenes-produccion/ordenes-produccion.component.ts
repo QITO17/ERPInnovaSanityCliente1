@@ -1,5 +1,6 @@
 import { tonoEstado, textoEstado } from '../../../../shared/estado';
 import { CommonModule } from '@angular/common';
+import { MaestroEncabezado } from '../../../maestros/shared/maestro-encabezado';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -30,6 +31,7 @@ import { OrdenesProduccionService } from '../../services/ordenes-produccion.serv
   selector: 'app-ordenes-produccion',
   standalone: true,
   imports: [
+    MaestroEncabezado,
     CommonModule,
     SolicitudesMpComponent,
     ReactiveFormsModule,

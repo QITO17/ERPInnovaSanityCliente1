@@ -1,3 +1,4 @@
+import { MaestroEncabezado } from '../../../maestros/shared/maestro-encabezado';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { MatTabsModule } from '@angular/material/tabs';
 import { AppHeader } from '../../../../layouts/components/app-header/app-header';
@@ -19,7 +20,7 @@ import { CalidadApiService } from '../../services/calidad-api.service';
 @Component({
   selector: 'app-configuracion-calidad',
   standalone: true,
-  imports: [
+  imports: [MaestroEncabezado,
     MatTabsModule,
     AppHeader,
     AppFooter,

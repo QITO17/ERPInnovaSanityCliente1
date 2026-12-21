@@ -1,18 +1,14 @@
 <section class="trazabilidad">
-  <header class="encabezado">
-    <div>
-      <span class="eyebrow">REPORTES</span>
-      <h1>Trazabilidad de producto</h1>
-      <p>
-        Investiga el origen de un producto y el destino de sus lotes, desde el proveedor hasta el
-        cliente.
-      </p>
-    </div>
-    <div class="acciones-reporte">
-      <span class="badge consulta">Solo consulta</span>
+  <app-maestro-encabezado
+    titulo="Trazabilidad de producto"
+    icono="inventory_2"
+    [volver]="null"
+    descripcion="Consulta el origen de un producto y el destino de sus lotes, desde el proveedor hasta el cliente."
+  >
       @if (origen()) {
         <button
-          mat-stroked-button
+          mat-flat-button
+          class="app-primary-action"
           type="button"
           (click)="exportarPdf()"
           [disabled]="exportando() || cargando()"
@@ -21,8 +17,7 @@
           {{ exportando() ? 'Generando PDF…' : 'Exportar PDF' }}
         </button>
       }
-    </div>
-  </header>
+  </app-maestro-encabezado>
 
   <form class="buscador" (ngSubmit)="buscar()" novalidate>
     <mat-form-field appearance="outline" subscriptSizing="dynamic">

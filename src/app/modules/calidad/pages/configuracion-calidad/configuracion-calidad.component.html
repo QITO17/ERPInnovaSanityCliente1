@@ -1,10 +1,8 @@
 <app-header />
 <main class="page">
-  <div class="heading">
-    <span class="eyebrow">CALIDAD</span>
-    <h1>Configuración de Calidad</h1>
-    <p>Catálogos que alimentan los formatos y el motor de reglas.</p>
-  </div>
+  <app-maestro-encabezado titulo="Configuración de Calidad" icono="settings" [volver]="null"
+    descripcion="Administra los catálogos, criterios y reglas de Calidad.">
+  </app-maestro-encabezado>
   <mat-tab-group dynamicHeight="false" [preserveContent]="true" animationDuration="180ms">
     @for (tab of tabsIniciales; track tab.key) {
       <mat-tab [label]="tab.titulo"

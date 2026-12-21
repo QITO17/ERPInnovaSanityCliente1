@@ -121,6 +121,10 @@ export interface AccionMejoraRecepcion {
   control: string;
   afectacion: 'RECEPCION_COMPLETA' | 'PRODUCTO';
   observacion: string;
+  justificacion?: string | null;
+  gestionadoPor?: string | null;
+  gestor?: { id: string; nombre: string; usuario: string } | null;
+  fechaGestion?: string | null;
   decision?: DecisionAccionMejora | null;
   estado: 'PENDIENTE' | 'GESTIONADA';
   detalleRecepcion?: DetalleRecepcion;
@@ -253,6 +257,7 @@ export interface Recepcion {
   proveedorId: string;
   bodegaId: string | null;
   lugarAreaId?: string | null;
+  lugarArea?: { id: string; nombre: string; codigo?: string } | null;
   estado: EstadoRecepcion;
   tieneNovedades?: boolean;
   observaciones?: string | null;

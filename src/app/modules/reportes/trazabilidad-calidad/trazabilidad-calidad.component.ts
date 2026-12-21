@@ -1,3 +1,4 @@
+import { MaestroEncabezado } from '../../maestros/shared/maestro-encabezado';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -26,6 +27,7 @@ import { TrazabilidadCalidadService } from './trazabilidad-calidad.service';
   selector: 'app-trazabilidad-calidad',
   standalone: true,
   imports: [
+    MaestroEncabezado,
     FormsModule,
     MatButtonModule,
     MatCheckboxModule,

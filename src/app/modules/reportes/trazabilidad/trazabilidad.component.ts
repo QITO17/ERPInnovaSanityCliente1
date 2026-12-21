@@ -1,3 +1,4 @@
+import { MaestroEncabezado } from '../../maestros/shared/maestro-encabezado';
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -35,6 +36,7 @@ interface EstadoBloque extends PaginaBloque {
   selector: 'app-trazabilidad',
   standalone: true,
   imports: [
+    MaestroEncabezado,
     CommonModule,
     FormsModule,
     MatAutocompleteModule,

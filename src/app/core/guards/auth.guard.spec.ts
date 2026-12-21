@@ -12,15 +12,16 @@ import { MainLayoutComponent } from '../../../core/layouts/main-layout.component
 import { HomeComponent } from '../../modules/home/pages/home/home';
 import { JwtService } from '../auth/jwt.service';
 import { SessionService } from '../auth/session.service';
+import { TokenStorageService } from '../auth/token-storage.service';
 import { API_CONFIG } from '../config/api.config';
 import { LoginResponse } from '../interfaces/login-response.interface';
 import { AuthGuard } from './auth.guard';
 import { PermissionGuard } from './permission.guard';
 
-@Component({ standalone: true, template: 'Inicio de sesión' })
+@Component({ selector: 'app-login-prueba', standalone: true, template: 'Inicio de sesión' })
 class LoginPrueba {}
 
-@Component({ standalone: true, template: 'Consulta protegida' })
+@Component({ selector: 'app-reporte-prueba', standalone: true, template: 'Consulta protegida' })
 class ReportePrueba {}
 
 const perfil: Omit<LoginResponse, 'token' | 'refreshToken'> = {
@@ -62,6 +63,7 @@ describe('Recuperación de la sesión después de recargar', () => {
       providers: [
         provideRouter([
           { path: 'auth/login', component: LoginPrueba },
+          { path: '403', component: ReportePrueba },
           {
             path: '',
             component: MainLayoutComponent,
@@ -87,7 +89,10 @@ describe('Recuperación de la sesión después de recargar', () => {
     harness = await RouterTestingHarness.create();
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    TestBed.inject(TokenStorageService).clear();
+  });
 
   async function esperarPerfil(): Promise<TestRequest> {
     let peticion: TestRequest | undefined;
@@ -141,6 +146,23 @@ describe('Recuperación de la sesión después de recargar', () => {
     http.expectNone(perfilUrl);
   });
 
+  it('recupera el perfil con refresh cuando se recarga con access token vencido', async () => {
+    tokenValido.hasValidToken.mockReturnValue(false);
+    TestBed.inject(TokenStorageService).setRefreshToken('renovable');
+    const navegacion = harness.navigateByUrl('/home');
+    await vi.waitFor(() => {
+      http.expectOne(`${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.REFRESH}`).flush({
+        success: true,
+        data: { token: 'nuevo', refreshToken: 'renovado' },
+      });
+    });
+    (await esperarPerfil()).flush({ success: true, data: perfil });
+    await navegacion;
+    expect(TestBed.inject(Router).url).toBe('/home');
+    expect(session.isAuthenticated()).toBe(true);
+    expect(tokenValido.clearInvalidSession).not.toHaveBeenCalled();
+  });
+
   it('redirige al login si el servidor rechaza el perfil', async () => {
     const navegacion = harness.navigateByUrl('/home');
     (await esperarPerfil()).flush(
@@ -163,7 +185,8 @@ describe('Recuperación de la sesión después de recargar', () => {
     });
     await navegacion;
 
-    expect(TestBed.inject(Router).url).toBe('/home');
+    expect(TestBed.inject(Router).url).toBe('/403');
+    await harness.navigateByUrl('/home');
     expect(
       harness.routeNativeElement?.querySelector('.global-sidebar nav')?.textContent,
     ).not.toContain('Reportes');

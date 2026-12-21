@@ -1,17 +1,13 @@
 <section class="reporte-calidad">
-  <header class="encabezado">
-    <div>
-      <span class="eyebrow">REPORTES</span>
-      <h1>Trazabilidad de calidad</h1>
-      <p>
-        Consulta las inspecciones y el tratamiento de sus desviaciones a partir de su fecha y hora
-        de inicio real.
-      </p>
-    </div>
-    <div class="acciones-encabezado">
-      <span class="badge">Solo consulta</span>
+  <app-maestro-encabezado
+    titulo="Trazabilidad de calidad"
+    icono="fact_check"
+    [volver]="null"
+    descripcion="Consulta las inspecciones y el tratamiento de sus desviaciones por fecha y hora de inicio."
+  >
       <button
-        mat-stroked-button
+        mat-flat-button
+          class="app-primary-action"
         type="button"
         (click)="exportarPdf()"
         [disabled]="!resultado()?.total || exportando() || cargando()"
@@ -19,8 +15,7 @@
         <mat-icon>picture_as_pdf</mat-icon>
         {{ exportando() ? 'Generando PDF…' : 'Exportar PDF' }}
       </button>
-    </div>
-  </header>
+  </app-maestro-encabezado>
 
   <form class="filtros" (ngSubmit)="buscar()" novalidate>
     <div class="rango">

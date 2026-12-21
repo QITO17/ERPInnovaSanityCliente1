@@ -60,7 +60,7 @@
     }
 
     <section class="content-card">
-      <mat-tab-group animationDuration="150ms">
+      <mat-tab-group animationDuration="150ms" [selectedIndex]="tabInicial">
         <mat-tab>
           <ng-template mat-tab-label><mat-icon>dashboard</mat-icon>Resumen</ng-template>
           <div class="tab-content">
@@ -144,19 +144,9 @@
                 >
                   Asignar bodega a todos
                 </button>
-                <mat-form-field appearance="outline">
-                  <mat-label>Lugar o área (opcional)</mat-label>
-                  <mat-select formControlName="lugarAreaId">
-                    <mat-option [value]="null">Sin seleccionar</mat-option>
-                    @for (lugar of lugaresArea; track lugar.id) {
-                      @if (lugar.estado || lugar.id === resumenForm.controls.lugarAreaId.value) {
-                        <mat-option [value]="lugar.id"
-                          >{{ lugar.codigo }} - {{ lugar.nombre }}</mat-option
-                        >
-                      }
-                    }
-                  </mat-select>
-                </mat-form-field>
+                @if (item.lugarArea; as lugarHistorico) {
+                  <p class="span-2">Lugar o área histórico: {{ lugarHistorico.nombre }}</p>
+                }
 
                 <mat-form-field appearance="outline" class="span-2">
                   <mat-label>Observaciones</mat-label>
@@ -219,7 +209,7 @@
                             </div>
                           </div>
                         </div>
-                        @if (puedeEditar || puedeEliminar) {
+                        @if ((puedeEditar || puedeEliminar) && !detalle.disabled) {
                           <div class="card-actions">
                             @if (puedeEditar) {
                               <button
@@ -247,6 +237,9 @@
                       </div>
 
                       <div class="product-metrics">
+                        @if (detalleProtegido(detalle.controls.id.value)) {
+                          <p>Revisado por Calidad: sus datos están protegidos.</p>
+                        }
                         <div>
                           <small>Bodega</small
                           ><strong>{{ obtenerBodega(detalle.controls.bodegaId.value) }}</strong>
@@ -437,6 +430,9 @@
                   <div class="verification-item">
                     <div class="verification-control">
                       <strong>{{ control.etiqueta }}</strong>
+                      @if (controlVerificacion(control.campo).disabled && !soloLectura) {
+                        <small>Revisado por Calidad</small>
+                      }
                       <mat-button-toggle-group
                         [formControl]="controlVerificacion(control.campo)"
                         (change)="guardarVerificacion()"
@@ -850,7 +846,10 @@
                           }}
                         </span>
                       }
-                      @if (puedeGuardarRelacionado(temperaturaForm.controls.id.value)) {
+                      @if (
+                        puedeGuardarRelacionado(temperaturaForm.controls.id.value) &&
+                        !temperaturaForm.disabled
+                      ) {
                         <button
                           mat-icon-button
                           type="button"
@@ -867,6 +866,9 @@
                     <input type="hidden" formControlName="detalleRecepcionId" />
                     <input type="hidden" formControlName="productoId" />
                     <div class="thermal-condition">
+                      @if (detalleProtegido(temperaturaForm.controls.detalleRecepcionId.value)) {
+                        <p>Revisada por Calidad: se conserva la medición original.</p>
+                      }
                       <span>Condición térmica</span>
                       <strong>
                         {{
@@ -952,44 +954,86 @@
                       </div>
                     </dl>
 
-                    <mat-form-field appearance="outline" class="action-observation">
-                      <mat-label>Justificación y acción realizada *</mat-label>
-                      <textarea
-                        matInput
-                        rows="2"
-                        maxlength="2000"
-                        [value]="observacionAccion(accion)"
-                        (input)="actualizarObservacionAccion(accion.id, $any($event.target).value)"
-                        [disabled]="soloLectura || saving()"
-                      ></textarea>
-                      <mat-hint>{{ ayudaJustificacionAccion(accion) }}</mat-hint>
-                    </mat-form-field>
+                    <p class="original-observation">
+                      <strong>Novedad reportada:</strong> {{ accion.observacion }}
+                    </p>
+                    @if (puedeAprobarInconsistencias && accion.estado === 'PENDIENTE') {
+                      <mat-form-field appearance="outline" class="action-observation">
+                        <mat-label>Justificación y acción realizada *</mat-label>
+                        <textarea
+                          matInput
+                          rows="2"
+                          maxlength="2000"
+                          [value]="observacionAccion(accion)"
+                          (input)="
+                            actualizarObservacionAccion(accion.id, $any($event.target).value)
+                          "
+                          [disabled]="
+                            !puedeAprobarInconsistencias ||
+                            accion.estado !== 'PENDIENTE' ||
+                            saving()
+                          "
+                        ></textarea>
+                        <mat-hint>{{ ayudaJustificacionAccion(accion) }}</mat-hint>
+                      </mat-form-field>
 
-                    <div class="decision-area">
-                      <span>Decisión</span>
-                      <div>
-                        <button
-                          mat-stroked-button
-                          type="button"
-                          class="decision-receive"
-                          [class.selected]="accion.decision === 'RECIBIR'"
-                          (click)="guardarDecisionAccion(accion, 'RECIBIR')"
-                          [disabled]="soloLectura || saving()"
-                        >
-                          Recibir
-                        </button>
-                        <button
-                          mat-stroked-button
-                          type="button"
-                          class="decision-reject"
-                          [class.selected]="accion.decision === 'NO_RECIBIR'"
-                          (click)="guardarDecisionAccion(accion, 'NO_RECIBIR')"
-                          [disabled]="soloLectura || saving()"
-                        >
-                          No recibir
-                        </button>
+                      <div class="decision-area">
+                        <span>Decisión</span>
+                        <div>
+                          <button
+                            mat-stroked-button
+                            type="button"
+                            class="decision-receive"
+                            [class.selected]="accion.decision === 'RECIBIR'"
+                            (click)="guardarDecisionAccion(accion, 'RECIBIR')"
+                            [disabled]="
+                              !puedeAprobarInconsistencias ||
+                              accion.estado !== 'PENDIENTE' ||
+                              saving()
+                            "
+                          >
+                            Recibir
+                          </button>
+                          <button
+                            mat-stroked-button
+                            type="button"
+                            class="decision-reject"
+                            [class.selected]="accion.decision === 'NO_RECIBIR'"
+                            (click)="guardarDecisionAccion(accion, 'NO_RECIBIR')"
+                            [disabled]="
+                              !puedeAprobarInconsistencias ||
+                              accion.estado !== 'PENDIENTE' ||
+                              saving()
+                            "
+                          >
+                            No recibir
+                          </button>
+                        </div>
                       </div>
-                    </div>
+                    } @else {
+                      @if (accion.decision) {
+                        <p>
+                          <strong>Decisión:</strong>
+                          {{ accion.decision === 'RECIBIR' ? 'Recibir' : 'No recibir' }}
+                        </p>
+                        <p>
+                          <strong>Justificación:</strong>
+                          {{ observacionAccion(accion) || 'Sin justificación registrada' }}
+                        </p>
+                      } @else {
+                        <p>
+                          Revisión pendiente de un usuario autorizado para aprobar inconsistencias.
+                        </p>
+                      }
+                    }
+
+                    @if (accion.fechaGestion) {
+                      <p>
+                        Decisión registrada por
+                        {{ accion.gestor?.nombre || 'Usuario registrado' }} el
+                        {{ accion.fechaGestion | date: 'dd/MM/yyyy HH:mm' }}.
+                      </p>
+                    }
 
                     <footer>
                       <span>Estado</span>

@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { SKIP_GLOBAL_ERROR_ALERT } from '../../../core/interceptors/error.interceptor';
 
 import { Observable, tap } from 'rxjs';
 
@@ -53,7 +54,13 @@ export class AuthService {
     };
 
     return this.http
-      .post<ApiResponse<RefreshResponse>>(`${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.REFRESH}`, body)
+      .post<ApiResponse<RefreshResponse>>(
+        `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.REFRESH}`,
+        body,
+        {
+          context: new HttpContext().set(SKIP_GLOBAL_ERROR_ALERT, true),
+        },
+      )
       .pipe(
         tap((response) => {
           this.tokenStorage.setToken(response.data.token);
@@ -65,6 +72,10 @@ export class AuthService {
     return this.http
       .get<ApiResponse<Omit<LoginResponse, 'token' | 'refreshToken'>>>(
         `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.PROFILE}`,
+        {
+          context: new HttpContext().set(SKIP_GLOBAL_ERROR_ALERT, true),
+          headers: { 'Cache-Control': 'no-cache' },
+        },
       )
       .pipe(
         tap((response) =>

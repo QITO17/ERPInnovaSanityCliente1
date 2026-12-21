@@ -1,5 +1,6 @@
 import { Component, NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { fechaHoyColombia } from '../../shared/fecha';
 import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -118,7 +119,7 @@ describe('Permisos para operar inspecciones', () => {
       { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'i' } } } },
       { provide: CalidadApiService, useValue: {
         guardarRespuestas, cerrarInspeccion,
-        obtenerInspeccion: () => of({ data: { id: 'i', fechaInspeccion: new Date().toISOString().slice(0, 10), estado: 'EN_PROCESO', version: { secciones: [] } } }),
+        obtenerInspeccion: () => of({ data: { id: 'i', fechaInspeccion: fechaHoyColombia(), estado: 'EN_PROCESO', version: { secciones: [] } } }),
       } },
     ] });
     TestBed.overrideComponent(InspeccionEjecucionComponent, { remove: { imports: [AppHeader, AppFooter] }, add: { schemas: [NO_ERRORS_SCHEMA] } });

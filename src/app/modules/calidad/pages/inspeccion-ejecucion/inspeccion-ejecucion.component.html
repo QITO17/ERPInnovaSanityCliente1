@@ -14,7 +14,7 @@
         <h1>{{ actual.version?.formato?.nombre }}</h1>
         <p>Versión {{ actual.version?.numeroVersion }}</p>
       </div>
-      <strong>{{ actual.estado }}</strong>
+      <strong>{{ textoEstado(actual.estado) }}</strong>
     </header>
 
     <section class="meta">
@@ -36,7 +36,9 @@
         <b>
           @for (a of actual.asignacionesInspectores ?? []; track a.id; let ultimo = $last) {
             {{ a.inspector?.nombre }}{{ ultimo ? '' : ', ' }}
-          } @empty { Sin asignar }
+          } @empty {
+            Sin asignar
+          }
         </b>
       </div>
       @if (actual.ordenProduccion) {
@@ -64,6 +66,13 @@
           : 'Esta inspección está en modo consulta y ya no admite cambios.'
       }}
     </aside>
+    @if (!editable() && puedeCerrar && actual.estado !== 'CERRADA') {
+      <aside>
+        <mat-icon>fact_check</mat-icon>
+        Puede revisar y cerrar esta inspección cuando sus respuestas estén completas y sus novedades
+        y acciones estén resueltas. El cierre conserva las respuestas y la fecha originales.
+      </aside>
+    }
 
     @for (alerta of alertas(); track alerta.id) {
       <aside class="warn">
@@ -298,36 +307,30 @@
         </span>
       }
       @if (puedeEditar) {
-      <button
-        mat-stroked-button
-        [disabled]="!editable() || guardando() || cerrando()"
-        (click)="guardar()"
-      >
-        <mat-icon>save</mat-icon>
-        {{ guardando() ? 'Guardando...' : 'Guardar' }}
-      </button>
+        <button
+          mat-stroked-button
+          [disabled]="!editable() || guardando() || cerrando()"
+          (click)="guardar()"
+        >
+          <mat-icon>save</mat-icon>
+          {{ guardando() ? 'Guardando...' : 'Guardar' }}
+        </button>
       }
       @if (puedeCerrar) {
-      <button
-        mat-flat-button
-        color="primary"
-        [disabled]="
-          guardando() ||
-          cerrando() ||
-          !datosGuardados() ||
-          actual.estado === 'CERRADA' ||
-          actual.estado === 'CERRADA_INCOMPLETA'
-        "
-        [matTooltip]="
-          datosGuardados()
-            ? 'La inspección no podrá cerrarse mientras existan acciones correctivas pendientes.'
-            : 'Primero guarda el checklist y los campos obligatorios.'
-        "
-        (click)="cerrar()"
-      >
-        <mat-icon>task_alt</mat-icon>
-        {{ cerrando() ? 'Cerrando...' : 'Cerrar inspección' }}
-      </button>
+        <button
+          mat-flat-button
+          color="primary"
+          [disabled]="guardando() || cerrando() || !datosGuardados() || actual.estado === 'CERRADA'"
+          [matTooltip]="
+            datosGuardados()
+              ? 'La inspección no podrá cerrarse mientras existan acciones correctivas pendientes.'
+              : 'Primero guarda el checklist y los campos obligatorios.'
+          "
+          (click)="cerrar()"
+        >
+          <mat-icon>task_alt</mat-icon>
+          {{ cerrando() ? 'Cerrando...' : 'Cerrar inspección' }}
+        </button>
       }
     </footer>
   }

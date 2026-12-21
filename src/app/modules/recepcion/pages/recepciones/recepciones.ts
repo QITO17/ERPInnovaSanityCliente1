@@ -1,3 +1,4 @@
+import { MaestroEncabezado } from '../../../maestros/shared/maestro-encabezado';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -18,7 +19,7 @@ import { RecepcionTable } from './components/recepcion-table/recepcion-table';
 @Component({
   selector: 'app-recepcion',
   standalone: true,
-  imports: [RecepcionTable, AppHeader, AppFooter, MatIconModule, MatButtonModule],
+  imports: [MaestroEncabezado,RecepcionTable, AppHeader, AppFooter, MatIconModule, MatButtonModule],
   templateUrl: './recepciones.html',
   styleUrl: './recepciones.scss',
 })
@@ -38,10 +39,6 @@ export class Recepciones implements OnInit {
 
   ngOnInit(): void {
     this.obtenerRecepciones();
-  }
-
-  volver(): void {
-    void this.router.navigate(['/']);
   }
 
   obtenerRecepciones(): void {

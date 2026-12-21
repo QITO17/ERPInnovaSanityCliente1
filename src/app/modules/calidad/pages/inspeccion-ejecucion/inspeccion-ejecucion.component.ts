@@ -23,6 +23,8 @@ import {
 } from '../../models/calidad.models';
 import { CalidadApiService } from '../../services/calidad-api.service';
 import { SessionService } from '../../../../core/auth/session.service';
+import { fechaHoyColombia } from '../../../../shared/fecha';
+import { textoEstado } from '../../../../shared/estado';
 
 interface ValorChecklist {
   resultado: 'CUMPLE' | 'NO_CUMPLE';
@@ -47,6 +49,7 @@ interface ValorChecklist {
   styleUrl: './inspeccion-ejecucion.component.scss',
 })
 export class InspeccionEjecucionComponent implements OnInit {
+  readonly textoEstado = textoEstado;
   readonly session = inject(SessionService);
   get puedeEditar(): boolean {
     return this.session.hasPermission('inspecciones.editar');
@@ -67,7 +70,7 @@ export class InspeccionEjecucionComponent implements OnInit {
   readonly valores: Record<string, string | number | boolean | null> = {};
   readonly observaciones: Record<string, string> = {};
   readonly checklist: Record<string, ValorChecklist> = {};
-  readonly hoy = new Date().toISOString().slice(0, 10);
+  get hoy(): string { return fechaHoyColombia(); }
   readonly editable = computed(() => {
     const i = this.inspeccion();
     return this.puedeEditar && !!i && i.fechaInspeccion === this.hoy && ['BORRADOR', 'EN_PROCESO'].includes(i.estado);
@@ -464,7 +467,7 @@ export class InspeccionEjecucionComponent implements OnInit {
 
   cerrar(): void {
     if (!this.puedeCerrar || this.cerrando() || this.guardando()) return;
-    if (!this.inspeccion() || ['CERRADA', 'CERRADA_INCOMPLETA'].includes(this.inspeccion()!.estado)) return;
+    if (!this.inspeccion() || this.inspeccion()!.estado === 'CERRADA') return;
     if (!this.datosGuardados()) {
       void Swal.fire({
         title: 'Primero guarda la inspección',

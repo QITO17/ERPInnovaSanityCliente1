@@ -9,6 +9,7 @@ import { PermissionGuard } from './permission.guard';
 
 describe('PermissionGuard', () => {
   const ejecutar = (data: Record<string, unknown>, permisos: string[]) => {
+    TestBed.resetTestingModule();
     const session = {
       isAuthenticated: vi.fn(() => true),
       hasPermission: vi.fn((nombre: string) => permisos.includes(nombre)),

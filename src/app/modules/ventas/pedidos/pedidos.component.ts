@@ -1,5 +1,6 @@
 import { tonoEstado, textoEstado } from '../../../shared/estado';
 import { CommonModule } from '@angular/common';
+import { MaestroEncabezado } from '../../maestros/shared/maestro-encabezado';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
@@ -28,6 +29,7 @@ import { PedidosService } from './pedidos.service';
   selector: 'app-pedidos-venta',
   standalone: true,
   imports: [
+    MaestroEncabezado,
     CommonModule,
     FormsModule,
     MatButtonModule,

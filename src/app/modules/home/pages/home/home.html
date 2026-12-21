@@ -10,6 +10,77 @@
     </div>
   </section>
 
+  @if (session.hasPermission('inspecciones.ver')) {
+    <section class="inspection-notifications" aria-labelledby="inspection-notifications-title">
+      <header>
+        <div>
+          <h2 id="inspection-notifications-title">
+            Inspecciones por cerrar <span>{{ cierres()?.total ?? '—' }}</span>
+          </h2>
+          <p>Responsables y pendientes de las inspecciones a las que tienes acceso.</p>
+        </div>
+        <button
+          type="button"
+          class="retry-button"
+          (click)="actualizarCierres()"
+          [disabled]="cargandoCierres()"
+        >
+          Actualizar
+        </button>
+      </header>
+      @if (errorCierres()) {
+        <p role="alert">No pudimos actualizar las notificaciones. Intenta nuevamente.</p>
+      }
+      @if (cargandoCierres() && !cierres()) {
+        <p role="status">Consultando inspecciones...</p>
+      }
+      @if (cierres(); as avisos) {
+        <div class="inspection-notification-list">
+          @for (i of avisos.inspecciones; track i.id) {
+            <button type="button" class="inspection-notification" (click)="abrirInspeccion(i.id)">
+              <span
+                ><strong>{{ i.formato?.nombre || 'Inspección' }}</strong
+                ><small>{{ i.formato?.codigo }} · {{ i.fecha | date: 'dd/MM/yyyy' }}</small></span
+              >
+              <span class="inspection-responsible"
+                >Responsables:
+                @for (r of i.responsables; track r.id) {
+                  {{ r.nombre }}{{ !$last ? ', ' : '' }}
+                } @empty {
+                  Sin asignar
+                }
+              </span>
+              @if (i.listaParaCerrar) {
+                <span class="inspection-ready">{{
+                  avisos.puedeCerrar
+                    ? 'Lista para revisar y cerrar'
+                    : 'Pendiente de cierre por el revisor'
+                }}</span>
+              } @else {
+                <span class="inspection-pending">
+                  @if (i.datosPendientes) {
+                    {{ i.datosPendientes }} datos por completar.
+                  }
+                  @if (i.desviacionesAbiertas || i.accionesAbiertas) {
+                    Novedades o acciones por resolver.
+                  }
+                  {{ textoEstado(i.estado) }}
+                </span>
+              }
+            </button>
+          } @empty {
+            <p class="empty-notifications">No tienes inspecciones pendientes de cierre.</p>
+          }
+        </div>
+        @if (avisos.total > avisos.inspecciones.length) {
+          <button type="button" class="retry-button" (click)="abrirInspeccion()">
+            Ver todas las inspecciones
+          </button>
+        }
+      }
+    </section>
+  }
+
   @if (puedeVerCalidad()) {
     <section class="quality-summary" aria-labelledby="quality-summary-title">
       <header class="section-heading">
@@ -21,7 +92,7 @@
       </header>
       @if (cargandoResumen()) {
         <div class="kpi-grid" aria-label="Cargando resumen de Calidad">
-          @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+          @for (item of [1, 2, 3, 4, 5]; track item) {
             <div class="kpi-card skeleton-card">
               <span class="skeleton skeleton-icon"></span>
               <div>
@@ -52,12 +123,6 @@
             <span class="kpi-icon">✓</span>
             <div>
               <span>Inspecciones ejecutadas</span><strong>{{ datos.ejecutadas }}</strong>
-            </div>
-          </article>
-          <article class="kpi-card warning">
-            <span class="kpi-icon">◷</span>
-            <div>
-              <span>Inspecciones pendientes</span><strong>{{ datos.pendientes }}</strong>
             </div>
           </article>
           <article

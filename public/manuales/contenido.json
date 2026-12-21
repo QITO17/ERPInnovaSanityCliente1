@@ -1,6 +1,6 @@
 {
-  "version": "1.4",
-  "updatedAt": "2026-12-14",
+  "version": "1.6",
+  "updatedAt": "2026-12-20",
   "title": "Manual de usuario",
   "organization": "Productos de Pollo El Príncipe",
   "introduction": "Una guía práctica para resolver dudas y completar tu trabajo paso a paso. Los botones disponibles dependen de los permisos de tu usuario.",
@@ -98,11 +98,19 @@
             },
             {
               "question": "¿Por qué una opción no aparece o está deshabilitada?",
-              "answer": "El menú lateral solo muestra las opciones permitidas para tu usuario. Algunos botones también dependen del estado del registro. Consulta al administrador si necesitas acceso."
+              "answer": "El menú lateral solo muestra las opciones permitidas para tu usuario. Al volver a esta ventana, los permisos se actualizan; también se revisan cada minuto mientras trabajas. Algunos botones dependen del estado del registro. Consulta al administrador si necesitas acceso."
+            },
+            {
+              "question": "¿Qué hago si la conexión falla o termina mi sesión?",
+              "answer": "Un fallo temporal de conexión no cierra tu sesión. Espera y vuelve a consultar el registro antes de repetir un guardado, para evitar duplicarlo. Si la sesión ya no puede renovarse, la aplicación te llevará a Iniciar sesión. Los cambios que no hayas guardado no se recuperan automáticamente."
             },
             {
               "question": "¿Cómo consulto la producción de otro mes en Inicio?",
               "answer": "En Órdenes de producción, elige mes y año o usa las flechas. Verás las OP y OS registradas por fecha de la orden y las terminadas por fecha de cierre. En producción ahora incluye todas las órdenes activas. Necesitas permiso para consultar Producción o su Control."
+            },
+            {
+              "question": "¿Qué muestra Inspecciones por cerrar en Inicio?",
+              "answer": "El panel resume las inspecciones abiertas a las que puedes acceder, con su formato, fecha y responsables. Indica si faltan datos, si hay novedades pendientes o si ya puede revisarse el cierre. Pulsa una fila para abrirla. Los supervisores ven el alcance autorizado de su rol; los demás usuarios ven las inspecciones que tienen asignadas. Poder consultar el panel no concede permiso para cerrar."
             }
           ],
           "related": [
@@ -545,10 +553,10 @@
         },
         {
           "id": "programar-inspecciones",
-          "title": "Programar un formato",
+          "title": "Programar el cronograma y asignar usuarios al formato",
           "summary": "Organiza los días en que debe ejecutarse una inspección.",
           "route": "/calidad/formatos",
-          "permission": "calidad.ver",
+          "permission": "calidad.formatos.ver",
           "keywords": [
             "programación",
             "agenda",
@@ -559,13 +567,22 @@
           ],
           "before": "El formato debe tener una versión publicada para ejecutarse.",
           "steps": [
-            "Busca el formato y abre la acción Programación.",
+            "Busca el formato y abre Cronograma y usuarios del formato.",
+            "Si tienes autorización para asignar, selecciona los usuarios responsables. Usa Guardar usuarios sin cambiar cronograma cuando solo quieras organizar el equipo, incluso si no vas a programar fechas.",
             "Define fecha de inicio, días de ejecución y hora sugerida.",
             "Agrega fecha final si corresponde y deja activa la programación.",
-            "Guarda programación y revisa Programadas para hoy en Inspecciones."
+            "Selecciona Guardar cronograma y revisa Programadas para hoy en Inspecciones. Si también seleccionaste usuarios, ambos cambios se guardan juntos."
           ],
           "result": "El formato aparecerá en la programación del día que corresponda.",
           "faq": [
+            {
+              "question": "¿Los usuarios se asignan únicamente a la programación?",
+              "answer": "Se asignan al formato en general. Al iniciar una nueva inspección programada, manual o de Producción, se copian esos responsables. Si no hay usuarios asignados, queda a cargo de quien la inicia. La asignación conserva los permisos de cada rol."
+            },
+            {
+              "question": "¿Cambiar los usuarios del formato modifica las inspecciones existentes?",
+              "answer": "No. Las inspecciones ya creadas conservan sus responsables e histórico. Si necesitas cambiar una en particular, usa Asignar inspectores en su fila del historial de Inspecciones."
+            },
             {
               "question": "¿Por qué no aparece hoy?",
               "answer": "Revisa las fechas, el día de la semana, el estado de la programación y que exista una versión publicada."
@@ -581,7 +598,7 @@
           "title": "Registrar y cerrar una inspección",
           "summary": "Diligencia el control y revisa los resultados antes del primer guardado.",
           "route": "/calidad/inspecciones",
-          "permission": "calidad.ver",
+          "permission": "inspecciones.ver",
           "keywords": [
             "inspección",
             "cumple",
@@ -597,10 +614,18 @@
             "Si es una inspección programada o independiente, elige Iniciar o Continuar desde Inspecciones.",
             "Diligencia las secciones; revisa los valores y cada elemento del checklist.",
             "Guarda. Los campos configurados para bloqueo quedan protegidos con ese primer guardado.",
-            "Resuelve las acciones pendientes y utiliza Cerrar inspección cuando esté completa."
+            "El usuario encargado de revisar resuelve o verifica las acciones pendientes y utiliza Cerrar inspección cuando esté completa. Diligenciar y cerrar son permisos diferentes."
           ],
           "result": "La inspección quedará guardada con su responsable, fecha y resultados; al cerrarse será de consulta.",
           "faq": [
+            {
+              "question": "¿Otra persona puede revisar y cerrar el BPH o EPP que diligencié?",
+              "answer": "Sí. Quien diligencia necesita permiso para editar y estar asignado a la inspección. El revisor necesita permiso para cerrar y tener asignación o alcance de supervisión. Si no eres revisor, guarda el formato completo y avisa al responsable; no necesitas permiso de cierre."
+            },
+            {
+              "question": "¿Puedo cerrar una inspección pendiente de días anteriores?",
+              "answer": "Sí, si tienes autorización para cerrar y acceso a esa inspección. En el historial, abre su detalle, revisa que todas las respuestas estén guardadas y que las desviaciones y acciones estén cerradas. Luego selecciona Cerrar inspección. Se conservan las respuestas y la fecha originales; se registra por separado quién cerró y cuándo. Un formato incompleto sigue sin poder cerrarse. El día operativo corresponde a Colombia."
+            },
             {
               "question": "¿Por qué no puedo modificar un dato?",
               "answer": "Puede estar protegido por el primer guardado o porque la inspección ya no es editable. Los campos que permiten corrección pueden modificarse durante el día de la inspección."
@@ -688,6 +713,10 @@
           "result": "Se abrirá el detalle de la recepción en proceso. Crear el registro aún no genera el ingreso definitivo al inventario.",
           "faq": [
             {
+              "question": "¿Dónde registro Lugar o Área?",
+              "answer": "Ya no se solicita para nuevas recepciones. Si una recepción antigua lo tenía, se muestra como dato histórico y se conserva al guardar los demás datos."
+            },
+            {
               "question": "¿Cómo asigno la misma bodega a varios productos?",
               "answer": "Elige Bodega para todos y utiliza Asignar bodega a todos. Revisa después cada fila antes de guardar."
             }
@@ -758,10 +787,18 @@
             "Abre las pestañas de verificación, temperaturas y condición ambiental.",
             "Registra los resultados reales; revisa los productos que requieren temperatura.",
             "Guarda cada sección que hayas completado.",
-            "Si aparece una novedad o acción de mejora, registra su revisión y la decisión correspondiente."
+            "Si aparece una novedad, guárdala para que el responsable de Calidad la revise. Quien tiene autorización para aprobar inconsistencias registra la justificación y elige Recibir o No recibir en Acciones de mejora."
           ],
           "result": "La recepción tendrá los controles necesarios para evaluar qué productos se aceptan.",
           "faq": [
+            {
+              "question": "¿Cómo se entera Calidad de una novedad en Recepción?",
+              "answer": "Los usuarios con acceso a Recepción y permiso para aprobar inconsistencias ven Calidad · Recepción en la parte superior de la aplicación. Muestra el total de novedades pendientes y permite abrir su recepción. Se actualiza cada 30 segundos, al volver a la ventana o al pulsar Actualizar novedades."
+            },
+            {
+              "question": "¿Por qué no puedo decidir Recibir o No recibir?",
+              "answer": "Necesitas el permiso específico para aprobar inconsistencias. Crear o editar recepciones no lo concede. Una decisión ya registrada conserva la novedad original, la justificación, el usuario y la fecha; los datos revisados por Calidad quedan protegidos."
+            },
             {
               "question": "¿Por qué la temperatura genera una novedad?",
               "answer": "Se compara con la condición térmica configurada para el producto. Revisa la medición y atiende la acción pendiente antes de finalizar."
@@ -975,7 +1012,7 @@
           "title": "Preparar una fórmula de producción",
           "summary": "Define los componentes de un PT o semielaborado (SE).",
           "route": "/produccion/formulas",
-          "permission": "produccion.ver",
+          "permission": "produccion.formulas.ver",
           "keywords": [
             "fórmula",
             "receta",
@@ -993,6 +1030,10 @@
           ],
           "result": "La fórmula servirá para calcular los requerimientos de MP al simular una orden.",
           "faq": [
+            {
+              "question": "¿Necesito permiso para crear órdenes al guardar una fórmula?",
+              "answer": "No. Fórmulas, Órdenes y Control de producción tienen acceso independiente. Para consultar fórmulas necesitas su permiso de consulta; para guardarlas, el de edición de fórmulas. Estos permisos no permiten crear órdenes ni ejecutar operaciones de Control."
+            },
             {
               "question": "¿Guardar la fórmula consume inventario?",
               "answer": "No. Define la referencia de fabricación. Los movimientos se generan al confirmar las operaciones de la orden."

@@ -253,6 +253,33 @@ describe('Edición y eliminación desde los catálogos', () => {
     expect(c.form.controls.emailFacturacionElectronica.value).toBe('factura@example.test');
   });
 
+  it('el diálogo de edición muestra todos los datos recibidos, incluidos estado y roles en falso', async () => {
+    const tercero = {
+      id: 'tercero-completo', tipoDocumento: 'CC', numeroDocumento: '00123456',
+      razonSocial: 'Persona natural', nombreComercial: 'Nombre comercial',
+      telefono: '3007654321', nombreContactoTelefono: 'Responsable de compras',
+      email: 'contacto@example.test', emailFacturacionElectronica: 'factura@example.test',
+      direccion: 'Carrera 10 20 30', ciudad: 'Medellín', estado: false,
+      esCliente: true, esProveedor: false,
+      rut: { nombreOriginal: 'rut-vigente.pdf', url: '/api/terceros/id/documentos/rut/descarga' },
+    };
+    TestBed.configureTestingModule({ providers: [
+      { provide: MAT_DIALOG_DATA, useValue: tercero },
+      { provide: MatDialogRef, useValue: { close: vi.fn() } },
+      { provide: TercerosService, useValue: {} },
+    ] });
+    const fixture = TestBed.createComponent(ProveedorFormDialogComponent);
+    fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
+    const element: HTMLElement = fixture.nativeElement;
+    for (const campo of ['numeroDocumento', 'razonSocial', 'nombreComercial', 'telefono', 'nombreContactoTelefono', 'email', 'emailFacturacionElectronica', 'direccion', 'ciudad'] as const) {
+      expect(element.querySelector<HTMLInputElement>(`input[formControlName="${campo}"]`)?.value).toBe(tercero[campo]);
+    }
+    expect(element.querySelector('mat-select[formControlName="tipoDocumento"]')?.textContent).toContain('Cédula');
+    expect(fixture.componentInstance.form.controls.esProveedor.value).toBe(false);
+    expect(fixture.componentInstance.form.controls.estado.value).toBe(false);
+    expect(element.textContent).toContain('rut-vigente.pdf');
+  });
+
   it('el botón de eliminar emite el producto y solo aparece con permiso', () => {
     const fixture = TestBed.createComponent(ProductoTableComponent);
     fixture.componentRef.setInput('productos', [{ id: 'p', nombre: 'Producto', estado: true, tipoProducto: 'MP' }]);

@@ -50,6 +50,11 @@ export class MainLayoutComponent {
     ]);
   }
 
+  grupoActivo(ruta: string): boolean {
+    const actual = this.router.url.split(/[?#]/)[0];
+    return actual === ruta || actual.startsWith(`${ruta}/`);
+  }
+
   puedeMaestros(): boolean {
     return this.session.hasAnyPermission([
       'Productos.Ver',

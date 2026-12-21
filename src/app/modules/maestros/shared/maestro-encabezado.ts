@@ -10,15 +10,17 @@ import { MatIconModule } from '@angular/material/icon';
   template: `
     <section class="app-page-header maestro-encabezado">
       <div class="app-page-header__title">
-        <a
-          mat-icon-button
-          class="app-back-button"
-          [routerLink]="volver"
-          [attr.aria-label]="etiquetaVolver"
-          [title]="etiquetaVolver"
-        >
-          <mat-icon>arrow_back</mat-icon>
-        </a>
+        @if (volver) {
+          <a
+            mat-icon-button
+            class="app-back-button"
+            [routerLink]="volver"
+            [attr.aria-label]="etiquetaVolver"
+            [title]="etiquetaVolver"
+          >
+            <mat-icon>arrow_back</mat-icon>
+          </a>
+        }
         <div class="app-page-header__icon">
           <mat-icon>{{ icono }}</mat-icon>
         </div>
@@ -59,6 +61,6 @@ export class MaestroEncabezado {
   @Input({ required: true }) titulo = '';
   @Input() descripcion = '';
   @Input() icono = 'inventory_2';
-  @Input() volver = '/maestros';
+  @Input() volver: string | null = '/maestros';
   @Input() etiquetaVolver = 'Volver a Maestros';
 }

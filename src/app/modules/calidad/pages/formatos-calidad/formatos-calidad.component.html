@@ -1,17 +1,13 @@
 <app-header />
 <main class="page">
-  <div class="title">
-    <div>
-      <span>CALIDAD</span>
-      <h1>Formatos de calidad</h1>
-      <p>Diseña, versiona y publica los formatos de inspección.</p>
-    </div>
+  <app-maestro-encabezado titulo="Formatos de calidad" icono="description" [volver]="null"
+    descripcion="Diseña, versiona y publica los formatos de inspección.">
     @if (puede('crear')) {
-      <button mat-flat-button color="primary" (click)="abrir()">
+      <button mat-flat-button class="app-primary-action" type="button" (click)="abrir()">
         <mat-icon>add</mat-icon>Nuevo formato
       </button>
     }
-  </div>
+  </app-maestro-encabezado>
   <section class="card">
     <div class="search">
       <mat-icon>search</mat-icon
@@ -54,9 +50,7 @@
                 <td class="actions">
                   @if (puede('editar')) {
                     <button mat-icon-button matTooltip="Editar" (click)="abrir(f)">
-                      <mat-icon>edit</mat-icon></button
-                    ><button mat-icon-button matTooltip="Programación" (click)="programar(f)">
-                      <mat-icon>event_repeat</mat-icon>
+                      <mat-icon>edit</mat-icon>
                     </button>
                     <button
                       mat-icon-button
@@ -64,6 +58,15 @@
                       (click)="asignarLugares(f)"
                     >
                       <mat-icon>add_location_alt</mat-icon>
+                    </button>
+                  }
+                  @if (puede('editar') || session.hasPermission('inspecciones.asignar')) {
+                    <button
+                      mat-icon-button
+                      matTooltip="Cronograma y usuarios del formato"
+                      (click)="programar(f)"
+                    >
+                      <mat-icon>event_repeat</mat-icon>
                     </button>
                   }
                   <button mat-icon-button matTooltip="Ver versiones" (click)="detalle(f)">

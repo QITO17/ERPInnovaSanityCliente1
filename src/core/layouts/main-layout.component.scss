@@ -53,9 +53,10 @@ a, button {
 }
 .nav-submenu a { min-height: 34px; padding: 7px 9px; font-size: 12px; font-weight: 600; }
 .nav-submenu .nav-icon { width: 16px; flex-basis: 16px; font-size: 13px; }
-a:hover, a.active, .nav-group-toggle:hover, .nav-group-toggle.expanded, .sidebar-bottom button:hover {
+a:hover, a.active, .nav-group-toggle.active, .sidebar-bottom button:hover {
   color: #ad2028; background: #fff; transform: translateX(2px);
 }
+.nav-group-toggle:hover:not(.active) { color: #fff; background: rgba(255,255,255,.12); }
 .sidebar-bottom {
   display: grid; flex: 0 0 auto; gap: 4px; margin-top: auto; padding-top: 15px;
   border-top: 1px solid rgba(255, 255, 255, .18);
@@ -68,6 +69,7 @@ a:hover, a.active, .nav-group-toggle:hover, .nav-group-toggle.expanded, .sidebar
 .sidebar-collapsed .global-sidebar { width: 76px; padding-inline: 11px; }
 .sidebar-collapsed .brand { justify-content: center; padding-inline: 0; }
 .sidebar-collapsed .brand img { width: 48px; height: 48px; flex-basis: 48px; }
+.sidebar-collapsed .brand-copy { display: none; }
 .sidebar-collapsed .brand-copy,
 .sidebar-collapsed .nav-label { width: 0; opacity: 0; pointer-events: none; }
 .sidebar-collapsed nav a,

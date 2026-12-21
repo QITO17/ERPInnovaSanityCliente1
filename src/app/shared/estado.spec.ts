@@ -1,6 +1,11 @@
 import { textoEstado, tonoEstado } from './estado';
+import { fechaHoyColombia } from './fecha';
 
 describe('Estados del sistema', () => {
+  it('mantiene el día de Colombia después de medianoche UTC y cambia a medianoche local', () => {
+    expect(fechaHoyColombia(new Date('2026-12-21T04:59:59Z'))).toBe('2026-12-20');
+    expect(fechaHoyColombia(new Date('2026-12-21T05:00:00Z'))).toBe('2026-12-21');
+  });
   it('distingue favorables, pendientes y fallos con una paleta semántica', () => {
     expect(tonoEstado('FINALIZADA')).toBe('success');
     expect(tonoEstado('PENDIENTE_APROBACION')).toBe('warning');

@@ -25,13 +25,11 @@ import Swal from 'sweetalert2';
 import { ApiErrorResponse } from '../../../../../../core/interfaces/api-response.interface';
 import { BodegaService } from '../../../../../maestros/pages/bodegas/services/bodega';
 import { CategoriaProductoService } from '../../../../../maestros/pages/categoria-productos/services/categoria-producto';
-import { LugarAreaService } from '../../../../../maestros/pages/lugar-area/services/lugar-area';
 import {
   Bodega,
   CategoriaProducto,
   CrearRecepcionPayload,
   DetalleRecepcionPayload,
-  LugarArea,
   Producto,
   Proveedor,
   Recepcion,
@@ -82,7 +80,6 @@ export class RecepcionFormDialog implements OnInit {
   private readonly dialogRef = inject(MatDialogRef<RecepcionFormDialog>);
   private readonly service = inject(RecepcionService);
   private readonly bodegaService = inject(BodegaService);
-  private readonly lugarAreaService = inject(LugarAreaService);
   private readonly categoriaService = inject(CategoriaProductoService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -96,7 +93,6 @@ export class RecepcionFormDialog implements OnInit {
   productosFiltrados: Producto[] = [];
   unidadesMedida: UnidadMedida[] = [];
   bodegas: Bodega[] = [];
-  lugaresArea: LugarArea[] = [];
   categorias: CategoriaProducto[] = [];
 
   get opcionesProveedores() {
@@ -115,7 +111,6 @@ export class RecepcionFormDialog implements OnInit {
     fechaRecepcion: this.fb.nonNullable.control(fechaLocalActual(), [Validators.required]),
     proveedorId: this.fb.nonNullable.control('', [Validators.required]),
     bodegaId: this.fb.nonNullable.control(''),
-    lugarAreaId: this.fb.control<string | null>(null),
     observaciones: this.fb.nonNullable.control('', [Validators.maxLength(5000)]),
     detalles: this.fb.array<DetalleForm>([], [Validators.required, Validators.minLength(1)]),
   });
@@ -137,19 +132,17 @@ export class RecepcionFormDialog implements OnInit {
       productos: this.service.getProductos(),
       unidades: this.service.getUnidadesMedida(),
       bodegas: this.bodegaService.getForReception(),
-      lugaresArea: this.lugarAreaService.getForReception(),
       categorias: this.categoriaService.getForReception(),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ proveedores, productos, unidades, bodegas, lugaresArea, categorias }) => {
+        next: ({ proveedores, productos, unidades, bodegas, categorias }) => {
           this.proveedores = (proveedores.data ?? []).filter((item) => item.estado);
           this.proveedoresFiltrados = [...this.proveedores];
           this.productos = (productos.data ?? []).filter((item) => item.estado);
           this.productosFiltrados = [...this.productos];
           this.unidadesMedida = (unidades.data ?? []).filter((item) => item.estado);
           this.bodegas = (bodegas.data ?? []).filter((item) => item.estado);
-          this.lugaresArea = (lugaresArea.data ?? []).filter((item: LugarArea) => item.estado);
           this.categorias = categorias.data ?? [];
           this.actualizarValidadoresCatalogo();
           this.loadingCatalogos.set(false);
@@ -171,10 +164,6 @@ export class RecepcionFormDialog implements OnInit {
       this.seleccionCatalogoValidator(() => this.bodegas),
     ]);
     this.form.controls.bodegaId.updateValueAndValidity({ emitEvent: false });
-    this.form.controls.lugarAreaId.setValidators([
-      this.seleccionCatalogoValidator(() => this.lugaresArea),
-    ]);
-    this.form.controls.lugarAreaId.updateValueAndValidity({ emitEvent: false });
 
     this.detalles.controls.forEach((detalle) => this.configurarValidadoresDetalle(detalle));
   }
@@ -396,7 +385,6 @@ export class RecepcionFormDialog implements OnInit {
       fechaRecepcion: value.fechaRecepcion,
       proveedorId: value.proveedorId,
       bodegaId: value.bodegaId || null,
-      lugarAreaId: value.lugarAreaId || null,
       observaciones: value.observaciones.trim() || null,
       detalles,
     };

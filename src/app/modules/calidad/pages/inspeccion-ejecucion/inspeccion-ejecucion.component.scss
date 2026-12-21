@@ -1,4 +1,5 @@
 .page {
+  container-type: inline-size;
   max-width: 1120px;
   margin: auto;
   padding: 26px 24px 70px;
@@ -22,6 +23,8 @@
   justify-content: space-between;
   margin: 14px 0;
   padding: 22px;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 .inspection-header span {
   color: #c53633;
@@ -29,13 +32,18 @@
 }
 .inspection-header h1 {
   margin: 4px 0;
+  font-size: clamp(1.45rem, 2.2vw, 1.875rem);
+  overflow-wrap: anywhere;
 }
 .meta {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
   padding: 16px 22px;
 }
 .meta div {
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -308,6 +316,7 @@ aside div {
   grid-column: 1 / -1;
 }
 .actions {
+  flex-wrap: wrap;
   position: sticky;
   bottom: 0;
   display: flex;
@@ -317,6 +326,40 @@ aside div {
   padding: 18px;
   border-top: 1px solid #ddd;
   background: rgba(255, 255, 255, 0.96);
+}
+@container (max-width: 780px) {
+  .meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .check-row,
+  .parameter-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .parameter-control {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+  .parameter-control input,
+  .parameter-control select {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .input-with-unit {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .input-with-unit input {
+    min-width: 0;
+    width: 100%;
+  }
+  .check-head {
+    flex-wrap: wrap;
+  }
+}
+@container (max-width: 440px) {
+  .meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .action-help {
   display: flex;
