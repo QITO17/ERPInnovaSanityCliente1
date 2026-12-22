@@ -39,14 +39,14 @@ section {
 }
 .cards article {
   min-width: 0;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  overflow-wrap: anywhere;
   background: #fff;
   border: 1px solid #e6dfdf;
   border-radius: 14px;
   padding: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 18px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
 }
@@ -94,8 +94,17 @@ th {
 }
 :host { display: block; min-width: 0; }
 .page :is(.cards, .table) { min-width: 0; max-width: 100%; }
-.cards article > button[mat-stroked-button] {
-  flex: 0 0 auto; width: min(100%, 148px); height: auto; min-height: 42px;
-  justify-content: center; text-align: center; white-space: normal;
+.cards article > div > p:last-child,
+.cards article > p {
+  margin-bottom: 0;
 }
-.cards article > div { min-width: 0; overflow-wrap: anywhere; }
+.cards article > button {
+  grid-row: 2;
+  place-self: end;
+  width: min(100%, 168px);
+  height: auto;
+  min-height: 44px;
+  justify-content: center;
+  text-align: center;
+  white-space: normal;
+}

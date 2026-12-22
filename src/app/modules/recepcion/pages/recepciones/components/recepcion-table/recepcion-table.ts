@@ -48,6 +48,7 @@ export class RecepcionTable implements AfterViewInit, OnChanges {
     'numero',
     'fechaRecepcion',
     'proveedor',
+    'factura',
     'lotesProveedor',
     'estado',
     'acciones',
@@ -67,6 +68,7 @@ export class RecepcionTable implements AfterViewInit, OnChanges {
     this.dataSource.filterPredicate = (recepcion, filter) => {
       const texto = [
         recepcion.numero,
+        recepcion.factura,
         recepcion.estado,
         recepcion.proveedor?.razonSocial,
         recepcion.proveedor?.numeroDocumento,

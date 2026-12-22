@@ -162,6 +162,7 @@ export class RecepcionDetalle implements OnInit {
 
   readonly resumenForm = this.fb.group({
     fechaRecepcion: this.fb.nonNullable.control('', [Validators.required]),
+    factura: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(/^[A-Za-z0-9]{1,50}$/)]),
     proveedorId: this.fb.nonNullable.control('', [Validators.required]),
     bodegaId: this.fb.nonNullable.control(''),
     observaciones: this.fb.nonNullable.control('', [Validators.maxLength(5000)]),
@@ -321,6 +322,7 @@ export class RecepcionDetalle implements OnInit {
 
     this.resumenForm.patchValue({
       fechaRecepcion: this.fechaInput(recepcion.fechaRecepcion),
+      factura: recepcion.factura,
       proveedorId: recepcion.proveedorId,
       bodegaId: recepcion.bodegaId ?? '',
       observaciones: recepcion.observaciones ?? '',
@@ -663,6 +665,7 @@ export class RecepcionDetalle implements OnInit {
     const value = this.resumenForm.getRawValue();
     const payload: ActualizarRecepcionPayload = {
       fechaRecepcion: value.fechaRecepcion,
+      factura: value.factura,
       proveedorId: value.proveedorId,
       bodegaId: value.bodegaId || null,
       observaciones: value.observaciones.trim() || null,

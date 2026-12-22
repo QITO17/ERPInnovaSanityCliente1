@@ -109,6 +109,7 @@ export class RecepcionFormDialog implements OnInit {
 
   readonly form = this.fb.group({
     fechaRecepcion: this.fb.nonNullable.control(fechaLocalActual(), [Validators.required]),
+    factura: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(/^[A-Za-z0-9]{1,50}$/)]),
     proveedorId: this.fb.nonNullable.control('', [Validators.required]),
     bodegaId: this.fb.nonNullable.control(''),
     observaciones: this.fb.nonNullable.control('', [Validators.maxLength(5000)]),
@@ -383,6 +384,7 @@ export class RecepcionFormDialog implements OnInit {
 
     return {
       fechaRecepcion: value.fechaRecepcion,
+      factura: value.factura,
       proveedorId: value.proveedorId,
       bodegaId: value.bodegaId || null,
       observaciones: value.observaciones.trim() || null,
