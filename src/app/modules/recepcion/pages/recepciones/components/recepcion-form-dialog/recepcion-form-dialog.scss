@@ -147,6 +147,10 @@ mat-dialog-content {
   gap: 4px 16px;
 }
 
+.form-grid + .full-width {
+  margin-block-start: 20px;
+}
+
 .full-width,
 mat-form-field {
   width: 100%;
