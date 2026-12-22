@@ -115,6 +115,16 @@
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
+                  <mat-label>Factura</mat-label>
+                  <input matInput formControlName="factura" required maxlength="50" placeholder="Ej. FE001234" />
+                  @if (resumenForm.controls.factura.hasError('required')) {
+                    <mat-error>Ingresa la factura del proveedor.</mat-error>
+                  } @else {
+                    <mat-error>Usa solo letras y números, sin espacios.</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
                   <mat-label>Bodega para todos (opcional)</mat-label>
                   <mat-select formControlName="bodegaId">
                     <mat-option value="">Asignar por producto</mat-option>

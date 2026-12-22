@@ -62,3 +62,11 @@ table {
 }
 .estado { justify-content: center; text-align: center; min-width: 110px; }
 .app-filter-bar { padding: 14px 16px 0; }
+
+.factura {
+  display: inline-block;
+  max-width: 18ch;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

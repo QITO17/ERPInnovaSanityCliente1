@@ -122,6 +122,7 @@ describe('RecepcionFormDialog', () => {
     component.ngOnInit();
     component.form.patchValue({
       fechaRecepcion: '2026-09-03',
+      factura: 'FE001234',
       proveedorId: PROVEEDOR_ID,
       bodegaId: BODEGA_ID,
     });
@@ -163,6 +164,7 @@ describe('RecepcionFormDialog', () => {
     const detalle = seleccionar(PERECEDERO_ID);
     detalle.patchValue({ loteProveedor: 'ABC123', fechaVencimiento: '2026-09-15' });
     const payload = component.construirPayload();
+    expect(payload.factura).toBe('FE001234');
     expect(payload.detalles[0].unidadMedidaId).toBe(UNIDAD_ID);
     expect(payload.detalles[0].cantidadRecibida).toBe(98);
     expect(payload.detalles[0].costoUnitario).toBe(12500.25);

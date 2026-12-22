@@ -42,6 +42,7 @@ const api = <T>(data: T, message = 'OK') => ({ success: true, message, data });
 const recepcion = (estado: Recepcion['estado'] = 'EN_PROCESO'): Recepcion => ({
   id: ID,
   numero: 'REC-000001',
+  factura: 'FE001234',
   fechaRecepcion: '2026-09-03',
   proveedorId: 'proveedor-1',
   bodegaId: 'bodega-1',

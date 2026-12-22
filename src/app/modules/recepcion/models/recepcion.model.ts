@@ -251,6 +251,7 @@ export interface DocumentoRecepcion {
 }
 
 export interface Recepcion {
+  factura: string;
   id: string;
   numero: string;
   fechaRecepcion: string;
@@ -277,6 +278,7 @@ export interface Recepcion {
 }
 
 export interface CrearRecepcionPayload {
+  factura: string;
   fechaRecepcion: string;
   proveedorId: string;
   bodegaId: string | null;
@@ -288,6 +290,7 @@ export interface CrearRecepcionPayload {
 }
 
 export interface ActualizarRecepcionPayload {
+  factura?: string;
   fechaRecepcion?: string;
   proveedorId?: string;
   bodegaId?: string | null;
