@@ -185,7 +185,7 @@
                             <strong>{{ checklist.nombre }}</strong>
                             <p>{{ checklist.criterio?.pregunta }}</p>
                             <span
-                              >{{ (checklist.elementos || []).length }} elementos ·
+                              >{{ checklist.categoriaElementoId ? 'Por categoría' : (checklist.elementos || []).length + ' elementos' }} ·
                               {{
                                 checklist.criterio?.nivelSeveridad?.nombre || 'Sin severidad'
                               }}</span
@@ -401,7 +401,7 @@
                       <div class="checklist-summary">
                         <span
                           ><mat-icon>fact_check</mat-icon
-                          ><b>{{ (checklist.elementos || []).length }}</b> elementos
+                          ><b>{{ checklist.categoriaElementoId ? 'Por categoría' : (checklist.elementos || []).length + ' elementos' }}</b>
                           seleccionados</span
                         >
                         @if (checklist.criterio?.nivelSeveridad?.nombre) {

@@ -1,4 +1,4 @@
 export const environment = {
   production: false,
-  apiUrl: 'https://back-bombones-elprincipe.onrender.com/api',
+  apiUrl: 'http://localhost:3000/api',
 } as const;

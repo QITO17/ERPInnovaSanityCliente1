@@ -1,6 +1,6 @@
 {
-  "version": "1.6",
-  "updatedAt": "2026-12-20",
+  "version": "1.7",
+  "updatedAt": "2026-12-21",
   "title": "Manual de usuario",
   "organization": "Productos de Pollo El Príncipe",
   "introduction": "Una guía práctica para resolver dudas y completar tu trabajo paso a paso. Los botones disponibles dependen de los permisos de tu usuario.",
@@ -547,9 +547,42 @@
             }
           ],
           "related": [
+            "listas-fijas-y-por-categoria",
             "programar-inspecciones",
             "ejecutar-inspeccion"
           ]
+        },
+        {
+          "id": "listas-fijas-y-por-categoria",
+          "title": "Configurar una lista fija o por categoría",
+          "summary": "Elige qué elementos debe revisar el inspector en cada inspección.",
+          "route": "/calidad/formatos",
+          "permission": "calidad.formatos.ver",
+          "keywords": ["checklist", "lista fija", "categoría", "elementos activos", "colaborador inactivo", "PEP", "BPH", "EPP"],
+          "before": "Ten un criterio de inspección y los elementos registrados en Calidad > Configuración > Elementos. Si el formato ya está publicado, crea una versión en borrador copiando la publicada.",
+          "steps": [
+            "En Calidad > Formatos, abre Ver versiones y selecciona Configurar en el borrador.",
+            "En la sección que corresponda, agrega o edita el checklist. Selecciona el criterio y abre Origen de la lista.",
+            "Elige Lista fija para marcar los elementos concretos que se revisarán. Cada inspección de esa versión usa esa selección.",
+            "Elige Por categoría para usar todos los elementos activos de una categoría al iniciar cada inspección. Por ejemplo, selecciona Colaboradores planta para el checklist del formato FO-BPH-13-01.",
+            "Selecciona Guardar checklist. Revisa el borrador y selecciona Publicar versión cuando esté listo."
+          ],
+          "result": "Cada inspección con una lista por categoría conserva los elementos que estaban activos al iniciarla. Las altas y bajas en Elementos se reflejan al iniciar la siguiente inspección.",
+          "faq": [
+            {
+              "question": "¿Qué pasa si inactivo a un colaborador con una inspección ya iniciada?",
+              "answer": "Su fila sigue en la inspección iniciada. Puedes guardar su respuesta mientras esa inspección siga editable. En las inspecciones nuevas con lista por categoría, el colaborador ya no aparecerá. Las respuestas y novedades anteriores se conservan."
+            },
+            {
+              "question": "¿Debo publicar una versión por cada alta o retiro?",
+              "answer": "Con Por categoría, administra las altas y retiros desde Elementos. Publica una nueva versión para cambiar el origen de la lista, su categoría, la selección de una lista fija o el criterio."
+            },
+            {
+              "question": "¿Qué ocurre si la categoría queda sin elementos activos?",
+              "answer": "El sistema no inicia la inspección y te indica qué lista quedó vacía. Revisa la categoría y el estado de sus elementos en Configuración antes de intentarlo de nuevo."
+            }
+          ],
+          "related": ["formatos-y-versiones", "ejecutar-inspeccion"]
         },
         {
           "id": "programar-inspecciones",

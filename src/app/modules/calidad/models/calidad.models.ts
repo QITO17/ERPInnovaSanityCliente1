@@ -159,6 +159,7 @@ export interface ChecklistSeccion extends EntidadBase {
   criterio?: CriterioInspeccion;
   elementos?: ElementoChecklist[];
   elementoIds?: string[];
+  categoriaElementoId?: string | null;
 }
 
 export interface CampoFormato extends EntidadBase {
