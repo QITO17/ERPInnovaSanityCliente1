@@ -76,6 +76,24 @@ export interface ChecklistDialogData {
           </div>
         </div>
       }
+      <mat-form-field appearance="outline" class="category-select">
+        <mat-label>Origen de la lista</mat-label>
+        <mat-select [value]="modo()" (valueChange)="modo.set($event)">
+          <mat-option value="FIJA">Lista fija</mat-option>
+          <mat-option value="CATEGORIA">Por categoría</mat-option>
+        </mat-select>
+      </mat-form-field>
+      @if (modo() === 'CATEGORIA') {
+        <mat-form-field appearance="outline" class="category-select">
+          <mat-label>Categoría de Elementos</mat-label>
+          <mat-select [value]="categoria()" (valueChange)="categoria.set($event)" required>
+            @for (item of data.categorias; track item.id) {
+              @if (item.estado) { <mat-option [value]="item.id">{{ item.nombre }}</mat-option> }
+            }
+          </mat-select>
+        </mat-form-field>
+        <p>Al iniciar la inspección se guardará la lista de elementos activos de esta categoría.</p>
+      } @else {
       <mat-form-field appearance="outline" class="category-select"
         ><mat-label>Categorías que desea incluir</mat-label
         ><mat-select
@@ -136,11 +154,12 @@ export interface ChecklistDialogData {
           <div class="empty">Selecciona por lo menos una categoría para ver sus elementos.</div>
         }
       </div>
+      }
     </mat-dialog-content>
     <mat-dialog-actions align="end"
       ><button mat-button mat-dialog-close>Cancelar</button
       ><button mat-flat-button color="primary" (click)="guardar()">
-        Guardar checklist ({{ seleccionados().size }})
+        Guardar checklist
       </button></mat-dialog-actions
     >
   `,
@@ -291,6 +310,8 @@ export class ChecklistEditorDialog {
   private readonly ref = inject(MatDialogRef<ChecklistEditorDialog>);
   private readonly fb = inject(FormBuilder);
   readonly busqueda = signal('');
+  readonly modo = signal<'FIJA' | 'CATEGORIA'>(this.data.checklist?.categoriaElementoId ? 'CATEGORIA' : 'FIJA');
+  readonly categoria = signal<string | null>(this.data.checklist?.categoriaElementoId ?? null);
   readonly categoriasSeleccionadas = signal<string[]>(this.categoriasIniciales());
   readonly seleccionados = signal(
     new Set(
@@ -369,7 +390,7 @@ export class ChecklistEditorDialog {
   }
   guardar(): void {
     this.form.markAllAsTouched();
-    if (this.form.invalid || !this.seleccionados().size) return;
+    if (this.form.invalid || (this.modo() === 'CATEGORIA' ? !this.categoria() : !this.seleccionados().size)) return;
     const value = this.form.getRawValue();
     this.ref.close({
       seccionFormatoId: this.data.seccionId,
@@ -378,7 +399,8 @@ export class ChecklistEditorDialog {
       descripcion: value.descripcion?.trim() || null,
       orden: this.data.checklist?.orden ?? this.data.orden,
       estado: this.data.checklist?.estado ?? true,
-      elementoIds: [...this.seleccionados()],
+      categoriaElementoId: this.modo() === 'CATEGORIA' ? this.categoria() : null,
+      elementoIds: this.modo() === 'FIJA' ? [...this.seleccionados()] : [],
     });
   }
   private categoriasIniciales(): string[] {
