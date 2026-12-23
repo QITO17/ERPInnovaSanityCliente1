@@ -415,7 +415,7 @@ export class OrdenesProduccionComponent implements OnInit {
       showCancelButton: true,
       confirmButtonText: 'Sí, eliminar',
       cancelButtonText: 'Cancelar',
-      confirmButtonColor: '#c53633',
+      confirmButtonColor: '#2f7075',
     });
     if (!confirmacion.isConfirmed) return;
     try {
@@ -450,7 +450,7 @@ export class OrdenesProduccionComponent implements OnInit {
       showCancelButton: true,
       confirmButtonText: 'Sí, confirmar salida',
       cancelButtonText: 'Cancelar',
-      confirmButtonColor: '#c53633',
+      confirmButtonColor: '#2f7075',
     });
     if (!confirmacion.isConfirmed) return;
 
@@ -494,7 +494,7 @@ export class OrdenesProduccionComponent implements OnInit {
       showCancelButton: true,
       confirmButtonText: 'Confirmar cancelación',
       cancelButtonText: 'Volver',
-      confirmButtonColor: '#c53633',
+      confirmButtonColor: '#2f7075',
       inputValidator: (valor) =>
         !valor?.trim() ? 'El motivo de cancelación es obligatorio.' : undefined,
     });

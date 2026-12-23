@@ -144,7 +144,7 @@ export class LugaresInspeccionTabComponent implements OnInit {
         showCancelButton: true,
         confirmButtonText: 'Inactivar',
         cancelButtonText: 'Cancelar',
-        confirmButtonColor: '#c53633',
+        confirmButtonColor: '#2f7075',
       });
       if (!confirmacion.isConfirmed) return;
     }
@@ -168,7 +168,7 @@ export class LugaresInspeccionTabComponent implements OnInit {
         showCancelButton: true,
         confirmButtonText: 'Inactivar',
         cancelButtonText: 'Cancelar',
-        confirmButtonColor: '#c53633',
+        confirmButtonColor: '#2f7075',
       });
       if (!confirmacion.isConfirmed) return;
     }

@@ -98,7 +98,7 @@ export class Roles {
 
       cancelButtonText: 'Cancelar',
 
-      confirmButtonColor: '#C53633',
+      confirmButtonColor: '#2f7075',
     }).then((result) => {
       if (!result.isConfirmed) {
         return;

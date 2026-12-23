@@ -136,7 +136,7 @@ export class CategoriaProductos {
       text: detalles,
       icon: 'info',
       confirmButtonText: 'Cerrar',
-      confirmButtonColor: '#c53633',
+      confirmButtonColor: '#2f7075',
     });
   }
 
@@ -187,7 +187,7 @@ export class CategoriaProductos {
 
       cancelButtonText: 'Cancelar',
 
-      confirmButtonColor: '#C53633',
+      confirmButtonColor: '#2f7075',
 
       cancelButtonColor: '#6c757d',
 

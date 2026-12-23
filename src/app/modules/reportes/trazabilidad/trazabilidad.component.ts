@@ -162,7 +162,7 @@ export class TrazabilidadComponent {
           ? 'Indica el producto y el lote que quieres investigar.'
           : 'Indica el número del documento que quieres investigar.',
         confirmButtonText: 'Aceptar',
-        confirmButtonColor: '#c53633',
+        confirmButtonColor: '#2f7075',
       });
       return;
     }
@@ -288,7 +288,7 @@ export class TrazabilidadComponent {
             ? 'warning'
             : 'error',
       confirmButtonText: 'Aceptar',
-      confirmButtonColor: '#c53633',
+      confirmButtonColor: '#2f7075',
     });
   }
 

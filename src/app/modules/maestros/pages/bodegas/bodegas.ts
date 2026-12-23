@@ -153,7 +153,7 @@ export class Bodega {
 
       cancelButtonText: 'Cancelar',
 
-      confirmButtonColor: '#C53633',
+      confirmButtonColor: '#2f7075',
 
       cancelButtonColor: '#6c757d',
 

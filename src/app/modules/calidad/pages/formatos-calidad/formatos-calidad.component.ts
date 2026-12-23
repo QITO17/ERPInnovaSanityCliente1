@@ -160,7 +160,7 @@ export class FormatosCalidadComponent implements OnInit {
         showCancelButton: true,
         confirmButtonText: 'Desactivar',
         cancelButtonText: 'Cancelar',
-        confirmButtonColor: '#c53633',
+        confirmButtonColor: '#2f7075',
       });
       if (!x.isConfirmed) return;
       this.api.desactivar<FormatoCalidad>('formatos', f.id).subscribe(() => this.cargar());

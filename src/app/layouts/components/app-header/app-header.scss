@@ -1,7 +1,7 @@
 :host {
-  --primary: #c53633;
+  --primary: #2f7075;
 
-  --primary-dark: #a62a28;
+  --primary-dark: #24595d;
 
   --secondary: #fcef51;
 
@@ -270,7 +270,7 @@
   border-radius: 8px;
 
   background: #ffffff;
-  color: #c53633;
+  color: #2f7075;
 
   font-size: 14px;
   font-weight: 600;
@@ -284,9 +284,9 @@
     transform 0.2s ease;
 
   &:hover {
-    background: #c53633;
+    background: #2f7075;
     color: #ffffff;
-    border-color: #c53633;
+    border-color: #2f7075;
     transform: translateY(-1px);
   }
 

@@ -200,7 +200,7 @@ export interface DocumentoTercero {
       .current-documents button {
         border: 0;
         background: none;
-        color: #a62a28;
+        color: #24595d;
         text-align: left;
         padding: 0;
         cursor: pointer;

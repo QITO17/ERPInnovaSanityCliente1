@@ -387,7 +387,7 @@ export class PedidosVentaComponent implements OnInit {
       showCancelButton: true,
       confirmButtonText: 'Confirmar y despachar',
       cancelButtonText: 'Volver',
-      confirmButtonColor: '#c53633',
+      confirmButtonColor: '#2f7075',
     });
     if (!confirmacion.isConfirmed) return;
 
@@ -431,7 +431,7 @@ export class PedidosVentaComponent implements OnInit {
       showCancelButton: true,
       confirmButtonText: 'Confirmar cancelación',
       cancelButtonText: 'Volver',
-      confirmButtonColor: '#c53633',
+      confirmButtonColor: '#2f7075',
       inputValidator: (valor) =>
         !valor?.trim() ? 'El motivo de cancelación es obligatorio.' : undefined,
     });
@@ -466,7 +466,7 @@ export class PedidosVentaComponent implements OnInit {
       title: titulo,
       text: texto,
       icon: 'warning',
-      confirmButtonColor: '#c53633',
+      confirmButtonColor: '#2f7075',
     });
   }
 
@@ -485,7 +485,7 @@ export class PedidosVentaComponent implements OnInit {
         [respuesta?.error?.message, detalles, indicacion].filter(Boolean).join('\n') ||
         'Inténtalo nuevamente.',
       icon: respuesta?.status === 409 || respuesta?.status === 422 ? 'warning' : 'error',
-      confirmButtonColor: '#c53633',
+      confirmButtonColor: '#2f7075',
     });
   }
 }

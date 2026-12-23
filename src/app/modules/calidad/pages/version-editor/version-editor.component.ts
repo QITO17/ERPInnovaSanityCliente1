@@ -310,7 +310,7 @@ export class VersionEditorComponent implements OnInit {
       showCancelButton: true,
       confirmButtonText: 'Desactivar',
       cancelButtonText: 'Cancelar',
-      confirmButtonColor: '#c53633',
+      confirmButtonColor: '#2f7075',
     });
     if (x.isConfirmed)
       this.api.desactivar<SeccionFormato>('secciones-formato', s.id).subscribe(() => this.cargar());
@@ -324,7 +324,7 @@ export class VersionEditorComponent implements OnInit {
       showCancelButton: true,
       confirmButtonText: 'Desactivar',
       cancelButtonText: 'Cancelar',
-      confirmButtonColor: '#c53633',
+      confirmButtonColor: '#2f7075',
     });
     if (x.isConfirmed)
       this.api.desactivar<CampoFormato>('campos-formato', c.id).subscribe(() => this.cargar());
@@ -338,7 +338,7 @@ export class VersionEditorComponent implements OnInit {
       showCancelButton: true,
       confirmButtonText: 'Desactivar',
       cancelButtonText: 'Cancelar',
-      confirmButtonColor: '#c53633',
+      confirmButtonColor: '#2f7075',
     });
     if (x.isConfirmed)
       this.api
@@ -441,7 +441,7 @@ export class VersionEditorComponent implements OnInit {
       showCancelButton: true,
       confirmButtonText: 'Sí, publicar',
       cancelButtonText: 'Cancelar',
-      confirmButtonColor: '#c53633',
+      confirmButtonColor: '#2f7075',
     });
     if (!x.isConfirmed) return;
     this.publishing.set(true);

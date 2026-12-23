@@ -127,7 +127,7 @@ export class FormatoLugaresDialogComponent implements OnInit {
         showCancelButton: true,
         confirmButtonText: 'Guardar sin lugares',
         cancelButtonText: 'Volver',
-        confirmButtonColor: '#c53633',
+        confirmButtonColor: '#2f7075',
         cancelButtonColor: '#6c757d',
         reverseButtons: true,
       });

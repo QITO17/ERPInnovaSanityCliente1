@@ -46,7 +46,7 @@ export class ReportesDescargaService {
         text: mensaje,
         icon: respuesta.status === 404 ? 'info' : 'error',
         confirmButtonText: 'Aceptar',
-        confirmButtonColor: '#c53633',
+        confirmButtonColor: '#2f7075',
       });
     }
   }

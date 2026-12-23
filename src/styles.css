@@ -203,7 +203,7 @@ button,
   font-family: inherit;
 }
 :root {
-  --chart-danger: #c53633;
+  --chart-danger: #2f7075;
   --chart-warning: #e0ad21;
   --chart-success: #218657;
   --status-success: #18743b;

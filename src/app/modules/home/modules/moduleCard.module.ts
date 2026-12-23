@@ -22,7 +22,7 @@ export const modulesCards: ModuleCard[] = [
     description: 'Formatos e inspecciones',
     icon: '✓',
     route: '/calidad/configuracion',
-    color: '#c53633',
+    color: '#2f7075',
     permission: [
       'calidad.configuracion.ver',
       'calidad.formatos.ver',

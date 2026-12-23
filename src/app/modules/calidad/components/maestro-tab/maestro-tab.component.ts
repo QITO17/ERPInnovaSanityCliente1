@@ -192,7 +192,7 @@ export class MaestroTabComponent implements OnInit {
         showCancelButton: true,
         confirmButtonText: 'Desactivar',
         cancelButtonText: 'Cancelar',
-        confirmButtonColor: '#c53633',
+        confirmButtonColor: '#2f7075',
       });
       if (!result.isConfirmed) return;
       this.api.desactivar(this.config.key, registro.id).subscribe({

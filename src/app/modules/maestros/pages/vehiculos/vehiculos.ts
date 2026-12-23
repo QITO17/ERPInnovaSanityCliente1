@@ -130,7 +130,7 @@ export class VehiculosComponent implements OnInit {
 
       cancelButtonText: 'Cancelar',
 
-      confirmButtonColor: '#C53633',
+      confirmButtonColor: '#2f7075',
 
       reverseButtons: true,
     }).then((result) => {

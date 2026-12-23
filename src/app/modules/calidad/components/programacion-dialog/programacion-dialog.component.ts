@@ -190,7 +190,7 @@ interface ProgramacionDialogData {
       }
       small {
         display: block;
-        color: #c53633;
+        color: #2f7075;
         margin-top: 8px;
       }
       @media (max-width: 700px) {

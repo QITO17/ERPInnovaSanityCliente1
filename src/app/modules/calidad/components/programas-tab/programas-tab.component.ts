@@ -133,7 +133,7 @@ export class ProgramasTabComponent implements OnInit {
         showCancelButton: true,
         confirmButtonText: 'Inactivar',
         cancelButtonText: 'Cancelar',
-        confirmButtonColor: '#c53633',
+        confirmButtonColor: '#2f7075',
       });
       if (!resultado.isConfirmed) return;
       this.api

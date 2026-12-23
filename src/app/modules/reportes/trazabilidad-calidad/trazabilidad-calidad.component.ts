@@ -133,7 +133,7 @@ export class TrazabilidadCalidadComponent {
         title: 'Revisa el rango de fechas',
         text: 'Indica una fecha inicio y una fecha fin válidas, en orden cronológico.',
         confirmButtonText: 'Aceptar',
-        confirmButtonColor: '#c53633',
+        confirmButtonColor: '#2f7075',
       });
       return;
     }
@@ -221,7 +221,7 @@ export class TrazabilidadCalidadComponent {
       text: respuesta.error?.message || 'Inténtalo nuevamente.',
       icon: respuesta.status === 422 || respuesta.status === 403 ? 'warning' : 'error',
       confirmButtonText: 'Aceptar',
-      confirmButtonColor: '#c53633',
+      confirmButtonColor: '#2f7075',
     });
   }
 }

@@ -712,7 +712,7 @@ export class ControlProduccionComponent implements OnInit, OnDestroy {
       showCancelButton: true,
       confirmButtonText: 'Sí, eliminar',
       cancelButtonText: 'Cancelar',
-      confirmButtonColor: '#c53633',
+      confirmButtonColor: '#2f7075',
     });
     if (!confirmacion.isConfirmed) return;
     try {
