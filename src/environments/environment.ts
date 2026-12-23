@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://back-bombones-elprincipe.onrender.com/api',
+  apiUrl: 'https://erpbackinnovasanitycliente1.onrender.com/api',
 } as const;
