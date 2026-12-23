@@ -16,7 +16,7 @@
       <span aria-hidden="true">{{ sidebarCollapsed() ? '›' : '‹' }}</span>
     </button>
 
-    <nav aria-label="Módulos del sistema">
+    <nav #menuNav aria-label="Módulos del sistema" (scroll)="actualizarIndicador(menuNav)">
       <a routerLink="/home" routerLinkActive="active" title="Inicio">
         <span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-label">Inicio</span>
       </a>
@@ -26,65 +26,26 @@
         </a>
       }
       @if (puedeCalidad()) {
-        <div class="nav-group">
-          <button
-            class="nav-group-toggle"
-            type="button"
-            (click)="toggleCalidad()"
-            [class.active]="grupoActivo('/calidad')"
-            [class.expanded]="calidadExpanded()"
-            [attr.aria-expanded]="calidadExpanded()"
-            aria-controls="submenu-calidad"
-            title="Mostrar u ocultar opciones de Calidad"
-          >
-            <span class="nav-icon" aria-hidden="true">✓</span><span class="nav-label">Calidad</span>
-            <span class="nav-chevron" aria-hidden="true">⌄</span>
-          </button>
-          @if (calidadExpanded()) {
-            <div id="submenu-calidad" class="nav-submenu" aria-label="Opciones de Calidad">
-              @if (session.hasPermission('calidad.configuracion.ver')) {
-              <a
-                routerLink="/calidad/configuracion"
-                routerLinkActive="active"
-                title="Configuración de Calidad"
-              >
-                <span class="nav-icon" aria-hidden="true">⚙</span
-                ><span class="nav-label">Configuración</span>
-              </a>
-              }
-              @if (session.hasPermission('calidad.formatos.ver')) {
-              <a
-                routerLink="/calidad/formatos"
-                routerLinkActive="active"
-                title="Formatos de Calidad"
-              >
-                <span class="nav-icon" aria-hidden="true">▤</span
-                ><span class="nav-label">Formatos</span>
-              </a>
-              }
-              @if (session.hasPermission('inspecciones.ver')) {
-                <a
-                  routerLink="/calidad/inspecciones"
-                  routerLinkActive="active"
-                  title="Inspecciones de Calidad"
-                >
-                  <span class="nav-icon" aria-hidden="true">⌕</span
-                  ><span class="nav-label">Inspecciones</span>
-                </a>
-              }
-              @if (session.hasPermission('acciones_correctivas.ver')) {
-                <a
-                  routerLink="/calidad/acciones-correctivas"
-                  routerLinkActive="active"
-                  title="Acciones correctivas"
-                >
-                  <span class="nav-icon" aria-hidden="true">!</span
-                  ><span class="nav-label">Acciones correctivas</span>
-                </a>
-              }
-            </div>
-          }
-        </div>
+        @if (session.hasPermission('calidad.configuracion.ver')) {
+          <a routerLink="/calidad/configuracion" routerLinkActive="active" title="Calidad: Configuración">
+            <span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label">Calidad · Configuración</span>
+          </a>
+        }
+        @if (session.hasPermission('calidad.formatos.ver')) {
+          <a routerLink="/calidad/formatos" routerLinkActive="active" title="Calidad: Formatos">
+            <span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Calidad · Formatos</span>
+          </a>
+        }
+        @if (session.hasPermission('inspecciones.ver')) {
+          <a routerLink="/calidad/inspecciones" routerLinkActive="active" title="Calidad: Inspecciones">
+            <span class="nav-icon" aria-hidden="true">⌕</span><span class="nav-label">Calidad · Inspecciones</span>
+          </a>
+        }
+        @if (session.hasPermission('acciones_correctivas.ver')) {
+          <a routerLink="/calidad/acciones-correctivas" routerLinkActive="active" title="Calidad: Acciones correctivas">
+            <span class="nav-icon" aria-hidden="true">!</span><span class="nav-label">Calidad · Acciones correctivas</span>
+          </a>
+        }
       }
       @if (session.hasPermission('Recepcion.Ver')) {
         <a routerLink="/recepcion" routerLinkActive="active" title="Recepción">
@@ -98,56 +59,21 @@
         </a>
       }
       @if (puedeProduccion()) {
-        <div class="nav-group">
-          <button
-            class="nav-group-toggle"
-            type="button"
-            (click)="toggleProduccion()"
-            [class.active]="grupoActivo('/produccion')"
-            [class.expanded]="produccionExpanded()"
-            [attr.aria-expanded]="produccionExpanded()"
-            aria-controls="submenu-produccion"
-            title="Mostrar u ocultar opciones de Producción"
-          >
-            <span class="nav-icon" aria-hidden="true">⚒</span
-            ><span class="nav-label">Producción</span>
-            <span class="nav-chevron" aria-hidden="true">⌄</span>
-          </button>
-          @if (produccionExpanded()) {
-            <div id="submenu-produccion" class="nav-submenu" aria-label="Opciones de Producción">
-              @if (session.hasPermission('produccion.formulas.ver')) {
-                <a
-                  routerLink="/produccion/formulas"
-                  routerLinkActive="active"
-                  title="Fórmulas de producción"
-                >
-                  <span class="nav-icon" aria-hidden="true">ƒ</span
-                  ><span class="nav-label">Fórmulas</span>
-                </a>
-              }
-              @if (session.hasPermission('produccion.ver')) {
-                <a
-                  routerLink="/produccion/ordenes"
-                  routerLinkActive="active"
-                  title="Órdenes de producción"
-                >
-                  <span class="nav-icon" aria-hidden="true">#</span
-                  ><span class="nav-label">Órdenes</span>
-                </a>
-              }
-              @if (session.hasPermission('produccion.control.ver')) {
-                <a
-                  routerLink="/produccion/control"
-                  routerLinkActive="active"
-                  title="Control de producción"
-                >
-                  <span class="nav-icon" aria-hidden="true">▶</span
-                  ><span class="nav-label">Control</span>
-                </a>
-              }
-            </div>
-          }
-        </div>
+        @if (session.hasPermission('produccion.formulas.ver')) {
+          <a routerLink="/produccion/formulas" routerLinkActive="active" title="Producción: Fórmulas">
+            <span class="nav-icon" aria-hidden="true">ƒ</span><span class="nav-label">Producción · Fórmulas</span>
+          </a>
+        }
+        @if (session.hasPermission('produccion.ver')) {
+          <a routerLink="/produccion/ordenes" routerLinkActive="active" title="Producción: Órdenes">
+            <span class="nav-icon" aria-hidden="true">#</span><span class="nav-label">Producción · Órdenes</span>
+          </a>
+        }
+        @if (session.hasPermission('produccion.control.ver')) {
+          <a routerLink="/produccion/control" routerLinkActive="active" title="Producción: Control">
+            <span class="nav-icon" aria-hidden="true">▶</span><span class="nav-label">Producción · Control</span>
+          </a>
+        }
       }
       @if (puedeVentas()) {
         <a routerLink="/ventas/pedidos" routerLinkActive="active" title="Salida PT">
@@ -157,48 +83,24 @@
       @if (
         session.hasAnyPermission(['reportes.trazabilidad.ver', 'reportes.trazabilidad_calidad.ver'])
       ) {
-        <div class="nav-group">
-          <button
-            class="nav-group-toggle"
-            type="button"
-            (click)="reportesExpanded.set(!reportesExpanded())"
-            [class.active]="grupoActivo('/reportes')"
-            [class.expanded]="reportesExpanded()"
-            [attr.aria-expanded]="reportesExpanded()"
-            aria-controls="submenu-reportes"
-            title="Reportes"
-          >
-            <span class="nav-icon" aria-hidden="true">↗</span>
-            <span class="nav-label">Reportes</span>
-            <span class="nav-chevron" aria-hidden="true">⌄</span>
-          </button>
-          @if (reportesExpanded()) {
-            <div id="submenu-reportes" class="nav-submenu" aria-label="Opciones de Reportes">
-              @if (session.hasPermission('reportes.trazabilidad.ver')) {
-                <a
-                  routerLink="/reportes/trazabilidad-producto"
-                  routerLinkActive="active"
-                  title="Trazabilidad de producto"
-                >
-                  <span class="nav-icon" aria-hidden="true">⌕</span>
-                  <span class="nav-label">Trazabilidad de producto</span>
-                </a>
-              }
-              @if (session.hasPermission('reportes.trazabilidad_calidad.ver')) {
-                <a
-                  routerLink="/reportes/trazabilidad-calidad"
-                  routerLinkActive="active"
-                  title="Trazabilidad de calidad"
-                >
-                  <span class="nav-icon" aria-hidden="true">✓</span>
-                  <span class="nav-label">Trazabilidad de calidad</span>
-                </a>
-              }
-            </div>
-          }
-        </div>
+        @if (session.hasPermission('reportes.trazabilidad.ver')) {
+          <a routerLink="/reportes/trazabilidad-producto" routerLinkActive="active" title="Reporte: Trazabilidad de producto">
+            <span class="nav-icon" aria-hidden="true">⌕</span><span class="nav-label">Reporte · Trazabilidad producto</span>
+          </a>
+        }
+        @if (session.hasPermission('reportes.trazabilidad_calidad.ver')) {
+          <a routerLink="/reportes/trazabilidad-calidad" routerLinkActive="active" title="Reporte: Trazabilidad de calidad">
+            <span class="nav-icon" aria-hidden="true">✓</span><span class="nav-label">Reporte · Trazabilidad calidad</span>
+          </a>
+        }
       }
     </nav>
+
+    @if (hayMasMenus()) {
+      <button class="more-menu-indicator" type="button" (click)="verMasMenus(menuNav)" aria-label="Ver más opciones del menú">
+        <span aria-hidden="true">↓</span><span class="nav-label">Más opciones abajo</span>
+      </button>
+    }
 
     <div class="sidebar-bottom">
       @if (puedeAdministracion()) {

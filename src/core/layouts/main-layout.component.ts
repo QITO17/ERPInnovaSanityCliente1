@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, ViewChild, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { capituloDesdeRuta } from '../../app/modules/manuales/manuales.utils';
 import { AuthService } from '../../app/core/auth/auth.service';
@@ -12,25 +12,35 @@ import { AppFooter } from '../../app/layouts/components/app-footer/app-footer';
   templateUrl: './main-layout.component.html',
   styleUrl: './main-layout.component.scss',
 })
-export class MainLayoutComponent {
+export class MainLayoutComponent implements AfterViewInit {
+  @ViewChild('menuNav') private menuNav?: ElementRef<HTMLElement>;
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   readonly session = inject(SessionService);
   readonly sidebarCollapsed = signal(false);
-  readonly calidadExpanded = signal(false);
-  readonly produccionExpanded = signal(false);
-  readonly reportesExpanded = signal(false);
+  readonly hayMasMenus = signal(false);
+
+  ngAfterViewInit(): void {
+    setTimeout(() => this.actualizarIndicador());
+  }
+
+  @HostListener('window:resize')
+  alCambiarTamano(): void {
+    this.actualizarIndicador();
+  }
 
   toggleSidebar(): void {
     this.sidebarCollapsed.update((collapsed) => !collapsed);
   }
 
-  toggleCalidad(): void {
-    this.calidadExpanded.update((expanded) => !expanded);
+  actualizarIndicador(elemento = this.menuNav?.nativeElement): void {
+    if (!elemento) return;
+    const margen = 8;
+    this.hayMasMenus.set(elemento.scrollTop + elemento.clientHeight < elemento.scrollHeight - margen);
   }
 
-  toggleProduccion(): void {
-    this.produccionExpanded.update((expanded) => !expanded);
+  verMasMenus(elemento = this.menuNav?.nativeElement): void {
+    elemento?.scrollBy({ top: Math.max(160, elemento.clientHeight * 0.65), behavior: 'smooth' });
   }
 
   cerrarSesion(): void {
@@ -48,11 +58,6 @@ export class MainLayoutComponent {
       'inspecciones.ver',
       'acciones_correctivas.ver',
     ]);
-  }
-
-  grupoActivo(ruta: string): boolean {
-    const actual = this.router.url.split(/[?#]/)[0];
-    return actual === ruta || actual.startsWith(`${ruta}/`);
   }
 
   puedeMaestros(): boolean {
