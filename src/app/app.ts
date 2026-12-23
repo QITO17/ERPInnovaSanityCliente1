@@ -9,5 +9,5 @@ import { LoginComponent } from './modules/auth/pages/login/login.component';
   styleUrl: './app.css',
 })
 export class App {
-  protected readonly title = signal('Productos de Pollo El Príncipe');
+  protected readonly title = signal('ERP Bioandes');
 }

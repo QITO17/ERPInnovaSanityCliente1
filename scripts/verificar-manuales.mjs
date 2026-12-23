@@ -8,11 +8,12 @@ const raw = await readFile(resolve(root, 'contenido.json'));
 const document = JSON.parse(raw);
 const manifest = JSON.parse(await readFile(resolve(root, 'manifiesto.json'), 'utf8'));
 const hash = (value) => createHash('sha256').update(value).digest('hex');
+const normalizarSaltos = (value) => Buffer.from(value.toString('utf8').replace(/\r\n/g, '\n'));
 const ensure = (value, message) => {
   if (!value) throw new Error(message);
 };
 ensure(
-  hash(raw) === manifest.sourceSha256,
+  hash(normalizarSaltos(raw)) === manifest.sourceSha256,
   'El contenido cambió: vuelve a generar los PDF de manuales.',
 );
 ensure(document.version === manifest.version, 'La versión del contenido y los PDF no coincide.');

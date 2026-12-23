@@ -78,7 +78,7 @@ export const routes: Routes = [
       {
         path: 'manuales',
         loadComponent: () => import('./modules/manuales/manuales').then((m) => m.Manuales),
-        title: 'Manuales y ayuda | El Príncipe',
+        title: 'Manuales y ayuda | Bioandes',
       },
 
       // =================================================

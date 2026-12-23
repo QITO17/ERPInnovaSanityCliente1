@@ -23,7 +23,7 @@ export class LoginComponent {
   private readonly router = inject(Router);
 
   @Input()
-  logoUrl = '/assets/logos/logo_1.png';
+  logoUrl = '/assets/logos/bioandes-logo.jpeg';
 
   readonly hidePassword = signal(true);
 

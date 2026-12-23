@@ -20,7 +20,7 @@ export class AppFooter {
 
   version = '1.0.0';
 
-  logo = 'assets/logos/logo_1.png';
+  logo = 'assets/logos/bioandes-logo.jpeg';
 
   constructor() {
     this.router.events

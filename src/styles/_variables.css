@@ -3,23 +3,23 @@
      COLORES CORPORATIVOS
   =============================== */
 
-  --color-primary: #c53633;
-  --color-primary-hover: #a92b29;
+  --color-primary: #2f7075;
+  --color-primary-hover: #24595d;
 
-  --color-secondary: #fcef51;
-  --color-secondary-hover: #f8e92f;
+  --color-secondary: #d8b56b;
+  --color-secondary-hover: #c79e4d;
 
   --color-white: #ffffff;
 
-  --color-background: #f7f8fa;
+  --color-background: #f7f6f2;
 
   --color-border: #e5e7eb;
 
-  --color-text: #202124;
+  --color-text: #343737;
 
   --color-text-light: #6b7280;
 
-  --color-error: #c53633;
+  --color-error: #b5473f;
 
   /* ===============================
       BORDES

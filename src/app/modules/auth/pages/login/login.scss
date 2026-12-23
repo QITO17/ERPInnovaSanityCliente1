@@ -1,6 +1,6 @@
 :host {
-  --login-primary: var(--color-primary, #c53633);
-  --login-primary-dark: var(--color-primary-hover, #a92b29);
+  --login-primary: var(--color-primary, #2f7075);
+  --login-primary-dark: var(--color-primary-hover, #24595d);
   display: block;
   color: var(--color-text, #202124);
 }
@@ -29,7 +29,7 @@
   overflow: hidden;
   padding: clamp(32px, 5vw, 80px);
   color: #fff;
-  background: linear-gradient(145deg, #a62a28, #c53633 58%, #8f2422);
+  background: linear-gradient(145deg, #244f52, #2f7075 58%, #193c3f);
 }
 
 /* Decorative shapes remain inside the brand panel at every screen size. */
@@ -45,7 +45,7 @@
 }
 .brand-panel::before {
   inset: -18% auto auto -26%;
-  background: radial-gradient(circle, rgb(252 239 81 / 25%), transparent 70%);
+  background: radial-gradient(circle, rgb(216 181 107 / 30%), transparent 70%);
 }
 .brand-panel::after {
   inset: auto -30% -32% auto;
@@ -64,9 +64,12 @@
   display: block;
   inline-size: clamp(144px, 16vw, 208px);
   block-size: auto;
-  aspect-ratio: 1;
+  aspect-ratio: 450 / 279;
   object-fit: contain;
   margin: 0 auto 28px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 16px 38px rgb(16 42 44 / 24%);
 }
 .brand-copy h1 {
   margin: 0;
@@ -81,7 +84,7 @@
 }
 .brand-copy span {
   display: block;
-  color: #fff4d2;
+  color: #e9dfc6;
   font-size: 16px;
   line-height: 1.5;
 }
@@ -150,7 +153,7 @@ label {
 .form-control:focus {
   outline: none;
   border-color: var(--login-primary);
-  box-shadow: 0 0 0 3px rgb(197 54 51 / 15%);
+  box-shadow: 0 0 0 3px rgb(47 112 117 / 18%);
 }
 .form-control.ng-invalid.ng-touched {
   border-color: var(--status-danger, #b42318);
